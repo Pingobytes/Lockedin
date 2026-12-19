@@ -228,7 +228,7 @@ object Pro {
     /** Encrypts the normal backup zip with the Pro key and uploads it. Returns the size in KB. */
     suspend fun cloudBackup(): Int = withContext(Dispatchers.IO) {
         check(active) { "Pro is not active" }
-        val zip = ByteArrayOutputStream().also { Backup.export(App.ctx, it) }.toByteArray()
+        val zip = ByteArrayOutputStream().also { Backup.export(App.ctx, it, pictures = false) }.toByteArray()
         val blob = Base64.getEncoder().encodeToString(encrypt(zip, s.proKey))
         call("li_backup_put", buildJsonObject { put("p_key", s.proKey); put("p_blob", blob) })
         s.cloudBackupAt = Time.now()

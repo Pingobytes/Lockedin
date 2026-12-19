@@ -32,6 +32,7 @@ import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Fsrs
 import com.lockedin.morning.learn.Lessons
 import com.lockedin.morning.learn.Texts
+import com.lockedin.morning.learn.Walk
 import com.lockedin.morning.ui.main.MainActivity
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -50,7 +51,9 @@ import kotlin.coroutines.resume
 object Listen {
     enum class Step { ASK, THINK, ANSWER }
     data class Now(val cards: List<Card>, val i: Int = 0, val step: Step = Step.ASK, val playing: Boolean = false, val rated: Map<Long, Int> = emptyMap(),
-                   val error: String? = null, val done: Boolean = false) { val card get() = cards.getOrNull(i) }
+                   val error: String? = null, val done: Boolean = false,
+                   /** Walk and recall: your marks by place in [cards]. A missed card is put into [cards] again. */
+                   val recall: Boolean = false, val marks: Map<Int, Boolean> = emptyMap()) { val card get() = cards.getOrNull(i) }
 
     val now = MutableStateFlow<Now?>(null)
     internal var service: ListenService? = null
@@ -65,15 +68,26 @@ object Listen {
         }.take(max)
     }
 
-    fun start(ctx: Context, cards: List<Card>) {
+    fun start(ctx: Context, cards: List<Card>, recall: Boolean = false) {
         if (cards.isEmpty()) return
-        now.value = Now(cards)
+        now.value = Now(cards, recall = recall)
         try { service?.play() ?: ctx.startForegroundService(Intent(ctx, ListenService::class.java)) }
         catch (_: Exception) { now.value = null }
     }
     fun toggle() { service?.toggle() }
     fun skip(by: Int) { service?.skip(by) }
     fun stop() { service?.stopSelf() ?: run { now.value = null } }
+
+    /** Walk and recall: "Got it" or "Missed", after you hear the answer. It does not change the review plan. */
+    fun mark(got: Boolean) {
+        val n = now.value ?: return
+        if (!n.recall || n.done || n.step != Step.ANSWER || n.i in n.marks) return
+        val s = Walk.mark(n.cards, n.marks, n.i, got)
+        now.value = n.copy(cards = s.queue, marks = s.marks)
+        service?.skip(1)
+    }
+    /** Ends a walk early, and keeps the counts on the screen. */
+    fun end() { if (now.value?.marks.isNullOrEmpty()) stop() else service?.finish() ?: stop() }
 
     /** You can rate a card while you listen. Cards without a rating stay as they are. */
     fun rate(good: Boolean) {
@@ -119,8 +133,8 @@ class ListenService : Service() {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() = play()
                 override fun onPause() = pause()
-                override fun onSkipToNext() = skip(1)
-                override fun onSkipToPrevious() = skip(-1)
+                override fun onSkipToNext() = next()
+                override fun onSkipToPrevious() = previous()
                 override fun onStop() = stopSelf()
             })
             isActive = true
@@ -136,8 +150,8 @@ class ListenService : Service() {
         when (i?.action) {
             null -> if (Listen.now.value == null) stopSelf() else play()
             "toggle" -> toggle()
-            "next" -> skip(1)
-            "back" -> skip(-1)
+            "next" -> next()
+            "back" -> previous()
             "stop" -> stopSelf()
         }
         return START_NOT_STICKY
@@ -164,6 +178,10 @@ class ListenService : Service() {
 
     fun pause() { resumeLater = false; hush() }
 
+    /** In a walk, the Next and Back buttons of your headphones mean "Got it" and "Missed". */
+    private fun next() { if (Listen.now.value?.recall == true) Listen.mark(true) else skip(1) }
+    private fun previous() { if (Listen.now.value?.recall == true) Listen.mark(false) else skip(-1) }
+
     private fun hush() {
         job?.cancel(); job = null
         tts?.stop()
@@ -182,7 +200,7 @@ class ListenService : Service() {
         if (was) play()
     }
 
-    private fun finish() { hush(); set { it.copy(done = true) }; stopSelf() }
+    internal fun finish() { hush(); set { it.copy(done = true) }; stopSelf() }
 
     fun play() {
         val n = Listen.now.value ?: return
@@ -203,7 +221,7 @@ class ListenService : Service() {
                 delay(Listen.thinkMs(c, App.settings.listenThink))
                 set { it.copy(step = Listen.Step.ANSWER) }
                 say(Listen.answer(c))
-                delay(1200)
+                delay(if (Listen.now.value?.recall == true) Walk.WAIT_MS else 1200)
                 val now = Listen.now.value ?: break
                 if (now.i + 1 >= now.cards.size) { finish(); return@launch }
                 set { it.copy(i = it.i + 1) }
@@ -278,9 +296,9 @@ class ListenService : Service() {
         return Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_stat).setOngoing(on).setContentIntent(open)
             .setContentTitle(n?.let { title(it) } ?: "Read aloud").setContentText(n?.let { "Card ${it.i + 1} of ${it.cards.size}" })
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .addAction(act("back", android.R.drawable.ic_media_previous, "Back"))
+            .addAction(act("back", android.R.drawable.ic_media_previous, if (n?.recall == true) "Missed" else "Back"))
             .addAction(act("toggle", if (on) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play, if (on) "Pause" else "Play"))
-            .addAction(act("next", android.R.drawable.ic_media_next, "Next"))
+            .addAction(act("next", android.R.drawable.ic_media_next, if (n?.recall == true) "Got it" else "Next"))
             .addAction(act("stop", android.R.drawable.ic_menu_close_clear_cancel, "Stop"))
             .setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1, 2)).build()
     }

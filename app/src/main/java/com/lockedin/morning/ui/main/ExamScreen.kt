@@ -3,6 +3,7 @@ package com.lockedin.morning.ui.main
 import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.GroupLine
 import com.lockedin.morning.ui.theme.LineRow
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Quiz
@@ -250,6 +251,10 @@ fun ExamScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                     LineRow(Icons.Rounded.PhotoCamera, "Make cards from a book page", if (e.notes.isEmpty()) "Cards that you make here come back before the exam"
                         else "${e.notes.size} ${if (e.notes.size == 1) "set" else "sets"} of cards. All come back once more from ${e.reviewFrom.format(DateTimeFormatter.ofPattern("d MMM"))}",
                         onClick = { onOpen("photo/${e.id}") }, end = { More() })
+                    GroupLine()
+                    val pics = watch { com.lockedin.morning.learn.Pictures.all().count { it.exam == e.id } }
+                    LineRow(Icons.Rounded.Image, "Label the picture", if (pics == 0) "Hide the labels of a diagram, then name them" else if (pics == 1) "1 picture for this exam" else "$pics pictures for this exam",
+                        onClick = { onOpen("picturesfor/${e.id}") }, end = { More() })
                     if (!e.past(today)) {
                         GroupLine()
                         val dueReread = watch { com.lockedin.morning.learn.Reread.dueCount(e, today) }

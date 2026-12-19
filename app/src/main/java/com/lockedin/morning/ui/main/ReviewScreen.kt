@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.EventNote
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Healing
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Quiz
@@ -170,13 +171,17 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 val best = watch { App.settings.sprintBest }
                 LineRow(Icons.Rounded.Bolt, "Sprint", if (best > 0) "60 seconds of your cards. Best: $best" else "60 seconds of your cards. How many can you get?", onClick = { onOpen("sprint") }, end = { More() })
                 GroupLine()
+                val pictures = watch { com.lockedin.morning.learn.Pictures.all().size }
+                LineRow(Icons.Rounded.Image, "Label the picture", if (pictures == 0) "Hide the labels of a diagram, then name them" else if (pictures == 1) "1 picture" else "$pictures pictures",
+                    onClick = { onOpen("pictures") }, end = { More() })
+                GroupLine()
                 LineRow(Icons.Rounded.RecordVoiceOver, "Explain it back", "Say a topic in your own words, and see what you left out", onClick = { onOpen("explain") }, end = { More() })
                 GroupLine()
                 LineRow(Icons.Rounded.Lightbulb, "Teach it back", "Explain it simply, answer student questions, then refine", onClick = { onOpen("teach") }, end = { More() })
                 GroupLine()
                 LineRow(Icons.Rounded.Quiz, "Practice test", last?.let { "Last score: ${it.percent}%" } ?: "Questions from your cards, with a score at the end", onClick = { onOpen("test") }, end = { More() })
                 GroupLine()
-                LineRow(Icons.Rounded.Headphones, "Read aloud", "Hear your cards while you walk", onClick = { onOpen("listen") }, end = { More() })
+                LineRow(Icons.Rounded.Headphones, "Read aloud", "Hear your cards, or walk and recall them", onClick = { onOpen("listen") }, end = { More() })
                 GroupLine()
                 val open = texts.count { it.learned.isEmpty() }
                 LineRow(Icons.Rounded.FormatQuote, "Learn by heart", if (texts.isEmpty()) "A verse, a poem or a definition" else "${texts.size - open} learned" + if (open > 0) ", $open in progress" else "", onClick = { onOpen("texts") }, end = { More() })

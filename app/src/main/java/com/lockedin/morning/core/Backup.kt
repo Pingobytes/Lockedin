@@ -24,7 +24,8 @@ object Backup {
     fun export(ctx: Context, uri: Uri): Int =
         ctx.contentResolver.openOutputStream(uri)?.use { export(ctx, it) } ?: throw Exception("Couldn't open the file")
 
-    fun export(ctx: Context, out: java.io.OutputStream): Int {
+    /** [pictures] = also the picture files of "Label the picture". */
+    fun export(ctx: Context, out: java.io.OutputStream, pictures: Boolean = true): Int {
         // Move everything from the write-ahead log into the main database file first.
         App.db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { it.moveToFirst() }
         App.settings.sp.edit().commit(); App.lock.sp.edit().commit()
@@ -39,7 +40,8 @@ object Backup {
                 zip.putNextEntry(ZipEntry(MARK)); zip.write("Locked In backup ${Time.today()} v1\n".toByteArray()); zip.closeEntry()
                 add("db/$DB", ctx.getDatabasePath(DB))
                 File(ctx.dataDir, "shared_prefs").listFiles()?.forEach { add("prefs/${it.name}", it) }
-                ctx.filesDir.walkTopDown().filter { it.isFile }.forEach { add("files/" + it.relativeTo(ctx.filesDir).path, it) }
+                val skip = File(ctx.filesDir, PictureFiles.DIR)
+                ctx.filesDir.walkTopDown().onEnter { pictures || it != skip }.filter { it.isFile }.forEach { add("files/" + it.relativeTo(ctx.filesDir).path, it) }
             }
         }
         return (bytes / 1024).toInt()

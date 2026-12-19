@@ -60,6 +60,10 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(98, listOf(
+            Item("🖼", "Label the picture", "Take a photo of a diagram, or choose a picture. Draw boxes over the labels, then name each one. A missed box comes back. Study → Label the picture."),
+            Item("🚶", "Walk and recall", "Read aloud can now ask you to mark each answer: Got it or Missed. Missed cards come again on the same walk. Study → Read aloud → Walk and recall."),
+        )),
         Note(97, listOf(
             Item("⏱", "Exam hall", "Do a paper under real conditions. The phone locks and stays quiet, with a big wall clock and short announcements. On an exam page or the study screen, tap Exam hall."),
             Item("🎯", "Guess and result", "Guess your score before a practice test or a past paper. A chart shows if you guess too high or too low. On an exam page, tap Guess and result."),
@@ -302,6 +306,8 @@ object WhatsNew {
         Section("Remember it", listOf(
             Item("🧠", "Review", "Each lesson makes flashcards. A card comes back just before you would forget it (FSRS-6). Rate each card."),
             Item("🎧", "Read aloud", "Study → Read aloud. Choose the cards, the time to think and the speed. You can rate a card with I knew it or Forgot. Cards without a rating stay in Review."),
+            Item("🚶", "Walk and recall", "Study → Read aloud → Walk and recall. After each answer, tap Got it or Missed, or use Next and Back on your headphones. Your review plan does not change."),
+            Item("🖼", "Label the picture", "Study → Label the picture, or on an exam page. Draw boxes over the labels of a diagram. Then name them one by one."),
             Item("📝", "Practice test", "Study → Practice test, or the same button on an exam. You need 4 cards or more. The score comes at the end, and the cards that you missed are due in Review."),
             Item("🗣️", "Explain it back", "Study → Explain it back. Choose a topic and explain it in your own words, with no notes. You see which points you left out, and their cards are due in Review. With an AI key or Pro, the AI compares the meaning. Without one, the app compares the words."),
             Item("💡", "Teach it back", "Study → Teach it back. Explain any topic simply, see hard words and missing examples, answer 3 student questions, then refine your draft to lift your clarity score."),

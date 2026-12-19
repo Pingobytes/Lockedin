@@ -53,6 +53,9 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Listen
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Fsrs
+import com.lockedin.morning.learn.Walk
+import com.lockedin.morning.ui.theme.AppCard
+import com.lockedin.morning.ui.theme.Stat
 import com.lockedin.morning.ui.theme.Bar
 import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.GhostButton
@@ -67,7 +70,7 @@ import kotlinx.coroutines.launch
 fun ListenScreen(onBack: () -> Unit) = GrowPage("Read aloud", onBack) { pad ->
     val now by Listen.now.collectAsState()
     val n = now
-    if (n == null || n.error != null || n.done) ListenSetup(n, Modifier.padding(pad)) else Player(n, Modifier.padding(pad))
+    if (n == null || n.error != null || n.done) ListenSetup(n, Modifier.padding(pad)) else if (n.recall) WalkPlayer(n, Modifier.padding(pad)) else Player(n, Modifier.padding(pad))
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -81,17 +84,33 @@ private fun ListenSetup(last: Listen.Now?, modifier: Modifier) {
     val max = watch { s.listenMax }
     val n by produceState<Int?>(null, source, max, last) { value = Listen.cards(source, max).size }
     val texts by produceState(false) { value = Listen.cards("text", 1).isNotEmpty() }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+    val recall = watch { s.listenRecall }
+    // The start button stays on the screen; the choices scroll above it.
+    Column(modifier.fillMaxSize()) {
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         last?.error?.let {
             Banner("No voice", it, tone.Rose, "Settings") { try { ctx.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
             Spacer(Modifier.height(14.dp))
         }
-        if (last?.done == true) {
+        if (last?.done == true && last.recall) {
+            WalkEnd(last)
+            Spacer(Modifier.height(14.dp))
+        }
+        if (last?.done == true && !last.recall) {
             val right = last.rated.values.count { it > Fsrs.AGAIN }
             Banner("You heard ${last.cards.size} cards", if (last.rated.isEmpty()) "You rated none, so they stay in Review." else "You knew $right of the ${last.rated.size} that you rated.", tone.Mint, null) {}
             Spacer(Modifier.height(14.dp))
         }
         Text("Put in your headphones and go for a walk. You hear the question, then you have time to think, then you hear the answer.", color = extra.muted)
+        FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SelectChip("🎧 Just listen", !recall) { s.listenRecall = false }
+            SelectChip("🚶 Walk and recall", recall) { s.listenRecall = true }
+        }
+        if (recall) {
+            if (last?.done != true) WalkScene(0.3f, Modifier.fillMaxWidth().padding(top = 12.dp).height(110.dp))
+            Text("After each answer, tap Got it or Missed. On headphones, Next means Got it and Back means Missed. A missed card comes again later. Your review plan does not change.",
+                style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
+        }
         OneCard(watch { s.listenThink }, watch { s.listenSpeed })
         SectionTitle("Which cards", Modifier.padding(top = 12.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -103,17 +122,61 @@ private fun ListenSetup(last: Listen.Now?, modifier: Modifier) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(10, 20, 50).forEach { k -> SelectChip("$k", max == k) { s.listenMax = k } } }
         SectionTitle("Time to think", Modifier.padding(top = 12.dp))
         val think = watch { s.listenThink }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(3, 5, 8, 12).forEach { k -> SelectChip("$k s", think == k) { s.listenThink = k } } }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { (listOf(3, 6, 10) + think).distinct().sorted().forEach { k -> SelectChip("$k s", think == k) { s.listenThink = k } } }
         SectionTitle("Speed", Modifier.padding(top = 12.dp))
         val speed = watch { s.listenSpeed }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(80 to "Slow", 100 to "Normal", 125 to "Fast").forEach { (k, t) -> SelectChip(t, speed == k) { s.listenSpeed = k } } }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
+    }
+    Column(Modifier.padding(horizontal = 20.dp)) {
         val empty = n == 0
+        Spacer(Modifier.height(8.dp))
         BigButton(if (empty) "No cards yet" else n?.let { if (it == 1) "Start, 1 card" else "Start, $it cards" } ?: "Start", enabled = (n ?: 0) > 0) {
-            scope.launch { Listen.start(ctx, Listen.cards(source, max)) }
+            scope.launch { Listen.start(ctx, Listen.cards(source, max), recall) }
         }
         Text(if (empty) "Finish a lesson, or make cards from a book page or your study notes." else "It goes on when the screen is off. The buttons on your headphones work too.",
-            style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp, bottom = 24.dp))
+            style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp, bottom = 12.dp))
+    }
+    }
+}
+
+@Composable
+private fun WalkEnd(n: Listen.Now) {
+    val c = Walk.count(n.cards.map { it.id }, n.marks)
+    AppCard(Modifier.fillMaxWidth()) {
+        Text("Your walk is done", style = MaterialTheme.typography.titleLarge)
+        WalkScene(1f, Modifier.fillMaxWidth().padding(vertical = 8.dp).height(100.dp))
+        Row(Modifier.fillMaxWidth()) {
+            Stat("${c.first}", "got it", Modifier.weight(1f), color = tone.Mint)
+            Stat("${c.later}", "got it later", Modifier.weight(1f), color = tone.Sky)
+            Stat("${c.missed}", "missed", Modifier.weight(1f), color = tone.Rose)
+            Stat("${c.unmarked}", "not marked", Modifier.weight(1f))
+        }
+    }
+}
+
+/** The walk: two large buttons that you can hit without a long look. */
+@Composable
+private fun WalkPlayer(n: Listen.Now, modifier: Modifier) {
+    val c = n.card ?: return
+    val answer = n.step == Listen.Step.ANSWER
+    Column(modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        WalkScene(n.i / n.cards.size.toFloat(), Modifier.fillMaxWidth().height(110.dp))
+        Text("Card ${n.i + 1} of ${n.cards.size}", style = MaterialTheme.typography.labelLarge, color = extra.muted)
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(c.front, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(18.dp))
+            if (answer) Text(Listen.answer(c), style = MaterialTheme.typography.titleLarge, color = tone.Mint, textAlign = TextAlign.Center)
+            else Text(if (!n.playing) "Paused" else if (n.step == Listen.Step.THINK) "Think…" else "Listen", style = MaterialTheme.typography.titleMedium, color = extra.muted)
+        }
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            BigButton("Missed", Modifier.weight(1f), color = tone.Rose, enabled = answer, height = 84.dp) { Listen.mark(false) }
+            BigButton("Got it", Modifier.weight(1f), color = tone.Mint, enabled = answer, height = 84.dp) { Listen.mark(true) }
+        }
+        Row(Modifier.padding(top = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GhostButton(if (n.playing) "Pause" else "Play", Modifier.weight(1f)) { Listen.toggle() }
+            GhostButton("End walk", Modifier.weight(1f)) { Listen.end() }
+        }
     }
 }
 

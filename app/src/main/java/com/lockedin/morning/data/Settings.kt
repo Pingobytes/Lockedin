@@ -258,10 +258,14 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var sprintBest by int(0)
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
     var papers by str("")
+    /** Label the picture: the sets and their boxes, as JSON (see learn/Pictures.kt). */
+    var pictures by str("")
     /** Read aloud: seconds to think, the speed in percent, and how many cards. */
-    var listenThink by int(5)
+    var listenThink by int(6)
     var listenSpeed by int(100)
     var listenMax by int(20)
+    /** Walk and recall: you mark each answer, and missed cards come again. */
+    var listenRecall by bool(false)
     /** The last year whose review you opened. */
     var yearSeen by int(0)
 

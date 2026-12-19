@@ -116,6 +116,10 @@ fun MainScaffold() {
             composable("sleep") { SleepScreen(onBack = { nav.popBackStack() }) }
             composable("parking") { ParkingScreen(onBack = { nav.popBackStack() }) }
             composable("letter") { LetterScreen(onBack = { nav.popBackStack() }) }
+            composable("pictures") { PicturesScreen("", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("picturesfor/{exam}") { e -> PicturesScreen(e.arguments?.getString("exam") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("picture/{id}") { e -> PictureEditScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("picturequiz/{id}") { e -> PictureQuizScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
             composable("sprint") { SprintScreen(onBack = { nav.popBackStack() }) }
             composable("results") { ResultsScreen(onBack = { nav.popBackStack() }) }
             composable("report") { ReportScreen(onBack = { nav.popBackStack() }) }

@@ -8,7 +8,7 @@ Locked In has no ads and no trackers. Your data stays on your phone. It goes to 
 
 ## What stays on your phone
 
-Your lessons, notes, cards, habits, goals, check-ins, study times, reading plans, exams and your marks, parked thoughts, your score guesses, your sleep answers and wake time, your letter to yourself, screen time, app list, settings and history.
+Your lessons, notes, cards, habits, goals, check-ins, study times, reading plans, exams and your marks, parked thoughts, your score guesses, your sleep answers and wake time, your letter to yourself, your picture cards, screen time, app list, settings and history.
 
 ## The accessibility service
 
@@ -49,6 +49,10 @@ If the app crashes, it asks you before it sends anything. A report has the error
 ## Photos of book pages
 
 When you make cards from a book page, your phone reads the text from the picture itself, with a text reader from Google that is part of the app. The picture is never sent. The app deletes its own photo when the text is read. Google can get technical data about the reader, for example its speed and errors, but not your picture or text.
+
+## Pictures for Label the picture
+
+The app keeps a small copy of each picture in its own storage on your phone. It sends no picture to a server. A backup file that you save holds your pictures. The Pro cloud backup does not.
 
 ## Barcode scanner
 
