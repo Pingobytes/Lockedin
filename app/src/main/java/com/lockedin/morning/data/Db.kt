@@ -296,6 +296,8 @@ interface GrowDao {
 @Dao
 interface StudyDao {
     @Insert suspend fun insert(s: StudySession)
+    /** The oldest day with a plant in the focus garden. */
+    @Query("SELECT MIN(day) FROM study WHERE sec >= 60 AND kind != 'photo'") fun firstPlantDay(): Flow<String?>
     @Query("SELECT * FROM study WHERE t = :t") suspend fun at(t: Long): StudySession?
     @Query("SELECT * FROM study WHERE day LIKE :like") suspend fun inYear(like: String): List<StudySession>
     @Query("SELECT * FROM study ORDER BY t DESC LIMIT 1000") fun all(): Flow<List<StudySession>>

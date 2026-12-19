@@ -258,6 +258,8 @@ fun DoneScreen(info: DoneInfo, onRecall: () -> Unit = {}, onClose: () -> Unit) {
                 if (info.xp > 0) Reward("⚡", "+${info.xp} XP", tone.Gold)
                 if (info.earnedMin > 0) Reward("⏳", "+${info.earnedMin} min", tone.Mint)
             }
+            if (info.study != null && com.lockedin.morning.learn.Garden.counts(info.study))
+                Text("A plant grew in your focus garden.", color = tone.Mint, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
             if (info.study != null) com.lockedin.morning.ui.main.FriendTimer(Modifier.padding(top = 24.dp))
             Spacer(Modifier.height(36.dp))
             if (info.study != null) {

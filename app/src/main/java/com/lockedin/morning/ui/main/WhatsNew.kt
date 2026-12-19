@@ -60,6 +60,9 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(95, listOf(
+            Item("🌱", "Focus garden", "Each study session grows one plant. A longer session grows a bigger plant. See your week as a garden and share it. Study → Focus garden."),
+        )),
         Note(94, listOf(
             Item("📝", "Mistake notebook", "On an exam page, tap Mistake notebook. Log each question you got wrong and why: careless, a gap, misread, too slow or wrong method. A chart shows your most common reason and gives one tip. Tap Make a card to turn a mistake into a flashcard. After a past paper, tap Log mistakes."),
         )),
@@ -312,6 +315,7 @@ object WhatsNew {
             Item("🌙", "Night lock", "Settings → Night lock. The whole phone is locked from bedtime until your last alarm rings, or until the \"Opens by\" time. A change during the night starts the next night."),
             Item("🧠", "Cards before sleep", "In the first hour of the night lock, tap 5 cards before sleep. Sleep helps you keep what you learned last."),
             Item("📖", "Study mode", "Study → Set the timer. Choose what, how long and how, then put your phone away. The phone is locked until the time is done. Settings → Study has the daily plan and allowed apps."),
+            Item("🌱", "Focus garden", "Study → Focus garden. Each study session of 1 minute or more grows a plant. Each subject has its kind of plant. Nothing wilts."),
             Item("👥", "Study with a friend", "Study → Set the timer → Study with a friend now, or tap a friend in Friends. Both of you study at the same time. You see their timer on your lock screen, and when they stop early."),
             Item("👥", "Study rooms", "Study → Set the timer → Study with a group now. Your timer starts, and the others in the group can join for as long as somebody studies. 8 people at most."),
             Item("📅", "Fixed times", "Study → Set the timer → Study with a friend each week. When your friend says yes, both phones ask you at that time. Tap it to change or stop it."),
