@@ -60,6 +60,11 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(96, listOf(
+            Item("📝", "Parking lot", "A thought that will not go away? On the study screen, tap Park a thought, write it and go back to your timer. After the session you see your list. Find open thoughts on Study → Set the timer."),
+            Item("❤️", "Letter to yourself", "Write why you want this. The app shows your note when you try to open a blocked app. You → Letter to yourself."),
+            Item("⚡", "Sprint", "60 seconds of your own cards. Get as many as you can and beat your best. It does not change your review plan. Study → Sprint."),
+        )),
         Note(95, listOf(
             Item("🌱", "Focus garden", "Each study session grows one plant. A longer session grows a bigger plant. See your week as a garden and share it. Study → Focus garden."),
         )),
@@ -293,6 +298,7 @@ object WhatsNew {
             Item("🗣️", "Explain it back", "Study → Explain it back. Choose a topic and explain it in your own words, with no notes. You see which points you left out, and their cards are due in Review. With an AI key or Pro, the AI compares the meaning. Without one, the app compares the words."),
             Item("💡", "Teach it back", "Study → Teach it back. Explain any topic simply, see hard words and missing examples, answer 3 student questions, then refine your draft to lift your clarity score."),
             Item("🧠", "Learn by heart", "Study → Learn by heart. Add your own text, or pick a Bible verse. At the end, say it or type it. At 90% it becomes a card in Review."),
+            Item("⚡", "Sprint", "Study → Sprint. 60 seconds of your own cards. Tap to see the answer, then Got it or Missed. It keeps your best score and does not change when cards come back. You need 5 cards."),
             Item("↩️", "Undo", "Tapped the wrong rating? Tap Undo."),
             Item("🔥", "Streak", "Do a lesson or 10 reviews each day. Each 7 days in a row earns a freeze. A freeze saves your streak on a missed day."),
             Item("☀️", "The week", "The last 7 days, on Today and on the widget. A sun is a good day."),
@@ -316,6 +322,8 @@ object WhatsNew {
             Item("🧠", "Cards before sleep", "In the first hour of the night lock, tap 5 cards before sleep. Sleep helps you keep what you learned last."),
             Item("📖", "Study mode", "Study → Set the timer. Choose what, how long and how, then put your phone away. The phone is locked until the time is done. Settings → Study has the daily plan and allowed apps."),
             Item("🌱", "Focus garden", "Study → Focus garden. Each study session of 1 minute or more grows a plant. Each subject has its kind of plant. Nothing wilts."),
+            Item("📝", "Parking lot", "During study, tap Park a thought and write it down. The timer keeps running. Later, tick it off, delete it or make it homework on Study → Set the timer → Parking lot."),
+            Item("❤️", "Letter to yourself", "You → Letter to yourself. Write why you want this. It shows as a note when you try to open a blocked app."),
             Item("👥", "Study with a friend", "Study → Set the timer → Study with a friend now, or tap a friend in Friends. Both of you study at the same time. You see their timer on your lock screen, and when they stop early."),
             Item("👥", "Study rooms", "Study → Set the timer → Study with a group now. Your timer starts, and the others in the group can join for as long as somebody studies. 8 people at most."),
             Item("📅", "Fixed times", "Study → Set the timer → Study with a friend each week. When your friend says yes, both phones ask you at that time. Tap it to change or stop it."),

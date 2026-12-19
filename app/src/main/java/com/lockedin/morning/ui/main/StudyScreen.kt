@@ -93,6 +93,7 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
     val done = watch(App.lock) { Study.todaySec() }
     val on = watch(App.lock) { App.lock.studyOn }
     val start = rememberStudyStart()
+    val parked = watch { com.lockedin.morning.learn.Parking.open().size }
     // With a daily plan, the first choice is what is left of today.
     var min by rememberSaveable { mutableIntStateOf(0) }
     val given by Study.wantMin.collectAsState()
@@ -140,6 +141,7 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
         }
         if (!on && waits.any) item { RoomCards(waits) }
         item { GardenRow(com.lockedin.morning.learn.Garden.week(all, Time.todayDate()).plants.size) { onOpen("garden") } }
+        if (parked > 0) item { ParkingRow(parked) { onOpen("parking") } }
         if (on) item { BigButton("Back to your study") { Guard.open(ctx, Guard.SCREEN_STUDY) } }
         else {
             item {

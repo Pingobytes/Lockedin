@@ -242,6 +242,12 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var cheatSheets by str("")
     /** The mistake notebook of each exam, as JSON: [{"id": examId, "e": [{"i": id, "t": topic, "n": note, "w": why, "d": day, "f": fixed}]}]. */
     var mistakes by str("")
+    /** Thoughts that you parked during study, as JSON (see learn/Parking.kt). */
+    var parked by str("")
+    /** Your letter to yourself (see learn/Letter.kt). */
+    var letter by str("")
+    /** The most cards that you got in one sprint. */
+    var sprintBest by int(0)
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
     var papers by str("")
     /** Read aloud: seconds to think, the speed in percent, and how many cards. */

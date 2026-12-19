@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -138,6 +139,13 @@ private fun Running() {
     val dim = keepOn()
     val resting = pause > 0
     LaunchedEffect(resting) { dim() }
+    var parking by rememberSaveable { mutableStateOf(false) }
+    val session = watch(App.lock) { App.lock.studyStartedAt }
+    val parked = watch { com.lockedin.morning.learn.Parking.ofSession(session).size }
+    if (parking) {
+        ParkForm(left, onType = dim) { parking = false; dim() }
+        return
+    }
     Column(
         Modifier.fillMaxSize().pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent(PointerEventPass.Initial); dim() } } }
             .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
@@ -167,6 +175,8 @@ private fun Running() {
         Text(text, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
         if (!resting && next > 0) Text("Break in $next min", style = MaterialTheme.typography.labelLarge, color = tone.Sky, modifier = Modifier.padding(top = 10.dp))
         com.lockedin.morning.ui.main.FriendTimer(Modifier.padding(top = 18.dp))
+        Spacer(Modifier.height(16.dp))
+        GhostButton(if (parked == 0) "Park a thought" else "Park a thought ($parked parked)") { parking = true }
         if (resting) {
             Spacer(Modifier.height(20.dp))
             GhostButton("Skip the break") { Study.endBreak() }

@@ -1,6 +1,6 @@
 # Locked In privacy policy
 
-Last change: 17 December 2026
+Last change: 20 December 2026
 
 ## The short version
 
@@ -8,7 +8,7 @@ Locked In has no ads and no trackers. Your data stays on your phone. It goes to 
 
 ## What stays on your phone
 
-Your lessons, notes, cards, habits, goals, check-ins, study times, reading plans, exams and your marks, screen time, app list, settings and history.
+Your lessons, notes, cards, habits, goals, check-ins, study times, reading plans, exams and your marks, parked thoughts, your letter to yourself, screen time, app list, settings and history.
 
 ## The accessibility service
 

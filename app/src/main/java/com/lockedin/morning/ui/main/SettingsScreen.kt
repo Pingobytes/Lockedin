@@ -169,7 +169,7 @@ private enum class Sec(val title: String, val icon: ImageVector, val group: Stri
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, start: String? = null) {
+fun SettingsScreen(onBack: () -> Unit, start: String? = null, onLetter: () -> Unit = {}) {
     var openName by rememberSaveable { mutableStateOf(start) }
     val open = openName?.let { n -> Sec.entries.firstOrNull { it.name == n } }
     BackHandler(enabled = open != null && start == null) { openName = null }
@@ -195,7 +195,7 @@ fun SettingsScreen(onBack: () -> Unit, start: String? = null) {
             modifier = Modifier.fillMaxSize().padding(pad),
             label = "settings",
         ) { sec ->
-            if (sec == null) Home { openName = it.name } else Detail(sec)
+            if (sec == null) Home(onLetter) { openName = it.name } else Detail(sec)
         }
     }
 }
@@ -203,7 +203,7 @@ fun SettingsScreen(onBack: () -> Unit, start: String? = null) {
 // ---------- Home: one list, in groups ----------
 
 @Composable
-private fun Home(onOpen: (Sec) -> Unit) {
+private fun Home(onLetter: () -> Unit, onOpen: (Sec) -> Unit) {
     var find by rememberSaveable { mutableStateOf("") }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp)) {
         item {
@@ -214,7 +214,11 @@ private fun Home(onOpen: (Sec) -> Unit) {
         if (hits == null) {
             item { StatusCard() }
             item { ProBanner() }
-        } else if (hits.isEmpty()) item { Text("No setting with “${find.trim()}”. Try another word, for example sound or colour.", color = extra.muted) }
+        }
+        // The letter has its own page, so the search shows it here.
+        val letter = find.isNotBlank() && "letter to yourself note why reason gate".split(" ").any { it.startsWith(find.trim(), true) }
+        if (letter) item { Group(Modifier.padding(bottom = 8.dp)) { LetterRow(onLetter) } }
+        if (hits != null && hits.isEmpty() && !letter) item { Text("No setting with “${find.trim()}”. Try another word, for example sound or colour.", color = extra.muted) }
         (hits?.let { mapOf("" to it) } ?: Sec.entries.groupBy { it.group }).forEach { (name, list) ->
             if (list.isNotEmpty()) item(key = "g-$name") {
                 if (name.isNotEmpty()) SectionTitle(name, Modifier.padding(top = 8.dp))

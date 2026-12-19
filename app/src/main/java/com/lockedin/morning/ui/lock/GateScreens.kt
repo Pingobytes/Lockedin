@@ -48,6 +48,7 @@ import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.learn.Progress
+import com.lockedin.morning.ui.main.MyLetter
 import com.lockedin.morning.ui.review.ReviewSession
 import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.GhostButton
@@ -128,6 +129,8 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
                     color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
                 Spacer(Modifier.height(32.dp))
                 BigButton("Back out  (+2 XP)", color = tone.Mint) { backOut() }
+                // Below the button, so that the button stays in view on a small screen.
+                MyLetter(Modifier.padding(top = 24.dp, bottom = 24.dp))
                 return@Column
             }
 
@@ -177,6 +180,7 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
                 Text("Your bank is almost empty. Finish a lesson (+${s.earnPerLessonMin} min) or review cards to earn more.",
                     color = extra.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
             }
+            MyLetter(Modifier.padding(top = 24.dp))
             Spacer(Modifier.height(32.dp))
             Spacer(Modifier.navigationBarsPadding())
         }
@@ -212,7 +216,7 @@ fun FocusBlock(pkg: String, onClose: () -> Unit, onExit: () -> Unit) {
     val sched = remember { Guard.scheduleActive() }
     LaunchedEffect(Unit) { while (left > 0) { delay(1000); left = secsLeft() }; onClose() }
     LockScaffold(onExit) {
-        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             com.lockedin.morning.ui.theme.Medal("🎯")
             Spacer(Modifier.height(12.dp))
             Text(if (sched != null && !Guard.focusActive()) "${sched.name} time" else "You're in focus mode", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
@@ -224,6 +228,7 @@ fun FocusBlock(pkg: String, onClose: () -> Unit, onExit: () -> Unit) {
             Text(Time.clock(left), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(32.dp))
             BigButton("Back to work") { Guard.goHome(ctx); onClose() }
+            MyLetter(Modifier.padding(top = 24.dp))
         }
     }
 }
@@ -233,7 +238,7 @@ fun LimitBlock(pkg: String, onClose: () -> Unit, onExit: () -> Unit) {
     val ctx = LocalContext.current
     val lim = remember { Guard.limits()[pkg] ?: 0 }
     LockScaffold(onExit) {
-        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             com.lockedin.morning.ui.theme.Medal("⌛", tint = tone.Rose)
             Spacer(Modifier.height(12.dp))
             Text("Daily limit reached", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
@@ -241,6 +246,7 @@ fun LimitBlock(pkg: String, onClose: () -> Unit, onExit: () -> Unit) {
                 color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(32.dp))
             BigButton("Back to my day") { Guard.goHome(ctx); onClose() }
+            MyLetter(Modifier.padding(top = 24.dp))
         }
     }
 }
@@ -260,7 +266,12 @@ fun DoneScreen(info: DoneInfo, onRecall: () -> Unit = {}, onClose: () -> Unit) {
             }
             if (info.study != null && com.lockedin.morning.learn.Garden.counts(info.study))
                 Text("A plant grew in your focus garden.", color = tone.Mint, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
-            if (info.study != null) com.lockedin.morning.ui.main.FriendTimer(Modifier.padding(top = 24.dp))
+            if (info.study != null) {
+                com.lockedin.morning.ui.main.FriendTimer(Modifier.padding(top = 24.dp))
+                val session = remember(info) { App.lock.studyStartedAt }
+                val parked = remember(info) { com.lockedin.morning.learn.Parking.ofSession(session) }
+                if (parked.isNotEmpty()) com.lockedin.morning.ui.main.ParkedList(parked, Modifier.padding(top = 24.dp))
+            }
             Spacer(Modifier.height(36.dp))
             if (info.study != null) {
                 val plan = remember(info) { com.lockedin.morning.learn.Plans.byId(App.lock.studyPlan) }

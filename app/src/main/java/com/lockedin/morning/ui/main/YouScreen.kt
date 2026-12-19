@@ -78,7 +78,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit = {}, onYear: () -> Unit = {}, onResults: () -> Unit = {}, onCalm: () -> Unit = {}) {
+fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit = {}, onYear: () -> Unit = {}, onResults: () -> Unit = {}, onCalm: () -> Unit = {}, onLetter: () -> Unit = {}) {
     val ctx = LocalContext.current
     val days = App.db.days()
     val totalXp by days.totalXp().collectAsState(0)
@@ -147,6 +147,8 @@ fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit =
                 YearRow(onYear)
                 GroupLine()
                 LineRow(Icons.Rounded.SelfImprovement, "Calm", "Breathing and a stress check-in", onClick = onCalm, end = { More() })
+                GroupLine()
+                LetterRow(onLetter)
                 if (com.lockedin.morning.learn.Exams.past().isNotEmpty()) {
                     com.lockedin.morning.ui.theme.GroupLine()
                     LineRow(Icons.Rounded.School, "Exam results", "Your marks next to your hours of study", onClick = onResults, end = { More() })

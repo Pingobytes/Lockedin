@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.EventNote
 import androidx.compose.material.icons.rounded.FormatQuote
@@ -166,6 +167,9 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
             SectionTitle("Ways to learn")
             Group {
                 val last = watch { Practice.scores("").lastOrNull() }
+                val best = watch { App.settings.sprintBest }
+                LineRow(Icons.Rounded.Bolt, "Sprint", if (best > 0) "60 seconds of your cards. Best: $best" else "60 seconds of your cards. How many can you get?", onClick = { onOpen("sprint") }, end = { More() })
+                GroupLine()
                 LineRow(Icons.Rounded.RecordVoiceOver, "Explain it back", "Say a topic in your own words, and see what you left out", onClick = { onOpen("explain") }, end = { More() })
                 GroupLine()
                 LineRow(Icons.Rounded.Lightbulb, "Teach it back", "Explain it simply, answer student questions, then refine", onClick = { onOpen("teach") }, end = { More() })

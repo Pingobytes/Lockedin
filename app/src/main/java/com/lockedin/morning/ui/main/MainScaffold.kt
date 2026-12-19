@@ -109,15 +109,18 @@ fun MainScaffold() {
             composable("learn") { LearnScreen(pad, onNote = { nav.navigate("note") }, onPhoto = { nav.navigate("photo") }, onVideo = { nav.navigate("video/$it") }) }
             composable("review") { ReviewScreen(pad, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("friends") { FriendsScreen(pad, onSettings = { nav.navigate("settings") }) }
-            composable("you") { YouScreen(pad, onSettings = { nav.navigate("settings") }, onReport = { nav.navigate("report") }, onYear = { nav.navigate("year") }, onResults = { nav.navigate("results") }, onCalm = { nav.navigate("calm") }) }
+            composable("you") { YouScreen(pad, onSettings = { nav.navigate("settings") }, onReport = { nav.navigate("report") }, onYear = { nav.navigate("year") }, onResults = { nav.navigate("results") }, onCalm = { nav.navigate("calm") }, onLetter = { nav.navigate("letter") { launchSingleTop = true } }) }
+            composable("parking") { ParkingScreen(onBack = { nav.popBackStack() }) }
+            composable("letter") { LetterScreen(onBack = { nav.popBackStack() }) }
+            composable("sprint") { SprintScreen(onBack = { nav.popBackStack() }) }
             composable("results") { ResultsScreen(onBack = { nav.popBackStack() }) }
             composable("report") { ReportScreen(onBack = { nav.popBackStack() }) }
             composable("grow") { GrowScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("coach") { CoachScreen(onBack = { nav.popBackStack() }, onSettings = { nav.navigate("settings") }) }
             composable("calm") { CalmScreen(onBack = { nav.popBackStack() }) }
             composable("pro") { ProScreen(onBack = { nav.popBackStack() }) }
-            composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }) }
-            composable("settings/{sec}") { e -> SettingsScreen(onBack = { nav.popBackStack() }, start = e.arguments?.getString("sec")) }
+            composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }, onLetter = { nav.navigate("letter") { launchSingleTop = true } }) }
+            composable("settings/{sec}") { e -> SettingsScreen(onBack = { nav.popBackStack() }, start = e.arguments?.getString("sec"), onLetter = { nav.navigate("letter") { launchSingleTop = true } }) }
             composable("study") { StudyScreen(onBack = { nav.popBackStack() }, onSettings = { nav.navigate("settings/STUDY") }, onOpen = { r -> if (TABS.any { it.route == r }) nav.goTab(r) else nav.navigate(r) { launchSingleTop = true } }) }
             composable("garden") { GardenScreen(onBack = { nav.popBackStack() }, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
             composable("plan") { PlanScreen(onBack = { nav.popBackStack() }) }
