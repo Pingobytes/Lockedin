@@ -8,6 +8,9 @@ import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Backpack
 import androidx.compose.material.icons.rounded.Bookmarks
@@ -212,6 +215,17 @@ fun ExamScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                     LineRow(Icons.Rounded.Timer, "Past paper", paper?.let { "Last time: ${it.percent}%" } ?: "Time a real paper. Stay on pace.",
                         onClick = { onOpen("paper/${e.id}") }, end = { More() })
                     GroupLine()
+                    if (!e.past(today)) {
+                        LineRow(Icons.Rounded.Schedule, "Exam hall", "Do a paper with the phone locked and quiet", onClick = { onOpen("hall/${e.id}") }, end = { More() })
+                        GroupLine()
+                    }
+                    val sure2 = watch { com.lockedin.morning.learn.Confidence.verdict(com.lockedin.morning.learn.Confidence.history(e.id)) }
+                    LineRow(Icons.Rounded.Speed, "Guess and result", sure2 ?: "Do you know how well you know it?", onClick = { onOpen("confidence/${e.id}") }, end = { More() })
+                    GroupLine()
+                    if (!e.past(today)) {
+                        LineRow(Icons.Rounded.Bedtime, "Sleep check", "Your last nights and a bedtime for tonight", onClick = { onOpen("sleep") }, end = { More() })
+                        GroupLine()
+                    }
                     val mistakeOpen = remember(e.id) { com.lockedin.morning.learn.Mistakes.openCount(e.id) }
                     val mistakeTop = remember(e.id) { com.lockedin.morning.learn.Mistakes.top(e.id) }
                     LineRow(Icons.Rounded.Bookmarks, "Mistake notebook",

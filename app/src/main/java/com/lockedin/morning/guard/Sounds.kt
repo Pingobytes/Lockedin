@@ -41,7 +41,7 @@ object Sounds {
 
     private fun wanted(): String {
         val s = App.settings.studySound
-        return if (s.isNotEmpty() && Study.running() && (!Study.silent() || headphones())) s else ""
+        return if (s.isNotEmpty() && Study.running() && !Study.hall() && (!Study.silent() || headphones())) s else ""
     }
 
     private fun run(f: () -> Unit) { exec.execute { try { f() } catch (_: Exception) { drop() } } }

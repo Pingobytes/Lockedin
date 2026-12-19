@@ -367,7 +367,8 @@ class GuardService : AccessibilityService() {
         val whole = if (Morning.holding()) Guard.SCREEN_MORNING else if (Night.holding()) Guard.SCREEN_NIGHT else if (Study.holding()) Guard.SCREEN_STUDY else null
         if (whole != null) {
             if (allowed(pkg) || pkg == callApp() || pkg == App.lock.mornAlarmPkg || pkg == App.lock.mornNextPkg) return
-            if (pkg in if (whole == Guard.SCREEN_STUDY) s.studyAllowed else s.morningAllowed) return
+            // The exam hall opens no study apps.
+            if (pkg in if (whole == Guard.SCREEN_STUDY) (if (Study.hall()) emptySet() else s.studyAllowed) else s.morningAllowed) return
             // A WhatsApp or Signal call: only while it rings or is on.
             if (pkg in s.messagingApps && inCall()) return
             if (whole == Guard.SCREEN_STUDY) {

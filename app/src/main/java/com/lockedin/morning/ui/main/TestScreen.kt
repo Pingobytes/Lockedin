@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.Card
+import com.lockedin.morning.learn.Confidence
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Practice
 import com.lockedin.morning.ui.theme.AppCard
@@ -71,6 +72,9 @@ fun TestScreen(exam: String, onBack: () -> Unit, onReview: () -> Unit) {
     var ended by remember { mutableStateOf<Int?>(null) } // the XP, or null before the end
     var before by remember { mutableStateOf<Practice.Score?>(null) }
     var sure by remember { mutableStateOf(false) }
+    // The length that waits for the guess, and the guess (-1 = skipped). Only a test of one exam asks.
+    var asks by remember { mutableStateOf<Pair<Int, Boolean>?>(null) }
+    var guess by remember { mutableIntStateOf(-1) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(exam) { val p = Practice.pool(exam); titles = Practice.titles(p); pool = p }
     val name = if (exam.isEmpty()) "Practice test" else "Test: ${Exams.byId(exam)?.title ?: "exam"}"
@@ -82,18 +86,28 @@ fun TestScreen(exam: String, onBack: () -> Unit, onReview: () -> Unit) {
         val q = test
         val xp = ended
         val m = Modifier.padding(pad)
+        fun begin(n: Int, timed: Boolean) {
+            val made = Practice.build(p, titles, n)
+            if (made.isNotEmpty()) { test = made; picks = List(made.size) { -1 }; limit = if (timed) made.size * Practice.SEC_EACH else 0; ended = null }
+            asks = null
+        }
+        val wait = asks
         when {
-            q == null -> Setup(exam, p, m) { n, timed ->
-                val made = Practice.build(p, titles, n)
-                if (made.isNotEmpty()) { test = made; picks = List(made.size) { -1 }; limit = if (timed) made.size * Practice.SEC_EACH else 0; ended = null }
+            q == null && wait != null -> Column(m.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+                GuessStep { g -> guess = g; begin(wait.first, wait.second) }
             }
+            q == null -> Setup(exam, p, m) { n, timed -> guess = -1; if (exam.isEmpty()) begin(n, timed) else asks = n to timed }
             xp == null -> Run(q, picks, limit, m, { i, a -> picks = picks.toMutableList().also { it[i] = a } }) {
                 before = Practice.scores(exam).lastOrNull()
                 val (qs, ps) = q to picks
+                Confidence.save(exam, Time.today(), Confidence.TEST, guess, qs.indices.count { ps[it] == qs[it].answer } * 100 / qs.size)
                 // The save also finishes when a lock closes this screen.
                 scope.launch { ended = App.scope.async { Practice.finish(exam, qs, ps) }.await() }
             }
-            else -> Result(q, picks, before, xp, m, onAgain = { test = null; ended = null }, onReview = onReview)
+            else -> Column(m) {
+                if (guess >= 0 && exam.isNotEmpty()) Text("You guessed $guess%.", color = extra.muted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+                Result(q, picks, before, xp, Modifier, onAgain = { test = null; ended = null }, onReview = onReview)
+            }
         }
     }
     if (sure) AlertDialog(

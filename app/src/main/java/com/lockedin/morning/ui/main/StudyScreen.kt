@@ -141,6 +141,7 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
         }
         if (!on && waits.any) item { RoomCards(waits) }
         item { GardenRow(com.lockedin.morning.learn.Garden.week(all, Time.todayDate()).plants.size) { onOpen("garden") } }
+        item { HallRow { onOpen("hall") } }
         if (parked > 0) item { ParkingRow(parked) { onOpen("parking") } }
         if (on) item { BigButton("Back to your study") { Guard.open(ctx, Guard.SCREEN_STUDY) } }
         else {
@@ -226,7 +227,7 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
                         Row(Modifier.fillMaxWidth().clickable { onOpen(if (has) "video/$id" else "recall/${r.t}") }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(r.subject, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                                val how = if (r.kind == Study.TIMER) "plain timer" else if (r.stops == 0) "no voices" else if (r.stops == 1) "voices: once" else "voices: ${r.stops} times"
+                                val how = if (r.kind == Study.HALL) "exam hall" else if (r.kind == Study.TIMER) "plain timer" else if (r.stops == 0) "no voices" else if (r.stops == 1) "voices: once" else "voices: ${r.stops} times"
                                 Text("${if (r.day == Time.today()) "Today" else r.day}, $how", style = MaterialTheme.typography.bodySmall, color = extra.muted)
                                 Text(if (has) "See your cards" else "+ What did you learn?", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             }

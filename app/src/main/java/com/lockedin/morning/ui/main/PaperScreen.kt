@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lockedin.morning.core.Time
+import com.lockedin.morning.learn.Confidence
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Paper
 import com.lockedin.morning.learn.Progress
@@ -60,7 +61,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun PaperScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit = {}) = GrowPage("Past paper", onBack) { pad ->
     val e = remember(id) { Exams.byId(id) }
-    // 0 setup, 1 running, 2 score, 3 result
+    // 0 setup, 1 running, 2 score, 3 result, 4 guess
     var phase by rememberSaveable { mutableStateOf(0) }
     var minutes by rememberSaveable { mutableStateOf("60") }
     var marks by rememberSaveable { mutableStateOf("60") }
@@ -71,6 +72,7 @@ fun PaperScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit = {}) =
     var usedSec by rememberSaveable { mutableStateOf(0) }
     var score by rememberSaveable { mutableStateOf("") }
     var savedScore by rememberSaveable { mutableStateOf(0) }
+    var guess by rememberSaveable { mutableStateOf(-1) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     val totalMin = minutes.toIntOrNull() ?: 0
@@ -88,8 +90,9 @@ fun PaperScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit = {}) =
         if (e == null) { Text("This exam is gone.", Modifier.padding(20.dp)); return@Box }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             when (phase) {
-                0 -> Setup(e.title, e.id, minutes, marks, reading, { minutes = it }, { marks = it }, { reading = it }) {
-                    startMs = System.currentTimeMillis(); now = startMs; pausedTotal = 0; pausedAt = 0; phase = 1
+                0 -> Setup(e.title, e.id, minutes, marks, reading, { minutes = it }, { marks = it }, { reading = it }) { phase = 4 }
+                4 -> GuessStep { g ->
+                    guess = g; startMs = System.currentTimeMillis(); now = startMs; pausedTotal = 0; pausedAt = 0; phase = 1
                 }
                 1 -> Running(
                     elapsed = elapsedSec(), totalMin = totalMin, marks = total, readingMin = read, paused = pausedAt > 0,
@@ -115,10 +118,14 @@ fun PaperScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit = {}) =
                         val mins = ((usedSec + 30) / 60).coerceAtLeast(1)
                         Paper.save(e.id, Paper.Attempt(Time.today(), mins, n!!, total))
                         Progress.log("study", "Past paper: $n of $total in $mins min", e.title)
+                        Confidence.save(e.id, Time.today(), Confidence.PAPER, guess, Paper.percent(n, total))
                         savedScore = n; phase = 3
                     }
                 }
-                else -> Result(e.id, savedScore, total, usedSec, onBack) { onOpen("mistakes/${e.id}") }
+                else -> {
+                    if (guess >= 0) Text("You guessed $guess%.", color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
+                    Result(e.id, savedScore, total, usedSec, onBack) { onOpen("mistakes/${e.id}") }
+                }
             }
         }
     }

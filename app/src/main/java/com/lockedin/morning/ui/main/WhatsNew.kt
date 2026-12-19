@@ -60,6 +60,11 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(97, listOf(
+            Item("⏱", "Exam hall", "Do a paper under real conditions. The phone locks and stays quiet, with a big wall clock and short announcements. On an exam page or the study screen, tap Exam hall."),
+            Item("🎯", "Guess and result", "Guess your score before a practice test or a past paper. A chart shows if you guess too high or too low. On an exam page, tap Guess and result."),
+            Item("🌙", "Sleep check", "See your last 14 nights as moons and get a bedtime for tonight. Today warns you when an exam is near and your sleep is poor. On an exam page, tap Sleep check."),
+        )),
         Note(96, listOf(
             Item("📝", "Parking lot", "A thought that will not go away? On the study screen, tap Park a thought, write it and go back to your timer. After the session you see your list. Find open thoughts on Study → Set the timer."),
             Item("❤️", "Letter to yourself", "Write why you want this. The app shows your note when you try to open a blocked app. You → Letter to yourself."),
@@ -100,6 +105,9 @@ object WhatsNew {
             Item("🧘", "Calm", "Study → Calm, or You → Calm. Pick a breathing pattern and a length, and follow the circle. Each day, tell the app how you feel about your exams. The answer stays on your phone. A graph shows the last 14 days."),
         )),
         Note(84, listOf(
+            Item("⏱", "Exam hall", "A paper with the phone locked and quiet, a wall clock and announcements. No pause and no breaks. Find it on an exam page or the study screen."),
+            Item("🎯", "Guess and result", "Guess your score, then see the real one. Find it on an exam page."),
+            Item("🌙", "Sleep check", "Your last 14 nights from your check-ins, and a bedtime for tonight. Find it on an exam page or on the Grow page."),
             Item("⏱️", "Past paper", "On an exam page, tap Past paper. Set the time and the marks, and write a real paper on paper. The phone shows the time left and the mark that you should be at. When you finish, type your score to see how you do over time."),
         )),
         Note(83, listOf(

@@ -12,6 +12,7 @@ import com.lockedin.morning.core.ReminderWorker
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.StudySession
 import com.lockedin.morning.learn.Exams
+import com.lockedin.morning.learn.Hall
 import com.lockedin.morning.learn.Homework
 import com.lockedin.morning.learn.Plans
 import com.lockedin.morning.learn.Progress
@@ -43,6 +44,8 @@ class QuietGate(private val waitMs: Long) {
 object Study {
     const val SILENT = "silent"
     const val TIMER = "timer"
+    /** Exam hall: a timed paper. No pause, no breaks, no sounds (see learn/Hall.kt). */
+    const val HALL = "hall"
     const val SNOOZE_MIN = 10
     const val SNOOZES = 3
     private const val MIN = 60_000L
@@ -87,6 +90,7 @@ object Study {
 
     fun on() = l.studyOn
     fun silent() = l.studyKind == SILENT
+    fun hall() = l.studyKind == HALL
     private fun boot() = Global.getInt(App.ctx.contentResolver, Global.BOOT_COUNT, 0)
 
     /** The clock is running now. After a restart of the phone or of the service, it is not. */
@@ -96,21 +100,28 @@ object Study {
     fun leftSec(): Int = ((l.studyGoalSec * 1000L - elapsedMs() + 999) / 1000).toInt().coerceAtLeast(0)
 
     /** Silent study must start from an open screen, or Android does not give the microphone. */
-    @Synchronized fun start(ctx: Context, kind: String, subject: String, sec: Int, room: com.lockedin.morning.core.Social.Room? = null) {
+    @Synchronized fun start(ctx: Context, kind: String, subject: String, sec: Int, room: com.lockedin.morning.core.Social.Room? = null, readSec: Int = 0) {
         if (l.studyOn) return
         l.studyKind = kind
-        val plan = Plans.byKey(subject)?.takeIf { !it.done }
+        val hall = kind == HALL
+        // A practice paper does not finish a chapter or move a reading plan.
+        val paper = if (hall) Exams.byKey(subject) else null
+        l.studyReadSec = if (hall) readSec else 0
+        l.hallSaid = 0
+        l.hallExam = paper?.id ?: ""
+        if (hall) l.hallLog = ""
+        val plan = Plans.byKey(subject)?.takeIf { !it.done && !hall }
         l.studyPlan = plan?.id ?: ""
         l.studyPlanFrom = plan?.pos ?: 0
-        l.studyExam = Exams.byKey(subject)?.let { e -> e.open.firstOrNull()?.let { "${e.id}\n${it.name}" } } ?: ""
-        l.studyTask = Homework.byKey(subject)?.id ?: ""
-        l.studySubject = label(subject)
-        l.studyGoalSec = sec.coerceAtLeast(60)
+        l.studyExam = Exams.byKey(subject)?.takeIf { !hall }?.let { e -> e.open.firstOrNull()?.let { "${e.id}\n${it.name}" } } ?: ""
+        l.studyTask = Homework.byKey(subject)?.takeIf { !hall }?.id ?: ""
+        l.studySubject = paper?.let { "${Exams.EMOJI} ${it.title}: practice paper" } ?: label(subject)
+        l.studyGoalSec = sec.coerceAtLeast(60) + l.studyReadSec
         l.studyAccMs = 0L
         l.studySince = 0L
         l.studyStops = 0
         // With others, each phone would have its breaks at another time.
-        l.studyEvery = if (room == null) s.studyEvery else 0
+        l.studyEvery = if (room == null && !hall) s.studyEvery else 0
         l.studyBreaks = 0
         l.studyBreakEnd = 0L
         l.studyStartedAt = Time.now()
@@ -118,7 +129,7 @@ object Study {
         Together.begin(room)
         live.value = Live()
         Progress.log("study", "Study started: ${sec / 60} min", l.studySubject)
-        Dnd.on()
+        Dnd.on(force = hall)
         if (kind == SILENT) StudyService.start(ctx) else resume()
         com.lockedin.morning.ui.widget.Widget.refreshSoon()
         Guard.open(ctx, Guard.SCREEN_STUDY)
@@ -130,10 +141,30 @@ object Study {
         l.studyBoot = boot()
         l.studySince = SystemClock.elapsedRealtime()
         if (!silent()) awake(true)
-        ui.removeCallbacks(alarm)
-        ui.postDelayed(alarm, minOf(leftSec() * 1000L, toBreakMs() ?: Long.MAX_VALUE).coerceAtLeast(0) + 200)
+        arm()
         Together.poke()
         Sounds.sync()
+    }
+
+    private fun cues() = Hall.cues(l.studyGoalSec - l.studyReadSec, l.studyReadSec)
+    private fun elapsedSec() = (elapsedMs() / 1000).toInt()
+
+    /** Wakes the timer at the end, at a break, or at the next announcement of the exam hall. */
+    private fun arm() {
+        ui.removeCallbacks(alarm)
+        val cue = if (hall()) Hall.nextIn(cues(), elapsedSec())?.let { it * 1000L } else null
+        ui.postDelayed(alarm, minOf(leftSec() * 1000L, toBreakMs() ?: Long.MAX_VALUE, cue ?: Long.MAX_VALUE).coerceAtLeast(0) + 200)
+    }
+
+    /** An exam clock never stops, also after a restart of the phone. A new announcement gives a short vibration. */
+    private fun hallTick() {
+        if (!running()) resume()
+        val n = Hall.said(cues(), elapsedSec())
+        if (n > l.hallSaid) {
+            l.hallSaid = n
+            Haptics.notice(App.ctx)
+            arm()
+        }
     }
 
     /** Stops the clock and keeps the time so far. */
@@ -159,6 +190,7 @@ object Study {
     @Synchronized fun tick() {
         if (!l.studyOn) return
         Together.keep()
+        if (hall() && elapsedMs() < l.studyGoalSec * 1000L) hallTick()
         if (elapsedMs() >= l.studyGoalSec * 1000L) finish(true)
         else if (running() && toBreakMs().let { it != null && it <= 0 }) startBreak()
         else if (l.studyBreakEnd > 0 && !onBreak()) endBreak(true)
@@ -221,6 +253,8 @@ object Study {
             if (l.studyTask.isNotEmpty()) Homework.add(l.studyTask, mins)
             Progress.bump { it.copy(focusMin = it.focusMin + mins, xp = it.xp + xp) }
         }
+        // The done screen and the exam hall page offer to log the score of this paper.
+        if (done && hall() && l.hallExam.isNotEmpty()) l.hallLog = "${l.hallExam}|${mins.coerceAtLeast(1)}"
         Progress.log("study", if (done) "Study done: $mins min (+$xp XP)" else "Study ended early: $mins min", l.studySubject)
         if (done) {
             Dates.studied(l.studyDaySec)

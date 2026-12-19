@@ -273,7 +273,12 @@ fun DoneScreen(info: DoneInfo, onRecall: () -> Unit = {}, onClose: () -> Unit) {
                 if (parked.isNotEmpty()) com.lockedin.morning.ui.main.ParkedList(parked, Modifier.padding(top = 24.dp))
             }
             Spacer(Modifier.height(36.dp))
-            if (info.study != null) {
+            if (info.study?.kind == com.lockedin.morning.guard.Study.HALL) {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                com.lockedin.morning.ui.main.HallLog(onMistakes = { com.lockedin.morning.ui.main.openMistakes(ctx, it); onClose() })
+                Spacer(Modifier.height(12.dp))
+                BigButton("Back to my phone", onClick = onClose)
+            } else if (info.study != null) {
                 val plan = remember(info) { com.lockedin.morning.learn.Plans.byId(App.lock.studyPlan) }
                 if (plan != null) {
                     com.lockedin.morning.ui.main.PlanPlace(plan)

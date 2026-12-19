@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
+import com.lockedin.morning.learn.Sleep
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Pickups
 import com.lockedin.morning.core.Time
@@ -146,6 +147,9 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
     }
     val examTell = watch { com.lockedin.morning.learn.Exams.toTell() }
     val calmDue = watch { com.lockedin.morning.learn.Calm.due(Time.todayDate(), com.lockedin.morning.learn.Exams.all(), com.lockedin.morning.learn.Calm.today() != null) }
+    val sleeps by remember(Time.today()) { App.db.grow().checkins(Time.daysAgo(Sleep.RECENT - 1L)) }.collectAsState(emptyList())
+    val nextExam = watch { com.lockedin.morning.learn.Exams.coming().firstOrNull() }
+    val tired = Sleep.warn(nextExam?.daysLeft(Time.todayDate()), Sleep.nights(sleeps.associate { it.day to it.sleep }, Time.todayDate(), Sleep.RECENT))
     var telling by remember { mutableStateOf<com.lockedin.morning.learn.Exams.Exam?>(null) }
     val plan = planOf(sessions, min)
     val list = rememberLazyListState()
@@ -174,6 +178,7 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
             examTomorrow.forEach { e -> part { Banner("${e.title} exam tomorrow", "Cram its cards tonight. Missed cards come back until you know them.", tone.Gold, "Cram") { onGrow("cram/${e.id}") } } }
             kitLeft.forEach { (e, left) -> part { Banner("Pack for ${e.title}", "$left ${if (left == 1) "thing is" else "things are"} not in your bag yet.", tone.Sky, "Pack") { onGrow("kit/${e.id}") } } }
             planNeeded.forEach { e -> part { Banner("Plan your exam morning", "${e.title} is tomorrow. Work out when to wake up.", tone.Gold, "Plan") { onGrow("morning/${e.id}") } } }
+            if (tired && nextExam != null) part { Banner("${nextExam.title} is near", "Your last nights were poor. Plan an earlier night.", tone.Iris, "See") { onGrow("sleep") } }
             rereadDue.forEach { (e, n) -> part { Banner("Re-read for ${e.title}", if (n == 1) "1 chapter is due for another look." else "$n chapters are due for another look.", tone.Mint, "Re-read") { onGrow("reread/${e.id}") } } }
             part(4) { NowStep(plan, min, today, onReview, onGrow) }
             part { DayList(plan, sessions.filter { it.day == Time.today() }.sumOf { it.sec } / 60, today, onReview, onLearn, onGrow) }

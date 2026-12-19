@@ -110,6 +110,10 @@ fun MainScaffold() {
             composable("review") { ReviewScreen(pad, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("friends") { FriendsScreen(pad, onSettings = { nav.navigate("settings") }) }
             composable("you") { YouScreen(pad, onSettings = { nav.navigate("settings") }, onReport = { nav.navigate("report") }, onYear = { nav.navigate("year") }, onResults = { nav.navigate("results") }, onCalm = { nav.navigate("calm") }, onLetter = { nav.navigate("letter") { launchSingleTop = true } }) }
+            composable("hall") { HallScreen("", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("hall/{id}") { e -> HallScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("confidence/{id}") { e -> ConfidenceScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
+            composable("sleep") { SleepScreen(onBack = { nav.popBackStack() }) }
             composable("parking") { ParkingScreen(onBack = { nav.popBackStack() }) }
             composable("letter") { LetterScreen(onBack = { nav.popBackStack() }) }
             composable("sprint") { SprintScreen(onBack = { nav.popBackStack() }) }

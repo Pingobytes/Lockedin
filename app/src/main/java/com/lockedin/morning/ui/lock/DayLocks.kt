@@ -225,7 +225,7 @@ fun NightBlock(onClose: () -> Unit, onExit: () -> Unit) {
 
 /** Phone, alarms and emergency. Always on every whole-phone lock. */
 @Composable
-internal fun Lifeline(ctx: Context) {
+internal fun Lifeline(ctx: Context, note: String = "Calls and alarms come in as normal.") {
     val number = remember {
         val tm = ctx.getSystemService(TelephonyManager::class.java)
         val country = tm?.networkCountryIso?.ifBlank { null } ?: tm?.simCountryIso?.ifBlank { null } ?: java.util.Locale.getDefault().country
@@ -239,5 +239,5 @@ internal fun Lifeline(ctx: Context) {
     }
     Spacer(Modifier.height(10.dp))
     GhostButton("🆘 Emergency $number", color = tone.Rose) { dial(number) }
-    Text("Calls and alarms come in as normal.", color = extra.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp, bottom = 24.dp))
+    Text(note, color = extra.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp, bottom = 24.dp))
 }

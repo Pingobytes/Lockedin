@@ -246,6 +246,14 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var parked by str("")
     /** Your letter to yourself (see learn/Letter.kt). */
     var letter by str("")
+    /** Exam hall: the last writing time and reading time, in minutes. */
+    var hallMin by int(60)
+    var hallReadMin by int(0)
+    /** Guess and result of each exam, as JSON: {"examId": [{"d": date, "k": kind, "g": guess, "r": real}]}. */
+    var guesses by str("")
+    /** Sleep check: your wake time in minutes of the day (-1 = not set), and the hours of sleep you want. */
+    var wakeAt by int(-1)
+    var sleepHours by int(8)
     /** The most cards that you got in one sprint. */
     var sprintBest by int(0)
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
@@ -399,6 +407,11 @@ class LockState(ctx: Context) : KvStore(ctx, "lock") {
     var studyPlanFrom by int(0)
     /** The exam and the chapter of this session: "id\nchapter" (empty = none). */
     var studyExam by str("")
+    /** Exam hall: the reading time of this session, the announcements so far, its exam id, and "id|minutes" of a paper that waits for a score. */
+    var studyReadSec by int(0)
+    var hallSaid by int(0)
+    var hallExam by str("")
+    var hallLog by str("")
     /** The homework of this session (its id, or empty). */
     var studyTask by str("")
     /** Time that already counts, and since when the clock runs (elapsedRealtime; 0 = it is stopped). */

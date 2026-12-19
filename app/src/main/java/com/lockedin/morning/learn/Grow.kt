@@ -72,7 +72,7 @@ object Grow {
     // ------------------------------------------------------------------ check-in
 
     suspend fun checkIn(c: Checkin) {
-        val first = dao.checkin(c.day) == null
+        val first = (dao.checkin(c.day)?.mood ?: 0) == 0
         dao.checkin(c)
         if (first) Progress.award(5)
     }

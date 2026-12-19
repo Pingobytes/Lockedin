@@ -88,8 +88,8 @@ fun rememberStudyStart(): StudyStart {
 class StudyStart(private val ctx: android.content.Context, private val ask: (() -> Unit) -> Unit) {
     /** Does [then] when the microphone is allowed, or at once when this [kind] does not need it. */
     fun mic(kind: String, then: () -> Unit) { if (kind == Study.SILENT && !StudyService.allowed(ctx)) ask(then) else then() }
-    operator fun invoke(kind: String, subject: String, sec: Int, room: com.lockedin.morning.core.Social.Room? = null) =
-        mic(kind) { Study.start(ctx, kind, subject, sec, room) }
+    operator fun invoke(kind: String, subject: String, sec: Int, room: com.lockedin.morning.core.Social.Room? = null, readSec: Int = 0) =
+        mic(kind) { Study.start(ctx, kind, subject, sec, room, readSec) }
 }
 
 /** Study mode on the whole screen: the timer, or the question to start. */
@@ -108,7 +108,7 @@ fun StudyBlock(onClose: () -> Unit, onExit: () -> Unit) {
             delay(1000)
         }
     }
-    LockScaffold(onExit) { if (on) Running() else if (due) Due() }
+    LockScaffold(onExit) { if (on && watch(App.lock) { Study.hall() }) HallRunning() else if (on) Running() else if (due) Due() }
 }
 
 @Composable
@@ -249,14 +249,14 @@ private const val BARS = 40
 
 /** Keeps the screen on and makes it dark after a while. Call the result when the screen is touched. */
 @Composable
-private fun keepOn(): () -> Unit {
+internal fun keepOn(dimTo: Float = 0.02f): () -> Unit {
     if (!App.settings.studyScreenOn) return {}
     val view = LocalView.current
     val win = (LocalContext.current as? Activity)?.window
     var touched by remember { mutableLongStateOf(0L) }
     fun light(v: Float) { win?.attributes = win?.attributes?.apply { screenBrightness = v } }
     DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false; light(-1f) } }
-    LaunchedEffect(touched) { light(-1f); delay(20_000); light(0.02f) }
+    LaunchedEffect(touched) { light(-1f); delay(20_000); light(dimTo) }
     return { touched = System.nanoTime() }
 }
 

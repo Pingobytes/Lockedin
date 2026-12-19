@@ -16,8 +16,9 @@ object Dnd {
         ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: Exception) {}
 
-    fun on() {
-        if (!App.settings.focusDnd || !allowed()) return
+    /** [force] = also when the focus setting is off, for the exam hall. */
+    fun on(force: Boolean = false) {
+        if (!(force || App.settings.focusDnd) || !allowed()) return
         val n = nm ?: return
         val cur = n.currentInterruptionFilter
         if (cur != NotificationManager.INTERRUPTION_FILTER_ALL) return // the user already chose a mode

@@ -193,6 +193,7 @@ fun GrowScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Grow", 
         item { GoalSection() }
         item { HabitsSection() }
         item { CheckinSection() }
+        item { com.lockedin.morning.ui.theme.Group { com.lockedin.morning.ui.theme.LineRow(null, "Sleep check", "Your last 14 nights and a bedtime", onClick = { onOpen("sleep") }, lead = { com.lockedin.morning.ui.theme.Pic("🌙", 24.dp) }, end = { com.lockedin.morning.ui.theme.More() }) } }
         item { ExperimentSection() }
         item { HelpsSection() }
     }
@@ -450,7 +451,9 @@ private fun CheckinSection() {
     val day = Time.today()
     val all by remember(day) { App.db.grow().checkins(Time.daysAgo(6)) }.collectAsState(null)
     val list = all ?: return
-    val saved = list.firstOrNull { it.day == day }
+    // The sleep check can write a row with only the sleep score. That is not a check-in yet.
+    val row = list.firstOrNull { it.day == day }
+    val saved = row?.takeIf { it.mood > 0 }
     var open by remember(day) { mutableStateOf(false) }
     SectionTitle("Check-in", action = if (saved != null && !open) "Change" else null) { open = true }
     AppCard(Modifier.fillMaxWidth()) {
@@ -460,10 +463,10 @@ private fun CheckinSection() {
             WeekFaces(list)
             return@AppCard
         }
-        var mood by remember(day) { mutableIntStateOf(saved?.mood ?: 0) }
-        var energy by remember(day) { mutableIntStateOf(saved?.energy ?: 0) }
-        var sleep by remember(day) { mutableIntStateOf(saved?.sleep ?: 0) }
-        var note by remember(day) { mutableStateOf(saved?.note ?: "") }
+        var mood by remember(day) { mutableIntStateOf(row?.mood ?: 0) }
+        var energy by remember(day) { mutableIntStateOf(row?.energy ?: 0) }
+        var sleep by remember(day, row?.sleep) { mutableIntStateOf(row?.sleep ?: 0) }
+        var note by remember(day) { mutableStateOf(row?.note ?: "") }
         Scale("How was your day?", MOODS, mood) { mood = it }
         Scale("Energy", ENERGY, energy) { energy = it }
         Scale("Last night's sleep", SLEEP, sleep) { sleep = it }

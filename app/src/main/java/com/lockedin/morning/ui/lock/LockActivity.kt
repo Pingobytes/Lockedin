@@ -117,7 +117,7 @@ class LockActivity : ComponentActivity() {
                             Guard.SCREEN_FOCUS -> "focus mode"
                             Guard.SCREEN_MORNING -> "the morning lock"
                             Guard.SCREEN_NIGHT -> "the night lock"
-                            Guard.SCREEN_STUDY -> "study mode"
+                            Guard.SCREEN_STUDY -> if (Study.hall()) "the exam hall" else "study mode"
                             Guard.SCREEN_LIMIT -> "your daily limit"
                             else -> "the gate"
                         }
@@ -189,7 +189,8 @@ class LockActivity : ComponentActivity() {
         runOnUiThread {
             val n = App.lock.studyStops
             val quiet = if (!Study.silent()) "" else when (n) { 0 -> " The room was quiet all the time."; 1 -> " Voices stopped the timer once."; else -> " Voices stopped the timer $n times." }
-            if (route.screen == Guard.SCREEN_STUDY) done = DoneInfo("📖", "Study done", "${row.sec / 60} min of ${com.lockedin.morning.ui.theme.splitPic(row.subject).second}.$quiet", xp, study = row)
+            if (route.screen == Guard.SCREEN_STUDY) done = if (row.kind == Study.HALL) DoneInfo("🎓", "Time is up", "Put the pen down. ${row.sec / 60} min in the exam hall.", xp, study = row)
+            else DoneInfo("📖", "Study done", "${row.sec / 60} min of ${com.lockedin.morning.ui.theme.splitPic(row.subject).second}.$quiet", xp, study = row)
         }
     }
 
