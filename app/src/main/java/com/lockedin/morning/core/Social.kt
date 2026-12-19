@@ -1,10 +1,13 @@
 package com.lockedin.morning.core
 
 import com.lockedin.morning.App
+import com.lockedin.morning.learn.Duel
 import com.lockedin.morning.learn.Progress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -20,8 +23,8 @@ import java.security.SecureRandom
 /**
  * Friends, global weekly leagues and cheers. The server is a set of li_* functions in Supabase
  * (see supabase/lockedin.sql). There is no sign-in: this phone has a random secret, and the
- * server keeps only its hash. Only a name, an emoji, XP numbers
- * and the times of challenges and study with a friend leave the phone.
+ * server keeps only its hash. Only a name, an emoji, XP numbers,
+ * the times of challenges and study with a friend, and the cards that you duel with leave the phone.
  */
 object Social {
     private const val URL = "https://hxoxivbfxzrkszwevjin.supabase.co/rest/v1/rpc/"
@@ -101,6 +104,7 @@ object Social {
     val league = MutableStateFlow<League?>(null)
     val groups = MutableStateFlow<List<Group>?>(null)
     val challenges = MutableStateFlow<List<Challenge>>(emptyList())
+    val duels = MutableStateFlow<List<Duel.Info>?>(null)
 
     val on get() = App.settings.socialOn && App.settings.socialSecret.isNotEmpty()
 
@@ -118,6 +122,8 @@ object Social {
     private fun args(vararg extra: Pair<String, Any?>) = buildJsonObject {
         put("p_secret", App.settings.socialSecret)
         for ((k, v) in extra) when (v) {
+            // Before List: a JSON array is a list too.
+            is kotlinx.serialization.json.JsonElement -> put(k, v)
             is List<*> -> put(k, kotlinx.serialization.json.JsonArray(v.map { kotlinx.serialization.json.JsonPrimitive(it.toString()) }))
             is String -> put(k, v); is Int -> put(k, v); is Long -> put(k, v); is Boolean -> put(k, v)
             null -> put(k, kotlinx.serialization.json.JsonNull)
@@ -157,6 +163,7 @@ object Social {
         val s = App.settings
         s.socialOn = false; s.socialSecret = ""; s.socialCode = ""; s.socialId = ""
         friends.value = null; league.value = null; groups.value = null; challenges.value = emptyList()
+        duels.value = null; s.duelPending = ""
         com.lockedin.morning.guard.Together.rooms.value = emptyList(); com.lockedin.morning.guard.Together.halls.value = emptyList()
         com.lockedin.morning.App.lock.dateMarks = ""; com.lockedin.morning.guard.Dates.set(emptyList())
         Push.off(App.ctx)
@@ -205,6 +212,55 @@ object Social {
         league.value = json.decodeFromString<League>(call("li_league", args()))
         try { loadGroups() } catch (_: SocialError) {}
         try { loadChallenges() } catch (_: SocialError) {}
+        try { loadDuels() } catch (_: SocialError) {}
+    }
+
+    // ------------------------------------------------------------------ card duel (see learn/Duel.kt and supabase/lockedin_duels.sql)
+
+    private val duelLock = Mutex()
+
+    @Synchronized private fun editPending(change: (List<Duel.Pending>) -> List<Duel.Pending>) {
+        App.settings.duelPending = Duel.writePending(change(Duel.readPending(App.settings.duelPending)))
+    }
+
+    /** Keeps a played result on the phone, before the try to send it. */
+    fun keepDuel(p: Duel.Pending) = editPending { Duel.put(it, p) }
+    fun dropDuel(key: String) = editPending { Duel.drop(it, key) }
+
+    /** Sends the results that wait. A result stays on the phone until the server has it. Returns the last error, or null. */
+    suspend fun sendDuels(): String? = withContext(Dispatchers.IO) {
+        if (!on) return@withContext null
+        var error: String? = null
+        duelLock.withLock {
+            for (p in Duel.readPending(App.settings.duelPending)) {
+                try {
+                    if (p.id == 0L) call("li_duel_send", args("p_to" to p.to, "p_key" to p.key,
+                        "p_cards" to json.parseToJsonElement(Duel.writeCards(p.cards)), "p_score" to p.score, "p_ms" to p.ms.toInt()))
+                    else {
+                        // The list first: the duel page must not offer "Start" again in the moment after the drop.
+                        val done = json.decodeFromString<Duel.Info>(call("li_duel_submit", args("p_id" to p.id, "p_score" to p.score, "p_ms" to p.ms.toInt())))
+                        duels.value = duels.value?.map { if (it.id == done.id) done else it }
+                    }
+                    dropDuel(p.key)
+                } catch (e: SocialError) {
+                    error = e.message
+                    if (Duel.hopeless(e.message)) { duels.value = duels.value?.filterNot { it.id == p.id }; dropDuel(p.key) }
+                    else editPending { l -> l.map { if (it.key == p.key) it.copy(error = e.message ?: "") else it } }
+                }
+            }
+        }
+        error
+    }
+
+    /** Sends what waits, then loads my duels. */
+    suspend fun loadDuels(): List<Duel.Info> = withContext(Dispatchers.IO) {
+        if (!on) return@withContext emptyList()
+        sendDuels()
+        Duel.readList(call("li_duel_list", args())).also { duels.value = it }
+    }
+
+    suspend fun duelCards(id: Long): List<Duel.Q> = withContext(Dispatchers.IO) {
+        Duel.readCards(call("li_duel_cards", args("p_id" to id)))
     }
 
     // ------------------------------------------------------------------ challenge: 7 days of morning locks, with a friend

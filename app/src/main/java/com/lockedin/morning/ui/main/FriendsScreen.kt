@@ -47,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.Social
+import com.lockedin.morning.learn.Duel
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.theme.AppCard
 import com.lockedin.morning.ui.theme.BigButton
@@ -79,9 +81,9 @@ val AVATARS = listOf("🙂", "😎", "🦊", "🐼", "🐯", "🦁", "🐸", "�
 private val CHEERS = listOf("👏", "🔥", "💪", "🧠", "🚀", "🏆")
 
 @Composable
-fun FriendsScreen(pad: PaddingValues, onSettings: () -> Unit) {
+fun FriendsScreen(pad: PaddingValues, onSettings: () -> Unit, onOpen: (String) -> Unit) {
     val on = watch { Social.on }
-    if (!on) JoinPane(pad) else SocialPane(pad, onSettings)
+    if (!on) JoinPane(pad) else SocialPane(pad, onSettings, onOpen)
 }
 
 /** First visit: pick a name and an emoji, then turn friends on. */
@@ -127,7 +129,7 @@ private fun JoinPane(pad: PaddingValues) {
             }
         }
         item {
-            Text("Only your name, emoji, streak and XP go to the server, your finished mornings if you join a challenge, and your timer when you study with a friend or a group. Notices come through Google, with no names and no text in them. Your apps, notes and screen time stay on this phone. " +
+            Text("Only your name, emoji, streak and XP go to the server, your finished mornings if you join a challenge, your timer when you study with a friend or a group, and the text of the cards in a card duel. That friend gets those cards, and the server deletes them after 30 days. Notices come through Google, with no names and no text in them. Your apps, notes and screen time stay on this phone. " +
                 "You can turn friends off at any time, and that deletes your data from the server.",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted)
         }
@@ -150,7 +152,7 @@ fun EmojiPicker(selected: String, onPick: (String) -> Unit) {
 }
 
 @Composable
-private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit) {
+private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val friends by Social.friends.collectAsState()
@@ -159,7 +161,9 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit) {
     val challenges by Social.challenges.collectAsState()
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var tab by remember { mutableStateOf(0) }
+    var tab by rememberSaveable { mutableStateOf(0) }
+    val duels by Social.duels.collectAsState()
+    val myTurn = duels.orEmpty().count { Duel.state(it) == Duel.State.MY_TURN }
     var cheers by remember { mutableStateOf<List<Social.Cheer>>(emptyList()) }
     var picked by remember { mutableStateOf<Social.Person?>(null) }
     var study by remember { mutableStateOf<Social.Person?>(null) }
@@ -206,14 +210,22 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit) {
         if (waits.any) item { RoomCards(waits) }
         items(challenges, key = { "c${it.id}" }) { ChallengeCard(it) }
         item { CodeCard(code) { reload() } }
+        if (myTurn > 0 && tab != 3) item {
+            AppCard(Modifier.fillMaxWidth(), color = tone.Flame.copy(alpha = 0.15f), onClick = { tab = 3 }) {
+                com.lockedin.morning.ui.theme.PicText(if (myTurn == 1) "🃏 A card duel waits for you" else "🃏 $myTurn card duels wait for you", style = MaterialTheme.typography.titleMedium)
+            }
+        }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SelectChip("Friends", tab == 0, Modifier.weight(1f)) { tab = 0 }
                 SelectChip("League", tab == 1, Modifier.weight(1f)) { tab = 1 }
                 SelectChip("Groups", tab == 2, Modifier.weight(1f)) { tab = 2 }
+                SelectChip("Duels", tab == 3, Modifier.weight(1f)) { tab = 3 }
             }
         }
-        if (tab == 0) {
+        if (tab == 3) {
+            item { DuelList(friends.orEmpty().filter { !it.me }, onOpen) }
+        } else if (tab == 0) {
             val list = friends
             if (list == null) item { Loading() }
             else {
@@ -286,6 +298,7 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit) {
                         Text(if (isPartner) "Stop being partners" else "Make accountability partner")
                         if (!isPartner && !com.lockedin.morning.core.Pro.active) { Spacer(Modifier.width(6.dp)); ProBadge() }
                     }
+                    TextButton(onClick = { picked = null; onOpen("duelnew/${p.id}") }) { com.lockedin.morning.ui.theme.PicText("🃏 Card duel") }
                     TextButton(onClick = { picked = null; study = p }) { com.lockedin.morning.ui.theme.PicText("📖 Study together now") }
                     TextButton(onClick = { picked = null; weekly = p }) { com.lockedin.morning.ui.theme.PicText("📅 Study together each week") }
                     if (challenges.none { it.friendId == p.id }) {

@@ -93,6 +93,23 @@ object Mine {
         ok.size
     }
 
+    /** Saves the cards of a card duel as new cards, with their choices. A card that is there already is skipped. Returns how many. */
+    suspend fun keep(cards: List<Duel.Q>): Int = withContext(Dispatchers.IO) {
+        val id = id(null)
+        val have = App.db.cards().ofVideos(listOf(id)).map { it.front to it.back }.toSet()
+        val ok = cards.filter { (it.q to it.a) !in have }
+        if (ok.isEmpty()) return@withContext 0
+        val now = Time.now()
+        if (App.db.videos().get(id) == null)
+            App.db.videos().upsert(Video(id, "My cards", "Study", status = VideoStatus.DONE, addedAt = now, completedAt = now))
+        App.db.cards().insertAll(ok.mapIndexed { i, q ->
+            Card(videoId = id, kind = if (q.o != null) CardKind.MCQ else CardKind.FLASH, front = q.q, back = q.a,
+                options = q.o?.joinToString("\n") { it.replace('\n', ' ') } ?: "", answer = q.c ?: 0, createdAt = now + i, due = now)
+        })
+        Progress.log("review", if (ok.size == 1) "Kept a duel card" else "Kept ${ok.size} duel cards", ok.first().q.take(60))
+        ok.size
+    }
+
     /** Changes the text but keeps what you remember: a typo fix must not start the card again. */
     suspend fun edit(c: Card, front: String, back: String) = withContext(Dispatchers.IO) {
         val f = front.trim().take(MAX); val b = back.trim().take(MAX)

@@ -60,6 +60,9 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(99, listOf(
+            Item("🃏", "Card duel", "Play 10 of your cards, then a friend plays the same ones. The higher score wins, then the faster time. Friends tab → Duels."),
+        )),
         Note(98, listOf(
             Item("🖼", "Label the picture", "Take a photo of a diagram, or choose a picture. Draw boxes over the labels, then name each one. A missed box comes back. Study → Label the picture."),
             Item("🚶", "Walk and recall", "Read aloud can now ask you to mark each answer: Got it or Missed. Missed cards come again on the same walk. Study → Read aloud → Walk and recall."),
@@ -397,10 +400,11 @@ object WhatsNew {
             Item("📈", "You tab", "Your level is a mountain. The light shows how far you are to the next level. Below it: your numbers, your weeks and your screen time."),
             Item("📊", "Weekly report", "In You: learning time, distracting time, top apps, your reasons and a 24-hour clock of when urges hit. Tap share to send a short text."),
             Item("👋", "Friends", "Friends tab → turn on. Share your code or type a friend's code. Tap a friend to cheer them on."),
+            Item("🃏", "Card duel", "Friends → Duels. Pick a friend and play 10 of your cards. Your friend plays the same cards. You mark yourselves, so be honest."),
             Item("🏆", "Leagues", "Each week you join a league of up to 20 people. Finish in the green zone to move up on Monday."),
             Item("☀️", "Morning challenge", "Tap a friend → Start a 7-day morning challenge. It starts the day after your friend accepts. Each of you sees the other's days."),
             Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that."),
-            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, and your timer when you study with a friend. Notices go through Google with no names in them. Delete your data in Settings → Privacy."),
+            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Delete your data in Settings → Privacy."),
         )),
         Section("Reminders", listOf(
             Item("🔥", "Streak at risk", "After 7 pm, if you have not kept your streak yet."),

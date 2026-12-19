@@ -111,6 +111,8 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     /** The ID of this app at Firebase, and what our server knows about it (see core/Push.kt). */
     var pushId by str("")
     var pushSent by str("")
+    /** Card duel results that the server does not have yet, as JSON (see learn/Duel.kt). */
+    var duelPending by str("")
     /** Tell friends with a notification when they cheer you. */
     var cheerNotify by bool(true)
     /** Once a day at most: you dropped places in your league. */

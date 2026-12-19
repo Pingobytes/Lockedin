@@ -157,6 +157,17 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             notify(ctx, "☀️ ${c.emoji} ${c.name} challenges you", "7 days of the morning lock, both of you. Tap to answer.", open = "friends", id = 20)
         }
 
+        /** A friend sent you a card duel, or played yours. One notice for each. */
+        suspend fun duel(ctx: Context) {
+            val news = com.lockedin.morning.guard.Together::fresh
+            Social.loadDuels().forEach { d ->
+                if (!d.mine && d.myScore == null && news("d${d.id}"))
+                    notify(ctx, "🃏 ${d.emoji} ${d.name} sent you a card duel", "${d.n} cards. Tap to play.", open = "duels", id = 40)
+                else if (d.mine && d.theirScore != null && news("r${d.id}"))
+                    notify(ctx, "🃏 ${d.emoji} ${d.name} played your duel", "Tap to see who won.", open = "duels", id = 40)
+            }
+        }
+
         fun schedule(ctx: Context) {
             WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("reminder", ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.HOURS).build())

@@ -88,6 +88,7 @@ object Push {
             "cheer" -> if (App.settings.cheerNotify) ReminderWorker.inbox(ctx)
             "alert" -> ReminderWorker.inbox(ctx)
             "challenge" -> ReminderWorker.challenge(ctx)
+            "duel" -> ReminderWorker.duel(ctx)
         }
     }
 }

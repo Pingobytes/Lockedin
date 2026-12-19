@@ -1,13 +1,13 @@
 // Sends "there is news" to phones with Firebase Cloud Messaging (HTTP v1).
 // Only the database calls it (lockedin.push in supabase/lockedin_push.sql), with a password in x-li-hook.
-// Body: {fids: string[], k: "study" | "cheer" | "alert" | "challenge", high: boolean}. The message has only the kind: no names, no text.
+// Body: {fids: string[], k: "study" | "cheer" | "alert" | "challenge" | "duel", high: boolean}. The message has only the kind: no names, no text.
 // Secrets live in Supabase Vault (li_push_secrets): lipush_key (the service account file) and lipush_hook.
 // Deploy with verify_jwt = false: the password is the check.
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const enc = new TextEncoder();
-const KINDS: Record<string, number> = { study: 900, cheer: 86400, alert: 86400, challenge: 86400 }; // seconds that Google keeps it for a phone that is off
+const KINDS: Record<string, number> = { study: 900, cheer: 86400, alert: 86400, challenge: 86400, duel: 86400 }; // seconds that Google keeps it for a phone that is off
 
 async function rpc(fn: string, args: Record<string, unknown> = {}) {
   const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
