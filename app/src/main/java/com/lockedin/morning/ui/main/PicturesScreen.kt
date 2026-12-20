@@ -46,6 +46,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -187,9 +188,10 @@ fun PicturesScreen(exam: String, onBack: () -> Unit, onOpen: (String) -> Unit) =
         busy = true; error = null
         scope.launch {
             val deck = Pictures.Deck(System.currentTimeMillis(), "", exam)
-            val ok = withContext(Dispatchers.IO) { PictureFiles.import(ctx, uri, deck.file).also { Photo.clear(ctx) } }
+            // Saved in the same step: if the screen turns now, the picture is not lost.
+            val ok = withContext(Dispatchers.IO) { PictureFiles.import(ctx, uri, deck.file).also { Photo.clear(ctx); if (it) Pictures.save(deck) } }
             busy = false
-            if (ok) { Pictures.save(deck); onOpen("picture/${deck.id}") } else error = "The phone could not read this picture."
+            if (ok) onOpen("picture/${deck.id}") else error = "The phone could not read this picture."
         }
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok && shot.isNotEmpty()) add(Uri.parse(shot)) else Photo.clear(ctx); shot = "" }
@@ -242,7 +244,7 @@ fun PicturesScreen(exam: String, onBack: () -> Unit, onOpen: (String) -> Unit) =
     }
     ask?.let { d ->
         AlertDialog(onDismissRequest = { ask = null }, title = { Text("Delete this picture?") },
-            text = { Text("The picture and its ${d.boxes.size} boxes go away. You cannot undo this.") },
+            text = { Text("The picture and its ${if (d.boxes.size == 1) "1 box" else "${d.boxes.size} boxes"} go away. You cannot undo this.") },
             confirmButton = { TextButton(onClick = { Pictures.delete(d.id); PictureFiles.delete(ctx, d.file); ask = null }) { Text("Delete", color = tone.Rose) } },
             dismissButton = { TextButton(onClick = { ask = null }) { Text("Keep") } })
     }
@@ -332,14 +334,16 @@ fun PictureEditScreen(id: Long, onBack: () -> Unit, onOpen: (String) -> Unit) = 
     }
 }
 
+private val roundSaver = Saver<Pictures.Round, IntArray>(save = { Pictures.pack(it) }, restore = { Pictures.unpack(it) })
+
 /** All boxes are covered. You name one at a time. A missed one comes back. */
 @Composable
 fun PictureQuizScreen(id: Long, onBack: () -> Unit) = GrowPage("Name the labels", onBack) { pad ->
     val deck = remember(id) { Pictures.byId(id) }
     val img = deck?.let { picture(it.file) }
     val bmp = img?.image
-    var round by remember(id) { mutableStateOf(Pictures.round(deck?.boxes?.size ?: 0)) }
-    var shown by remember { mutableStateOf(false) }
+    var round by rememberSaveable(id, stateSaver = roundSaver) { mutableStateOf(Pictures.round(deck?.boxes?.size ?: 0)) }
+    var shown by rememberSaveable(id) { mutableStateOf(false) }
     Column(Modifier.padding(pad).fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (deck == null || (img != null && bmp == null) || deck.boxes.isEmpty()) {
             Spacer(Modifier.height(24.dp))

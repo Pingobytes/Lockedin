@@ -60,6 +60,12 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(104, listOf(
+            Item("📞", "Phone and Emergency", "They now stay on the study lock screen while you park a thought or stretch."),
+            Item("🃏", "Card duels", "A duel notice is no longer lost when the news arrives at night."),
+            Item("🖼", "Label the picture", "Your round stays when you turn the phone."),
+            Item("📝", "Ask the teacher", "A second tap on Make a card no longer makes the same card again."),
+        )),
         Note(103, listOf(
             Item("🖼", "Countdown wallpaper", "Put the days to your next exam on your home or lock screen. Pick 1 of 3 looks. Study → Countdown wallpaper."),
             Item("📱", "Face down", "Lay your phone on its screen and study. It counts the time until you pick it up. Study → Face down."),

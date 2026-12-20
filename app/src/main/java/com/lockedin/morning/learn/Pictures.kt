@@ -86,6 +86,10 @@ object Pictures {
         }
     }
 
+    /** A round as numbers, to keep it when the screen turns: the total, the missed count, the missed boxes and the queue. */
+    fun pack(r: Round): IntArray = intArrayOf(r.total, r.missed.size) + r.missed.toIntArray() + r.queue.toIntArray()
+    fun unpack(a: IntArray): Round = Round(a.drop(2 + a[1]), a[0], a.drop(2).take(a[1]).toSet())
+
     fun round(boxes: Int, random: kotlin.random.Random = kotlin.random.Random.Default) = Round((0 until boxes).shuffled(random), boxes)
 
     // ---- With Settings ----

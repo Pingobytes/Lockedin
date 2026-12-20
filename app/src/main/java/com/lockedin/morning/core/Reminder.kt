@@ -75,6 +75,8 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             Push.send()
             inbox(applicationContext)
             challenge(applicationContext)
+            // A duel notice that came at night was held back: tell it now.
+            duel(applicationContext)
             league()
         } catch (_: Exception) {}
     }

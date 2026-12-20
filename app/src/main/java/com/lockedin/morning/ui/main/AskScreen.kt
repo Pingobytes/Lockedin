@@ -96,7 +96,7 @@ fun AskScreen(start: String, onBack: () -> Unit) = GrowPage("Ask the teacher", o
                         else {
                             TextButton(onClick = { show("answer", q.id, q.answer) }) { Text("Edit answer") }
                             if (q.answer.isNotEmpty()) TextButton(onClick = {
-                                scope.launch { Ask.makeCard(q); Toast.makeText(ctx, "Card made", Toast.LENGTH_SHORT).show() }
+                                scope.launch { val made = Ask.makeCard(q); Toast.makeText(ctx, if (made) "Card made" else "You have this card already", Toast.LENGTH_SHORT).show() }
                             }) { Text("Make a card") }
                             TextButton(onClick = { Ask.answer(q.id, false) }) { Text("Open again") }
                         }

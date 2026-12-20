@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +49,7 @@ internal fun ParkForm(left: Int, onType: () -> Unit, onClose: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     var closed by remember { mutableStateOf(false) }
+    val ctx = LocalContext.current
     fun save() {
         if (text.isBlank()) return
         closed = true
@@ -77,6 +79,7 @@ internal fun ParkForm(left: Int, onType: () -> Unit, onClose: () -> Unit) {
         BigButton("Save and go back", enabled = text.isNotBlank()) { save() }
         Spacer(Modifier.height(10.dp))
         GhostButton("Cancel") { cancel() }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(24.dp))
+        Lifeline(ctx)
     }
 }

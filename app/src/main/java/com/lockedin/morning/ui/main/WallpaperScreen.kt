@@ -1,5 +1,8 @@
 package com.lockedin.morning.ui.main
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -98,8 +101,11 @@ fun WallpaperScreen(onBack: () -> Unit, onExam: () -> Unit) = GrowPage("Countdow
             busy = false
         }
     }
-    Column(Modifier.fillMaxSize().padding(pad).padding(horizontal = 20.dp).padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+    // The preview takes what the controls leave. With large text the page scrolls, so nothing is cut off.
+    BoxWithConstraints(Modifier.fillMaxSize().padding(pad)) {
+    val previewHeight = (maxHeight - 330.dp).coerceAtLeast(240.dp)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.height(previewHeight).fillMaxWidth(), contentAlignment = Alignment.Center) {
             picture?.let { b ->
                 val shape = RoundedCornerShape(18.dp)
                 Image(b.asImageBitmap(), "Preview: ${exams[0].title}, ${Exams.inDays(exams[0].daysLeft(today))}",
@@ -119,6 +125,7 @@ fun WallpaperScreen(onBack: () -> Unit, onExam: () -> Unit) = GrowPage("Countdow
             s.wallpaperDaily = on
             if (on) set("Your wallpaper is set")
         }
+    }
     }
 }
 

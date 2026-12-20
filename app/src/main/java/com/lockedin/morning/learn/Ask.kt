@@ -86,8 +86,8 @@ object Ask {
     @Synchronized fun answer(id: Long, answered: Boolean, answer: String? = null) { s.questions = answer(s.questions, id, answered, answer) }
     @Synchronized fun remove(id: Long) { s.questions = remove(s.questions, id) }
 
-    /** Makes a flashcard from an answered question. With an exam, the card joins it through a note (see [Mistakes.makeCard]). */
-    suspend fun makeCard(q: Question) = withContext(Dispatchers.IO) {
+    /** Makes a flashcard from an answered question. With an exam, the card joins it through a note (see [Mistakes.makeCard]). False when you have this card already. */
+    suspend fun makeCard(q: Question): Boolean = withContext(Dispatchers.IO) {
         val exam = Exams.byId(q.exam)
         val noteId = if (exam == null) "ask" else "ask-${exam.id}"
         val now = Time.now()
@@ -95,7 +95,10 @@ object Ask {
             val title = if (exam == null) "Class questions" else "${exam.title} questions"
             App.db.videos().upsert(Video(noteId, title, "Study", durationSec = 0, status = VideoStatus.DONE, addedAt = now, completedAt = now, notes = ""))
         }
-        App.db.cards().insertAll(listOf(Card(videoId = noteId, kind = CardKind.FLASH, front = Mistakes.cardFront(q.text), back = q.answer, createdAt = now)))
+        val front = Mistakes.cardFront(q.text)
+        val new = App.db.cards().ofVideos(listOf(noteId)).none { it.front == front && it.back == q.answer }
+        if (new) App.db.cards().insertAll(listOf(Card(videoId = noteId, kind = CardKind.FLASH, front = front, back = q.answer, createdAt = now)))
         if (exam != null) Exams.addNote(exam.id, noteId)
+        new
     }
 }

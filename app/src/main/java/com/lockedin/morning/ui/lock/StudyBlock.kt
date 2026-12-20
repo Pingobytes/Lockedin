@@ -154,6 +154,7 @@ private fun Running() {
             Spacer(Modifier.height(12.dp))
             GhostButton("Back to the timer") { moving = false }
             Spacer(Modifier.height(24.dp))
+            Lifeline(ctx)
         }
         return
     }
