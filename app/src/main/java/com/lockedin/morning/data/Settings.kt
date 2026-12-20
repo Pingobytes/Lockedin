@@ -314,6 +314,12 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var meals by str("")
     var cookTimers by str("")
     var chores by str("")
+    /** Money, care and hobbies, as JSON (see learn/Money.kt, Care.kt, Hobbies.kt). Their notices are off until you turn them on. */
+    var money by str("")
+    var care by str("")
+    var hobbies by str("")
+    var billNotify by bool(false)
+    var careNotify by bool(false)
     var choreNotify by bool(false)
     /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */
     var books by str("")

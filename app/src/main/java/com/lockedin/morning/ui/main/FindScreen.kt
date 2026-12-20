@@ -23,6 +23,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Backpack
@@ -143,6 +148,11 @@ private fun icon(k: Find.Kind): ImageVector = when (k) {
     Find.Kind.Book -> Icons.Rounded.AutoStories
     Find.Kind.Quote -> Icons.Rounded.FormatQuote
     Find.Kind.Challenge -> Icons.Rounded.Flag
+    Find.Kind.Spend -> Icons.Rounded.CreditCard
+    Find.Kind.Goal -> Icons.Rounded.Savings
+    Find.Kind.Bill -> Icons.Rounded.CalendarMonth
+    Find.Kind.Care -> Icons.Rounded.Pets
+    Find.Kind.Hobby -> Icons.Rounded.Palette
 }
 
 /** All your own things as one list. Each route is the screen that shows that thing. */
@@ -184,6 +194,13 @@ private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
             b.quotes.forEach { put(Find.Kind.Quote, it.text, b.title, "book/${b.id}") }
         }
         com.lockedin.morning.learn.Challenges.all().forEach { put(Find.Kind.Challenge, it.text, "${it.length} days", "challenges") }
+        val money = com.lockedin.morning.learn.Money.state()
+        val locale = java.util.Locale.getDefault()
+        money.spends.asReversed().forEach { put(Find.Kind.Spend, it.note.ifEmpty { it.category }, "${it.category} · ${WaitBuy.money(it.amount, locale)} · ${it.day}", "money") }
+        money.goals.forEach { put(Find.Kind.Goal, it.name, "", "savings") }
+        money.bills.forEach { put(Find.Kind.Bill, it.name, "Day ${it.day} of the month", "bills") }
+        com.lockedin.morning.learn.Care.all().forEach { o -> put(Find.Kind.Care, o.name, (listOf(o.kind.label) + o.tasks.map { it.name }).joinToString(", "), "care") }
+        com.lockedin.morning.learn.Hobbies.state().hobbies.forEach { put(Find.Kind.Hobby, it.name, it.kind.label, "hobbies") }
         com.lockedin.morning.learn.WindDown.good().forEach { (d, l) -> put(Find.Kind.Good, l.joinToString(", "), d, "good") }
     }
 }

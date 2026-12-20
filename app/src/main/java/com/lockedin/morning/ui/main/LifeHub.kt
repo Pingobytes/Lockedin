@@ -1,0 +1,215 @@
+package com.lockedin.morning.ui.main
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.lockedin.morning.core.Time
+import com.lockedin.morning.learn.Bag
+import com.lockedin.morning.learn.Books
+import com.lockedin.morning.learn.Care
+import com.lockedin.morning.learn.Challenges
+import com.lockedin.morning.learn.Chores
+import com.lockedin.morning.learn.Hobbies
+import com.lockedin.morning.learn.Meals
+import com.lockedin.morning.learn.Money
+import com.lockedin.morning.learn.Touch
+import com.lockedin.morning.learn.WaitBuy
+import com.lockedin.morning.ui.theme.SectionTitle
+import com.lockedin.morning.ui.theme.extra
+import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.watch
+import java.time.YearMonth
+import java.util.Locale
+
+/** The drawn picture of one Life tile. */
+internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, All }
+
+@Composable
+internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val u = size.minDimension / 48f
+        fun at(x: Float, y: Float) = Offset(x * u, y * u)
+        val line = Stroke(3.2f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val soft = color.copy(alpha = 0.25f)
+        fun stroke(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(color, at(x1, y1), at(x2, y2), 3.2f * u, StrokeCap.Round)
+        fun box(x: Float, y: Float, w: Float, h: Float, r: Float, fill: Boolean = true) {
+            if (fill) drawRoundRect(soft, at(x, y), Size(w * u, h * u), CornerRadius(r * u))
+            drawRoundRect(color, at(x, y), Size(w * u, h * u), CornerRadius(r * u), style = line)
+        }
+        fun ring(x: Float, y: Float, r: Float, fill: Boolean = true) {
+            if (fill) drawCircle(soft, r * u, at(x, y))
+            drawCircle(color, r * u, at(x, y), style = line)
+        }
+        fun shape(close: Boolean = true, fill: Boolean = true, build: Path.() -> Unit) {
+            val p = Path().apply(build)
+            if (close) p.close()
+            if (fill) drawPath(p, soft)
+            drawPath(p, color, style = line)
+        }
+        fun Path.m(x: Float, y: Float) = moveTo(x * u, y * u)
+        fun Path.l(x: Float, y: Float) = lineTo(x * u, y * u)
+        fun Path.c(a: Float, b: Float, c: Float, d: Float, e: Float, f: Float) = cubicTo(a * u, b * u, c * u, d * u, e * u, f * u)
+        when (g) {
+            Glyph.Meals -> { shape { m(8f, 24f); l(40f, 24f); c(40f, 45f, 8f, 45f, 8f, 24f) }; stroke(17f, 9f, 17f, 16f); stroke(24f, 6f, 24f, 16f); stroke(31f, 9f, 31f, 16f) }
+            Glyph.Chores -> { stroke(34f, 6f, 24f, 24f); shape { m(17f, 22f); l(31f, 29f); l(27f, 43f); l(7f, 35f) }; stroke(15f, 35f, 13f, 38f); stroke(21f, 38f, 19f, 41f) }
+            Glyph.Bag -> { box(10f, 16f, 28f, 27f, 8f); shape(false, false) { m(17f, 15f); c(17f, 4f, 31f, 4f, 31f, 15f) }; box(17f, 28f, 14f, 9f, 3f, false) }
+            Glyph.Care -> { shape { m(14f, 30f); l(34f, 30f); l(30f, 43f); l(18f, 43f) }; stroke(24f, 29f, 24f, 16f); shape { m(24f, 19f); c(10f, 20f, 9f, 9f, 10f, 7f); c(20f, 6f, 25f, 11f, 24f, 19f) }; shape { m(24f, 23f); c(36f, 24f, 40f, 15f, 39f, 12f); c(30f, 11f, 24f, 15f, 24f, 23f) } }
+            Glyph.Move -> { ring(29f, 9f, 4f); stroke(27f, 17f, 21f, 29f); stroke(26f, 20f, 36f, 23f); stroke(25f, 19f, 15f, 20f); stroke(21f, 29f, 31f, 34f); stroke(31f, 34f, 30f, 43f); stroke(21f, 29f, 16f, 37f); stroke(16f, 37f, 7f, 39f) }
+            Glyph.Water -> { shape { m(24f, 5f); c(32f, 17f, 38f, 24f, 38f, 30f); c(38f, 49f, 10f, 49f, 10f, 30f); c(10f, 24f, 16f, 17f, 24f, 5f) } }
+            Glyph.Wind -> { shape { m(30f, 7f); c(8f, 8f, 2f, 40f, 27f, 42f); c(33f, 42f, 39f, 38f, 41f, 33f); c(24f, 36f, 18f, 19f, 30f, 7f) }; stroke(34f, 13f, 40f, 13f); stroke(37f, 10f, 37f, 16f) }
+            Glyph.Calm -> { ring(24f, 24f, 8f); drawCircle(color.copy(alpha = 0.6f), 14f * u, at(24f, 24f), style = Stroke(2f * u)); drawCircle(color.copy(alpha = 0.3f), 20f * u, at(24f, 24f), style = Stroke(2f * u)) }
+            Glyph.Money -> { box(5f, 12f, 38f, 26f, 6f); ring(24f, 25f, 6f, false); stroke(11f, 19f, 12f, 19f); stroke(36f, 31f, 37f, 31f) }
+            Glyph.Jar -> { box(12f, 13f, 24f, 30f, 8f, false); stroke(15f, 6f, 33f, 6f); drawRoundRect(soft, at(14f, 28f), Size(20f * u, 13f * u), CornerRadius(5f * u)); ring(20f, 34f, 4f, false); ring(29f, 29f, 4f, false) }
+            Glyph.Bills -> { box(7f, 10f, 34f, 32f, 6f); stroke(8f, 19f, 40f, 19f); stroke(16f, 6f, 16f, 13f); stroke(32f, 6f, 32f, 13f); drawCircle(color, 4f * u, at(31f, 31f)) }
+            Glyph.Wait -> { shape { m(12f, 7f); l(36f, 7f); c(36f, 17f, 27f, 20f, 26f, 24f); c(27f, 28f, 36f, 31f, 36f, 41f); l(12f, 41f); c(12f, 31f, 21f, 28f, 22f, 24f); c(21f, 20f, 12f, 17f, 12f, 7f) }; drawCircle(color, 3f * u, at(24f, 35f)) }
+            Glyph.Touch -> { ring(17f, 15f, 6f); ring(33f, 18f, 5f); shape { m(6f, 40f); c(6f, 22f, 28f, 22f, 28f, 40f) }; shape(false, false) { m(30f, 29f); c(38f, 27f, 43f, 32f, 43f, 40f) } }
+            Glyph.Books -> { box(8f, 9f, 9f, 33f, 2f); box(19f, 15f, 8f, 27f, 2f); shape { m(29f, 13f); l(37f, 10f); l(44f, 40f); l(36f, 42f) }; stroke(5f, 43f, 44f, 43f) }
+            Glyph.Hobby -> { ring(17f, 34f, 7f); stroke(24f, 34f, 24f, 8f); shape(false, false) { m(24f, 8f); c(30f, 16f, 40f, 14f, 37f, 27f) } }
+            Glyph.Flag -> { stroke(12f, 6f, 12f, 43f); shape { m(13f, 9f); l(39f, 14f); l(30f, 20f); l(39f, 28f); l(13f, 25f) } }
+            Glyph.All -> { for (x in listOf(8f, 27f)) for (y in listOf(8f, 27f)) box(x, y, 13f, 13f, 4f) }
+        }
+    }
+}
+
+private class Tile(val glyph: Glyph, val title: String, val sub: String, val route: String, val color: Color, val due: Boolean = false)
+
+/** All Life tiles, by section. A tile is [Tile.due] when something there needs you today. */
+@Composable
+private fun sections(): List<Pair<String, List<Tile>>> {
+    val now = rememberNow(60_000)
+    val today = Time.todayDate()
+    val locale = Locale.getDefault()
+    val wait = watch { WaitBuy.state().items }
+    val people = watch { Touch.all() }
+    val bag = watch { Bag.state() }
+    val dinner = watch { Meals.state().dinner(Time.todayDate()) }
+    val chores = watch { Chores.all() }
+    val books = watch { Books.state() }
+    val challenges = watch { Challenges.all() }
+    val money = watch { Money.state() }
+    val care = watch { Care.all() }
+    val hobbies = watch { Hobbies.state() }
+
+    val ready = wait.count { it.ready(now) }
+    val friends = people.count { it.due(today) }
+    val tomorrow = Bag.tomorrow()
+    val packing = bag.items(tomorrow.dayOfWeek).size
+    val left = packing - bag.ticks(tomorrow).size
+    val choresDue = Chores.due(chores, today).size
+    val reading = books.on(Books.Shelf.Reading).lastOrNull()
+    val running = Challenges.running(challenges, today)
+    val toTick = running.count { !it.ticked(today) }
+    val careDue = Care.dueCount(care, today)
+    val month = Money.total(Money.month(money, YearMonth.from(today)))
+    val bills = money.bills.count { it.next(today).toEpochDay() - today.toEpochDay() <= 1 }
+    val saved = money.goals.sumOf { it.saved }
+    val practising = hobbies.hobbies.firstOrNull { it.id == hobbies.on?.hobby }
+
+    val gold = tone.Gold; val mint = tone.Mint; val sky = tone.Sky; val flame = tone.Flame; val iris = tone.Iris; val rose = tone.Rose
+    return listOf(
+        "Home" to listOf(
+            Tile(Glyph.Meals, "Meals", if (dinner.isNotEmpty()) "Tonight: $dinner" else "Dinners and shopping", "meals", flame),
+            Tile(Glyph.Chores, "Chores", when { choresDue > 0 -> "$choresDue due today"; chores.isNotEmpty() -> "All done"; else -> "What to clean" }, "chores", mint, choresDue > 0),
+            Tile(Glyph.Bag, "Tomorrow's bag", when { packing == 0 -> "Packing lists"; left == 0 -> "Packed"; else -> "$left to pack" }, "bag", sky, left > 0),
+            Tile(Glyph.Care, "Pets and plants", when { careDue > 0 -> "$careDue to do today"; care.isNotEmpty() -> "All happy"; else -> "Food, water, walks" }, "care", mint, careDue > 0),
+        ),
+        "Health" to listOf(
+            Tile(Glyph.Move, "Move", "Intervals, outside, breaks", "move", rose),
+            Tile(Glyph.Water, "Water", "Count your glasses", "water", sky),
+        ),
+        "Calm" to listOf(
+            Tile(Glyph.Wind, "Wind down", "Sounds, worries, good things", "winddown", iris),
+            Tile(Glyph.Calm, "Calm", "Breathing and check-in", "calm", sky),
+        ),
+        "Money" to listOf(
+            Tile(Glyph.Money, "Spending", if (month > 0) "${WaitBuy.money(month, locale)} this month" else "Log and budgets", "money", gold),
+            Tile(Glyph.Jar, "Savings", if (money.goals.isNotEmpty()) "${WaitBuy.money(saved, locale)} saved" else "Goals and jars", "savings", mint),
+            Tile(Glyph.Bills, "Bills", when { bills > 0 -> "$bills due soon"; money.bills.isNotEmpty() -> "${WaitBuy.money(Money.billsTotal(money), locale)} a month"; else -> "Subscriptions too" }, "bills", rose, bills > 0),
+            Tile(Glyph.Wait, "Wait to buy", when { ready > 0 -> "$ready ready: buy or skip"; wait.isNotEmpty() -> "${wait.size} waiting"; else -> "Think, then buy" }, "waitbuy", gold, ready > 0),
+        ),
+        "Fun and people" to listOf(
+            Tile(Glyph.Touch, "Keep in touch", when { friends > 0 -> "$friends due now"; people.isNotEmpty() -> "Nobody is due"; else -> "Who to say hello to" }, "touch", mint, friends > 0),
+            Tile(Glyph.Hobby, "Hobbies", when { practising != null -> "${practising.name}: timer on"; hobbies.hobbies.isNotEmpty() -> "Practice and streaks"; else -> "Practice timer" }, "hobbies", iris, practising != null),
+            Tile(Glyph.Books, "Books", if (reading != null) "${reading.title}: page ${reading.page}" else "Shelf and quotes", "books", sky),
+            Tile(Glyph.Flag, "Challenges", when { toTick > 0 -> "$toTick to tick today"; running.isNotEmpty() -> "All ticked"; else -> "7, 14 or 30 days" }, "challenges", flame, toTick > 0),
+        ),
+    )
+}
+
+/** Large text gets fewer tiles in a row. */
+@Composable
+private fun columns(normal: Int): Int = if (LocalDensity.current.fontScale >= 1.3f) (normal / 2).coerceAtLeast(1) else normal
+
+@Composable
+private fun Grid(tiles: List<Tile>, per: Int, sub: Boolean, onOpen: (String) -> Unit) =
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        tiles.chunked(per).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { t ->
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().clip(MaterialTheme.shapes.large).background(extra.card)
+                            .clickable(role = Role.Button) { onOpen(t.route) }.heightIn(min = 48.dp).padding(horizontal = if (sub) 14.dp else 6.dp, vertical = 14.dp),
+                        horizontalAlignment = if (sub) Alignment.Start else Alignment.CenterHorizontally,
+                    ) {
+                        LifeGlyph(t.glyph, t.color, Modifier.size(if (sub) 44.dp else 34.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text(t.title, style = if (sub) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,
+                            textAlign = if (sub) TextAlign.Start else TextAlign.Center)
+                        if (sub) Text(t.sub, style = MaterialTheme.typography.bodySmall, color = if (t.due) t.color else extra.muted, maxLines = 2)
+                    }
+                }
+                repeat(per - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+
+/** The "Life" row on Today: what needs you now, and the door to all of Life. */
+@Composable
+fun LifeGroup(onOpen: (String) -> Unit) {
+    val all = sections().flatMap { it.second }
+    // What is due comes first. The rest of the places are filled with everyday tiles.
+    val usual = listOf("meals", "money", "hobbies").mapNotNull { r -> all.firstOrNull { it.route == r } }
+    val pick = (all.filter { it.due } + usual).distinctBy { it.route }.take(3)
+    Column {
+        SectionTitle("Life", action = "Show all") { onOpen("life") }
+        Grid(pick + Tile(Glyph.All, "All of Life", "", "life", tone.Gold), columns(4), false, onOpen)
+    }
+}
+
+@Composable
+fun LifeHubScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Life", onBack) {
+    val per = columns(2)
+    sections().forEach { (name, tiles) ->
+        SectionTitle(name)
+        Grid(tiles, per, true, onOpen)
+    }
+}

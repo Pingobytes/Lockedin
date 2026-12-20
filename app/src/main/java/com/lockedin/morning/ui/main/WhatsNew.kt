@@ -60,6 +60,14 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(111, listOf(
+            Item("🟦", "A tidier Life", "Life is now one page of picture tiles. Today → Life → Show all."),
+            Item("💰", "Spending and budgets", "Log what you spend and set an envelope for each category. You type it all: no bank connection. Today → Life → Spending."),
+            Item("🏦", "Savings jars", "Name a goal and watch the jar fill. Today → Life → Savings."),
+            Item("💳", "Bills", "Subscriptions and bills with due days and a monthly total. Today → Life → Bills."),
+            Item("🌱", "Pets and plants", "Food, water and walks, with faces that are happier when you are up to date. Today → Life → Pets and plants."),
+            Item("⏱", "Hobby practice", "A practice timer, a weekly ring and a streak that allows rest days. Today → Life → Hobbies."),
+        )),
         Note(110, listOf(
             Item("📚", "Books", "A shelf for want to read, reading and finished, with stars and a yearly goal. Today → Life → Books."),
             Item("⏱", "Pages and reading timer", "Log your page to see your pace and finish date. Time your reading. Today → Life → Books."),
@@ -392,6 +400,12 @@ object WhatsNew {
             Item("⚡", "XP and quests", "Get XP for lessons, reviews, focus and back-outs. Do 3 small quests each day. Set your daily XP goal in Settings → Review."),
         )),
         Section("Life", listOf(
+            Item("🟦", "All of Life", "Today → Life → Show all. One page of tiles for home, health, calm, money, and fun and people."),
+            Item("💰", "Spending and budgets", "Today → Life → Spending. Add an amount, a category and a note. Tap an envelope to set its monthly budget. There is no bank connection."),
+            Item("🏦", "Savings jars", "Today → Life → Savings. Name a goal and an amount, then add money as you save it."),
+            Item("💳", "Bills", "Today → Life → Bills. Type the due day of each bill or subscription. An optional notice comes the day before, never during a lock."),
+            Item("🌱", "Pets and plants", "Today → Life → Pets and plants. Name them, tick each task, and add your own tasks. A daily notice is optional."),
+            Item("⏱", "Hobbies", "Today → Life → Hobbies. Start the practice timer, set weekly minutes and keep a streak. Up to 2 rest days in a row are fine."),
             Item("⏳", "Wait to buy", "Today → Life → Wait to buy. Add a thing, a price if you want, and a wait of 24 hours to 30 days. Then tap Buy it or Skip it."),
             Item("👋", "Keep in touch", "Today → Life → Keep in touch. Type a name and how often. Tap Done after you were in touch. Message opens the share sheet and never sends by itself. The app does not read your contacts."),
             Item("🎒", "Tomorrow's bag", "Today → Life → Tomorrow's bag. Make a list for each weekday and tick it off. An evening notice is optional."),
