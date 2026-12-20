@@ -134,6 +134,7 @@ import com.lockedin.morning.ui.theme.GroupLine
 import com.lockedin.morning.ui.theme.LineRow
 import com.lockedin.morning.ui.theme.More
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SwapHoriz
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -155,6 +156,7 @@ private enum class Sec(val title: String, val icon: ImageVector, val group: Stri
     STUDY("Study", Icons.AutoMirrored.Rounded.MenuBook, "Focus", "timer silent microphone sound break"),
     GATE("Mindful gate", Icons.Rounded.SelfImprovement, "Focus", "apps sites pause breathe block distracting"),
     LIMITS("Daily limits", Icons.Rounded.HourglassBottom, "Focus", "minutes apps time"),
+    INSTEAD("Instead of that", Icons.Rounded.SwapHoriz, "Focus", "scroll alternative block small things replace"),
     BANK("Screen-time bank", Icons.Rounded.Savings, "Focus", "earn minutes screen"),
     BLOCK("Shorts & Reels", Icons.Rounded.Block, "Focus", "shorts reels youtube instagram"),
     STRICT("Strict mode", Icons.Rounded.Lock, "Focus", "exit type wait"),
@@ -299,6 +301,7 @@ private fun summary(sec: Sec): Pair<String, Boolean?> {
         Sec.NIGHT -> (if (s.nightLock) "${Time.hhmm(s.nightFromMin)} to your alarm" else "Off") to s.nightLock
         Sec.STUDY -> (if (s.studyDaily) "${s.studyMin} min at ${Time.hhmm(s.studyAtMin)}" else "Not every day") to s.studyDaily
         Sec.PRIVACY -> "Policy and your data" to null
+        Sec.INSTEAD -> com.lockedin.morning.learn.Instead.list().size.let { n -> (if (n == 0) "None set" else if (n == 1) "1 idea" else "$n ideas") to (n > 0) }
         Sec.BANK -> (if (s.bankEnabled) "${s.bankFreeMin} free min a day" else "Off") to s.bankEnabled
         Sec.BLOCK -> (listOfNotNull("Shorts".takeIf { s.blockShorts }, "Reels".takeIf { s.blockReels }).joinToString(" + ").ifEmpty { "Off" }) to (s.blockShorts || s.blockReels)
         Sec.LOOK -> "${Themes.MODES.firstOrNull { it.first == s.themeMode }?.second ?: "System"}, ${if (s.accent == "dynamic") "Wallpaper" else Themes.accent(s.accent).name}" to null
@@ -349,6 +352,7 @@ private fun Detail(sec: Sec) {
                 Sec.STUDY -> StudyPage()
                 Sec.PRIVACY -> PrivacyPage()
                 Sec.BANK -> BankPage()
+                Sec.INSTEAD -> InsteadPage()
                 Sec.BLOCK -> BlockPage()
                 Sec.LOOK -> { Card(null) { ThemePicker() }; WidgetCard() }
                 Sec.PAUSE -> PausePage()

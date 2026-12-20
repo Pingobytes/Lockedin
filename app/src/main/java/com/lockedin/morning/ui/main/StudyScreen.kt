@@ -141,6 +141,7 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
         }
         if (!on && waits.any) item { RoomCards(waits) }
         item { GardenRow(com.lockedin.morning.learn.Garden.week(all, Time.todayDate()).plants.size) { onOpen("garden") } }
+        item { JarRow(all) { onOpen("jar") } }
         item { HallRow { onOpen("hall") } }
         if (parked > 0) item { ParkingRow(parked) { onOpen("parking") } }
         if (on) item { BigButton("Back to your study") { Guard.open(ctx, Guard.SCREEN_STUDY) } }

@@ -142,6 +142,21 @@ private fun Running() {
     var parking by rememberSaveable { mutableStateOf(false) }
     val session = watch(App.lock) { App.lock.studyStartedAt }
     val parked = watch { com.lockedin.morning.learn.Parking.ofSession(session).size }
+    // Break moves: only while the break runs.
+    var moving by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(resting) { if (!resting) moving = false }
+    LaunchedEffect(moving) { while (moving) { dim(); delay(10_000) } }
+    if (moving && resting) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(72.dp))
+            Text("${Time.clock(pause)} of your break left", style = MaterialTheme.typography.titleMedium, color = tone.Sky)
+            com.lockedin.morning.ui.main.BreakMoves(Modifier.padding(top = 8.dp))
+            Spacer(Modifier.height(12.dp))
+            GhostButton("Back to the timer") { moving = false }
+            Spacer(Modifier.height(24.dp))
+        }
+        return
+    }
     if (parking) {
         ParkForm(left, onType = dim) { parking = false; dim() }
         return
@@ -174,6 +189,16 @@ private fun Running() {
         Text(title, color = color, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
         Text(text, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
         if (!resting && next > 0) Text("Break in $next min", style = MaterialTheme.typography.labelLarge, color = tone.Sky, modifier = Modifier.padding(top = 10.dp))
+        if (resting) com.lockedin.morning.ui.theme.AppCard(Modifier.fillMaxWidth().padding(top = 14.dp), onClick = { moving = true }) {
+            androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+                com.lockedin.morning.ui.main.MovingFigure(0, Modifier.size(72.dp))
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text("Stretch with me", style = MaterialTheme.typography.titleMedium)
+                    Text("Stretches and a 20-second eye rest", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                }
+                com.lockedin.morning.ui.theme.More()
+            }
+        }
         com.lockedin.morning.ui.main.FriendTimer(Modifier.padding(top = 18.dp))
         Spacer(Modifier.height(16.dp))
         GhostButton(if (parked == 0) "Park a thought" else "Park a thought ($parked parked)") { parking = true }

@@ -270,6 +270,10 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var palaces by str("")
     /** Your saved memory sentences, as JSON (see learn/Mnemonic.kt). */
     var mnemonics by str("")
+    /** Reward jar: the reward, the size and the earned rewards, as JSON (see learn/Jar.kt). */
+    var jar by str("")
+    /** Instead of that: your small things and when you did one, as JSON (see learn/Instead.kt). */
+    var instead by str("")
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
     var papers by str("")
     /** Label the picture: the sets and their boxes, as JSON (see learn/Pictures.kt). */

@@ -49,6 +49,7 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.main.MyLetter
+import com.lockedin.morning.ui.main.InsteadCard
 import com.lockedin.morning.ui.review.ReviewSession
 import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.GhostButton
@@ -130,6 +131,7 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
                 Spacer(Modifier.height(32.dp))
                 BigButton("Back out  (+2 XP)", color = tone.Mint) { backOut() }
                 // Below the button, so that the button stays in view on a small screen.
+                InsteadCard(pkg, Modifier.padding(top = 16.dp)) { Guard.goHome(ctx); onClose() }
                 MyLetter(Modifier.padding(top = 24.dp, bottom = 24.dp))
                 return@Column
             }
@@ -180,6 +182,7 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
                 Text("Your bank is almost empty. Finish a lesson (+${s.earnPerLessonMin} min) or review cards to earn more.",
                     color = extra.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
             }
+            InsteadCard(pkg, Modifier.padding(top = 20.dp)) { Guard.goHome(ctx); onClose() }
             MyLetter(Modifier.padding(top = 24.dp))
             Spacer(Modifier.height(32.dp))
             Spacer(Modifier.navigationBarsPadding())
@@ -228,6 +231,7 @@ fun FocusBlock(pkg: String, onClose: () -> Unit, onExit: () -> Unit) {
             Text(Time.clock(left), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(32.dp))
             BigButton("Back to work") { Guard.goHome(ctx); onClose() }
+            InsteadCard(pkg, Modifier.padding(top = 16.dp)) { Guard.goHome(ctx); onClose() }
             MyLetter(Modifier.padding(top = 24.dp))
         }
     }
@@ -246,6 +250,7 @@ fun LimitBlock(pkg: String, onClose: () -> Unit, onExit: () -> Unit) {
                 color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(32.dp))
             BigButton("Back to my day") { Guard.goHome(ctx); onClose() }
+            InsteadCard(pkg, Modifier.padding(top = 16.dp)) { Guard.goHome(ctx); onClose() }
             MyLetter(Modifier.padding(top = 24.dp))
         }
     }

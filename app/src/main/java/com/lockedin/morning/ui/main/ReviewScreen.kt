@@ -64,6 +64,7 @@ import com.lockedin.morning.guard.Study
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Homework
 import androidx.compose.material.icons.rounded.QuestionAnswer
+import androidx.compose.material.icons.rounded.AccessibilityNew
 import com.lockedin.morning.learn.Plans
 import com.lockedin.morning.learn.Practice
 import com.lockedin.morning.learn.Texts
@@ -171,6 +172,8 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 LineRow(Icons.Rounded.WbTwilight, "Best hours", if (best >= 0) "You study best at ${Time.hhmm(best * 60)}" else "Find the hour at which you study best", onClick = { onOpen("hours") }, end = { More() })
                 GroupLine()
                 LineRow(Icons.AutoMirrored.Rounded.MenuBook, "Reading plans", plans.lastOrNull()?.let { "Next: ${it.next()}" } ?: "Read a book step by step", onClick = { onOpen(if (plans.isEmpty()) "plan" else "study") }, end = { More() })
+                GroupLine()
+                LineRow(Icons.Rounded.AccessibilityNew, "Break moves", "Stretches and a 20-second eye rest", onClick = { onOpen("moves") }, end = { More() })
             }
         }
         item {
