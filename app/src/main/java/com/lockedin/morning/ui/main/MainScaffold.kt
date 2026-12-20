@@ -192,6 +192,9 @@ fun MainScaffold() {
             composable("shopping") { ShoppingScreen(onBack = { nav.popBackStack() }) }
             composable("cooktimers") { CookTimersScreen(onBack = { nav.popBackStack() }) }
             composable("chores") { ChoresScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("books") { BooksScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("book/{id}") { e -> BookScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
+            composable("challenges") { ChallengesScreen(onBack = { nav.popBackStack() }) }
             composable("tidy") { TidyScreen(onBack = { nav.popBackStack() }) }
             composable("hours") { HoursScreen(onBack = { nav.popBackStack() }) }
             composable("explain") { ExplainScreen("", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }

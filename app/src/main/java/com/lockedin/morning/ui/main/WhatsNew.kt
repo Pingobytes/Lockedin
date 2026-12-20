@@ -60,6 +60,13 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(110, listOf(
+            Item("📚", "Books", "A shelf for want to read, reading and finished, with stars and a yearly goal. Today → Life → Books."),
+            Item("⏱", "Pages and reading timer", "Log your page to see your pace and finish date. Time your reading. Today → Life → Books."),
+            Item("💬", "Quotes", "Save lines you like, see one each day and share it as a picture. Today → Life → Books."),
+            Item("🎯", "Challenges", "7, 14 or 30 days with a path of days and a flag. Up to 3 at once. Today → Life → Challenges."),
+            Item("🤝", "Challenge a friend", "Share your progress as a picture. It has no name on it. Today → Life → Challenges."),
+        )),
         Note(109, listOf(
             Item("🍽", "Meals", "Plan one dinner a day. Surprise me picks one of your own meals. Today → Life → Meals."),
             Item("🛒", "Shopping list", "Tick off items, add this week's ingredients with one tap, and share the list. Today → Life → Meals."),
@@ -393,6 +400,10 @@ object WhatsNew {
             Item("⏲", "Cook timers", "Today → Life → Meals → Cook timers. Up to 8 at once. They go on when the app is closed. Your alarms are not changed."),
             Item("🧹", "Chores", "Today → Life → Chores. Set how often, then tap Done. A daily notice is optional and never comes during a lock."),
             Item("🏠", "Ten minute tidy", "Today → Life → Chores → Ten minute tidy. The screen stays on while the 10 minutes run."),
+            Item("📚", "Books", "Today → Life → Books. Add a title, author and pages. Tap a book to log your page or use the reading timer. Rate finished books and set a yearly goal."),
+            Item("💬", "Quotes", "Today → Life → Books, then tap a book. Save a line you like. Quote of the day shows one, and you can share it as a picture."),
+            Item("🎯", "Challenges", "Today → Life → Challenges. Pick an idea or type your own. Tick each day. You can also tick yesterday."),
+            Item("🤝", "Challenge a friend", "Today → Life → Challenges → Challenge a friend. Sends a picture of your days and the challenge text. It has no name."),
             Item("💧", "Water", "Today → Life → Move → Water. Tap to add a glass and set your own number. Optional notices, at most 3 a day."),
             Item("⏱", "Interval timer", "Today → Life → Move → Interval timer. Pick work, rest and rounds. The screen stays on while it runs."),
             Item("☀️", "Outside time", "Today → Life → Move → Outside time. Tap I'm outside, then Stop. It does not use your location."),

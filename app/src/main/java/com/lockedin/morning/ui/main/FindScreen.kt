@@ -22,6 +22,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Backpack
 import androidx.compose.material.icons.rounded.CleaningServices
@@ -138,6 +140,9 @@ private fun icon(k: Find.Kind): ImageVector = when (k) {
     Find.Kind.Meal -> Icons.Rounded.Restaurant
     Find.Kind.Shopping -> Icons.Rounded.ShoppingCart
     Find.Kind.Chore -> Icons.Rounded.CleaningServices
+    Find.Kind.Book -> Icons.Rounded.AutoStories
+    Find.Kind.Quote -> Icons.Rounded.FormatQuote
+    Find.Kind.Challenge -> Icons.Rounded.Flag
 }
 
 /** All your own things as one list. Each route is the screen that shows that thing. */
@@ -174,6 +179,11 @@ private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
         meals.week.forEach { (d, name) -> put(Find.Kind.Meal, name, "Dinner $d", "meals") }
         meals.shop.forEach { put(Find.Kind.Shopping, it.name, if (it.done) "Ticked" else "", "shopping") }
         com.lockedin.morning.learn.Chores.all().forEach { put(Find.Kind.Chore, it.name, "", "chores") }
+        com.lockedin.morning.learn.Books.state().books.forEach { b ->
+            put(Find.Kind.Book, b.title, "${b.author} · ${b.shelf.label}", "book/${b.id}")
+            b.quotes.forEach { put(Find.Kind.Quote, it.text, b.title, "book/${b.id}") }
+        }
+        com.lockedin.morning.learn.Challenges.all().forEach { put(Find.Kind.Challenge, it.text, "${it.length} days", "challenges") }
         com.lockedin.morning.learn.WindDown.good().forEach { (d, l) -> put(Find.Kind.Good, l.joinToString(", "), d, "good") }
     }
 }

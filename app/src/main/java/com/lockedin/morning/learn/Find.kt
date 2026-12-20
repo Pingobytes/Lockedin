@@ -11,6 +11,7 @@ object Find {
         Plan("Reading plans"), Palace("Memory palaces"), Mnemonic("Memory sentences"), Picture("Picture sets"),
         Letter("Letter to yourself"), Buy("Wait to buy"), Person("Keep in touch"), Bag("Tomorrow's bag"),
         Good("Three good things"), Meal("Meals"), Shopping("Shopping list"), Chore("Chores"),
+        Book("Books"), Quote("Quotes"), Challenge("Challenges"),
     }
 
     /** [route] = the screen that a tap opens. [body] is searched too. */

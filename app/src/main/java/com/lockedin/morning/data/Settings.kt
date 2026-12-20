@@ -315,6 +315,10 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var cookTimers by str("")
     var chores by str("")
     var choreNotify by bool(false)
+    /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */
+    var books by str("")
+    var challenges by str("")
+    var challengeNotify by bool(false)
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
     var papers by str("")
     /** Label the picture: the sets and their boxes, as JSON (see learn/Pictures.kt). */
