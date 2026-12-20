@@ -93,6 +93,7 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
     val done = watch(App.lock) { Study.todaySec() }
     val on = watch(App.lock) { App.lock.studyOn }
     val start = rememberStudyStart()
+    var ritual by rememberSaveable { mutableStateOf(false) }
     val parked = watch { com.lockedin.morning.learn.Parking.open().size }
     // With a daily plan, the first choice is what is left of today.
     var min by rememberSaveable { mutableIntStateOf(0) }
@@ -143,6 +144,7 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
         item { GardenRow(com.lockedin.morning.learn.Garden.week(all, Time.todayDate()).plants.size) { onOpen("garden") } }
         item { JarRow(all) { onOpen("jar") } }
         item { HallRow { onOpen("hall") } }
+        item { RitualRow { onOpen("ritual") } }
         if (parked > 0) item { ParkingRow(parked) { onOpen("parking") } }
         if (on) item { BigButton("Back to your study") { Guard.open(ctx, Guard.SCREEN_STUDY) } }
         else {
@@ -241,12 +243,14 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
     }
     // Start stays in view, so you do not scroll past all the choices.
     if (!on) Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp)) {
-        BigButton("Start $length min of ${com.lockedin.morning.ui.theme.splitPic(Study.label(subject)).second}") { start(kind, subject, length * 60) }
+        BigButton("Start $length min of ${com.lockedin.morning.ui.theme.splitPic(Study.label(subject)).second}") { if (com.lockedin.morning.learn.Ritual.state().shows) ritual = true else start(kind, subject, length * 60) }
         Text(if (GuardService.isRunning()) "Your phone is locked until the time is done. Calls and alarms still work." else "The accessibility service is off, so your phone is not locked. The timer still works.",
             style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
     }
     }
     if (add) AddSubject { add = false }
+    // A session that starts by itself closes the list.
+    if (ritual && !on) RitualSheet(com.lockedin.morning.learn.Ritual.state().items, onStart = { ritual = false; start(kind, subject, length * 60) }) { ritual = false }
     if (group) HallDialog(length, kind, null, onFriends = { group = false; onOpen("friends") }) { group = false }
     if (weekly) DateDialog(null, length, kind, onFriends = { weekly = false; onOpen("friends") }) { weekly = false }
     if (friend) AskDialog(length, kind, onFriends = { friend = false; onOpen("friends") }) { friend = false }

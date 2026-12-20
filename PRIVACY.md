@@ -8,7 +8,7 @@ Locked In has no ads and no trackers. Your data stays on your phone. It goes to 
 
 ## What stays on your phone
 
-Your lessons, notes, cards, habits, goals, check-ins, study times, reading plans, exams and your marks, parked thoughts, your traffic lights, your questions for the teacher and their answers, your score guesses, your sleep answers and wake time, your letter to yourself, your picture cards, your memory palaces, your saved memory sentences, your best game scores, your reward jar and earned rewards, your list of things to do instead of scrolling and when you did them, screen time, app list, settings and history. The text of a card leaves the phone only if you use it in a card duel, or with a feature below that needs it.
+Your lessons, notes, cards, habits, goals, check-ins, study times, reading plans, exams and your marks, parked thoughts, your traffic lights, your questions for the teacher and their answers, your score guesses, your sleep answers and wake time, your letter to yourself, your picture cards, your memory palaces, your saved memory sentences, your best game scores, your reward jar and earned rewards, your start ritual list, your face-down times, your list of things to do instead of scrolling and when you did them, screen time, app list, settings and history. The text of a card leaves the phone only if you use it in a card duel, or with a feature below that needs it.
 
 ## The accessibility service
 

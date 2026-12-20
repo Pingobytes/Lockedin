@@ -23,6 +23,7 @@ import java.util.concurrent.TimeUnit
 class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val s = App.settings
+        Wallpaper.daily(applicationContext)
         weekly()
         cheers()
         recap()

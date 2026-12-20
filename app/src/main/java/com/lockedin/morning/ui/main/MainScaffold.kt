@@ -139,6 +139,9 @@ fun MainScaffold() {
             composable("study") { StudyScreen(onBack = { nav.popBackStack() }, onSettings = { nav.navigate("settings/STUDY") }, onOpen = { r -> if (TABS.any { it.route == r }) nav.goTab(r) else nav.navigate(r) { launchSingleTop = true } }) }
             composable("garden") { GardenScreen(onBack = { nav.popBackStack() }, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
             composable("jar") { JarScreen(onBack = { nav.popBackStack() }, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
+            composable("wallpaper") { WallpaperScreen(onBack = { nav.popBackStack() }, onExam = { nav.navigate("exam") { launchSingleTop = true } }) }
+            composable("facedown") { FaceDownScreen(onBack = { nav.popBackStack() }) }
+            composable("ritual") { RitualScreen(onBack = { nav.popBackStack() }, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
             composable("moves") { BreakMovesScreen(onBack = { nav.popBackStack() }) }
             composable("plan") { PlanScreen(onBack = { nav.popBackStack() }) }
             composable("exam") { NewExamScreen(onBack = { nav.popBackStack() }, onDone = { id -> nav.navigate("exam/$id") { popUpTo("exam") { inclusive = true } } }) }

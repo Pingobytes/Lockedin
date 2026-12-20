@@ -272,6 +272,15 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var mnemonics by str("")
     /** Reward jar: the reward, the size and the earned rewards, as JSON (see learn/Jar.kt). */
     var jar by str("")
+    /** Countdown wallpaper: the look, where it goes (0 home, 1 lock, 2 both), the daily update and the day of the last one. */
+    var wallpaperLook by int(0)
+    var wallpaperTarget by int(1)
+    var wallpaperDaily by bool(false)
+    var wallpaperDay by str("")
+    /** Face down: your total and best time, as JSON (see learn/FaceDown.kt). */
+    var faceDown by str("")
+    /** Start ritual: on or off, and your list, as JSON (see learn/Ritual.kt). */
+    var ritual by str("")
     /** Instead of that: your small things and when you did one, as JSON (see learn/Instead.kt). */
     var instead by str("")
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */

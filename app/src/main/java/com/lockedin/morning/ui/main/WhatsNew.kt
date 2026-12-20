@@ -60,6 +60,11 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(103, listOf(
+            Item("🖼", "Countdown wallpaper", "Put the days to your next exam on your home or lock screen. Pick 1 of 3 looks. Study → Countdown wallpaper."),
+            Item("📱", "Face down", "Lay your phone on its screen and study. It counts the time until you pick it up. Study → Face down."),
+            Item("✅", "Start ritual", "A short list to tick before you study, for example water on the desk. Off until you turn it on. Study → Start ritual."),
+        )),
         Note(102, listOf(
             Item("🏆", "Reward jar", "Write your own reward and pick a jar size. Study time fills the jar with marbles. Study → Set the timer → Reward jar."),
             Item("🚶", "Instead of that", "List small things to do in place of scrolling. A blocked app shows one. Settings → Instead of that."),
@@ -358,6 +363,9 @@ object WhatsNew {
             Item("📖", "Study mode", "Study → Set the timer. Choose what, how long and how, then put your phone away. The phone is locked until the time is done. Settings → Study has the daily plan and allowed apps."),
             Item("🌱", "Focus garden", "Study → Focus garden. Each study session of 1 minute or more grows a plant. Each subject has its kind of plant. Nothing wilts."),
             Item("🏆", "Reward jar", "Write your own reward and pick a jar size. Study time fills the jar with marbles. Study → Set the timer → Reward jar."),
+            Item("✅", "Start ritual", "Study → Start ritual. Write up to 6 steps and turn it on. The list shows when you start a session on the study timer page. You can always skip it."),
+            Item("📱", "Face down", "Study → Face down. Tap Start and lay the phone on its screen. It buzzes, counts, and shows your run and your best when you pick it up."),
+            Item("🖼", "Countdown wallpaper", "Study → Countdown wallpaper. The days to your next exam as your wallpaper. It can update every day."),
             Item("📝", "Parking lot", "During study, tap Park a thought and write it down. The timer keeps running. Later, tick it off, delete it or make it homework on Study → Set the timer → Parking lot."),
             Item("❤️", "Letter to yourself", "You → Letter to yourself. Write why you want this. It shows as a note when you try to open a blocked app."),
             Item("👥", "Study with a friend", "Study → Set the timer → Study with a friend now, or tap a friend in Friends. Both of you study at the same time. You see their timer on your lock screen, and when they stop early."),

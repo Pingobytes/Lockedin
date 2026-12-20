@@ -40,6 +40,9 @@ import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.AlertDialog
@@ -174,6 +177,13 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 LineRow(Icons.AutoMirrored.Rounded.MenuBook, "Reading plans", plans.lastOrNull()?.let { "Next: ${it.next()}" } ?: "Read a book step by step", onClick = { onOpen(if (plans.isEmpty()) "plan" else "study") }, end = { More() })
                 GroupLine()
                 LineRow(Icons.Rounded.AccessibilityNew, "Break moves", "Stretches and a 20-second eye rest", onClick = { onOpen("moves") }, end = { More() })
+                GroupLine()
+                LineRow(Icons.Rounded.Smartphone, "Face down", "Lay the phone on its screen and count the time", onClick = { onOpen("facedown") }, end = { More() })
+                GroupLine()
+                val ritualOn = watch { com.lockedin.morning.learn.Ritual.state().shows }
+                LineRow(Icons.Rounded.Checklist, "Start ritual", if (ritualOn) "On. A short list before you study" else "Set a short list to do before you study", onClick = { onOpen("ritual") }, end = { More() })
+                GroupLine()
+                LineRow(Icons.Rounded.Wallpaper, "Countdown wallpaper", "Days to your next exam, on your screen", onClick = { onOpen("wallpaper") }, end = { More() })
             }
         }
         item {
