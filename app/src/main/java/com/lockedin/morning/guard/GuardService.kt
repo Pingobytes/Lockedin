@@ -22,6 +22,7 @@ import android.view.inputmethod.InputMethodManager
 import android.telecom.TelecomManager
 import android.widget.Toast
 import com.lockedin.morning.App
+import com.lockedin.morning.learn.Sitting
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.AppTime
 import com.lockedin.morning.data.Genres
@@ -201,6 +202,7 @@ class GuardService : AccessibilityService() {
         if (App.settings.nightLock || App.lock.nightLive) night(on)
         if (App.settings.morningLock) morning(on, dt)
         study(on)
+        sit(on, now)
         Together.tick(this, on)
         Dates.tick(this)
         if (on) {
@@ -224,6 +226,19 @@ class GuardService : AccessibilityService() {
     private fun showNight() { if (currentPkg == packageName) Guard.open(this, Guard.SCREEN_NIGHT) else enforce() }
 
     private fun showStudy() { if (currentPkg == packageName) Guard.open(this, Guard.SCREEN_STUDY) else enforce() }
+
+    private var use = Sitting.Use()
+    private fun sit(on: Boolean, now: Long) {
+        val s = App.settings
+        if (!s.sitNotify) { use = Sitting.Use(); return }
+        if (!on) return
+        use = Sitting.on(use, now)
+        if (!Sitting.due(use, s.sitMin)) return
+        // A lock or a call: wait, and tell after it.
+        if (s.isPaused() || inCall() || Guard.inWorkHours() || Guard.lessonHolding() || Guard.blockingFocus() || Morning.holding() || Night.holding() || Study.on() || Study.holding()) return
+        use = Sitting.Use(now, now)
+        com.lockedin.morning.core.ReminderWorker.notify(this, "🚶 Time for a break?", "You used the phone for ${s.sitMin} minutes with no break. Stand up for a moment.", open = "sitting", id = 57)
+    }
 
     private var studyWanted = false
     private fun study(on: Boolean) {

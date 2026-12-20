@@ -299,6 +299,17 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var sleepMin by int(30)
     var routineNotify by bool(false)
     var routineAt by int(21 * 60 + 30)
+    /** Move (see learn/Water.kt, Intervals.kt, Outside.kt, Sitting.kt). The notices are off until you turn them on. */
+    var water by str("")
+    var waterNotify by bool(false)
+    var waterFrom by int(9 * 60)
+    var waterUntil by int(20 * 60)
+    var intervalWork by int(30)
+    var intervalRest by int(15)
+    var intervalRounds by int(8)
+    var outside by str("")
+    var sitNotify by bool(false)
+    var sitMin by int(45)
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
     var papers by str("")
     /** Label the picture: the sets and their boxes, as JSON (see learn/Pictures.kt). */

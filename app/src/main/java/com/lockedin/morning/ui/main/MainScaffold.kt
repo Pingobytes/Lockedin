@@ -182,6 +182,11 @@ fun MainScaffold() {
             composable("head") { HeadScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("good") { GoodScreen(onBack = { nav.popBackStack() }) }
             composable("routine") { RoutineScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("move") { MoveScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("water") { WaterScreen(onBack = { nav.popBackStack() }) }
+            composable("interval") { IntervalScreen(onBack = { nav.popBackStack() }) }
+            composable("outside") { OutsideScreen(onBack = { nav.popBackStack() }) }
+            composable("sitting") { SittingScreen(onBack = { nav.popBackStack() }) }
             composable("hours") { HoursScreen(onBack = { nav.popBackStack() }) }
             composable("explain") { ExplainScreen("", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
             composable("explain/{id}") { e -> ExplainScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }

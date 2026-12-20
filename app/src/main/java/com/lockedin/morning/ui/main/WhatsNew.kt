@@ -60,6 +60,12 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(108, listOf(
+            Item("💧", "Water", "Tap to add a glass to your own daily count, and see the last 14 days. Today → Life → Move."),
+            Item("⏱", "Interval timer", "Work and rest rounds with a big ring and beeps. Today → Life → Move."),
+            Item("☀️", "Outside time", "Start and stop a timer when you are outside, and see your week. Today → Life → Move."),
+            Item("🚶", "Sitting break", "A notice after a long time on the phone with no break. Off until you turn it on. Today → Life → Move."),
+        )),
         Note(107, listOf(
             Item("🌙", "Sleep sounds that fade", "Rain, waves or noise for 15 to 60 minutes, also with the screen off. Today → Life → Wind down."),
             Item("📝", "Empty your head", "Write your worries at bedtime. They wait in the parking lot until morning. Today → Life → Wind down."),
@@ -375,6 +381,10 @@ object WhatsNew {
             Item("⏳", "Wait to buy", "Today → Life → Wait to buy. Add a thing, a price if you want, and a wait of 24 hours to 30 days. Then tap Buy it or Skip it."),
             Item("👋", "Keep in touch", "Today → Life → Keep in touch. Type a name and how often. Tap Done after you were in touch. Message opens the share sheet and never sends by itself. The app does not read your contacts."),
             Item("🎒", "Tomorrow's bag", "Today → Life → Tomorrow's bag. Make a list for each weekday and tick it off. An evening notice is optional."),
+            Item("💧", "Water", "Today → Life → Move → Water. Tap to add a glass and set your own number. Optional notices, at most 3 a day."),
+            Item("⏱", "Interval timer", "Today → Life → Move → Interval timer. Pick work, rest and rounds. The screen stays on while it runs."),
+            Item("☀️", "Outside time", "Today → Life → Move → Outside time. Tap I'm outside, then Stop. It does not use your location."),
+            Item("🚶", "Sitting break", "Today → Life → Move → Sitting break. Pick the minutes. It needs the accessibility service."),
         )),
         Section("Grow: improve your days", listOf(
             Item("🎯", "Goal", "Today → Grow → Goal. Type what you want and why. Do one small step a day, then tap Done, Too hard or Not today. After a week, tap Plan next week. With an AI key or Pro, the AI writes the steps and can ask you questions first."),
