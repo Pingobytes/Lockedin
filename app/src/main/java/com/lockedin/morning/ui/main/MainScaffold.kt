@@ -174,6 +174,9 @@ fun MainScaffold() {
             composable("card/{id}") { e -> CardsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }, start = e.arguments?.getString("id")?.toLongOrNull() ?: 0L) }
             composable("cards") { CardsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }
             composable("newcard") { NewCardScreen(onBack = { nav.popBackStack() }) }
+            composable("waitbuy") { WaitBuyScreen(onBack = { nav.popBackStack() }) }
+            composable("touch") { TouchScreen(onBack = { nav.popBackStack() }) }
+            composable("bag") { BagScreen(onBack = { nav.popBackStack() }) }
             composable("hours") { HoursScreen(onBack = { nav.popBackStack() }) }
             composable("explain") { ExplainScreen("", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
             composable("explain/{id}") { e -> ExplainScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }

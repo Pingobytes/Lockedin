@@ -60,6 +60,11 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(106, listOf(
+            Item("⏳", "Wait to buy", "Put a thing you want on a list. When the time is up, buy it or skip it, and see the money you did not spend. Today → Life."),
+            Item("👋", "Keep in touch", "Type the people you care about and how often. The app shows who is due. Today → Life."),
+            Item("🎒", "Tomorrow's bag", "A list for each weekday, so you pack the right things the evening before. Today → Life."),
+        )),
         Note(105, listOf(
             Item("🔎", "Find anything", "One search box for your cards, mistakes, exams, notes and more. At the top of the Study tab."),
             Item("🃏", "Make a card", "Select text in any app, open the menu and tap Make a card."),
@@ -359,6 +364,11 @@ object WhatsNew {
             Item("🔥", "Streak", "Do a lesson or 10 reviews each day. Each 7 days in a row earns a freeze. A freeze saves your streak on a missed day."),
             Item("☀️", "The week", "The last 7 days, on Today and on the widget. A sun is a good day."),
             Item("⚡", "XP and quests", "Get XP for lessons, reviews, focus and back-outs. Do 3 small quests each day. Set your daily XP goal in Settings → Review."),
+        )),
+        Section("Life", listOf(
+            Item("⏳", "Wait to buy", "Today → Life → Wait to buy. Add a thing, a price if you want, and a wait of 24 hours to 30 days. Then tap Buy it or Skip it."),
+            Item("👋", "Keep in touch", "Today → Life → Keep in touch. Type a name and how often. Tap Done after you were in touch. Message opens the share sheet and never sends by itself. The app does not read your contacts."),
+            Item("🎒", "Tomorrow's bag", "Today → Life → Tomorrow's bag. Make a list for each weekday and tick it off. An evening notice is optional."),
         )),
         Section("Grow: improve your days", listOf(
             Item("🎯", "Goal", "Today → Grow → Goal. Type what you want and why. Do one small step a day, then tap Done, Too hard or Not today. After a week, tap Plan next week. With an AI key or Pro, the AI writes the steps and can ask you questions first."),

@@ -184,6 +184,7 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
             redo?.let { (n, id) -> part { Banner("Redo today", if (n == 1) "1 mistake is ready for another try." else "$n mistakes are ready for another try.", tone.Iris, "Redo") { onGrow("mistakes/$id") } } }
             part(4) { NowStep(plan, min, today, onReview, onGrow) }
             part { DayList(plan, sessions.filter { it.day == Time.today() }.sumOf { it.sec } / 60, today, onReview, onLearn, onGrow) }
+            part { LifeGroup(onGrow) }
             part { Score(today) }
             part { IdeaCard() }
             if (yearNew) part { com.lockedin.morning.ui.theme.Group { YearRow { onGrow("year") } } }

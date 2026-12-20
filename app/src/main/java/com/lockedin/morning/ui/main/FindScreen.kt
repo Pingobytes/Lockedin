@@ -23,6 +23,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Backpack
+import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.WavingHand
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Favorite
@@ -66,6 +69,9 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.data.VideoStatus
 import com.lockedin.morning.learn.Ask
+import com.lockedin.morning.learn.Bag
+import com.lockedin.morning.learn.Touch
+import com.lockedin.morning.learn.WaitBuy
 import com.lockedin.morning.learn.CheatSheet
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Find
@@ -121,6 +127,9 @@ private fun icon(k: Find.Kind): ImageVector = when (k) {
     Find.Kind.Mnemonic -> Icons.Rounded.Lightbulb
     Find.Kind.Picture -> Icons.Rounded.Image
     Find.Kind.Letter -> Icons.Rounded.Favorite
+    Find.Kind.Buy -> Icons.Rounded.HourglassBottom
+    Find.Kind.Person -> Icons.Rounded.WavingHand
+    Find.Kind.Bag -> Icons.Rounded.Backpack
 }
 
 /** All your own things as one list. Each route is the screen that shows that thing. */
@@ -149,6 +158,9 @@ private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
         Mnemonic.saved().forEach { put(Find.Kind.Mnemonic, it.sentence, it.items.joinToString(", "), "mnemonic") }
         Pictures.all().forEach { d -> put(Find.Kind.Picture, d.name.ifBlank { "Picture" }, d.boxes.map { it.word }.filter { it.isNotBlank() }.joinToString(", "), "picture/${d.id}") }
         Letter.clean(s.letter).takeIf { it.isNotEmpty() }?.let { put(Find.Kind.Letter, "Your letter", it, "letter") }
+        WaitBuy.state().items.forEach { put(Find.Kind.Buy, it.name, "", "waitbuy") }
+        Touch.all().forEach { put(Find.Kind.Person, it.name, it.every.label, "touch") }
+        Bag.state().days.forEach { (d, l) -> put(Find.Kind.Bag, d.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH), l.joinToString(", "), "bag") }
     }
 }
 

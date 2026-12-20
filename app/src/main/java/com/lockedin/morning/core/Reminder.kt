@@ -30,6 +30,7 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         exam()
         Pocket.maybe(applicationContext)
         homework()
+        life()
         com.lockedin.morning.learn.Hours.refresh()
         Pro.refresh()
         Pro.autoBackup()
@@ -65,6 +66,24 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val n = com.lockedin.morning.learn.Homework.run { notice(Time.todayDate(), open()) } ?: return
         s.sp.edit().putString("taskDay", Time.today()).apply()
         notify(applicationContext, n.first, n.second, open = "homework", id = 32)
+    }
+
+    /** Wait to buy, keep in touch and tomorrow's bag. Each is opt-in, at most once a day, and never during a lock. */
+    private fun life() {
+        val s = App.settings
+        if (!s.onboarded || s.isPaused()) return
+        val g = com.lockedin.morning.guard.Guard
+        val locked = g.inWorkHours() || g.lessonHolding() || g.blockingFocus() || com.lockedin.morning.guard.Morning.holding() ||
+            com.lockedin.morning.guard.Night.holding() || com.lockedin.morning.guard.Study.on() || com.lockedin.morning.guard.Study.holding()
+        fun send(on: Boolean, key: String, open: String, id: Int, from: Int = 9 * 60, until: Int = 21 * 60, notice: () -> Pair<String, String>?) {
+            if (!com.lockedin.morning.learn.Life.may(on, s.sp.getString(key, "") ?: "", Time.today(), locked, Time.minuteOfDay(), from, until)) return
+            val n = notice() ?: return
+            s.sp.edit().putString(key, Time.today()).apply()
+            notify(applicationContext, n.first, n.second, open = open, id = id)
+        }
+        send(s.waitNotify, "waitBuyDay", "waitbuy", 51) { com.lockedin.morning.learn.WaitBuy.run { notice(state().items, Time.now()) } }
+        send(s.touchNotify, "touchDay", "touch", 52) { com.lockedin.morning.learn.Touch.run { notice(all(), Time.todayDate()) } }
+        send(s.bagNotify, "bagDay", "bag", 53, from = s.bagAt, until = 24 * 60) { com.lockedin.morning.learn.Bag.run { notice(state(), tomorrow()) } }
     }
 
     /** New cheers from friends, and keep this phone's numbers on the leaderboard fresh. */

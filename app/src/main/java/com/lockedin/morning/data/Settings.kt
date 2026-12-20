@@ -283,6 +283,15 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var ritual by str("")
     /** Instead of that: your small things and when you did one, as JSON (see learn/Instead.kt). */
     var instead by str("")
+    /** Life: the things that wait, the people, and the lists for the bag, as JSON (see learn/WaitBuy.kt, Touch.kt, Bag.kt). */
+    var waitBuy by str("")
+    var keepTouch by str("")
+    var bag by str("")
+    /** Their notices, all off until you turn them on, and the minute of the day for the bag. */
+    var waitNotify by bool(false)
+    var touchNotify by bool(false)
+    var bagNotify by bool(false)
+    var bagAt by int(20 * 60)
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
     var papers by str("")
     /** Label the picture: the sets and their boxes, as JSON (see learn/Pictures.kt). */
