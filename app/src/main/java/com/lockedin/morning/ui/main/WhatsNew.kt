@@ -60,6 +60,12 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(107, listOf(
+            Item("🌙", "Sleep sounds that fade", "Rain, waves or noise for 15 to 60 minutes, also with the screen off. Today → Life → Wind down."),
+            Item("📝", "Empty your head", "Write your worries at bedtime. They wait in the parking lot until morning. Today → Life → Wind down."),
+            Item("⭐", "Three good things", "Three short lines each evening, and a calendar to read them again. Today → Life → Wind down."),
+            Item("✅", "Evening routine", "Your own steps with timers, one at a time. Today → Life → Wind down."),
+        )),
         Note(106, listOf(
             Item("⏳", "Wait to buy", "Put a thing you want on a list. When the time is up, buy it or skip it, and see the money you did not spend. Today → Life."),
             Item("👋", "Keep in touch", "Type the people you care about and how often. The app shows who is due. Today → Life."),
@@ -454,6 +460,12 @@ object WhatsNew {
             Item("🌙", "Quiet hours", "Settings → Schedules. During work or school: no lesson, no gate, no reminders."),
             Item("🛡️", "Strict mode", "Make the exit harder: hold and give a reason, type a phrase, or wait 2–30 minutes."),
             Item("⏸️", "Pause", "Turn off the lesson, the gate and focus blocking for a while, for example on a sick day."),
+        )),
+        Section("Wind down", listOf(
+            Item("🌙", "Sleep sounds", "Today → Life → Wind down → Sleep sounds. The sound fades out and stops. Stop it from the notification. Your alarms are not changed."),
+            Item("📝", "Empty your head", "Write one thing on each line and close the box. Find them in the parking lot."),
+            Item("⭐", "Three good things", "Write up to three lines. Tap a gold day in the calendar to read it again."),
+            Item("✅", "Evening routine", "Add your steps, then tap Start. A notice each evening is optional. No lock needs it."),
         )),
         Section("Progress and friends", listOf(
             Item("📈", "You tab", "Your level is a mountain. The light shows how far you are to the next level. Below it: your numbers, your weeks and your screen time."),

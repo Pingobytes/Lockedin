@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <!-- Reads your cards aloud, also with the screen off. -->
+    <!-- Reads your cards aloud and plays sleep sounds, also with the screen off. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -205,6 +205,12 @@
 
         <service
             android:name=".core.ListenService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Sleep sounds with a timer, also with the screen off. -->
+        <service
+            android:name=".guard.SleepSoundService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 

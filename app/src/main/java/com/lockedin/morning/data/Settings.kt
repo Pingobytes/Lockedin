@@ -292,6 +292,13 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var touchNotify by bool(false)
     var bagNotify by bool(false)
     var bagAt by int(20 * 60)
+    /** Wind down (see learn/WindDown.kt): three good things and the routine steps as JSON, the sleep sound, and the notice. */
+    var goodThings by str("")
+    var routine by str("")
+    var sleepSound by str("")
+    var sleepMin by int(30)
+    var routineNotify by bool(false)
+    var routineAt by int(21 * 60 + 30)
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
     var papers by str("")
     /** Label the picture: the sets and their boxes, as JSON (see learn/Pictures.kt). */

@@ -16,6 +16,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Backpack
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.WavingHand
@@ -38,7 +39,7 @@ import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.theme.tone
 import com.lockedin.morning.ui.theme.watch
 
-/** The "Life" group on Today: the three everyday features. */
+/** The "Life" group on Today: the everyday features. */
 @Composable
 fun LifeGroup(onOpen: (String) -> Unit) {
     val now = rememberNow(60_000)
@@ -69,6 +70,8 @@ fun LifeGroup(onOpen: (String) -> Unit) {
                 left == 0 -> "Packed"
                 else -> "$left to pack"
             }, tint = tone.Sky, onClick = { onOpen("bag") }, end = { More() })
+            GroupLine()
+            LineRow(Icons.Rounded.Bedtime, "Wind down", "Sleep sounds, worries, good things", tint = tone.Iris, onClick = { onOpen("winddown") }, end = { More() })
         }
     }
 }

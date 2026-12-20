@@ -177,6 +177,11 @@ fun MainScaffold() {
             composable("waitbuy") { WaitBuyScreen(onBack = { nav.popBackStack() }) }
             composable("touch") { TouchScreen(onBack = { nav.popBackStack() }) }
             composable("bag") { BagScreen(onBack = { nav.popBackStack() }) }
+            composable("winddown") { WindDownScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("sleepsound") { SleepSoundScreen(onBack = { nav.popBackStack() }) }
+            composable("head") { HeadScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("good") { GoodScreen(onBack = { nav.popBackStack() }) }
+            composable("routine") { RoutineScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("hours") { HoursScreen(onBack = { nav.popBackStack() }) }
             composable("explain") { ExplainScreen("", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
             composable("explain/{id}") { e -> ExplainScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }

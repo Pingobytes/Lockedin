@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.QuestionAnswer
 import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -130,6 +131,7 @@ private fun icon(k: Find.Kind): ImageVector = when (k) {
     Find.Kind.Buy -> Icons.Rounded.HourglassBottom
     Find.Kind.Person -> Icons.Rounded.WavingHand
     Find.Kind.Bag -> Icons.Rounded.Backpack
+    Find.Kind.Good -> Icons.Rounded.Star
 }
 
 /** All your own things as one list. Each route is the screen that shows that thing. */
@@ -161,6 +163,7 @@ private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
         WaitBuy.state().items.forEach { put(Find.Kind.Buy, it.name, "", "waitbuy") }
         Touch.all().forEach { put(Find.Kind.Person, it.name, it.every.label, "touch") }
         Bag.state().days.forEach { (d, l) -> put(Find.Kind.Bag, d.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH), l.joinToString(", "), "bag") }
+        com.lockedin.morning.learn.WindDown.good().forEach { (d, l) -> put(Find.Kind.Good, l.joinToString(", "), d, "good") }
     }
 }
 
