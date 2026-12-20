@@ -356,6 +356,8 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var toolNoSpend by str("")
     var toolDeclutter by str("")
     var toolDeclutterStart by str("")
+    /** Brain games: best scores and streaks, one "key=number" on each line (see learn/BrainGames.kt). */
+    var toolGames by str("")
     var dateNotify by bool(false)
     var upkeepNotify by bool(false)
     /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */
