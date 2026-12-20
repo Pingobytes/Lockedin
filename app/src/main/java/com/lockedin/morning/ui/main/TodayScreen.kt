@@ -145,6 +145,7 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
         com.lockedin.morning.learn.Exams.all().filter { it.daysLeft(t) >= 1 }
             .map { it to com.lockedin.morning.learn.Reread.dueCount(it, t) }.filter { it.second > 0 }
     }
+    val redo = watch { com.lockedin.morning.learn.Mistakes.redoBanner(com.lockedin.morning.learn.Exams.coming().map { it.id }) }
     val examTell = watch { com.lockedin.morning.learn.Exams.toTell() }
     val calmDue = watch { com.lockedin.morning.learn.Calm.due(Time.todayDate(), com.lockedin.morning.learn.Exams.all(), com.lockedin.morning.learn.Calm.today() != null) }
     val sleeps by remember(Time.today()) { App.db.grow().checkins(Time.daysAgo(Sleep.RECENT - 1L)) }.collectAsState(emptyList())
@@ -180,6 +181,7 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
             planNeeded.forEach { e -> part { Banner("Plan your exam morning", "${e.title} is tomorrow. Work out when to wake up.", tone.Gold, "Plan") { onGrow("morning/${e.id}") } } }
             if (tired && nextExam != null) part { Banner("${nextExam.title} is near", "Your last nights were poor. Plan an earlier night.", tone.Iris, "See") { onGrow("sleep") } }
             rereadDue.forEach { (e, n) -> part { Banner("Re-read for ${e.title}", if (n == 1) "1 chapter is due for another look." else "$n chapters are due for another look.", tone.Mint, "Re-read") { onGrow("reread/${e.id}") } } }
+            redo?.let { (n, id) -> part { Banner("Redo today", if (n == 1) "1 mistake is ready for another try." else "$n mistakes are ready for another try.", tone.Iris, "Redo") { onGrow("mistakes/$id") } } }
             part(4) { NowStep(plan, min, today, onReview, onGrow) }
             part { DayList(plan, sessions.filter { it.day == Time.today() }.sumOf { it.sec } / 60, today, onReview, onLearn, onGrow) }
             part { Score(today) }

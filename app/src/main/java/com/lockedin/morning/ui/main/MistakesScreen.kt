@@ -47,6 +47,11 @@ import com.lockedin.morning.learn.Mistakes
 import com.lockedin.morning.learn.Mistakes.Why
 import com.lockedin.morning.ui.theme.AppCard
 import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.GhostButton
+import com.lockedin.morning.core.Time
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.lockedin.morning.ui.theme.Group
 import com.lockedin.morning.ui.theme.GroupLine
 import com.lockedin.morning.ui.theme.LineRow
@@ -94,11 +99,33 @@ fun MistakesScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = G
             }
         }
 
-        if (all.isNotEmpty()) {
+        val due = Mistakes.redoDue(all, Time.todayDate())
+        if (due.isNotEmpty()) {
+            Text("Redo today", style = MaterialTheme.typography.titleLarge)
+            due.forEach { m ->
+                AppCard(Modifier.fillMaxWidth()) {
+                    Text(m.topic, style = MaterialTheme.typography.titleMedium)
+                    if (m.note.isNotEmpty()) {
+                        var show by rememberSaveable(m.id) { mutableStateOf(false) }
+                        Text(if (show) m.note else "Try it first. Then tap to see your note.", style = MaterialTheme.typography.bodySmall, color = extra.muted,
+                            modifier = Modifier.fillMaxWidth().clickable { show = !show }.padding(vertical = 4.dp))
+                    }
+                    RedoPath(m.step)
+                    Spacer(Modifier.height(10.dp))
+                    BigButton("I can do it now", color = tone.Mint) { Mistakes.passed(id, m.id) }
+                    Spacer(Modifier.height(8.dp))
+                    GhostButton("Still wrong", color = tone.Rose) { Mistakes.stillWrong(id, m.id) }
+                }
+            }
+        }
+
+        val rest = Mistakes.ordered(all).filter { m -> due.none { it.id == m.id } }
+        if (rest.isNotEmpty()) {
             Group {
-                Mistakes.ordered(all).forEachIndexed { i, m ->
+                rest.forEachIndexed { i, m ->
                     if (i > 0) GroupLine()
-                    val sub = listOf(m.why.label, m.note.take(60).let { if (m.note.length > 60) "$it…" else it }).filter { it.isNotEmpty() }.joinToString(", ")
+                    val again = Mistakes.dueDay(m)?.let { "redo ${it.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))}" }.orEmpty()
+                    val sub = listOf(m.why.label, again, m.note.take(60).let { if (m.note.length > 60) "$it…" else it }).filter { it.isNotEmpty() }.joinToString(", ")
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).alpha(if (m.fixed) 0.55f else 1f)) {
                         Row(verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
@@ -183,6 +210,27 @@ private fun ReasonBars(counts: Map<Why, Int>) {
             if (n > 0) drawRoundRect(colors.getValue(w), Offset(labelW, cy - barH / 2), Size((barW * n / max).coerceAtLeast(barH), barH), CornerRadius(7.dp.toPx()))
             val ct = measurer.measure("$n", label)
             drawText(ct, topLeft = Offset(size.width - ct.size.width, cy - ct.size.height / 2f))
+        }
+    }
+}
+
+/** Three dots on a line: logged, day 3 and day 7. */
+@Composable
+private fun RedoPath(step: Int) {
+    val measurer = rememberTextMeasurer()
+    val off = extra.stroke
+    val on = tone.Mint
+    val now = tone.Gold
+    val label = MaterialTheme.typography.labelSmall.copy(color = extra.muted)
+    Canvas(Modifier.fillMaxWidth().padding(top = 8.dp).height(34.dp).semantics { contentDescription = "Redo step ${step + 1} of 2" }) {
+        val pad = 24.dp.toPx()
+        val xs = listOf(pad, size.width / 2, size.width - pad)
+        val y = 8.dp.toPx()
+        for (i in 0..1) drawLine(if (i <= step) on else off, Offset(xs[i], y), Offset(xs[i + 1], y), 3.dp.toPx(), StrokeCap.Round)
+        listOf("Logged", "Day 3", "Day 7").forEachIndexed { i, t ->
+            drawCircle(if (i <= step) on else if (i == step + 1) now else off, if (i == step + 1) 8.dp.toPx() else 6.dp.toPx(), Offset(xs[i], y))
+            val m = measurer.measure(t, label)
+            drawText(m, topLeft = Offset(xs[i] - m.size.width / 2f, size.height - m.size.height))
         }
     }
 }

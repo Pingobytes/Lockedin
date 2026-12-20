@@ -244,6 +244,12 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var cheatSheets by str("")
     /** The mistake notebook of each exam, as JSON: [{"id": examId, "e": [{"i": id, "t": topic, "n": note, "w": why, "d": day, "f": fixed}]}]. */
     var mistakes by str("")
+    /** Traffic lights of the chapters of each exam, as JSON (see learn/Lights.kt). */
+    var lights by str("")
+    /** A chapter that you chose for the next study session (see Exams.picked). */
+    var studyChapter by str("")
+    /** Questions for the teacher, as JSON (see learn/Ask.kt). */
+    var questions by str("")
     /** Thoughts that you parked during study, as JSON (see learn/Parking.kt). */
     var parked by str("")
     /** Your letter to yourself (see learn/Letter.kt). */

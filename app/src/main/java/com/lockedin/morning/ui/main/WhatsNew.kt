@@ -60,6 +60,11 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(100, listOf(
+            Item("🟢", "Traffic lights", "Mark each chapter red, amber or green. The app picks what to study next. On an exam page, tap Traffic lights."),
+            Item("💬", "Ask the teacher", "Save questions for your next class, write the answers and share the list. On an exam page, or Study → Ask the teacher."),
+            Item("🔁", "Redo days", "A mistake comes back after 3 days and again after 7. Today tells you. Redo it in the Mistake notebook."),
+        )),
         Note(99, listOf(
             Item("🃏", "Card duel", "Play 10 of your cards, then a friend plays the same ones. The higher score wins, then the faster time. Friends tab → Duels."),
         )),
@@ -361,6 +366,9 @@ object WhatsNew {
             Item("📌", "Cheat sheet", "Pin formulas, dates and key facts for each exam, and export them as a compact PDF."),
             Item("📤", "Share timeline", "Make a picture or text summary of your exam timeline and next 7 days to send to a friend. Everything stays on your phone until you share it."),
             Item("📝", "Mistake notebook", "Log what went wrong in a past paper. See your most common reason and make cards from your mistakes."),
+            Item("🔁", "Redo days", "A mistake comes back after 3 days and again after 7, until you can do it."),
+            Item("🟢", "Traffic lights", "Mark each chapter of an exam red, amber or green, and get one Study next pick."),
+            Item("💬", "Ask the teacher", "Keep your questions for class in one list. Share it, write the answers and make cards."),
             Item("🧘", "Calm", "Breathe with a circle that grows and shrinks, and tell the app how you feel about your exams. It reminds you when an exam is near. The answers stay on your phone."),
             Item("⏱️", "Past paper", "On an exam page, tap Past paper. The phone times a real paper and shows the mark that you should be at. Type your score at the end and see it grow."),
             Item("🗓️", "Week plan", "Study → Coming up → Week. It shows the next 7 days with your classes and your study blocks. Tap Add to your calendar to send them to your calendar app."),

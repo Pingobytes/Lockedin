@@ -79,7 +79,7 @@ object Study {
 
     /** The words for a subject. For a reading plan, the next part: "📖 John 3". A plan that is finished or gone gives the plain subject. */
     fun label(subject: String): String {
-        if (subject.startsWith("exam:")) return Exams.byKey(subject)?.label() ?: SUBJECTS[1]
+        if (subject.startsWith("exam:")) return Exams.byKey(subject)?.let { it.label(Exams.picked(it)) } ?: SUBJECTS[1]
         if (subject.startsWith("task:")) return Homework.byKey(subject)?.label() ?: SUBJECTS[2]
         if (!subject.startsWith("plan:")) return subject
         val p = Plans.byKey(subject) ?: return SUBJECTS[1]
@@ -113,9 +113,11 @@ object Study {
         val plan = Plans.byKey(subject)?.takeIf { !it.done && !hall }
         l.studyPlan = plan?.id ?: ""
         l.studyPlanFrom = plan?.pos ?: 0
-        l.studyExam = Exams.byKey(subject)?.takeIf { !hall }?.let { e -> e.open.firstOrNull()?.let { "${e.id}\n${it.name}" } } ?: ""
+        l.studyExam = Exams.byKey(subject)?.takeIf { !hall }?.let { e -> (e.open.firstOrNull { it.name == Exams.picked(e) } ?: e.open.firstOrNull().takeIf { Exams.picked(e) == null })
+            ?.let { "${e.id}\n${it.name}" } } ?: ""
         l.studyTask = Homework.byKey(subject)?.takeIf { !hall }?.id ?: ""
         l.studySubject = paper?.let { "${Exams.EMOJI} ${it.title}: practice paper" } ?: label(subject)
+        Exams.unchoose()
         l.studyGoalSec = sec.coerceAtLeast(60) + l.studyReadSec
         l.studyAccMs = 0L
         l.studySince = 0L

@@ -10,10 +10,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.LocalDate
 
 /**
  * Per-exam mistake notebook: log the questions you got wrong, and why.
- * Stored as JSON in Settings: [{"id": examId, "e": [{"i": id, "t": topic, "n": note, "w": why, "d": day, "f": fixed}]}].
+ * Stored as JSON in Settings: [{"id": examId, "e": [{"i": id, "t": topic, "n": note, "w": why, "d": day, "f": fixed,
+ *   "s": redo step, "r": restart day, "p": day of the last redo}]}].
+ * A mistake that is not fixed comes back for a redo after 3 days and again after 7.
  */
 object Mistakes {
     const val MAX_EXAMS = 30
@@ -29,7 +32,13 @@ object Mistakes {
         Method("Wrong method", "You picked the wrong steps"),
     }
 
-    data class Entry(val id: Long, val topic: String, val note: String, val why: Why, val day: String, val fixed: Boolean)
+    data class Entry(val id: Long, val topic: String, val note: String, val why: Why, val day: String, val fixed: Boolean,
+        /** Redo steps that you passed: 0, 1 or 2. */
+        val step: Int = 0,
+        /** The day of "Still wrong", or empty. The redo days count from it, else from [day]. */
+        val from: String = "",
+        /** The day of the last redo that you passed, or empty. */
+        val last: String = "")
 
     // ---- Pure helpers ----
 
@@ -45,7 +54,8 @@ object Mistakes {
                 val x = arr.optJSONObject(k) ?: return@mapNotNull null
                 val t = x.optString("t", "").trim().take(MAX_TOPIC)
                 if (t.isEmpty()) return@mapNotNull null
-                Entry(x.optLong("i", 0L), t, x.optString("n", "").trim().take(MAX_NOTE), whyOf(x.optString("w", "")), x.optString("d", ""), x.optBoolean("f", false))
+                Entry(x.optLong("i", 0L), t, x.optString("n", "").trim().take(MAX_NOTE), whyOf(x.optString("w", "")), x.optString("d", ""), x.optBoolean("f", false),
+                    x.optInt("s", 0).coerceIn(0, REDO.size), x.optString("r", ""), x.optString("p", ""))
             }.takeLast(MAX_ENTRIES)
             id to list
         }.distinctBy { it.first }
@@ -55,7 +65,7 @@ object Mistakes {
         list.forEach { (id, entries) ->
             val arr = JSONArray().also { items ->
                 entries.forEach {
-                    items.put(JSONObject().put("i", it.id).put("t", it.topic).put("n", it.note).put("w", it.why.name).put("d", it.day).put("f", it.fixed))
+                    items.put(JSONObject().put("i", it.id).put("t", it.topic).put("n", it.note).put("w", it.why.name).put("d", it.day).put("f", it.fixed).put("s", it.step).put("r", it.from).put("p", it.last))
                 }
             }
             a.put(JSONObject().put("id", id).put("e", arr))
@@ -86,10 +96,46 @@ object Mistakes {
         return put(json, examId, list + Entry(id, t, note.trim().take(MAX_NOTE), why, day, false))
     }
 
-    fun toggleFixed(json: String, examId: String, id: Long): String {
+    /** When you open a fixed mistake again on [day], its redo days start again from that day. */
+    fun toggleFixed(json: String, examId: String, id: Long, day: String = ""): String =
+        change(json, examId, id) { if (it.fixed) it.copy(fixed = false, step = 0, from = day.ifEmpty { it.from }, last = "") else it.copy(fixed = true) }
+
+    private fun change(json: String, examId: String, id: Long, f: (Entry) -> Entry): String {
         val list = list(json, examId)
         if (list.none { it.id == id }) return json
-        return put(json, examId, list.map { if (it.id == id) it.copy(fixed = !it.fixed) else it })
+        return put(json, examId, list.map { if (it.id == id) f(it) else it })
+    }
+
+    // ---- Redo days ----
+
+    /** Days after the day of the mistake. */
+    val REDO = listOf(3L, 7L)
+
+    /** The day of the next redo, or null when there is none. A late first redo does not make the second one due at once. */
+    fun dueDay(e: Entry): LocalDate? {
+        if (e.fixed) return null
+        val base = Time.parse(e.from.ifEmpty { e.day }) ?: return null
+        val planned = base.plusDays(REDO[e.step.coerceIn(0, REDO.size - 1)])
+        val passed = Time.parse(e.last)?.plusDays(REDO[1] - REDO[0])
+        return if (passed != null && passed > planned) passed else planned
+    }
+
+    /** The mistakes to redo today, the longest waiting first. */
+    fun redoDue(entries: List<Entry>, today: LocalDate): List<Entry> =
+        entries.mapNotNull { e -> dueDay(e)?.takeIf { it <= today }?.let { e to it } }.sortedBy { it.second }.map { it.first }
+
+    /** "I can do it now": the next step. After the last step the mistake is fixed. */
+    fun passed(json: String, examId: String, id: Long, day: String): String =
+        change(json, examId, id) { it.copy(step = (it.step + 1).coerceAtMost(REDO.size), last = day, fixed = it.step + 1 >= REDO.size) }
+
+    /** "Still wrong": start again from [day]. */
+    fun stillWrong(json: String, examId: String, id: Long, day: String): String =
+        change(json, examId, id) { it.copy(step = 0, from = day, last = "", fixed = false) }
+
+    /** For one banner: how many are due in these exams, and the exam that waits longest. Null when nothing is due. */
+    fun redoBanner(json: String, examIds: List<String>, today: LocalDate): Pair<Int, String>? {
+        val due = examIds.flatMap { id -> redoDue(list(json, id), today).map { id to dueDay(it)!! } }
+        return due.minByOrNull { it.second }?.let { due.size to it.first }
     }
 
     fun remove(json: String, examId: String, id: Long): String {
@@ -135,7 +181,10 @@ object Mistakes {
     fun add(examId: String, topic: String, note: String, why: Why, day: String = Time.today()) {
         s.mistakes = add(s.mistakes, examId, topic, note, why, day)
     }
-    fun toggleFixed(examId: String, id: Long) { s.mistakes = toggleFixed(s.mistakes, examId, id) }
+    fun toggleFixed(examId: String, id: Long) { s.mistakes = toggleFixed(s.mistakes, examId, id, Time.today()) }
+    fun passed(examId: String, id: Long) { s.mistakes = passed(s.mistakes, examId, id, Time.today()) }
+    fun stillWrong(examId: String, id: Long) { s.mistakes = stillWrong(s.mistakes, examId, id, Time.today()) }
+    fun redoBanner(examIds: List<String>): Pair<Int, String>? = redoBanner(s.mistakes, examIds, Time.todayDate())
     fun remove(examId: String, id: Long) { s.mistakes = remove(s.mistakes, examId, id) }
     fun counts(examId: String): Map<Why, Int> = counts(s.mistakes, examId)
     fun top(examId: String): Why? = top(s.mistakes, examId)

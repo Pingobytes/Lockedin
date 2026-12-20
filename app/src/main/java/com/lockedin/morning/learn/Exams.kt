@@ -67,7 +67,7 @@ object Exams {
         }
 
         /** "Biology: Chapter 3", for a study session. */
-        fun label() = "$EMOJI $title: ${open.firstOrNull()?.name ?: "review"}"
+        fun label(chapter: String? = null) = "$EMOJI $title: ${chapter ?: open.firstOrNull()?.name ?: "review"}"
     }
 
     private val s get() = App.settings
@@ -118,6 +118,12 @@ object Exams {
         val old = all(); val new = old.map { if (it.id == id) f(it) else it }
         if (new != old) { s.exams = write(new); com.lockedin.morning.ui.widget.Widget.refreshSoon() }
     }
+    /** A chapter that you chose yourself for the next study session, today only. Null = the next open one. */
+    fun picked(e: Exam): String? = s.studyChapter.split("\n", limit = 3)
+        .takeIf { it.size == 3 && it[0] == Time.today() && it[1] == e.id }?.get(2)?.takeIf { n -> e.chapters.any { it.name == n } }
+    fun choose(id: String, chapter: String) { s.studyChapter = "${Time.today()}\n$id\n$chapter" }
+    fun unchoose() { s.studyChapter = "" }
+
     fun setDone(id: String, chapter: String, done: Boolean) = edit(id) { e ->
         e.copy(chapters = e.chapters.map { if (it.name != chapter) it else if (!done) it.copy(done = "") else if (it.done.isEmpty()) it.copy(done = Time.today()) else it })
     }

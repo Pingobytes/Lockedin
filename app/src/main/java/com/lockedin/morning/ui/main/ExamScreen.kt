@@ -23,6 +23,8 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Traffic
+import androidx.compose.material.icons.rounded.QuestionAnswer
 import androidx.compose.material.icons.Icons
 import kotlinx.coroutines.launch
 import com.lockedin.morning.ui.theme.tone
@@ -194,7 +196,7 @@ fun ExamScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                 if (!e.past(today)) {
                     Text(e.say(today), style = MaterialTheme.typography.titleMedium)
                     Text(Exams.summary(e, today), style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 2.dp, bottom = 12.dp))
-                    BigButton(if (e.open.isEmpty()) "Study for this exam" else "Study ${e.open.first().name}") { App.settings.studySubject = e.key; onOpen("study") }
+                    BigButton(if (e.open.isEmpty()) "Study for this exam" else "Study ${e.open.first().name}") { Exams.unchoose(); App.settings.studySubject = e.key; onOpen("study") }
                     Spacer(Modifier.height(10.dp))
                 }
                 val last = watch { Practice.scores(e.id).lastOrNull() }
@@ -232,6 +234,14 @@ fun ExamScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                     LineRow(Icons.Rounded.Bookmarks, "Mistake notebook",
                         if (mistakeOpen > 0 && mistakeTop != null) "$mistakeOpen open. Top reason: ${mistakeTop.label.lowercase()}" else "Log what went wrong and fix it",
                         onClick = { onOpen("mistakes/${e.id}") }, end = { More() })
+                    GroupLine()
+                    val red = watch { com.lockedin.morning.learn.Lights.of(e.id).values.count { it == com.lockedin.morning.learn.Lights.Light.Red } }
+                    LineRow(Icons.Rounded.Traffic, "Traffic lights", if (red == 0) "Mark each chapter and see what to study next" else if (red == 1) "1 chapter is red" else "$red chapters are red",
+                        onClick = { onOpen("lights/${e.id}") }, end = { More() })
+                    GroupLine()
+                    val asks = watch { com.lockedin.morning.learn.Ask.openCount(e.id) }
+                    LineRow(Icons.Rounded.QuestionAnswer, "Ask the teacher", if (asks == 0) "Save questions for your next class" else if (asks == 1) "1 open question" else "$asks open questions",
+                        onClick = { onOpen("ask/${e.id}") }, end = { More() })
                     if (e.notes.isNotEmpty()) {
                         GroupLine()
                         val blurt = remember(e.id) { com.lockedin.morning.learn.Blurt.last(e.id) }

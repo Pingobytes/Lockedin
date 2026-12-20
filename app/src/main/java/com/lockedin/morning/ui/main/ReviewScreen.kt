@@ -60,6 +60,7 @@ import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.guard.Study
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Homework
+import androidx.compose.material.icons.rounded.QuestionAnswer
 import com.lockedin.morning.learn.Plans
 import com.lockedin.morning.learn.Practice
 import com.lockedin.morning.learn.Texts
@@ -156,6 +157,11 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
             SectionTitle("Plan")
             Group {
                 val b = plan.blocks.firstOrNull()
+                val asks = watch { com.lockedin.morning.learn.Ask.all().count { !it.answered } }
+                LineRow(androidx.compose.material.icons.Icons.Rounded.QuestionAnswer, "Ask the teacher",
+                    if (asks == 0) "Save questions for your next class" else if (asks == 1) "1 open question" else "$asks open questions",
+                    onClick = { onOpen("ask") }, end = { More() })
+                GroupLine()
                 LineRow(Icons.Rounded.CalendarMonth, "Timetable", b?.let { "Next: ${it.need.name.substringAfter(' ')} at ${Time.hhmm(it.start)}" } ?: "Your classes, and study around them", onClick = { onOpen("timetable") }, end = { More() })
                 GroupLine()
                 val best = watch { App.settings.bestHour }

@@ -114,7 +114,7 @@ fun MainScaffold() {
             composable("hall/{id}") { e -> HallScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("confidence/{id}") { e -> ConfidenceScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
             composable("sleep") { SleepScreen(onBack = { nav.popBackStack() }) }
-            composable("parking") { ParkingScreen(onBack = { nav.popBackStack() }) }
+            composable("parking") { ParkingScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("letter") { LetterScreen(onBack = { nav.popBackStack() }) }
             composable("pictures") { PicturesScreen("", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("picturesfor/{exam}") { e -> PicturesScreen(e.arguments?.getString("exam") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
@@ -155,6 +155,9 @@ fun MainScaffold() {
             composable("cheatsheet/{id}") { e -> CheatSheetScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
             composable("paper/{id}") { e -> PaperScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("mistakes/{id}") { e -> MistakesScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("lights/{id}") { e -> LightsScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { r -> if (r != "study" || !nav.popBackStack("study", false)) nav.navigate(r) { launchSingleTop = true } }) }
+            composable("ask") { AskScreen("", onBack = { nav.popBackStack() }) }
+            composable("ask/{id}") { e -> AskScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
             composable("cram/{id}") { e -> CramScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
             composable("warmup/{id}") { e -> WarmupScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }
             composable("hard") { HardScreen(onBack = { nav.popBackStack() }) }

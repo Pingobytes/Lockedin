@@ -87,7 +87,7 @@ fun ParkingRow(count: Int, onOpen: () -> Unit) = Group {
 }
 
 @Composable
-fun ParkingScreen(onBack: () -> Unit) = GrowPage("Parking lot", onBack) { pad ->
+fun ParkingScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Parking lot", onBack) { pad ->
     val ctx = LocalContext.current
     val open = watch { Parking.open() }
     LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
@@ -102,6 +102,7 @@ fun ParkingScreen(onBack: () -> Unit) = GrowPage("Parking lot", onBack) { pad ->
                     style = MaterialTheme.typography.bodyMedium, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
             }
         }
+        item { TextButton(onClick = { onOpen("ask") }) { Text("Questions for the teacher") } }
         items(open, key = { it.id }) { t ->
             AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(start = 6.dp, top = 8.dp, end = 6.dp, bottom = 2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -109,10 +110,17 @@ fun ParkingScreen(onBack: () -> Unit) = GrowPage("Parking lot", onBack) { pad ->
                     Text(t.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     IconButton(onClick = { Parking.remove(t.id) }) { Icon(Icons.Rounded.Delete, "Delete", tint = extra.muted) }
                 }
+                Row(Modifier.padding(start = 40.dp)) {
                 TextButton(onClick = {
                     Parking.toHomework(t)
                     Toast.makeText(ctx, "Added to homework, due tomorrow.", Toast.LENGTH_SHORT).show()
-                }, modifier = Modifier.padding(start = 40.dp)) { Text("Make it homework") }
+                }) { Text("Make it homework") }
+                TextButton(onClick = {
+                    com.lockedin.morning.learn.Ask.add("", t.text)
+                    Parking.setDone(t.id)
+                    Toast.makeText(ctx, "Added to Ask the teacher.", Toast.LENGTH_SHORT).show()
+                }) { Text("Ask the teacher") }
+                }
             }
         }
     }
