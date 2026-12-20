@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Backpack
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.Block
@@ -160,6 +164,8 @@ private val PICS: Map<String, ImageVector> = mapOf(
     "🟦" to Icons.Rounded.GridView, "💾" to Icons.Rounded.Save, "🛠" to Icons.Rounded.Build, "⬇" to Icons.Rounded.Download,
     "📤" to Icons.Rounded.Share, "⭐" to Icons.Rounded.Star, "💳" to Icons.Rounded.CreditCard, "🔑" to Icons.Rounded.Key,
     "📧" to Icons.Rounded.Mail, "👀" to Icons.Rounded.Visibility, "👏" to Icons.Rounded.ThumbUp, "🃏" to Icons.Rounded.Style,
+    "🍽" to Icons.Rounded.Restaurant, "🛒" to Icons.Rounded.ShoppingCart, "⏲" to Icons.Rounded.Timer,
+    "🧹" to Icons.Rounded.CleaningServices, "🏠" to Icons.Rounded.Home,
     "🕊" to Icons.Rounded.Spa, "🟢" to Icons.Rounded.Circle,
 )
 

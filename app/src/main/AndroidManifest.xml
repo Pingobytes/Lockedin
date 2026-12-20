@@ -112,6 +112,9 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/files" />
         </provider>
 
+        <!-- The end of a cook timer. -->
+        <receiver android:name=".core.CookReceiver" android:exported="false" />
+
         <!-- Pocket cards: Show answer and the ratings in the notification. -->
         <receiver android:name=".core.PocketReceiver" android:exported="false" />
 

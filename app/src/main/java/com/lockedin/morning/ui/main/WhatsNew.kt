@@ -60,6 +60,13 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(109, listOf(
+            Item("🍽", "Meals", "Plan one dinner a day. Surprise me picks one of your own meals. Today → Life → Meals."),
+            Item("🛒", "Shopping list", "Tick off items, add this week's ingredients with one tap, and share the list. Today → Life → Meals."),
+            Item("⏲", "Cook timers", "Several named timers at once, with a sound when each ends. Today → Life → Meals."),
+            Item("🧹", "Chores", "See what is due today and watch your house get tidier. Today → Life → Chores."),
+            Item("🏠", "Ten minute tidy", "Ten minutes, one due chore at a time. Today → Life → Chores."),
+        )),
         Note(108, listOf(
             Item("💧", "Water", "Tap to add a glass to your own daily count, and see the last 14 days. Today → Life → Move."),
             Item("⏱", "Interval timer", "Work and rest rounds with a big ring and beeps. Today → Life → Move."),
@@ -381,6 +388,11 @@ object WhatsNew {
             Item("⏳", "Wait to buy", "Today → Life → Wait to buy. Add a thing, a price if you want, and a wait of 24 hours to 30 days. Then tap Buy it or Skip it."),
             Item("👋", "Keep in touch", "Today → Life → Keep in touch. Type a name and how often. Tap Done after you were in touch. Message opens the share sheet and never sends by itself. The app does not read your contacts."),
             Item("🎒", "Tomorrow's bag", "Today → Life → Tomorrow's bag. Make a list for each weekday and tick it off. An evening notice is optional."),
+            Item("🍽", "Meals", "Today → Life → Meals. Tap a day, type a dinner or pick a saved meal. Save meals with their ingredients in My meals."),
+            Item("🛒", "Shopping list", "Today → Life → Meals → Shopping list. Add this week's ingredients adds what goes in the dinners of the next 7 days."),
+            Item("⏲", "Cook timers", "Today → Life → Meals → Cook timers. Up to 8 at once. They go on when the app is closed. Your alarms are not changed."),
+            Item("🧹", "Chores", "Today → Life → Chores. Set how often, then tap Done. A daily notice is optional and never comes during a lock."),
+            Item("🏠", "Ten minute tidy", "Today → Life → Chores → Ten minute tidy. The screen stays on while the 10 minutes run."),
             Item("💧", "Water", "Today → Life → Move → Water. Tap to add a glass and set your own number. Optional notices, at most 3 a day."),
             Item("⏱", "Interval timer", "Today → Life → Move → Interval timer. Pick work, rest and rounds. The screen stays on while it runs."),
             Item("☀️", "Outside time", "Today → Life → Move → Outside time. Tap I'm outside, then Stop. It does not use your location."),

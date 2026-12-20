@@ -24,6 +24,9 @@ import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Backpack
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.WavingHand
 import androidx.compose.material.icons.rounded.Close
@@ -132,6 +135,9 @@ private fun icon(k: Find.Kind): ImageVector = when (k) {
     Find.Kind.Person -> Icons.Rounded.WavingHand
     Find.Kind.Bag -> Icons.Rounded.Backpack
     Find.Kind.Good -> Icons.Rounded.Star
+    Find.Kind.Meal -> Icons.Rounded.Restaurant
+    Find.Kind.Shopping -> Icons.Rounded.ShoppingCart
+    Find.Kind.Chore -> Icons.Rounded.CleaningServices
 }
 
 /** All your own things as one list. Each route is the screen that shows that thing. */
@@ -163,6 +169,11 @@ private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
         WaitBuy.state().items.forEach { put(Find.Kind.Buy, it.name, "", "waitbuy") }
         Touch.all().forEach { put(Find.Kind.Person, it.name, it.every.label, "touch") }
         Bag.state().days.forEach { (d, l) -> put(Find.Kind.Bag, d.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH), l.joinToString(", "), "bag") }
+        val meals = com.lockedin.morning.learn.Meals.state()
+        meals.meals.forEach { put(Find.Kind.Meal, it.name, it.ingredients.joinToString(", "), "mymeals") }
+        meals.week.forEach { (d, name) -> put(Find.Kind.Meal, name, "Dinner $d", "meals") }
+        meals.shop.forEach { put(Find.Kind.Shopping, it.name, if (it.done) "Ticked" else "", "shopping") }
+        com.lockedin.morning.learn.Chores.all().forEach { put(Find.Kind.Chore, it.name, "", "chores") }
         com.lockedin.morning.learn.WindDown.good().forEach { (d, l) -> put(Find.Kind.Good, l.joinToString(", "), d, "good") }
     }
 }

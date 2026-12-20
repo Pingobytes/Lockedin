@@ -141,6 +141,8 @@ class GuardService : AccessibilityService() {
         val a = IntentFilter(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(alarmReceiver, a, Context.RECEIVER_EXPORTED) else registerReceiver(alarmReceiver, a)
         Morning.observe(this)
+        // This service starts after the phone does: set the cook timers again.
+        com.lockedin.morning.core.CookAlarms.rearm(applicationContext)
         registered = true
         getSystemService(NotificationManager::class.java)?.createNotificationChannel(
             NotificationChannel(CHANNEL, "Timers", NotificationManager.IMPORTANCE_LOW))

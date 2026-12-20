@@ -10,7 +10,7 @@ object Find {
         Homework("Homework"), Thought("Parked thoughts"), Question("Questions for class"), Text("Learn by heart"),
         Plan("Reading plans"), Palace("Memory palaces"), Mnemonic("Memory sentences"), Picture("Picture sets"),
         Letter("Letter to yourself"), Buy("Wait to buy"), Person("Keep in touch"), Bag("Tomorrow's bag"),
-        Good("Three good things"),
+        Good("Three good things"), Meal("Meals"), Shopping("Shopping list"), Chore("Chores"),
     }
 
     /** [route] = the screen that a tap opens. [body] is searched too. */

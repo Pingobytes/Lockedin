@@ -68,7 +68,7 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         notify(applicationContext, n.first, n.second, open = "homework", id = 32)
     }
 
-    /** Wait to buy, keep in touch, tomorrow's bag and the evening routine. Each is opt-in, at most once a day, and never during a lock. */
+    /** Wait to buy, keep in touch, tomorrow's bag, chores and the evening routine. Each is opt-in, at most once a day, and never during a lock. */
     private fun life() {
         val s = App.settings
         if (!s.onboarded || s.isPaused()) return
@@ -85,6 +85,7 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         send(s.waitNotify, "waitBuyDay", "waitbuy", 51) { com.lockedin.morning.learn.WaitBuy.run { notice(state().items, Time.now()) } }
         send(s.touchNotify, "touchDay", "touch", 52) { com.lockedin.morning.learn.Touch.run { notice(all(), Time.todayDate()) } }
         send(s.bagNotify, "bagDay", "bag", 53, from = s.bagAt, until = 24 * 60) { com.lockedin.morning.learn.Bag.run { notice(state(), tomorrow()) } }
+        send(s.choreNotify, "choreDay", "chores", 58) { com.lockedin.morning.learn.Chores.run { notice(all(), Time.todayDate()) } }
         send(s.routineNotify, "routineDay", "routine", 54, from = s.routineAt, until = 24 * 60) { com.lockedin.morning.learn.WindDown.run { notice(steps()) } }
     }
 

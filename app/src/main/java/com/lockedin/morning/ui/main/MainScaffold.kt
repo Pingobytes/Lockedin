@@ -187,6 +187,12 @@ fun MainScaffold() {
             composable("interval") { IntervalScreen(onBack = { nav.popBackStack() }) }
             composable("outside") { OutsideScreen(onBack = { nav.popBackStack() }) }
             composable("sitting") { SittingScreen(onBack = { nav.popBackStack() }) }
+            composable("meals") { MealsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("mymeals") { MyMealsScreen(onBack = { nav.popBackStack() }) }
+            composable("shopping") { ShoppingScreen(onBack = { nav.popBackStack() }) }
+            composable("cooktimers") { CookTimersScreen(onBack = { nav.popBackStack() }) }
+            composable("chores") { ChoresScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("tidy") { TidyScreen(onBack = { nav.popBackStack() }) }
             composable("hours") { HoursScreen(onBack = { nav.popBackStack() }) }
             composable("explain") { ExplainScreen("", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
             composable("explain/{id}") { e -> ExplainScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }

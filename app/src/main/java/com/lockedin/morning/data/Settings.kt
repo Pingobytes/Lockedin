@@ -310,6 +310,11 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var outside by str("")
     var sitNotify by bool(false)
     var sitMin by int(45)
+    /** Meals, cook timers and chores, as JSON (see learn/Meals.kt, CookTimers.kt, Chores.kt). The chore notice is off until you turn it on. */
+    var meals by str("")
+    var cookTimers by str("")
+    var chores by str("")
+    var choreNotify by bool(false)
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
     var papers by str("")
     /** Label the picture: the sets and their boxes, as JSON (see learn/Pictures.kt). */

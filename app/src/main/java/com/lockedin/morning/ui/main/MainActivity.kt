@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
         window.decorView.post {
             App.scope.launch {
                 ReminderWorker.schedule(this@MainActivity)
+                com.lockedin.morning.core.CookAlarms.rearm(applicationContext)
                 Genres.refreshAsync()
                 YouTube.warmUpAsync()
                 Lessons.prefetchAsync()

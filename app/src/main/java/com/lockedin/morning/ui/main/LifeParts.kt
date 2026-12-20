@@ -18,6 +18,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Backpack
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.WavingHand
@@ -30,6 +32,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Bag
+import com.lockedin.morning.learn.Chores
+import com.lockedin.morning.learn.Meals
 import com.lockedin.morning.learn.Touch
 import com.lockedin.morning.learn.WaitBuy
 import com.lockedin.morning.ui.theme.Group
@@ -51,6 +55,9 @@ fun LifeGroup(onOpen: (String) -> Unit) {
     val due = people.count { it.due(Time.todayDate()) }
     val tomorrow = Bag.tomorrow()
     val left = bag.items(tomorrow.dayOfWeek).size - bag.ticks(tomorrow).size
+    val dinner = watch { Meals.state().dinner(Time.todayDate()) }
+    val chores = watch { Chores.all() }
+    val choresDue = Chores.due(chores, Time.todayDate()).size
     Column {
         SectionTitle("Life")
         Group {
@@ -72,6 +79,15 @@ fun LifeGroup(onOpen: (String) -> Unit) {
                 else -> "$left to pack"
             }, tint = tone.Sky, onClick = { onOpen("bag") }, end = { More() })
             GroupLine()
+            LineRow(Icons.Rounded.Restaurant, "Meals", if (dinner.isNotEmpty()) "Tonight: $dinner" else "Dinners, shopping, cook timers",
+                tint = tone.Flame, onClick = { onOpen("meals") }, end = { More() })
+            GroupLine()
+            LineRow(Icons.Rounded.CleaningServices, "Chores", when {
+                choresDue > 0 -> "$choresDue due today"
+                chores.isNotEmpty() -> "All done for today"
+                else -> "What to clean, and when"
+            }, tint = tone.Mint, onClick = { onOpen("chores") }, end = { More() })
+            GroupLine()
             LineRow(Icons.Rounded.Bedtime, "Wind down", "Sleep sounds, worries, good things", tint = tone.Iris, onClick = { onOpen("winddown") }, end = { More() })
             GroupLine()
             LineRow(Icons.AutoMirrored.Rounded.DirectionsRun, "Move", "Water, intervals, outside time, breaks", tint = tone.Rose, onClick = { onOpen("move") }, end = { More() })
@@ -88,15 +104,24 @@ internal fun LifePage(title: String, onBack: () -> Unit, content: @Composable Co
     )
 }
 
+/** Asks for the notification permission, if you did not allow it yet. */
+@Composable
+internal fun rememberAskNotices(): () -> Unit {
+    val ctx = LocalContext.current
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    return {
+        if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}
+
 /** The switch for a notice. Turning it on asks for the notification permission, if you did not allow it yet. */
 @Composable
 internal fun NoticeRow(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
-    val ctx = LocalContext.current
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val ask = rememberAskNotices()
     fun change(v: Boolean) {
         set(v)
-        if (v && Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
-            ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        if (v) ask()
     }
     Group {
         Column(Modifier.toggleable(on, role = Role.Switch, onValueChange = ::change)) {
