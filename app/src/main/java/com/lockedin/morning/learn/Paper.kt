@@ -53,6 +53,9 @@ object Paper {
         }
     }
 
+    /** The minutes that you wrote: the time on the clock without the reading time. At least 1. */
+    fun writingMinutes(usedSec: Int, readingMin: Int): Int = ((usedSec - readingMin * 60 + 30) / 60).coerceAtLeast(1)
+
     fun percent(score: Int, outOf: Int): Int = if (outOf <= 0) 0 else (100.0 * score / outOf).roundToInt().coerceIn(0, 100)
 
     /** "1:05:09" or "5:09". */

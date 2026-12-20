@@ -256,7 +256,7 @@ object Study {
             Progress.bump { it.copy(focusMin = it.focusMin + mins, xp = it.xp + xp) }
         }
         // The done screen and the exam hall page offer to log the score of this paper.
-        if (done && hall() && l.hallExam.isNotEmpty()) l.hallLog = "${l.hallExam}|${mins.coerceAtLeast(1)}"
+        if (done && hall() && l.hallExam.isNotEmpty()) l.hallLog = "${l.hallExam}|${((sec - l.studyReadSec) / 60).coerceAtLeast(1)}"
         Progress.log("study", if (done) "Study done: $mins min (+$xp XP)" else "Study ended early: $mins min", l.studySubject)
         if (done) {
             Dates.studied(l.studyDaySec)

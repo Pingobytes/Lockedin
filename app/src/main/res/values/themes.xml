@@ -9,4 +9,9 @@
     <style name="Theme.LockedIn.Lock" parent="Theme.LockedIn">
         <item name="android:windowBackground">@android:color/black</item>
     </style>
+
+    <style name="Theme.LockedIn.Small" parent="Theme.LockedIn">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
 </resources>

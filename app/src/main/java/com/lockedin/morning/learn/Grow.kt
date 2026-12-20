@@ -23,6 +23,10 @@ import kotlin.math.roundToInt
  * Check-in notes are never sent to an AI.
  */
 object Grow {
+    /** Do you use Grow? The sleep check saves only a sleep score, so that alone does not count. */
+    fun usesGrow(habits: Boolean, checkins: List<com.lockedin.morning.data.Checkin>): Boolean =
+        habits || checkins.any { it.mood > 0 || it.energy > 0 || it.note.isNotBlank() }
+
     private val s get() = App.settings
     private val dao get() = App.db.grow()
     private val lock = Mutex()

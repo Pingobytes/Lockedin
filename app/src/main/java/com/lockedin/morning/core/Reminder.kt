@@ -112,7 +112,7 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val text = "$learn min learning, $distract min distracting, ${Pickups.today()} pickups"
         // People who use Grow get the evening check-in in the same notice, not a second one.
         val grow = App.db.grow()
-        val ask = (grow.checkin(Time.today())?.mood ?: 0) == 0 && (grow.habitsNow().isNotEmpty() || grow.checkinsNow(Time.daysAgo(30)).isNotEmpty())
+        val ask = (grow.checkin(Time.today())?.mood ?: 0) == 0 && com.lockedin.morning.learn.Grow.usesGrow(grow.habitsNow().isNotEmpty(), grow.checkinsNow(Time.daysAgo(30)))
         notify(applicationContext, if (learn >= distract) "🌙 Good day" else "🌙 Your day", if (ask) "$text\nHow was it? Tap to check in." else text,
             open = if (ask) "grow" else null, id = 14)
         s.sp.edit().putString("recapDay", Time.today()).apply()

@@ -14,6 +14,11 @@
             <extra android:name="open" android:value="@focus" />
         </intent>
     </shortcut>
+    <shortcut android:shortcutId="park" android:enabled="true" android:icon="@drawable/ic_sc_park"
+        android:shortcutShortLabel="@string/sc_park" android:shortcutLongLabel="@string/sc_park">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.lockedin.morning"
+            android:targetClass="com.lockedin.morning.ui.main.ThoughtActivity" />
+    </shortcut>
     <shortcut android:shortcutId="review" android:enabled="true" android:icon="@drawable/ic_sc_review"
         android:shortcutShortLabel="@string/sc_review" android:shortcutLongLabel="@string/sc_review">
         <intent android:action="android.intent.action.VIEW" android:targetPackage="com.lockedin.morning"

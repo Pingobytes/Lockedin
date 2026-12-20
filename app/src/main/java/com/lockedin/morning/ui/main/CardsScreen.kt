@@ -81,7 +81,7 @@ private fun bandColor(b: Int) = when (b) { 0 -> tone.Mint; 1 -> tone.Gold; 2 -> 
 
 /** Every card in one list: search, filter, change, pause or delete. */
 @Composable
-fun CardsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("All cards", onBack) { pad ->
+fun CardsScreen(onBack: () -> Unit, onOpen: (String) -> Unit, /** A card to open at once, from Find anything. */ start: Long = 0L) = GrowPage("All cards", onBack) { pad ->
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val all by remember { App.db.cards().watchAll() }.collectAsState(null)
@@ -89,6 +89,8 @@ fun CardsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("All ca
     var show by rememberSaveable { mutableStateOf(Show.ALL) }
     var open by remember { mutableStateOf<Card?>(null) }
     val list = all ?: return@GrowPage
+    var started by rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (!started) { started = true; open = list.firstOrNull { it.id == start } } }
     val now = remember(list) { Time.now() }
     val strength = remember(list) { list.associate { it.id to Mine.strength(it, now) } }
     val active = list.filter { !it.suspended }
@@ -272,9 +274,14 @@ fun NewCardScreen(onBack: () -> Unit) = GrowPage("New card", onBack) { pad ->
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val done = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done)
     val hide = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() })
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        // A list from someone else: not for one of your exams unless you pick it.
-        Mine.incoming.value?.let { list = it.take(20_000); mode = 2; examId = ""; Mine.incoming.value = null }
+    // Text from another app: a list of cards, or else one question. Also when this page is open already.
+    val incoming by Mine.incoming.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(incoming) {
+        val t = incoming ?: return@LaunchedEffect
+        if (Mine.looksLikeList(t)) { list = t.take(20_000); mode = 2 } else { front = t.take(Mine.MAX); back = ""; mode = 0 }
+        // Text from somewhere else: not for one of your exams unless you pick it.
+        examId = ""
+        Mine.incoming.value = null
     }
     val parsed = remember(list) { Mine.parseList(list) }
     val base = when (mode) {

@@ -60,6 +60,14 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(105, listOf(
+            Item("🔎", "Find anything", "One search box for your cards, mistakes, exams, notes and more. At the top of the Study tab."),
+            Item("🃏", "Make a card", "Select text in any app, open the menu and tap Make a card."),
+            Item("📝", "Park a thought", "Write it down from any app: add the Quick Settings tile, or long press the app icon."),
+            Item("⏱", "Past paper time", "The saved minutes now count writing time only, not reading time."),
+            Item("🌙", "Sleep check", "If you use only the sleep check, you no longer get the Grow check-in question."),
+            Item("🃏", "Card duels", "If you stop a duel and play the same cards again, the clock goes on."),
+        )),
         Note(104, listOf(
             Item("📞", "Phone and Emergency", "They now stay on the study lock screen while you park a thought or stretch."),
             Item("🃏", "Card duels", "A duel notice is no longer lost when the news arrives at night."),
@@ -333,6 +341,8 @@ object WhatsNew {
             Item("🎚️", "Lesson settings", "Settings → Daily lesson: video length, videos per lesson, quiz size, pass mark and your topics."),
         )),
         Section("Remember it", listOf(
+            Item("🔎", "Find anything", "One search box for your cards, mistakes, exams, notes and more. At the top of the Study tab."),
+            Item("🃏", "Make a card", "Select text in any app, open the menu and tap Make a card."),
             Item("🧠", "Review", "Each lesson makes flashcards. A card comes back just before you would forget it (FSRS-6). Rate each card."),
             Item("🎧", "Read aloud", "Study → Read aloud. Choose the cards, the time to think and the speed. You can rate a card with I knew it or Forgot. Cards without a rating stay in Review."),
             Item("🚶", "Walk and recall", "Study → Read aloud → Walk and recall. After each answer, tap Got it or Missed, or use Next and Back on your headphones. Your review plan does not change."),
@@ -419,6 +429,7 @@ object WhatsNew {
             Item("🗓️", "Timetable", "Study → Timetable. Add each class with its days and times. The plan for today shows filled classes and outlined study blocks. Tap a block to start. If you start late, the plan moves."),
             Item("☕", "Breaks", "Study → Set the timer → Breaks. After 15, 25 or 50 minutes, you rest. The phone stays locked, and you can skip a break. There are no breaks when you study with others."),
             Item("🧘", "Break moves", "A stick figure shows stretches and a 20-second eye rest. Study → Break moves, or tap it during a break."),
+            Item("📝", "Park a thought", "Write it down from any app: add the Quick Settings tile, or long press the app icon."),
             Item("🌧️", "Study sounds", "Study → Set the timer → Sound. Rain, waves, deep noise or soft noise. Your phone makes them itself. You can change the sound during study. In silent study they need headphones."),
             Item("🎯", "Subject goals", "Study → Set the timer → This week by subject. Tap + Goal and choose minutes a week. Tap a subject to see its last 6 weeks."),
             Item("🤫", "Silent study", "The timer stops when people talk, and runs again when the room is quiet. Your phone checks the sound itself and saves none of it. The plain timer does not listen."),

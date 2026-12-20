@@ -57,6 +57,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Social
 import com.lockedin.morning.learn.Duel
+import com.lockedin.morning.learn.DuelClock
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Mine
 import com.lockedin.morning.ui.theme.AppCard
@@ -159,23 +160,35 @@ private fun NotJoined(pad: PaddingValues, onBack: () -> Unit) = DuelPage(pad, { 
     Note("Open the Friends tab and turn on friends. Then add a friend with their code.")
 }
 
-/** The cards one by one, with a running clock. The clock stops while you are not on this page. */
+/** The clocks of stopped duels. A file of its own, so that a write does not redraw other pages. */
+private fun clocks() = App.ctx.getSharedPreferences("duelclock", android.content.Context.MODE_PRIVATE)
+
+/**
+ * The cards one by one, with a running clock. The clock stops while you are not on this page.
+ * The time stays on the phone under [clockKey] until you finish, so a new start goes on from there.
+ */
 @Composable
-private fun ColumnScope.DuelPlay(cards: List<Duel.Q>, onDone: (score: Int, ms: Long) -> Unit) {
+private fun ColumnScope.DuelPlay(clockKey: String, cards: List<Duel.Q>, onDone: (score: Int, ms: Long) -> Unit) {
     var at by rememberSaveable { mutableStateOf(0) }
     var score by rememberSaveable { mutableStateOf(0) }
     var ms by rememberSaveable { mutableStateOf(0L) }
     var shown by rememberSaveable { mutableStateOf(false) }
+    fun keepClock() { if (at < cards.size) clocks().edit().putLong(clockKey, ms).apply() }
     val owner = LocalLifecycleOwner.current
     LaunchedEffect(owner) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            ms = DuelClock.resume(ms, clocks().getLong(clockKey, 0L))
             var last = SystemClock.elapsedRealtime()
-            while (true) {
-                delay(50)
-                val now = SystemClock.elapsedRealtime()
-                ms += now - last
-                last = now
-            }
+            var saved = last
+            try {
+                while (true) {
+                    delay(50)
+                    val now = SystemClock.elapsedRealtime()
+                    ms += now - last
+                    last = now
+                    if (now - saved >= 500) { saved = now; keepClock() }
+                }
+            } finally { keepClock() }
         }
     }
     val card = cards.getOrNull(at) ?: return
@@ -184,7 +197,7 @@ private fun ColumnScope.DuelPlay(cards: List<Duel.Q>, onDone: (score: Int, ms: L
         if (got) score++
         shown = false
         at++
-        if (at >= cards.size) onDone(score, Duel.time(ms))
+        if (at >= cards.size) { clocks().edit().remove(clockKey).apply(); onDone(score, Duel.time(ms)) } else keepClock()
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text("Card ${at + 1} of ${cards.size}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -217,7 +230,7 @@ private fun ColumnScope.DuelPlay(cards: List<Duel.Q>, onDone: (score: Int, ms: L
 private fun StopDialog(onStop: () -> Unit, onStay: () -> Unit) = AlertDialog(
     onDismissRequest = onStay,
     title = { Text("Stop this duel?") },
-    text = { Text("Your answers are not saved. Nothing goes to your friend.") },
+    text = { Text("Your answers are not saved. Nothing goes to your friend. If you play these cards again, the clock goes on.") },
     confirmButton = { TextButton(onClick = onStop) { Text("Stop", color = tone.Rose) } },
     dismissButton = { TextButton(onClick = onStay) { Text("Keep playing") } },
 )
@@ -254,7 +267,12 @@ private fun Unsent(pad: PaddingValues, p: Duel.Pending, onBack: () -> Unit) {
         onDismissRequest = { discard = false },
         title = { Text("Discard this result?") },
         text = { Text("The app does not send it. You cannot get it back.") },
-        confirmButton = { TextButton(onClick = { discard = false; Social.dropDuel(p.key); onBack() }) { Text("Discard", color = tone.Rose) } },
+        confirmButton = { TextButton(onClick = {
+            discard = false
+            // The same cards again start at this time.
+            clocks().edit().putLong(DuelClock.key(p.cards), p.ms).apply()
+            Social.dropDuel(p.key); onBack()
+        }) { Text("Discard", color = tone.Rose) } },
         dismissButton = { TextButton(onClick = { discard = false }) { Text("Keep it") } },
     )
 }
@@ -301,7 +319,7 @@ fun DuelNewScreen(friendId: String, onBack: () -> Unit) {
         val cards = remember(deck) { Duel.readCards(deck) }
         if (cards.isNotEmpty()) {
             Column(Modifier.fillMaxSize().padding(pad).padding(horizontal = 20.dp)) {
-                DuelPlay(cards) { score, ms ->
+                DuelPlay(DuelClock.key(cards), cards) { score, ms ->
                     // Saved first, sent after: a lost connection does not lose the game.
                     Social.keepDuel(Duel.Pending(key, score, ms, to = friend.id, name = friend.name, emoji = friend.emoji, cards = cards))
                     played = true
@@ -373,7 +391,7 @@ fun DuelScreen(id: Long, onBack: () -> Unit) {
             Duel.State.MY_TURN -> {
                 val cards = remember(deck) { Duel.readCards(deck) }
                 if (cards.isNotEmpty()) Column(Modifier.fillMaxSize().padding(pad).padding(horizontal = 20.dp)) {
-                    DuelPlay(cards) { score, ms ->
+                    DuelPlay(DuelClock.key(id), cards) { score, ms ->
                         Social.keepDuel(Duel.Pending("answer-$id", score, ms, id = id, name = duel.name, emoji = duel.emoji))
                     }
                 } else DuelPage(pad, {

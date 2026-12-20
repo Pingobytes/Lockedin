@@ -115,7 +115,7 @@ fun PaperScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit = {}) =
                     )
                     Spacer(Modifier.height(16.dp))
                     BigButton("Save", Modifier.fillMaxWidth(), enabled = n != null && n in 0..total) {
-                        val mins = ((usedSec + 30) / 60).coerceAtLeast(1)
+                        val mins = Paper.writingMinutes(usedSec, read)
                         Paper.save(e.id, Paper.Attempt(Time.today(), mins, n!!, total))
                         Progress.log("study", "Past paper: $n of $total in $mins min", e.title)
                         Confidence.save(e.id, Time.today(), Confidence.PAPER, guess, Paper.percent(n, total))

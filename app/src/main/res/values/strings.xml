@@ -9,4 +9,6 @@
     <string name="sc_review">Review cards</string>
     <string name="sc_friends">Friends</string>
     <string name="tile_focus">Focus</string>
+    <string name="sc_park">Park a thought</string>
+    <string name="make_card">Make a card</string>
 </resources>

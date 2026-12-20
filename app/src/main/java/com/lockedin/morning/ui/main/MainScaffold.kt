@@ -170,6 +170,8 @@ fun MainScaffold() {
             composable("cram/{id}") { e -> CramScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
             composable("warmup/{id}") { e -> WarmupScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }
             composable("hard") { HardScreen(onBack = { nav.popBackStack() }) }
+            composable("find") { FindScreen(onBack = { nav.popBackStack() }, onOpen = { r -> if (TABS.any { it.route == r }) nav.goTab(r) else nav.navigate(r) { launchSingleTop = true } }) }
+            composable("card/{id}") { e -> CardsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }, start = e.arguments?.getString("id")?.toLongOrNull() ?: 0L) }
             composable("cards") { CardsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }
             composable("newcard") { NewCardScreen(onBack = { nav.popBackStack() }) }
             composable("hours") { HoursScreen(onBack = { nav.popBackStack() }) }

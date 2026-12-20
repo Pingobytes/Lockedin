@@ -65,6 +65,29 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- "Make a card" in the menu of selected text, in any app. -->
+        <activity
+            android:name=".ui.main.CardTextActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/make_card"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Park a thought: one field over the app that you use, from the tile or the app shortcut. -->
+        <activity
+            android:name=".ui.main.ThoughtActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.LockedIn.Small"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".ui.lock.LockActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode"
@@ -150,6 +173,18 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
             <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="false" />
+        </service>
+
+        <!-- Quick Settings tile: park a thought. -->
+        <service
+            android:name=".guard.ParkTile"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_park"
+            android:label="@string/sc_park"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
         </service>
 
         <!-- Instant notices (Firebase). Off until Friends is on: core/Push.kt registers this phone. -->
