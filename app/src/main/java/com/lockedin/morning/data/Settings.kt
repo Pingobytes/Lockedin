@@ -326,6 +326,13 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var keyDates by str("")
     var upkeep by str("")
     var tripNotify by bool(false)
+    /** The Toolbox (see ui/toolbox): favourite tool ids, and what the tools save, as JSON (see learn/ToolData.kt). */
+    var toolFavs by strSet("")
+    var wheelOptions by str("")
+    var teamNames by str("")
+    var decisions by str("")
+    var tallies by str("")
+    var stopwatch by str("")
     var dateNotify by bool(false)
     var upkeepNotify by bool(false)
     /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */

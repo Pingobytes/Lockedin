@@ -54,7 +54,7 @@ import java.time.YearMonth
 import java.util.Locale
 
 /** The drawn picture of one Life tile. */
-internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, All }
+internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, Toolbox, All }
 
 @Composable
 internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
@@ -101,6 +101,7 @@ internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
             Glyph.Trip -> { box(8f, 16f, 32f, 24f, 6f); shape(false, false) { m(18f, 15f); l(18f, 8f); l(30f, 8f); l(30f, 15f) }; stroke(16f, 17f, 16f, 39f); stroke(32f, 17f, 32f, 39f); stroke(14f, 43f, 15f, 43f); stroke(33f, 43f, 34f, 43f) }
             Glyph.Dates -> { box(8f, 10f, 32f, 33f, 6f); stroke(16f, 6f, 16f, 14f); stroke(32f, 6f, 32f, 14f); stroke(9f, 19f, 39f, 19f); shape { m(24f, 37f); c(9f, 28f, 19f, 19f, 24f, 27f); c(29f, 19f, 39f, 28f, 24f, 37f) } }
             Glyph.Upkeep -> { shape { m(6f, 23f); l(24f, 7f); l(42f, 23f); l(37f, 23f); l(37f, 42f); l(11f, 42f); l(11f, 23f) }; ring(28f, 27f, 5f, false); stroke(24f, 31f, 18f, 37f) }
+            Glyph.Toolbox -> { box(6f, 18f, 36f, 23f, 5f); shape(false, false) { m(17f, 17f); l(17f, 9f); l(31f, 9f); l(31f, 17f) }; stroke(7f, 28f, 41f, 28f); stroke(19f, 25f, 19f, 32f); stroke(29f, 25f, 29f, 32f) }
             Glyph.All -> { for (x in listOf(8f, 27f)) for (y in listOf(8f, 27f)) box(x, y, 13f, 13f, 4f) }
         }
     }
@@ -228,6 +229,7 @@ fun LifeGroup(onOpen: (String) -> Unit) {
 @Composable
 fun LifeHubScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Life", onBack) {
     val per = columns(2)
+    Grid(listOf(Tile(Glyph.Toolbox, "Toolbox", "Coin, converter, stopwatch and more", "toolbox", tone.Sky)), 1, true, onOpen)
     sections().forEach { (name, tiles) ->
         SectionTitle(name)
         Grid(tiles, per, true, onOpen)

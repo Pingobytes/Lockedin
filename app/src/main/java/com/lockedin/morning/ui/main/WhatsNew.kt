@@ -60,6 +60,9 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(113, listOf(
+            Item("🛠", "Toolbox", "10 handy tools: coin and dice, a spinning wheel, a unit converter, a bill splitter, a stopwatch and more. Today → Life → Toolbox."),
+        )),
         Note(112, listOf(
             Item("🎒", "Trips", "A packing list, a list for before you go and a countdown. Today → Life → Trips."),
             Item("📅", "Dates to remember", "Birthdays with gift ideas, and renewals like your passport. Today → Life → Dates to remember."),
@@ -405,6 +408,7 @@ object WhatsNew {
             Item("⚡", "XP and quests", "Get XP for lessons, reviews, focus and back-outs. Do 3 small quests each day. Set your daily XP goal in Settings → Review."),
         )),
         Section("Life", listOf(
+            Item("🛠", "Toolbox", "Today → Life → Show all → Toolbox. Small tools for each day. Tap a star to keep a tool at the top. Find anything finds them by name."),
             Item("🟦", "All of Life", "Today → Life → Show all. One page of tiles for home, health, calm, money, plans, and fun and people."),
             Item("💰", "Spending and budgets", "Today → Life → Spending. Add an amount, a category and a note. Tap an envelope to set its monthly budget. There is no bank connection."),
             Item("🏦", "Savings jars", "Today → Life → Savings. Name a goal and an amount, then add money as you save it."),
@@ -530,7 +534,7 @@ object WhatsNew {
             Item("🏆", "Leagues", "Each week you join a league of up to 20 people. Finish in the green zone to move up on Monday."),
             Item("☀️", "Morning challenge", "Tap a friend → Start a 7-day morning challenge. It starts the day after your friend accepts. Each of you sees the other's days."),
             Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that."),
-            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates and upkeep jobs stay on your phone and in your backups. Delete your data in Settings → Privacy."),
+            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters and decisions) stay on your phone and in your backups. Delete your data in Settings → Privacy."),
         )),
         Section("Reminders", listOf(
             Item("🔥", "Streak at risk", "After 7 pm, if you have not kept your streak yet."),

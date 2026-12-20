@@ -127,6 +127,7 @@ fun FindBar(onClick: () -> Unit) = Row(
 }
 
 private fun icon(k: Find.Kind): ImageVector = when (k) {
+    Find.Kind.Tool -> Icons.Rounded.Build
     Find.Kind.Card -> Icons.Rounded.Style
     Find.Kind.Mistake -> Icons.Rounded.ReportProblem
     Find.Kind.Exam -> Icons.Rounded.School
@@ -166,6 +167,7 @@ private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
     val s = App.settings
     buildList {
         fun put(kind: Find.Kind, title: String, body: String, route: String) = add(Find.Item(kind, title, body, route))
+        com.lockedin.morning.ui.toolbox.Toolbox.ALL.forEach { put(Find.Kind.Tool, it.title, it.line, "tool/${it.id}") }
         App.db.cards().all().forEach { put(Find.Kind.Card, it.front, Hard.answer(it), "card/${it.id}") }
         Exams.all().forEach { e ->
             put(Find.Kind.Exam, e.title, (e.chapters.map { it.name } + e.lesson).joinToString(", "), "exam/${e.id}")

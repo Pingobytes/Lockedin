@@ -1,0 +1,118 @@
+package com.lockedin.morning.ui.toolbox
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.lockedin.morning.App
+import com.lockedin.morning.learn.Find
+import com.lockedin.morning.ui.main.LifePage
+import com.lockedin.morning.ui.theme.SectionTitle
+import com.lockedin.morning.ui.theme.extra
+import com.lockedin.morning.ui.theme.watch
+
+private fun toggle(id: String) {
+    val f = App.settings.toolFavs
+    App.settings.toolFavs = if (id in f) f - id else f + id
+}
+
+@Composable
+fun ToolboxScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Toolbox", onBack) {
+    var q by rememberSaveable { mutableStateOf("") }
+    val favs = watch { App.settings.toolFavs }
+    OutlinedTextField(q, { q = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Search the tools") },
+        leadingIcon = { Icon(Icons.Rounded.Search, null) })
+    val words = Find.words(q)
+    if (words.isNotEmpty()) {
+        val hits = Toolbox.ALL.filter { t -> words.all { it in Find.plain("${t.title} ${t.line}") } }
+        if (hits.isEmpty()) Text("No tool has that name.", color = extra.muted)
+        ToolGrid(hits, favs, onOpen)
+        return@LifePage
+    }
+    val mine = Toolbox.ALL.filter { it.id in favs }
+    if (mine.isNotEmpty()) {
+        SectionTitle("Favourites")
+        ToolGrid(mine, favs, onOpen)
+    }
+    ToolGroup.values().forEach { g ->
+        val tools = Toolbox.ALL.filter { it.group == g }
+        if (tools.isNotEmpty()) {
+            SectionTitle(g.title)
+            ToolGrid(tools, favs, onOpen)
+        }
+    }
+    Text("Press and hold a tool, or tap its star, to keep it at the top.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ToolGrid(tools: List<Tool>, favs: Set<String>, onOpen: (String) -> Unit) {
+    val per = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        tools.chunked(per).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { t ->
+                    val color = t.color
+                    val fav = t.id in favs
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight().clip(MaterialTheme.shapes.large).background(extra.card)
+                            .combinedClickable(role = Role.Button, onLongClickLabel = if (fav) "Remove from favourites" else "Add to favourites",
+                                onLongClick = { toggle(t.id) }) { onOpen("tool/${t.id}") },
+                    ) {
+                        Column(Modifier.padding(14.dp)) {
+                            Canvas(Modifier.size(44.dp)) { Pen(this, color).(t.glyph)() }
+                            Spacer(Modifier.height(8.dp))
+                            Text(t.title, style = MaterialTheme.typography.titleMedium)
+                            Text(t.line, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        }
+                        IconButton({ toggle(t.id) }, Modifier.align(Alignment.TopEnd)) {
+                            Icon(if (fav) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (fav) "Remove ${t.title} from favourites" else "Add ${t.title} to favourites",
+                                tint = if (fav) color else extra.muted)
+                        }
+                    }
+                }
+                repeat(per - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+/** The page of one tool. */
+@Composable
+fun ToolScreen(id: String, onBack: () -> Unit) {
+    val tool = Toolbox.byId(id)
+    LifePage(tool?.title ?: "Toolbox", onBack) {
+        if (tool == null) Text("This tool is not here.", color = extra.muted) else tool.screen(this)
+    }
+}

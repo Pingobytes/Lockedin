@@ -34,6 +34,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.lockedin.morning.ui.theme.extra
+import com.lockedin.morning.ui.toolbox.ToolScreen
+import com.lockedin.morning.ui.toolbox.ToolboxScreen
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
@@ -199,6 +201,8 @@ fun MainScaffold() {
             composable("money") { MoneyScreen(0, onBack = { nav.popBackStack() }) }
             composable("savings") { MoneyScreen(1, onBack = { nav.popBackStack() }) }
             composable("bills") { MoneyScreen(2, onBack = { nav.popBackStack() }) }
+            composable("toolbox") { ToolboxScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("tool/{id}") { e -> ToolScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
             composable("trips") { TripsScreen(onBack = { nav.popBackStack() }) }
             composable("dates") { DatesScreen(onBack = { nav.popBackStack() }) }
             composable("upkeep") { UpkeepScreen(onBack = { nav.popBackStack() }) }

@@ -6,7 +6,7 @@ import java.text.Normalizer
 object Find {
     /** The groups, in the order of the results. */
     enum class Kind(val label: String) {
-        Card("Flashcards"), Mistake("Mistakes"), Exam("Exams"), Note("Lessons and notes"), Cheat("Cheat sheets"),
+        Tool("Tools"), Card("Flashcards"), Mistake("Mistakes"), Exam("Exams"), Note("Lessons and notes"), Cheat("Cheat sheets"),
         Homework("Homework"), Thought("Parked thoughts"), Question("Questions for class"), Text("Learn by heart"),
         Plan("Reading plans"), Palace("Memory palaces"), Mnemonic("Memory sentences"), Picture("Picture sets"),
         Letter("Letter to yourself"), Buy("Wait to buy"), Person("Keep in touch"), Bag("Tomorrow's bag"),
