@@ -344,6 +344,18 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var toolWishes by str("")
     var toolBucket by str("")
     var toolLines by str("")
+
+    /** The "A better day" tools. Sets of days are "2026-12-20,..." (see learn/DayTools.kt). */
+    var toolWins by str("")
+    var toolKindDrawn by str("")
+    var toolKindDone by str("")
+    var toolQuestions by str("")
+    var toolWords by str("")
+    var toolRiddleGot by str("")
+    var toolRiddleMissed by str("")
+    var toolNoSpend by str("")
+    var toolDeclutter by str("")
+    var toolDeclutterStart by str("")
     var dateNotify by bool(false)
     var upkeepNotify by bool(false)
     /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */
