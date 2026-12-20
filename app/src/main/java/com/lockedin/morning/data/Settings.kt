@@ -264,6 +264,12 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var sleepHours by int(8)
     /** The most cards that you got in one sprint. */
     var sprintBest by int(0)
+    /** The best time of the match game in milliseconds. 0 = none. */
+    var matchBest by long(0L)
+    /** Your memory palaces, as JSON (see learn/Palace.kt). */
+    var palaces by str("")
+    /** Your saved memory sentences, as JSON (see learn/Mnemonic.kt). */
+    var mnemonics by str("")
     /** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
     var papers by str("")
     /** Label the picture: the sets and their boxes, as JSON (see learn/Pictures.kt). */

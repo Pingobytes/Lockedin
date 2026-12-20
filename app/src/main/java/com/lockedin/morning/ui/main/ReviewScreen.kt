@@ -27,6 +27,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.EventNote
 import androidx.compose.material.icons.rounded.FormatQuote
@@ -176,6 +179,14 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 val last = watch { Practice.scores("").lastOrNull() }
                 val best = watch { App.settings.sprintBest }
                 LineRow(Icons.Rounded.Bolt, "Sprint", if (best > 0) "60 seconds of your cards. Best: $best" else "60 seconds of your cards. How many can you get?", onClick = { onOpen("sprint") }, end = { More() })
+                GroupLine()
+                val matchBest = watch { App.settings.matchBest }
+                LineRow(Icons.Rounded.Extension, "Match", if (matchBest > 0) "Pair questions and answers. Best: ${com.lockedin.morning.learn.Match.clock(matchBest)}" else "Pair questions and answers against the clock", onClick = { onOpen("match") }, end = { More() })
+                GroupLine()
+                val palaces = watch { com.lockedin.morning.learn.Palace.all().size }
+                LineRow(Icons.Rounded.Home, "Memory palace", if (palaces == 0) "Put a list on a walk through a house" else if (palaces == 1) "1 palace" else "$palaces palaces", onClick = { onOpen("palaces") }, end = { More() })
+                GroupLine()
+                LineRow(Icons.Rounded.AutoAwesome, "Mnemonic maker", "A silly sentence for the first letters of a list", onClick = { onOpen("mnemonic") }, end = { More() })
                 GroupLine()
                 val pictures = watch { com.lockedin.morning.learn.Pictures.all().size }
                 LineRow(Icons.Rounded.Image, "Label the picture", if (pictures == 0) "Hide the labels of a diagram, then name them" else if (pictures == 1) "1 picture" else "$pictures pictures",

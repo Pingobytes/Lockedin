@@ -60,6 +60,11 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(101, listOf(
+            Item("🃏", "Match", "Pair 6 questions with 6 answers against the clock. A wrong pair adds 3 seconds. Study → Match."),
+            Item("🏛", "Memory palace", "Put a list on a walk through a house, one item at each place. Then walk it from memory. Study → Memory palace."),
+            Item("💡", "Mnemonic maker", "Type a list and get a silly sentence for its first letters, or write your own. Study → Mnemonic maker."),
+        )),
         Note(100, listOf(
             Item("🟢", "Traffic lights", "Mark each chapter red, amber or green. The app picks what to study next. On an exam page, tap Traffic lights."),
             Item("💬", "Ask the teacher", "Save questions for your next class, write the answers and share the list. On an exam page, or Study → Ask the teacher."),
@@ -321,6 +326,9 @@ object WhatsNew {
             Item("💡", "Teach it back", "Study → Teach it back. Explain any topic simply, see hard words and missing examples, answer 3 student questions, then refine your draft to lift your clarity score."),
             Item("🧠", "Learn by heart", "Study → Learn by heart. Add your own text, or pick a Bible verse. At the end, say it or type it. At 90% it becomes a card in Review."),
             Item("⚡", "Sprint", "Study → Sprint. 60 seconds of your own cards. Tap to see the answer, then Got it or Missed. It keeps your best score and does not change when cards come back. You need 5 cards."),
+            Item("🃏", "Match", "Study → Match. Tap a question and its answer. It needs 6 cards with short text. It keeps your best time and does not change when cards come back."),
+            Item("🏛", "Memory palace", "Study → Memory palace. Put up to 12 items at places in a house and picture something silly at each one. Walk it forwards or backwards."),
+            Item("💡", "Mnemonic maker", "Study → Mnemonic maker. Type a list, one item on each line. Get a sentence for the first letters, save it or make a card. It works offline."),
             Item("↩️", "Undo", "Tapped the wrong rating? Tap Undo."),
             Item("🔥", "Streak", "Do a lesson or 10 reviews each day. Each 7 days in a row earns a freeze. A freeze saves your streak on a missed day."),
             Item("☀️", "The week", "The last 7 days, on Today and on the widget. A sun is a good day."),
