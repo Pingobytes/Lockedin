@@ -358,6 +358,14 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var toolDeclutterStart by str("")
     /** Brain games: best scores and streaks, one "key=number" on each line (see learn/BrainGames.kt). */
     var toolGames by str("")
+    /** Gadgets: "bpm,signature", level zero "x,y", lamp "colour,brightness", "minutes,seconds", zone ids one a line. */
+    var toolMetro by str("")
+    var toolLevelZero by str("")
+    var toolLamp by str("")
+    var toolHourglass by int(3)
+    var toolScore by str("")
+    var toolClockSetup by str("")
+    var toolCities by str("")
     var dateNotify by bool(false)
     var upkeepNotify by bool(false)
     /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */

@@ -60,6 +60,9 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(117, listOf(
+            Item("🛠", "Gadgets", "10 new tools: a metronome, spirit level, compass, night lamp, hourglass, scoreboard, game clock, world clock, date calculator and Morse flasher. The Toolbox now has 50 tools. Today → Life → Toolbox."),
+        )),
         Note(116, listOf(
             Item("🧠", "Brain games", "10 small games: reaction time, number memory, pattern repeat, a sliding puzzle, a maths sprint, word scramble, noughts and crosses, hidden mines, colour trap and number hunt. Today → Life → Toolbox."),
         )),
@@ -423,6 +426,8 @@ object WhatsNew {
             Item("⭐", "Good things each day", "Toolbox → A better day. Log small wins, draw a kindness card, answer a question, learn a word and try a riddle."),
             Item("👀", "Breaks and less stuff", "Toolbox → A better day. The boredom button, eye rest, no-spend days, the declutter counter and talk starters."),
             Item("🧠", "Brain games", "Toolbox → Brain games. 10 short games with your best score saved: memory, puzzles, sums, words and speed."),
+            Item("🧭", "Gadgets", "Toolbox → Gadgets. Metronome, spirit level, compass, night lamp and hourglass timer."),
+            Item("⏱", "Clocks and scores", "Toolbox → Gadgets. Scoreboard, game clock for two, world clock, date calculator and Morse flasher."),
             Item("🟦", "All of Life", "Today → Life → Show all. One page of tiles for home, health, calm, money, plans, and fun and people."),
             Item("💰", "Spending and budgets", "Today → Life → Spending. Add an amount, a category and a note. Tap an envelope to set its monthly budget. There is no bank connection."),
             Item("🏦", "Savings jars", "Today → Life → Savings. Name a goal and an amount, then add money as you save it."),
@@ -548,7 +553,7 @@ object WhatsNew {
             Item("🏆", "Leagues", "Each week you join a league of up to 20 people. Finish in the green zone to move up on Monday."),
             Item("☀️", "Morning challenge", "Tap a friend → Start a 7-day morning challenge. It starts the day after your friend accepts. Each of you sees the other's days."),
             Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that."),
-            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) and your brain game scores stay on your phone and in your backups. Delete your data in Settings → Privacy."),
+            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, and your brain game scores stay on your phone and in your backups. The level and compass read motion sensors and save no readings. Delete your data in Settings → Privacy."),
         )),
         Section("Reminders", listOf(
             Item("🔥", "Streak at risk", "After 7 pm, if you have not kept your streak yet."),
