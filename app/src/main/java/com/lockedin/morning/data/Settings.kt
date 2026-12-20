@@ -333,6 +333,17 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var decisions by str("")
     var tallies by str("")
     var stopwatch by str("")
+    /** The "Remember it" tools: lists of records, as JSON (see learn/Keep.kt). */
+    var toolStash by str("")
+    var toolLent by str("")
+    var toolParked by str("")
+    var toolSizes by str("")
+    var toolWatch by str("")
+    var toolPlaces by str("")
+    var toolRecipes by str("")
+    var toolWishes by str("")
+    var toolBucket by str("")
+    var toolLines by str("")
     var dateNotify by bool(false)
     var upkeepNotify by bool(false)
     /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */
