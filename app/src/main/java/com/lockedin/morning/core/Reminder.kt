@@ -68,7 +68,7 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         notify(applicationContext, n.first, n.second, open = "homework", id = 32)
     }
 
-    /** Wait to buy, keep in touch, tomorrow's bag, chores, challenges, bills, care and the evening routine. Each is opt-in, at most once a day, and never during a lock. */
+    /** Wait to buy, keep in touch, tomorrow's bag, chores, challenges, bills, care, trips, dates, upkeep and the evening routine. Each is opt-in, at most once a day, and never during a lock. */
     private fun life() {
         val s = App.settings
         if (!s.onboarded || s.isPaused()) return
@@ -89,6 +89,9 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         send(s.challengeNotify, "challengeDay", "challenges", 59, from = 17 * 60) { com.lockedin.morning.learn.Challenges.run { notice(all(), Time.todayDate()) } }
         send(s.billNotify, "billDay", "bills", 61) { com.lockedin.morning.learn.Money.run { notice(state(), Time.todayDate()) } }
         send(s.careNotify, "careDay", "care", 62) { com.lockedin.morning.learn.Care.run { notice(all(), Time.todayDate()) } }
+        send(s.tripNotify, "tripDay", "trips", 63) { com.lockedin.morning.learn.Trips.takeNotice(Time.todayDate()) }
+        send(s.dateNotify, "dateDay", "dates", 64) { com.lockedin.morning.learn.KeyDates.takeNotice(Time.todayDate()) }
+        send(s.upkeepNotify, "upkeepDay", "upkeep", 65) { com.lockedin.morning.learn.Upkeep.takeNotice(Time.todayDate()) }
         send(s.routineNotify, "routineDay", "routine", 54, from = s.routineAt, until = 24 * 60) { com.lockedin.morning.learn.WindDown.run { notice(steps()) } }
     }
 

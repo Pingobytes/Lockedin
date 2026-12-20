@@ -321,6 +321,13 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var billNotify by bool(false)
     var careNotify by bool(false)
     var choreNotify by bool(false)
+    /** Trips, dates to remember and upkeep, as JSON (see learn/Trips.kt, KeyDates.kt, Upkeep.kt). Their notices are off until you turn them on. */
+    var trips by str("")
+    var keyDates by str("")
+    var upkeep by str("")
+    var tripNotify by bool(false)
+    var dateNotify by bool(false)
+    var upkeepNotify by bool(false)
     /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */
     var books by str("")
     var challenges by str("")

@@ -199,6 +199,9 @@ fun MainScaffold() {
             composable("money") { MoneyScreen(0, onBack = { nav.popBackStack() }) }
             composable("savings") { MoneyScreen(1, onBack = { nav.popBackStack() }) }
             composable("bills") { MoneyScreen(2, onBack = { nav.popBackStack() }) }
+            composable("trips") { TripsScreen(onBack = { nav.popBackStack() }) }
+            composable("dates") { DatesScreen(onBack = { nav.popBackStack() }) }
+            composable("upkeep") { UpkeepScreen(onBack = { nav.popBackStack() }) }
             composable("care") { CareScreen(onBack = { nav.popBackStack() }) }
             composable("hobbies") { HobbiesScreen(onBack = { nav.popBackStack() }) }
             composable("tidy") { TidyScreen(onBack = { nav.popBackStack() }) }

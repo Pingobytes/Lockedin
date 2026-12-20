@@ -60,6 +60,11 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(112, listOf(
+            Item("🎒", "Trips", "A packing list, a list for before you go and a countdown. Today → Life → Trips."),
+            Item("📅", "Dates to remember", "Birthdays with gift ideas, and renewals like your passport. Today → Life → Dates to remember."),
+            Item("🛠", "Car and home", "Jobs that repeat, with a ring that shows when each is due. Today → Life → Car and home."),
+        )),
         Note(111, listOf(
             Item("🟦", "A tidier Life", "Life is now one page of picture tiles. Today → Life → Show all."),
             Item("💰", "Spending and budgets", "Log what you spend and set an envelope for each category. You type it all: no bank connection. Today → Life → Spending."),
@@ -400,12 +405,15 @@ object WhatsNew {
             Item("⚡", "XP and quests", "Get XP for lessons, reviews, focus and back-outs. Do 3 small quests each day. Set your daily XP goal in Settings → Review."),
         )),
         Section("Life", listOf(
-            Item("🟦", "All of Life", "Today → Life → Show all. One page of tiles for home, health, calm, money, and fun and people."),
+            Item("🟦", "All of Life", "Today → Life → Show all. One page of tiles for home, health, calm, money, plans, and fun and people."),
             Item("💰", "Spending and budgets", "Today → Life → Spending. Add an amount, a category and a note. Tap an envelope to set its monthly budget. There is no bank connection."),
             Item("🏦", "Savings jars", "Today → Life → Savings. Name a goal and an amount, then add money as you save it."),
             Item("💳", "Bills", "Today → Life → Bills. Type the due day of each bill or subscription. An optional notice comes the day before, never during a lock."),
             Item("🌱", "Pets and plants", "Today → Life → Pets and plants. Name them, tick each task, and add your own tasks. A daily notice is optional."),
             Item("⏱", "Hobbies", "Today → Life → Hobbies. Start the practice timer, set weekly minutes and keep a streak. Up to 2 rest days in a row are fine."),
+            Item("🎒", "Trips", "Today → Life → Trips. Pick the type and the nights to get a packing list. Change it as you like. Use a past trip again. A notice the day before is optional."),
+            Item("📅", "Dates to remember", "Today → Life → Dates to remember. Add birthdays, anniversaries or expiry dates. Tap Renewed to move a date on. Notices are optional."),
+            Item("🛠", "Car and home", "Today → Life → Car and home. Add a ready job or your own. Tap Done today. A notice when it is due is optional."),
             Item("⏳", "Wait to buy", "Today → Life → Wait to buy. Add a thing, a price if you want, and a wait of 24 hours to 30 days. Then tap Buy it or Skip it."),
             Item("👋", "Keep in touch", "Today → Life → Keep in touch. Type a name and how often. Tap Done after you were in touch. Message opens the share sheet and never sends by itself. The app does not read your contacts."),
             Item("🎒", "Tomorrow's bag", "Today → Life → Tomorrow's bag. Make a list for each weekday and tick it off. An evening notice is optional."),
@@ -522,7 +530,7 @@ object WhatsNew {
             Item("🏆", "Leagues", "Each week you join a league of up to 20 people. Finish in the green zone to move up on Monday."),
             Item("☀️", "Morning challenge", "Tap a friend → Start a 7-day morning challenge. It starts the day after your friend accepts. Each of you sees the other's days."),
             Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that."),
-            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Delete your data in Settings → Privacy."),
+            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates and upkeep jobs stay on your phone and in your backups. Delete your data in Settings → Privacy."),
         )),
         Section("Reminders", listOf(
             Item("🔥", "Streak at risk", "After 7 pm, if you have not kept your streak yet."),

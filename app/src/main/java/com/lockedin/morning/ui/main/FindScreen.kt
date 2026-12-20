@@ -37,6 +37,9 @@ import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.WavingHand
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Luggage
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FormatQuote
@@ -153,6 +156,9 @@ private fun icon(k: Find.Kind): ImageVector = when (k) {
     Find.Kind.Bill -> Icons.Rounded.CalendarMonth
     Find.Kind.Care -> Icons.Rounded.Pets
     Find.Kind.Hobby -> Icons.Rounded.Palette
+    Find.Kind.Trip -> Icons.Rounded.Luggage
+    Find.Kind.KeyDate -> Icons.Rounded.Event
+    Find.Kind.Upkeep -> Icons.Rounded.Build
 }
 
 /** All your own things as one list. Each route is the screen that shows that thing. */
@@ -201,6 +207,9 @@ private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
         money.bills.forEach { put(Find.Kind.Bill, it.name, "Day ${it.day} of the month", "bills") }
         com.lockedin.morning.learn.Care.all().forEach { o -> put(Find.Kind.Care, o.name, (listOf(o.kind.label) + o.tasks.map { it.name }).joinToString(", "), "care") }
         com.lockedin.morning.learn.Hobbies.state().hobbies.forEach { put(Find.Kind.Hobby, it.name, it.kind.label, "hobbies") }
+        com.lockedin.morning.learn.Trips.all().forEach { t -> put(Find.Kind.Trip, t.name, (listOf(t.type.label, t.start) + (t.pack + t.before).map { it.name }).joinToString(", "), "trips") }
+        com.lockedin.morning.learn.KeyDates.all().forEach { e -> put(Find.Kind.KeyDate, e.name, (listOf(e.kind.label) + e.gifts).joinToString(", "), "dates") }
+        com.lockedin.morning.learn.Upkeep.all().forEach { put(Find.Kind.Upkeep, it.name, com.lockedin.morning.learn.Upkeep.every(it.every, it.months), "upkeep") }
         com.lockedin.morning.learn.WindDown.good().forEach { (d, l) -> put(Find.Kind.Good, l.joinToString(", "), d, "good") }
     }
 }

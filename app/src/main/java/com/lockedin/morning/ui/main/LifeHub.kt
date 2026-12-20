@@ -39,9 +39,12 @@ import com.lockedin.morning.learn.Care
 import com.lockedin.morning.learn.Challenges
 import com.lockedin.morning.learn.Chores
 import com.lockedin.morning.learn.Hobbies
+import com.lockedin.morning.learn.KeyDates
 import com.lockedin.morning.learn.Meals
 import com.lockedin.morning.learn.Money
 import com.lockedin.morning.learn.Touch
+import com.lockedin.morning.learn.Upkeep
+import com.lockedin.morning.learn.Trips
 import com.lockedin.morning.learn.WaitBuy
 import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.theme.extra
@@ -51,7 +54,7 @@ import java.time.YearMonth
 import java.util.Locale
 
 /** The drawn picture of one Life tile. */
-internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, All }
+internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, All }
 
 @Composable
 internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
@@ -95,6 +98,9 @@ internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
             Glyph.Books -> { box(8f, 9f, 9f, 33f, 2f); box(19f, 15f, 8f, 27f, 2f); shape { m(29f, 13f); l(37f, 10f); l(44f, 40f); l(36f, 42f) }; stroke(5f, 43f, 44f, 43f) }
             Glyph.Hobby -> { ring(17f, 34f, 7f); stroke(24f, 34f, 24f, 8f); shape(false, false) { m(24f, 8f); c(30f, 16f, 40f, 14f, 37f, 27f) } }
             Glyph.Flag -> { stroke(12f, 6f, 12f, 43f); shape { m(13f, 9f); l(39f, 14f); l(30f, 20f); l(39f, 28f); l(13f, 25f) } }
+            Glyph.Trip -> { box(8f, 16f, 32f, 24f, 6f); shape(false, false) { m(18f, 15f); l(18f, 8f); l(30f, 8f); l(30f, 15f) }; stroke(16f, 17f, 16f, 39f); stroke(32f, 17f, 32f, 39f); stroke(14f, 43f, 15f, 43f); stroke(33f, 43f, 34f, 43f) }
+            Glyph.Dates -> { box(8f, 10f, 32f, 33f, 6f); stroke(16f, 6f, 16f, 14f); stroke(32f, 6f, 32f, 14f); stroke(9f, 19f, 39f, 19f); shape { m(24f, 37f); c(9f, 28f, 19f, 19f, 24f, 27f); c(29f, 19f, 39f, 28f, 24f, 37f) } }
+            Glyph.Upkeep -> { shape { m(6f, 23f); l(24f, 7f); l(42f, 23f); l(37f, 23f); l(37f, 42f); l(11f, 42f); l(11f, 23f) }; ring(28f, 27f, 5f, false); stroke(24f, 31f, 18f, 37f) }
             Glyph.All -> { for (x in listOf(8f, 27f)) for (y in listOf(8f, 27f)) box(x, y, 13f, 13f, 4f) }
         }
     }
@@ -118,6 +124,9 @@ private fun sections(): List<Pair<String, List<Tile>>> {
     val money = watch { Money.state() }
     val care = watch { Care.all() }
     val hobbies = watch { Hobbies.state() }
+    val trips = watch { Trips.all() }
+    val dates = watch { KeyDates.all() }
+    val upkeep = watch { Upkeep.all() }
 
     val ready = wait.count { it.ready(now) }
     val friends = people.count { it.due(today) }
@@ -134,6 +143,12 @@ private fun sections(): List<Pair<String, List<Tile>>> {
     val saved = money.goals.sumOf { it.saved }
     val practising = hobbies.hobbies.firstOrNull { it.id == hobbies.on?.hobby }
 
+    val trip = Trips.sorted(trips, today).firstOrNull { !it.past(today) }
+    val tripSoon = trips.any { it.soon(today) }
+    val date = KeyDates.sorted(dates, today).firstOrNull { it.left(today) >= 0 }
+    val dateSoon = dates.count { it.soon(today) }
+    val jobs = Upkeep.dueCount(upkeep, today)
+
     val gold = tone.Gold; val mint = tone.Mint; val sky = tone.Sky; val flame = tone.Flame; val iris = tone.Iris; val rose = tone.Rose
     return listOf(
         "Home" to listOf(
@@ -141,6 +156,11 @@ private fun sections(): List<Pair<String, List<Tile>>> {
             Tile(Glyph.Chores, "Chores", when { choresDue > 0 -> "$choresDue due today"; chores.isNotEmpty() -> "All done"; else -> "What to clean" }, "chores", mint, choresDue > 0),
             Tile(Glyph.Bag, "Tomorrow's bag", when { packing == 0 -> "Packing lists"; left == 0 -> "Packed"; else -> "$left to pack" }, "bag", sky, left > 0),
             Tile(Glyph.Care, "Pets and plants", when { careDue > 0 -> "$careDue to do today"; care.isNotEmpty() -> "All happy"; else -> "Food, water, walks" }, "care", mint, careDue > 0),
+        ),
+        "Plans" to listOf(
+            Tile(Glyph.Trip, "Trips", when { trip == null -> "Packing made easy"; trip.days(today) < 0 -> "${trip.name}: away"; else -> "${trip.name}: ${KeyDates.inWords(trip.days(today))}" }, "trips", sky, tripSoon),
+            Tile(Glyph.Dates, "Dates to remember", when { dateSoon > 0 -> "$dateSoon coming up"; date != null -> "${date.name}: ${KeyDates.inWords(date.left(today))}"; else -> "Birthdays, renewals" }, "dates", rose, dateSoon > 0),
+            Tile(Glyph.Upkeep, "Car and home", when { jobs > 0 -> "$jobs due now"; upkeep.isNotEmpty() -> "All up to date"; else -> "Upkeep that repeats" }, "upkeep", gold, jobs > 0),
         ),
         "Health" to listOf(
             Tile(Glyph.Move, "Move", "Intervals, outside, breaks", "move", rose),
