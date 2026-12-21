@@ -30,6 +30,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.lockedin.morning.App
 import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Group
 import com.lockedin.morning.ui.theme.GroupLine
 import com.lockedin.morning.ui.theme.LineRow
@@ -53,112 +54,118 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
  * Builds with no note (small fixes) show nothing.
  */
 object WhatsNew {
-    data class Item(val emoji: String, val title: String, val text: String)
+    /** [route] = a "Try it" button opens that screen (the same names as the routes in MainScaffold). */
+    data class Item(val emoji: String, val title: String, val text: String, val route: String? = null)
     /** [tour] = also show the whole list of features, because many things moved. */
     data class Note(val build: Int, val items: List<Item>, val tour: Boolean = false)
     data class Section(val title: String, val items: List<Item>)
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(118, listOf(
+            Item("🛠", "10 more tools", "The Toolbox now has 60 tools: loan and savings, trip cost, a screen ruler, number systems, text tools, a password maker, Secret Santa, a typing test, a reading test and Would you rather. Today → Life → Toolbox.", "toolbox"),
+            Item("❓", "How to use cards", "Every tool has a How to use card at the top. It is open the first time you visit a tool. Tap it to open it again.", "tool/coin"),
+            Item("👆", "Try it buttons", "What's new and All features now have a Try it button. It takes you to that screen. Find All features in Settings → Backup & about.", "settings"),
+        )),
         Note(117, listOf(
-            Item("🛠", "Gadgets", "10 new tools: a metronome, spirit level, compass, night lamp, hourglass, scoreboard, game clock, world clock, date calculator and Morse flasher. The Toolbox now has 50 tools. Today → Life → Toolbox."),
+            Item("🛠", "Gadgets", "10 new tools: a metronome, spirit level, compass, night lamp, hourglass, scoreboard, game clock, world clock, date calculator and Morse flasher. The Toolbox now has 50 tools. Today → Life → Toolbox.", "toolbox"),
         )),
         Note(116, listOf(
-            Item("🧠", "Brain games", "10 small games: reaction time, number memory, pattern repeat, a sliding puzzle, a maths sprint, word scramble, noughts and crosses, hidden mines, colour trap and number hunt. Today → Life → Toolbox."),
+            Item("🧠", "Brain games", "10 small games: reaction time, number memory, pattern repeat, a sliding puzzle, a maths sprint, word scramble, noughts and crosses, hidden mines, colour trap and number hunt. Today → Life → Toolbox.", "toolbox"),
         )),
         Note(115, listOf(
-            Item("🛠", "A better day", "10 new tools: a wins log, kindness cards, a daily question, talk starters, a word and a riddle, a boredom button, eye rest, no-spend days and declutter. Today → Life → Toolbox."),
+            Item("🛠", "A better day", "10 new tools: a wins log, kindness cards, a daily question, talk starters, a word and a riddle, a boredom button, eye rest, no-spend days and declutter. Today → Life → Toolbox.", "toolbox"),
         )),
         Note(114, listOf(
-            Item("🛠", "Remember it", "10 new tools: where you put things, lent items, parking, sizes, a watch list, places, recipes, wishes, a bucket list and one line a day. Today → Life → Toolbox."),
+            Item("🛠", "Remember it", "10 new tools: where you put things, lent items, parking, sizes, a watch list, places, recipes, wishes, a bucket list and one line a day. Today → Life → Toolbox.", "toolbox"),
         )),
         Note(113, listOf(
-            Item("🛠", "Toolbox", "10 handy tools: coin and dice, a spinning wheel, a unit converter, a bill splitter, a stopwatch and more. Today → Life → Toolbox."),
+            Item("🛠", "Toolbox", "10 handy tools: coin and dice, a spinning wheel, a unit converter, a bill splitter, a stopwatch and more. Today → Life → Toolbox.", "toolbox"),
         )),
         Note(112, listOf(
-            Item("🎒", "Trips", "A packing list, a list for before you go and a countdown. Today → Life → Trips."),
-            Item("📅", "Dates to remember", "Birthdays with gift ideas, and renewals like your passport. Today → Life → Dates to remember."),
-            Item("🛠", "Car and home", "Jobs that repeat, with a ring that shows when each is due. Today → Life → Car and home."),
+            Item("🎒", "Trips", "A packing list, a list for before you go and a countdown. Today → Life → Trips.", "trips"),
+            Item("📅", "Dates to remember", "Birthdays with gift ideas, and renewals like your passport. Today → Life → Dates to remember.", "dates"),
+            Item("🛠", "Car and home", "Jobs that repeat, with a ring that shows when each is due. Today → Life → Car and home.", "upkeep"),
         )),
         Note(111, listOf(
-            Item("🟦", "A tidier Life", "Life is now one page of picture tiles. Today → Life → Show all."),
-            Item("💰", "Spending and budgets", "Log what you spend and set an envelope for each category. You type it all: no bank connection. Today → Life → Spending."),
-            Item("🏦", "Savings jars", "Name a goal and watch the jar fill. Today → Life → Savings."),
-            Item("💳", "Bills", "Subscriptions and bills with due days and a monthly total. Today → Life → Bills."),
-            Item("🌱", "Pets and plants", "Food, water and walks, with faces that are happier when you are up to date. Today → Life → Pets and plants."),
-            Item("⏱", "Hobby practice", "A practice timer, a weekly ring and a streak that allows rest days. Today → Life → Hobbies."),
+            Item("🟦", "A tidier Life", "Life is now one page of picture tiles. Today → Life → Show all.", "life"),
+            Item("💰", "Spending and budgets", "Log what you spend and set an envelope for each category. You type it all: no bank connection. Today → Life → Spending.", "money"),
+            Item("🏦", "Savings jars", "Name a goal and watch the jar fill. Today → Life → Savings.", "savings"),
+            Item("💳", "Bills", "Subscriptions and bills with due days and a monthly total. Today → Life → Bills.", "bills"),
+            Item("🌱", "Pets and plants", "Food, water and walks, with faces that are happier when you are up to date. Today → Life → Pets and plants.", "care"),
+            Item("⏱", "Hobby practice", "A practice timer, a weekly ring and a streak that allows rest days. Today → Life → Hobbies.", "hobbies"),
         )),
         Note(110, listOf(
-            Item("📚", "Books", "A shelf for want to read, reading and finished, with stars and a yearly goal. Today → Life → Books."),
-            Item("⏱", "Pages and reading timer", "Log your page to see your pace and finish date. Time your reading. Today → Life → Books."),
-            Item("💬", "Quotes", "Save lines you like, see one each day and share it as a picture. Today → Life → Books."),
-            Item("🎯", "Challenges", "7, 14 or 30 days with a path of days and a flag. Up to 3 at once. Today → Life → Challenges."),
-            Item("🤝", "Challenge a friend", "Share your progress as a picture. It has no name on it. Today → Life → Challenges."),
+            Item("📚", "Books", "A shelf for want to read, reading and finished, with stars and a yearly goal. Today → Life → Books.", "books"),
+            Item("⏱", "Pages and reading timer", "Log your page to see your pace and finish date. Time your reading. Today → Life → Books.", "books"),
+            Item("💬", "Quotes", "Save lines you like, see one each day and share it as a picture. Today → Life → Books.", "books"),
+            Item("🎯", "Challenges", "7, 14 or 30 days with a path of days and a flag. Up to 3 at once. Today → Life → Challenges.", "challenges"),
+            Item("🤝", "Challenge a friend", "Share your progress as a picture. It has no name on it. Today → Life → Challenges.", "challenges"),
         )),
         Note(109, listOf(
-            Item("🍽", "Meals", "Plan one dinner a day. Surprise me picks one of your own meals. Today → Life → Meals."),
-            Item("🛒", "Shopping list", "Tick off items, add this week's ingredients with one tap, and share the list. Today → Life → Meals."),
-            Item("⏲", "Cook timers", "Several named timers at once, with a sound when each ends. Today → Life → Meals."),
-            Item("🧹", "Chores", "See what is due today and watch your house get tidier. Today → Life → Chores."),
-            Item("🏠", "Ten minute tidy", "Ten minutes, one due chore at a time. Today → Life → Chores."),
+            Item("🍽", "Meals", "Plan one dinner a day. Surprise me picks one of your own meals. Today → Life → Meals.", "meals"),
+            Item("🛒", "Shopping list", "Tick off items, add this week's ingredients with one tap, and share the list. Today → Life → Meals.", "shopping"),
+            Item("⏲", "Cook timers", "Several named timers at once, with a sound when each ends. Today → Life → Meals.", "cooktimers"),
+            Item("🧹", "Chores", "See what is due today and watch your house get tidier. Today → Life → Chores.", "chores"),
+            Item("🏠", "Ten minute tidy", "Ten minutes, one due chore at a time. Today → Life → Chores.", "tidy"),
         )),
         Note(108, listOf(
-            Item("💧", "Water", "Tap to add a glass to your own daily count, and see the last 14 days. Today → Life → Move."),
-            Item("⏱", "Interval timer", "Work and rest rounds with a big ring and beeps. Today → Life → Move."),
-            Item("☀️", "Outside time", "Start and stop a timer when you are outside, and see your week. Today → Life → Move."),
-            Item("🚶", "Sitting break", "A notice after a long time on the phone with no break. Off until you turn it on. Today → Life → Move."),
+            Item("💧", "Water", "Tap to add a glass to your own daily count, and see the last 14 days. Today → Life → Move.", "water"),
+            Item("⏱", "Interval timer", "Work and rest rounds with a big ring and beeps. Today → Life → Move.", "interval"),
+            Item("☀️", "Outside time", "Start and stop a timer when you are outside, and see your week. Today → Life → Move.", "outside"),
+            Item("🚶", "Sitting break", "A notice after a long time on the phone with no break. Off until you turn it on. Today → Life → Move.", "sitting"),
         )),
         Note(107, listOf(
-            Item("🌙", "Sleep sounds that fade", "Rain, waves or noise for 15 to 60 minutes, also with the screen off. Today → Life → Wind down."),
-            Item("📝", "Empty your head", "Write your worries at bedtime. They wait in the parking lot until morning. Today → Life → Wind down."),
-            Item("⭐", "Three good things", "Three short lines each evening, and a calendar to read them again. Today → Life → Wind down."),
-            Item("✅", "Evening routine", "Your own steps with timers, one at a time. Today → Life → Wind down."),
+            Item("🌙", "Sleep sounds that fade", "Rain, waves or noise for 15 to 60 minutes, also with the screen off. Today → Life → Wind down.", "sleepsound"),
+            Item("📝", "Empty your head", "Write your worries at bedtime. They wait in the parking lot until morning. Today → Life → Wind down.", "head"),
+            Item("⭐", "Three good things", "Three short lines each evening, and a calendar to read them again. Today → Life → Wind down.", "good"),
+            Item("✅", "Evening routine", "Your own steps with timers, one at a time. Today → Life → Wind down.", "routine"),
         )),
         Note(106, listOf(
-            Item("⏳", "Wait to buy", "Put a thing you want on a list. When the time is up, buy it or skip it, and see the money you did not spend. Today → Life."),
-            Item("👋", "Keep in touch", "Type the people you care about and how often. The app shows who is due. Today → Life."),
-            Item("🎒", "Tomorrow's bag", "A list for each weekday, so you pack the right things the evening before. Today → Life."),
+            Item("⏳", "Wait to buy", "Put a thing you want on a list. When the time is up, buy it or skip it, and see the money you did not spend. Today → Life.", "waitbuy"),
+            Item("👋", "Keep in touch", "Type the people you care about and how often. The app shows who is due. Today → Life.", "touch"),
+            Item("🎒", "Tomorrow's bag", "A list for each weekday, so you pack the right things the evening before. Today → Life.", "bag"),
         )),
         Note(105, listOf(
-            Item("🔎", "Find anything", "One search box for your cards, mistakes, exams, notes and more. At the top of the Study tab."),
+            Item("🔎", "Find anything", "One search box for your cards, mistakes, exams, notes and more. At the top of the Study tab.", "find"),
             Item("🃏", "Make a card", "Select text in any app, open the menu and tap Make a card."),
             Item("📝", "Park a thought", "Write it down from any app: add the Quick Settings tile, or long press the app icon."),
             Item("⏱", "Past paper time", "The saved minutes now count writing time only, not reading time."),
             Item("🌙", "Sleep check", "If you use only the sleep check, you no longer get the Grow check-in question."),
-            Item("🃏", "Card duels", "If you stop a duel and play the same cards again, the clock goes on."),
+            Item("🃏", "Card duels", "If you stop a duel and play the same cards again, the clock goes on.", "duels"),
         )),
         Note(104, listOf(
             Item("📞", "Phone and Emergency", "They now stay on the study lock screen while you park a thought or stretch."),
-            Item("🃏", "Card duels", "A duel notice is no longer lost when the news arrives at night."),
-            Item("🖼", "Label the picture", "Your round stays when you turn the phone."),
-            Item("📝", "Ask the teacher", "A second tap on Make a card no longer makes the same card again."),
+            Item("🃏", "Card duels", "A duel notice is no longer lost when the news arrives at night.", "duels"),
+            Item("🖼", "Label the picture", "Your round stays when you turn the phone.", "pictures"),
+            Item("📝", "Ask the teacher", "A second tap on Make a card no longer makes the same card again.", "ask"),
         )),
         Note(103, listOf(
-            Item("🖼", "Countdown wallpaper", "Put the days to your next exam on your home or lock screen. Pick 1 of 3 looks. Study → Countdown wallpaper."),
-            Item("📱", "Face down", "Lay your phone on its screen and study. It counts the time until you pick it up. Study → Face down."),
-            Item("✅", "Start ritual", "A short list to tick before you study, for example water on the desk. Off until you turn it on. Study → Start ritual."),
+            Item("🖼", "Countdown wallpaper", "Put the days to your next exam on your home or lock screen. Pick 1 of 3 looks. Study → Countdown wallpaper.", "wallpaper"),
+            Item("📱", "Face down", "Lay your phone on its screen and study. It counts the time until you pick it up. Study → Face down.", "facedown"),
+            Item("✅", "Start ritual", "A short list to tick before you study, for example water on the desk. Off until you turn it on. Study → Start ritual.", "ritual"),
         )),
         Note(102, listOf(
-            Item("🏆", "Reward jar", "Write your own reward and pick a jar size. Study time fills the jar with marbles. Study → Set the timer → Reward jar."),
-            Item("🚶", "Instead of that", "List small things to do in place of scrolling. A blocked app shows one. Settings → Instead of that."),
-            Item("🧘", "Break moves", "A stick figure shows stretches and a 20-second eye rest. Study → Break moves, or tap it during a break."),
+            Item("🏆", "Reward jar", "Write your own reward and pick a jar size. Study time fills the jar with marbles. Study → Set the timer → Reward jar.", "jar"),
+            Item("🚶", "Instead of that", "List small things to do in place of scrolling. A blocked app shows one. Settings → Instead of that.", "settings"),
+            Item("🧘", "Break moves", "A stick figure shows stretches and a 20-second eye rest. Study → Break moves, or tap it during a break.", "moves"),
         )),
         Note(101, listOf(
-            Item("🃏", "Match", "Pair 6 questions with 6 answers against the clock. A wrong pair adds 3 seconds. Study → Match."),
-            Item("🏛", "Memory palace", "Put a list on a walk through a house, one item at each place. Then walk it from memory. Study → Memory palace."),
-            Item("💡", "Mnemonic maker", "Type a list and get a silly sentence for its first letters, or write your own. Study → Mnemonic maker."),
+            Item("🃏", "Match", "Pair 6 questions with 6 answers against the clock. A wrong pair adds 3 seconds. Study → Match.", "match"),
+            Item("🏛", "Memory palace", "Put a list on a walk through a house, one item at each place. Then walk it from memory. Study → Memory palace.", "palaces"),
+            Item("💡", "Mnemonic maker", "Type a list and get a silly sentence for its first letters, or write your own. Study → Mnemonic maker.", "mnemonic"),
         )),
         Note(100, listOf(
             Item("🟢", "Traffic lights", "Mark each chapter red, amber or green. The app picks what to study next. On an exam page, tap Traffic lights."),
-            Item("💬", "Ask the teacher", "Save questions for your next class, write the answers and share the list. On an exam page, or Study → Ask the teacher."),
+            Item("💬", "Ask the teacher", "Save questions for your next class, write the answers and share the list. On an exam page, or Study → Ask the teacher.", "ask"),
             Item("🔁", "Redo days", "A mistake comes back after 3 days and again after 7. Today tells you. Redo it in the Mistake notebook."),
         )),
         Note(99, listOf(
-            Item("🃏", "Card duel", "Play 10 of your cards, then a friend plays the same ones. The higher score wins, then the faster time. Friends tab → Duels."),
+            Item("🃏", "Card duel", "Play 10 of your cards, then a friend plays the same ones. The higher score wins, then the faster time. Friends tab → Duels.", "duels"),
         )),
         Note(98, listOf(
-            Item("🖼", "Label the picture", "Take a photo of a diagram, or choose a picture. Draw boxes over the labels, then name each one. A missed box comes back. Study → Label the picture."),
-            Item("🚶", "Walk and recall", "Read aloud can now ask you to mark each answer: Got it or Missed. Missed cards come again on the same walk. Study → Read aloud → Walk and recall."),
+            Item("🖼", "Label the picture", "Take a photo of a diagram, or choose a picture. Draw boxes over the labels, then name each one. A missed box comes back. Study → Label the picture.", "pictures"),
+            Item("🚶", "Walk and recall", "Read aloud can now ask you to mark each answer: Got it or Missed. Missed cards come again on the same walk. Study → Read aloud → Walk and recall.", "listen"),
         )),
         Note(97, listOf(
             Item("⏱", "Exam hall", "Do a paper under real conditions. The phone locks and stays quiet, with a big wall clock and short announcements. On an exam page or the study screen, tap Exam hall."),
@@ -395,98 +402,98 @@ object WhatsNew {
             Item("⏭️", "Skipped today", "If you leave without a pass, Today says so. Tap Do it now. It still counts."),
             Item("🔎", "Pick your video", "In Learn, search a topic or paste a YouTube link. You can also share a video from the YouTube app to Locked In. Queued videos come first."),
             Item("🗺️", "Paths", "In Learn, type any topic, for example chess. With an AI key, you get a course. Each day's lesson is the next unit."),
-            Item("🤖", "AI keys (optional)", "Settings → Daily lesson. A free Gemini key lets the app write notes, quizzes and flashcards, even for videos with no captions."),
+            Item("🤖", "AI keys (optional)", "Settings → Daily lesson. A free Gemini key lets the app write notes, quizzes and flashcards, even for videos with no captions.", "settings"),
             Item("📄", "From your notes", "Learn → Queue or Notes → Make a lesson from your notes. Paste text or a link, or pick a PDF. You can also share a page or a PDF from another app. You get key points, a quiz and flashcards. With no AI key, the quiz is simple."),
-            Item("🎚️", "Lesson settings", "Settings → Daily lesson: video length, videos per lesson, quiz size, pass mark and your topics."),
+            Item("🎚️", "Lesson settings", "Settings → Daily lesson: video length, videos per lesson, quiz size, pass mark and your topics.", "settings"),
         )),
         Section("Remember it", listOf(
-            Item("🔎", "Find anything", "One search box for your cards, mistakes, exams, notes and more. At the top of the Study tab."),
+            Item("🔎", "Find anything", "One search box for your cards, mistakes, exams, notes and more. At the top of the Study tab.", "find"),
             Item("🃏", "Make a card", "Select text in any app, open the menu and tap Make a card."),
             Item("🧠", "Review", "Each lesson makes flashcards. A card comes back just before you would forget it (FSRS-6). Rate each card."),
-            Item("🎧", "Read aloud", "Study → Read aloud. Choose the cards, the time to think and the speed. You can rate a card with I knew it or Forgot. Cards without a rating stay in Review."),
-            Item("🚶", "Walk and recall", "Study → Read aloud → Walk and recall. After each answer, tap Got it or Missed, or use Next and Back on your headphones. Your review plan does not change."),
-            Item("🖼", "Label the picture", "Study → Label the picture, or on an exam page. Draw boxes over the labels of a diagram. Then name them one by one."),
-            Item("📝", "Practice test", "Study → Practice test, or the same button on an exam. You need 4 cards or more. The score comes at the end, and the cards that you missed are due in Review."),
-            Item("🗣️", "Explain it back", "Study → Explain it back. Choose a topic and explain it in your own words, with no notes. You see which points you left out, and their cards are due in Review. With an AI key or Pro, the AI compares the meaning. Without one, the app compares the words."),
-            Item("💡", "Teach it back", "Study → Teach it back. Explain any topic simply, see hard words and missing examples, answer 3 student questions, then refine your draft to lift your clarity score."),
-            Item("🧠", "Learn by heart", "Study → Learn by heart. Add your own text, or pick a Bible verse. At the end, say it or type it. At 90% it becomes a card in Review."),
-            Item("⚡", "Sprint", "Study → Sprint. 60 seconds of your own cards. Tap to see the answer, then Got it or Missed. It keeps your best score and does not change when cards come back. You need 5 cards."),
-            Item("🃏", "Match", "Study → Match. Tap a question and its answer. It needs 6 cards with short text. It keeps your best time and does not change when cards come back."),
-            Item("🏛", "Memory palace", "Study → Memory palace. Put up to 12 items at places in a house and picture something silly at each one. Walk it forwards or backwards."),
-            Item("💡", "Mnemonic maker", "Study → Mnemonic maker. Type a list, one item on each line. Get a sentence for the first letters, save it or make a card. It works offline."),
+            Item("🎧", "Read aloud", "Study → Read aloud. Choose the cards, the time to think and the speed. You can rate a card with I knew it or Forgot. Cards without a rating stay in Review.", "listen"),
+            Item("🚶", "Walk and recall", "Study → Read aloud → Walk and recall. After each answer, tap Got it or Missed, or use Next and Back on your headphones. Your review plan does not change.", "listen"),
+            Item("🖼", "Label the picture", "Study → Label the picture, or on an exam page. Draw boxes over the labels of a diagram. Then name them one by one.", "pictures"),
+            Item("📝", "Practice test", "Study → Practice test, or the same button on an exam. You need 4 cards or more. The score comes at the end, and the cards that you missed are due in Review.", "test"),
+            Item("🗣️", "Explain it back", "Study → Explain it back. Choose a topic and explain it in your own words, with no notes. You see which points you left out, and their cards are due in Review. With an AI key or Pro, the AI compares the meaning. Without one, the app compares the words.", "explain"),
+            Item("💡", "Teach it back", "Study → Teach it back. Explain any topic simply, see hard words and missing examples, answer 3 student questions, then refine your draft to lift your clarity score.", "teach"),
+            Item("🧠", "Learn by heart", "Study → Learn by heart. Add your own text, or pick a Bible verse. At the end, say it or type it. At 90% it becomes a card in Review.", "texts"),
+            Item("⚡", "Sprint", "Study → Sprint. 60 seconds of your own cards. Tap to see the answer, then Got it or Missed. It keeps your best score and does not change when cards come back. You need 5 cards.", "sprint"),
+            Item("🃏", "Match", "Study → Match. Tap a question and its answer. It needs 6 cards with short text. It keeps your best time and does not change when cards come back.", "match"),
+            Item("🏛", "Memory palace", "Study → Memory palace. Put up to 12 items at places in a house and picture something silly at each one. Walk it forwards or backwards.", "palaces"),
+            Item("💡", "Mnemonic maker", "Study → Mnemonic maker. Type a list, one item on each line. Get a sentence for the first letters, save it or make a card. It works offline.", "mnemonic"),
             Item("↩️", "Undo", "Tapped the wrong rating? Tap Undo."),
             Item("🔥", "Streak", "Do a lesson or 10 reviews each day. Each 7 days in a row earns a freeze. A freeze saves your streak on a missed day."),
             Item("☀️", "The week", "The last 7 days, on Today and on the widget. A sun is a good day."),
             Item("⚡", "XP and quests", "Get XP for lessons, reviews, focus and back-outs. Do 3 small quests each day. Set your daily XP goal in Settings → Review."),
         )),
         Section("Life", listOf(
-            Item("🛠", "Toolbox", "Today → Life → Show all → Toolbox. Small tools for each day. Tap a star to keep a tool at the top. Find anything finds them by name."),
-            Item("🔎", "Remember it tools", "Toolbox → Remember it. Note where things are, what you lent, your car's row and clothing sizes."),
-            Item("📝", "Lists and one line a day", "Toolbox → Remember it. Watch list, places, recipes, wishes, bucket list and a short line for each day with a mood dot."),
-            Item("⭐", "Good things each day", "Toolbox → A better day. Log small wins, draw a kindness card, answer a question, learn a word and try a riddle."),
-            Item("👀", "Breaks and less stuff", "Toolbox → A better day. The boredom button, eye rest, no-spend days, the declutter counter and talk starters."),
-            Item("🧠", "Brain games", "Toolbox → Brain games. 10 short games with your best score saved: memory, puzzles, sums, words and speed."),
-            Item("🧭", "Gadgets", "Toolbox → Gadgets. Metronome, spirit level, compass, night lamp and hourglass timer."),
-            Item("⏱", "Clocks and scores", "Toolbox → Gadgets. Scoreboard, game clock for two, world clock, date calculator and Morse flasher."),
-            Item("🟦", "All of Life", "Today → Life → Show all. One page of tiles for home, health, calm, money, plans, and fun and people."),
-            Item("💰", "Spending and budgets", "Today → Life → Spending. Add an amount, a category and a note. Tap an envelope to set its monthly budget. There is no bank connection."),
-            Item("🏦", "Savings jars", "Today → Life → Savings. Name a goal and an amount, then add money as you save it."),
-            Item("💳", "Bills", "Today → Life → Bills. Type the due day of each bill or subscription. An optional notice comes the day before, never during a lock."),
-            Item("🌱", "Pets and plants", "Today → Life → Pets and plants. Name them, tick each task, and add your own tasks. A daily notice is optional."),
-            Item("⏱", "Hobbies", "Today → Life → Hobbies. Start the practice timer, set weekly minutes and keep a streak. Up to 2 rest days in a row are fine."),
-            Item("🎒", "Trips", "Today → Life → Trips. Pick the type and the nights to get a packing list. Change it as you like. Use a past trip again. A notice the day before is optional."),
-            Item("📅", "Dates to remember", "Today → Life → Dates to remember. Add birthdays, anniversaries or expiry dates. Tap Renewed to move a date on. Notices are optional."),
-            Item("🛠", "Car and home", "Today → Life → Car and home. Add a ready job or your own. Tap Done today. A notice when it is due is optional."),
-            Item("⏳", "Wait to buy", "Today → Life → Wait to buy. Add a thing, a price if you want, and a wait of 24 hours to 30 days. Then tap Buy it or Skip it."),
-            Item("👋", "Keep in touch", "Today → Life → Keep in touch. Type a name and how often. Tap Done after you were in touch. Message opens the share sheet and never sends by itself. The app does not read your contacts."),
-            Item("🎒", "Tomorrow's bag", "Today → Life → Tomorrow's bag. Make a list for each weekday and tick it off. An evening notice is optional."),
-            Item("🍽", "Meals", "Today → Life → Meals. Tap a day, type a dinner or pick a saved meal. Save meals with their ingredients in My meals."),
-            Item("🛒", "Shopping list", "Today → Life → Meals → Shopping list. Add this week's ingredients adds what goes in the dinners of the next 7 days."),
-            Item("⏲", "Cook timers", "Today → Life → Meals → Cook timers. Up to 8 at once. They go on when the app is closed. Your alarms are not changed."),
-            Item("🧹", "Chores", "Today → Life → Chores. Set how often, then tap Done. A daily notice is optional and never comes during a lock."),
-            Item("🏠", "Ten minute tidy", "Today → Life → Chores → Ten minute tidy. The screen stays on while the 10 minutes run."),
-            Item("📚", "Books", "Today → Life → Books. Add a title, author and pages. Tap a book to log your page or use the reading timer. Rate finished books and set a yearly goal."),
-            Item("💬", "Quotes", "Today → Life → Books, then tap a book. Save a line you like. Quote of the day shows one, and you can share it as a picture."),
-            Item("🎯", "Challenges", "Today → Life → Challenges. Pick an idea or type your own. Tick each day. You can also tick yesterday."),
-            Item("🤝", "Challenge a friend", "Today → Life → Challenges → Challenge a friend. Sends a picture of your days and the challenge text. It has no name."),
-            Item("💧", "Water", "Today → Life → Move → Water. Tap to add a glass and set your own number. Optional notices, at most 3 a day."),
-            Item("⏱", "Interval timer", "Today → Life → Move → Interval timer. Pick work, rest and rounds. The screen stays on while it runs."),
-            Item("☀️", "Outside time", "Today → Life → Move → Outside time. Tap I'm outside, then Stop. It does not use your location."),
-            Item("🚶", "Sitting break", "Today → Life → Move → Sitting break. Pick the minutes. It needs the accessibility service."),
+            Item("🛠", "Toolbox", "Today → Life → Show all → Toolbox. Small tools for each day. Tap a star to keep a tool at the top. Find anything finds them by name.", "toolbox"),
+            Item("🔎", "Remember it tools", "Toolbox → Remember it. Note where things are, what you lent, your car's row and clothing sizes.", "toolbox"),
+            Item("📝", "Lists and one line a day", "Toolbox → Remember it. Watch list, places, recipes, wishes, bucket list and a short line for each day with a mood dot.", "toolbox"),
+            Item("⭐", "Good things each day", "Toolbox → A better day. Log small wins, draw a kindness card, answer a question, learn a word and try a riddle.", "toolbox"),
+            Item("👀", "Breaks and less stuff", "Toolbox → A better day. The boredom button, eye rest, no-spend days, the declutter counter and talk starters.", "toolbox"),
+            Item("🧠", "Brain games", "Toolbox → Brain games. 12 short games and tests with your best score saved: memory, puzzles, sums, words and speed.", "toolbox"),
+            Item("🧭", "Gadgets", "Toolbox → Gadgets. Metronome, spirit level, compass, night lamp and hourglass timer.", "toolbox"),
+            Item("⏱", "Clocks and scores", "Toolbox → Gadgets. Scoreboard, game clock for two, world clock, date calculator and Morse flasher.", "toolbox"),
+            Item("🟦", "All of Life", "Today → Life → Show all. One page of tiles for home, health, calm, money, plans, and fun and people.", "life"),
+            Item("💰", "Spending and budgets", "Today → Life → Spending. Add an amount, a category and a note. Tap an envelope to set its monthly budget. There is no bank connection.", "money"),
+            Item("🏦", "Savings jars", "Today → Life → Savings. Name a goal and an amount, then add money as you save it.", "savings"),
+            Item("💳", "Bills", "Today → Life → Bills. Type the due day of each bill or subscription. An optional notice comes the day before, never during a lock.", "bills"),
+            Item("🌱", "Pets and plants", "Today → Life → Pets and plants. Name them, tick each task, and add your own tasks. A daily notice is optional.", "care"),
+            Item("⏱", "Hobbies", "Today → Life → Hobbies. Start the practice timer, set weekly minutes and keep a streak. Up to 2 rest days in a row are fine.", "hobbies"),
+            Item("🎒", "Trips", "Today → Life → Trips. Pick the type and the nights to get a packing list. Change it as you like. Use a past trip again. A notice the day before is optional.", "trips"),
+            Item("📅", "Dates to remember", "Today → Life → Dates to remember. Add birthdays, anniversaries or expiry dates. Tap Renewed to move a date on. Notices are optional.", "dates"),
+            Item("🛠", "Car and home", "Today → Life → Car and home. Add a ready job or your own. Tap Done today. A notice when it is due is optional.", "upkeep"),
+            Item("⏳", "Wait to buy", "Today → Life → Wait to buy. Add a thing, a price if you want, and a wait of 24 hours to 30 days. Then tap Buy it or Skip it.", "waitbuy"),
+            Item("👋", "Keep in touch", "Today → Life → Keep in touch. Type a name and how often. Tap Done after you were in touch. Message opens the share sheet and never sends by itself. The app does not read your contacts.", "touch"),
+            Item("🎒", "Tomorrow's bag", "Today → Life → Tomorrow's bag. Make a list for each weekday and tick it off. An evening notice is optional.", "bag"),
+            Item("🍽", "Meals", "Today → Life → Meals. Tap a day, type a dinner or pick a saved meal. Save meals with their ingredients in My meals.", "meals"),
+            Item("🛒", "Shopping list", "Today → Life → Meals → Shopping list. Add this week's ingredients adds what goes in the dinners of the next 7 days.", "shopping"),
+            Item("⏲", "Cook timers", "Today → Life → Meals → Cook timers. Up to 8 at once. They go on when the app is closed. Your alarms are not changed.", "cooktimers"),
+            Item("🧹", "Chores", "Today → Life → Chores. Set how often, then tap Done. A daily notice is optional and never comes during a lock.", "chores"),
+            Item("🏠", "Ten minute tidy", "Today → Life → Chores → Ten minute tidy. The screen stays on while the 10 minutes run.", "tidy"),
+            Item("📚", "Books", "Today → Life → Books. Add a title, author and pages. Tap a book to log your page or use the reading timer. Rate finished books and set a yearly goal.", "books"),
+            Item("💬", "Quotes", "Today → Life → Books, then tap a book. Save a line you like. Quote of the day shows one, and you can share it as a picture.", "books"),
+            Item("🎯", "Challenges", "Today → Life → Challenges. Pick an idea or type your own. Tick each day. You can also tick yesterday.", "challenges"),
+            Item("🤝", "Challenge a friend", "Today → Life → Challenges → Challenge a friend. Sends a picture of your days and the challenge text. It has no name.", "challenges"),
+            Item("💧", "Water", "Today → Life → Move → Water. Tap to add a glass and set your own number. Optional notices, at most 3 a day.", "water"),
+            Item("⏱", "Interval timer", "Today → Life → Move → Interval timer. Pick work, rest and rounds. The screen stays on while it runs.", "interval"),
+            Item("☀️", "Outside time", "Today → Life → Move → Outside time. Tap I'm outside, then Stop. It does not use your location.", "outside"),
+            Item("🚶", "Sitting break", "Today → Life → Move → Sitting break. Pick the minutes. It needs the accessibility service.", "sitting"),
         )),
         Section("Grow: improve your days", listOf(
-            Item("🎯", "Goal", "Today → Grow → Goal. Type what you want and why. Do one small step a day, then tap Done, Too hard or Not today. After a week, tap Plan next week. With an AI key or Pro, the AI writes the steps and can ask you questions first."),
+            Item("🎯", "Goal", "Today → Grow → Goal. Type what you want and why. Do one small step a day, then tap Done, Too hard or Not today. After a week, tap Plan next week. With an AI key or Pro, the AI writes the steps and can ask you questions first.", "grow"),
             Item("✅", "Habits", "Tick them off on Today. Pick the days. Add a cue: \"After I make coffee\". Tap a habit in Grow to change or remove it."),
             Item("🌙", "Check-in", "Mood, energy, sleep and one good thing. If you use Grow, the 9 pm recap reminds you. Your notes stay on your phone and in your backups. They are never sent to an AI."),
             Item("🧪", "Experiments", "Pick one change for 7 days. At the end you see before and after. Keep it as a habit with one tap."),
             Item("🔍", "What helps you", "After 8 check-ins: what goes with a better mood. It is a hint, not proof."),
-            Item("💬", "Coach", "Shows tips from your numbers. With an AI key or Pro, you can also chat. Your app numbers, habits and goal go to that AI. Chats are not saved."),
+            Item("💬", "Coach", "Shows tips from your numbers. With an AI key or Pro, you can also chat. Your app numbers, habits and goal go to that AI. Chats are not saved.", "coach"),
             Item("🌬️", "Breathe", "Box, 4-7-8 or slow breathing for 2 minutes."),
             Item("💡", "Use it today", "One takeaway from your last lessons. Use it in real life for 10 XP."),
         )),
         Section("Less scrolling", listOf(
-            Item("☀️", "Morning lock", "Settings → Morning lock. The whole phone is locked for the first 5–60 minutes after you get up. Calls, alarms and emergency numbers work. If another alarm is due within 2 hours, the lock waits for it. If you go back to sleep and a new alarm rings, it starts again. You can allow extra apps, for example a health app."),
-            Item("🚶", "Prove you are up", "Settings → Morning lock. Walk 30 steps or scan a barcode that you saved, and the morning lock ends early. It still counts as done."),
-            Item("🌅", "Morning routine", "Your habits show on the morning lock. Tick them all, and the phone opens 5 minutes early. Choose which ones in Settings → Morning lock."),
-            Item("🌙", "Night lock", "Settings → Night lock. The whole phone is locked from bedtime until your last alarm rings, or until the \"Opens by\" time. A change during the night starts the next night."),
+            Item("☀️", "Morning lock", "Settings → Morning lock. The whole phone is locked for the first 5–60 minutes after you get up. Calls, alarms and emergency numbers work. If another alarm is due within 2 hours, the lock waits for it. If you go back to sleep and a new alarm rings, it starts again. You can allow extra apps, for example a health app.", "settings"),
+            Item("🚶", "Prove you are up", "Settings → Morning lock. Walk 30 steps or scan a barcode that you saved, and the morning lock ends early. It still counts as done.", "settings"),
+            Item("🌅", "Morning routine", "Your habits show on the morning lock. Tick them all, and the phone opens 5 minutes early. Choose which ones in Settings → Morning lock.", "settings"),
+            Item("🌙", "Night lock", "Settings → Night lock. The whole phone is locked from bedtime until your last alarm rings, or until the \"Opens by\" time. A change during the night starts the next night.", "settings"),
             Item("🧠", "Cards before sleep", "In the first hour of the night lock, tap 5 cards before sleep. Sleep helps you keep what you learned last."),
             Item("📖", "Study mode", "Study → Set the timer. Choose what, how long and how, then put your phone away. The phone is locked until the time is done. Settings → Study has the daily plan and allowed apps."),
-            Item("🌱", "Focus garden", "Study → Focus garden. Each study session of 1 minute or more grows a plant. Each subject has its kind of plant. Nothing wilts."),
-            Item("🏆", "Reward jar", "Write your own reward and pick a jar size. Study time fills the jar with marbles. Study → Set the timer → Reward jar."),
-            Item("✅", "Start ritual", "Study → Start ritual. Write up to 6 steps and turn it on. The list shows when you start a session on the study timer page. You can always skip it."),
-            Item("📱", "Face down", "Study → Face down. Tap Start and lay the phone on its screen. It buzzes, counts, and shows your run and your best when you pick it up."),
-            Item("🖼", "Countdown wallpaper", "Study → Countdown wallpaper. The days to your next exam as your wallpaper. It can update every day."),
+            Item("🌱", "Focus garden", "Study → Focus garden. Each study session of 1 minute or more grows a plant. Each subject has its kind of plant. Nothing wilts.", "garden"),
+            Item("🏆", "Reward jar", "Write your own reward and pick a jar size. Study time fills the jar with marbles. Study → Set the timer → Reward jar.", "jar"),
+            Item("✅", "Start ritual", "Study → Start ritual. Write up to 6 steps and turn it on. The list shows when you start a session on the study timer page. You can always skip it.", "ritual"),
+            Item("📱", "Face down", "Study → Face down. Tap Start and lay the phone on its screen. It buzzes, counts, and shows your run and your best when you pick it up.", "facedown"),
+            Item("🖼", "Countdown wallpaper", "Study → Countdown wallpaper. The days to your next exam as your wallpaper. It can update every day.", "wallpaper"),
             Item("📝", "Parking lot", "During study, tap Park a thought and write it down. The timer keeps running. Later, tick it off, delete it or make it homework on Study → Set the timer → Parking lot."),
-            Item("❤️", "Letter to yourself", "You → Letter to yourself. Write why you want this. It shows as a note when you try to open a blocked app."),
+            Item("❤️", "Letter to yourself", "You → Letter to yourself. Write why you want this. It shows as a note when you try to open a blocked app.", "letter"),
             Item("👥", "Study with a friend", "Study → Set the timer → Study with a friend now, or tap a friend in Friends. Both of you study at the same time. You see their timer on your lock screen, and when they stop early."),
             Item("👥", "Study rooms", "Study → Set the timer → Study with a group now. Your timer starts, and the others in the group can join for as long as somebody studies. 8 people at most."),
             Item("📅", "Fixed times", "Study → Set the timer → Study with a friend each week. When your friend says yes, both phones ask you at that time. Tap it to change or stop it."),
             Item("🗓️", "Reading plans", "Study → Reading plans. Pick a part of the Bible, or type a book and its pages. Tap a plan to change your place or the amount."),
             Item("🎓", "Exams", "Study → Coming up → Add. Type the day and the chapters, and tick each chapter when it is done. You get a notice 7, 3 and 1 days before. The cards that you make for an exam come back once more just before it."),
-            Item("📷", "Cards from a book page", "Learn or Study → Make cards from a book page. Photograph one page or more, correct the text, then check the cards. The picture stays on your phone."),
+            Item("📷", "Cards from a book page", "Learn or Study → Make cards from a book page. Photograph one page or more, correct the text, then check the cards. The picture stays on your phone.", "photo"),
             Item("📱", "Study widget", "Hold your home screen → Widgets → Locked In. It shows today's minutes and the next subject. Start begins a session at once."),
-            Item("🌅", "Sky widget", "Settings → Appearance → Add sky widget. It shows the sky of this hour, with the sun at the time now and your classes and study blocks on its way."),
-            Item("🧠", "Hard cards", "Study → Hard cards. It shows the cards that you forgot 3 times or more. Change a card, pause it, or with an AI key split it into small cards or add a memory hook. A changed card starts again as new."),
+            Item("🌅", "Sky widget", "Settings → Appearance → Add sky widget. It shows the sky of this hour, with the sun at the time now and your classes and study blocks on its way.", "settings"),
+            Item("🧠", "Hard cards", "Study → Hard cards. It shows the cards that you forgot 3 times or more. Change a card, pause it, or with an AI key split it into small cards or add a memory hook. A changed card starts again as new.", "hard"),
             Item("📊", "Coming back", "Study → Memory. A bar for each of the next 14 days shows how many cards come back. Late cards count for today."),
             Item("📅", "Exam season", "With 2 or more exams, Study → Coming up shows all of them on one time line. Green is the share of chapters done. The line is today."),
             Item("📅", "Your study days", "On an exam page, one square for each day to the exam. Green: you studied for it. Gold: the exam."),
@@ -500,29 +507,29 @@ object WhatsNew {
             Item("📝", "Mistake notebook", "Log what went wrong in a past paper. See your most common reason and make cards from your mistakes."),
             Item("🔁", "Redo days", "A mistake comes back after 3 days and again after 7, until you can do it."),
             Item("🟢", "Traffic lights", "Mark each chapter of an exam red, amber or green, and get one Study next pick."),
-            Item("💬", "Ask the teacher", "Keep your questions for class in one list. Share it, write the answers and make cards."),
-            Item("🧘", "Calm", "Breathe with a circle that grows and shrinks, and tell the app how you feel about your exams. It reminds you when an exam is near. The answers stay on your phone."),
+            Item("💬", "Ask the teacher", "Keep your questions for class in one list. Share it, write the answers and make cards.", "ask"),
+            Item("🧘", "Calm", "Breathe with a circle that grows and shrinks, and tell the app how you feel about your exams. It reminds you when an exam is near. The answers stay on your phone.", "calm"),
             Item("⏱️", "Past paper", "On an exam page, tap Past paper. The phone times a real paper and shows the mark that you should be at. Type your score at the end and see it grow."),
-            Item("🗓️", "Week plan", "Study → Coming up → Week. It shows the next 7 days with your classes and your study blocks. Tap Add to your calendar to send them to your calendar app."),
+            Item("🗓️", "Week plan", "Study → Coming up → Week. It shows the next 7 days with your classes and your study blocks. Tap Add to your calendar to send them to your calendar app.", "week"),
             Item("🎒", "Exam-day kit", "On an exam page, tap Exam-day kit. Tick each thing that you pack. On the day before the exam, Today tells you what is left."),
             Item("✏️", "Blurt", "On an exam page, write all you remember. A ring shows how many of the cards your text holds. Then review the missed ones."),
             Item("⚡", "Cram", "The day before an exam, Today shows Cram. An exam page has it too. Missed cards come back until you know them all."),
             Item("🎓", "Exam countdown", "The sky widget on your home screen shows your next exam in the last 2 weeks."),
             Item("🎓", "Exam warm-up", "On the day of an exam that has cards, Today shows Warm up. You review up to 10 cards of the exam, the hardest first, and then you are ready."),
-            Item("📈", "Exam results", "You → Exam results. A dot for each exam: hours of study across, your mark up. The line shows your trend."),
+            Item("📈", "Exam results", "You → Exam results. A dot for each exam: hours of study across, your mark up. The line shows your trend.", "results"),
             Item("💡", "After an exam", "A day after an exam, Today asks how it went: hard, so-so or good. Write one thing to do differently. The New exam page shows it the next time."),
             Item("🤝", "Share your cards", "All cards → Share these cards as a list. A friend pastes the text into Write a new card → A list."),
             Item("📝", "Paste a list", "All cards → Write a new card → A list. One card on each line: question, then a dash, semicolon, equals sign or tab, then the answer."),
-            Item("🃏", "All cards", "Study → All cards. The arc shows how sure you are to know a card now. Weak cards come first. A fix to the text keeps what you remember."),
+            Item("🃏", "All cards", "Study → All cards. The arc shows how sure you are to know a card now. Weak cards come first. A fix to the text keeps what you remember.", "cards"),
             Item("✏️", "Write your own cards", "All cards → Write a new card. A question and an answer, or a sentence with gaps. Pick an exam, and the cards come back before it."),
-            Item("✏️", "Type the answer", "Settings → Review. Short answers ask you to type them, or to say them with the microphone. We check the answer and suggest a rating."),
-            Item("🃏", "Pocket cards", "Settings → Reminders. One due card in a notification every 2 to 6 hours, from 9am to 9pm."),
+            Item("✏️", "Type the answer", "Settings → Review. Short answers ask you to type them, or to say them with the microphone. We check the answer and suggest a rating.", "settings"),
+            Item("🃏", "Pocket cards", "Settings → Reminders. One due card in a notification every 2 to 6 hours, from 9am to 9pm.", "settings"),
             Item("🃏", "Study flashcards", "After a session, tap Write what you learned. Check the cards and save them. With an AI key or Pro, the AI writes them from your text. Without one, the app makes simple cards."),
-            Item("📝", "Homework", "Study → Coming up → Add → Homework. Type what it is, the day and how long it takes. The app divides the work over the days before and puts it in the plan for today. You get a notice the day before."),
-            Item("🌅", "Best hours", "Study → Best hours. It shows at which hours you remember most and study in quiet. If you want it, exams and homework go to your best hour in the plan."),
-            Item("🗓️", "Timetable", "Study → Timetable. Add each class with its days and times. The plan for today shows filled classes and outlined study blocks. Tap a block to start. If you start late, the plan moves."),
+            Item("📝", "Homework", "Study → Coming up → Add → Homework. Type what it is, the day and how long it takes. The app divides the work over the days before and puts it in the plan for today. You get a notice the day before.", "homework"),
+            Item("🌅", "Best hours", "Study → Best hours. It shows at which hours you remember most and study in quiet. If you want it, exams and homework go to your best hour in the plan.", "hours"),
+            Item("🗓️", "Timetable", "Study → Timetable. Add each class with its days and times. The plan for today shows filled classes and outlined study blocks. Tap a block to start. If you start late, the plan moves.", "timetable"),
             Item("☕", "Breaks", "Study → Set the timer → Breaks. After 15, 25 or 50 minutes, you rest. The phone stays locked, and you can skip a break. There are no breaks when you study with others."),
-            Item("🧘", "Break moves", "A stick figure shows stretches and a 20-second eye rest. Study → Break moves, or tap it during a break."),
+            Item("🧘", "Break moves", "A stick figure shows stretches and a 20-second eye rest. Study → Break moves, or tap it during a break.", "moves"),
             Item("📝", "Park a thought", "Write it down from any app: add the Quick Settings tile, or long press the app icon."),
             Item("🌧️", "Study sounds", "Study → Set the timer → Sound. Rain, waves, deep noise or soft noise. Your phone makes them itself. You can change the sound during study. In silent study they need headphones."),
             Item("🎯", "Subject goals", "Study → Set the timer → This week by subject. Tap + Goal and choose minutes a week. Tap a subject to see its last 6 weeks."),
@@ -530,41 +537,59 @@ object WhatsNew {
             Item("🌬️", "Mindful gate", "A breathing pause before distracting apps and sites. It grows each time you open the app that day. Pick a reason to go in, or tap Back out for XP."),
             Item("🏦", "Screen-time bank", "You get 20 free minutes a day. A lesson adds 30 minutes. Each right card adds 1 minute. Gated apps use time from the bank."),
             Item("⌛", "Daily limits", "Set a time limit per app or site. At the limit, it locks until midnight."),
-            Item("🚶", "Instead of that", "List small things to do in place of scrolling. A blocked app shows one. Settings → Instead of that."),
+            Item("🚶", "Instead of that", "List small things to do in place of scrolling. A blocked app shows one. Settings → Instead of that.", "settings"),
             Item("🚫", "Shorts & Reels", "Block Shorts and Reels, and keep the rest of the app. Experimental."),
             Item("🎯", "Focus", "Start a focus session from Today, the Quick Settings tile or a long press on the app icon. Type your task. Distracting apps and sites are blocked."),
-            Item("🔕", "Silence during focus", "Settings → Reminders. Turns on Do Not Disturb during focus, and turns it off after."),
+            Item("🔕", "Silence during focus", "Settings → Reminders. Turns on Do Not Disturb during focus, and turns it off after.", "settings"),
             Item("📅", "Schedules", "Repeating focus blocks, for example Study 9–12 on weekdays, or Bedtime. A notice comes 15 minutes before each one."),
-            Item("🌙", "Quiet hours", "Settings → Schedules. During work or school: no lesson, no gate, no reminders."),
+            Item("🌙", "Quiet hours", "Settings → Schedules. During work or school: no lesson, no gate, no reminders.", "settings"),
             Item("🛡️", "Strict mode", "Make the exit harder: hold and give a reason, type a phrase, or wait 2–30 minutes."),
             Item("⏸️", "Pause", "Turn off the lesson, the gate and focus blocking for a while, for example on a sick day."),
         )),
+        Section("Life tools", listOf(
+            Item("🟦", "The Life page", "Today → Life → Show all. One page of picture tiles in groups: Home, Plans, Health, Calm, Money, and Fun and people. The Toolbox is at the top.", "life"),
+            Item("🏠", "Home", "Meals, Chores, Tomorrow's bag and Pets and plants. Dinners and shopping, jobs that are due, a list to pack, and care for pets and plants.", "meals"),
+            Item("📅", "Plans", "Trips, Dates to remember, and Car and home. Packing lists, birthdays and renewals, and jobs that repeat. Each one can send a notice.", "trips"),
+            Item("💰", "Money", "Spending, Savings, Bills and Wait to buy. Log what you spend, fill savings jars, and see your bills and their monthly total. You type it all. There is no bank connection.", "money"),
+            Item("💧", "Health", "Move and Water. Interval timer, outside time, a sitting break and a daily glass count.", "move"),
+            Item("🌙", "Calm", "Wind down and Calm. Sleep sounds, a place for worries, three good things, an evening routine, breathing and a check-in.", "winddown"),
+            Item("🤝", "Fun and people", "Keep in touch, Hobbies, Books and Challenges. Who to say hello to, practice timers, a book shelf, and goals for 7, 14 or 30 days.", "life"),
+        )),
+        Section("Toolbox", listOf(
+            Item("🛠", "Everyday tools", "Coin and dice, Spin the wheel, Decision helper, Unit converter, Bill splitter, Best price, Percentages, Team picker, Tally counters, Stopwatch, Loan and savings, Trip cost, Screen ruler, Number systems, Text tools, Password maker and Secret Santa.", "toolbox"),
+            Item("🔎", "Remember it", "Where did I put it, Lent and borrowed, Where I parked, Clothing sizes, Watch list, Places to try, Recipe box, Wish list, Bucket list and One line a day.", "toolbox"),
+            Item("⭐", "A better day", "Wins log, Kindness cards, Daily question, Conversation starters, Word of the day, Riddle of the day, Boredom button, Eye rest, No-spend days, Declutter counter and Would you rather.", "toolbox"),
+            Item("🧠", "Brain games", "Reaction time, Number memory, Pattern repeat, Sliding puzzle, Maths sprint, Word scramble, Noughts and crosses, Hidden mines, Colour trap, Number hunt, Typing speed and Reading speed. Your best scores stay.", "toolbox"),
+            Item("🧭", "Gadgets", "Metronome, Spirit level, Compass, Night lamp, Hourglass timer, Scoreboard, Game clock for two, World clock, Date calculator and Morse flasher.", "toolbox"),
+            Item("⭐", "Search and stars", "Type in Search the tools to find a tool by name. Tap the star on a tool, or press and hold it, to keep it at the top under Favourites.", "toolbox"),
+            Item("💡", "How to use", "Each tool has a How to use card at the top of its page. Tap it to open the steps. Each step is one short sentence.", "toolbox"),
+        )),
         Section("Wind down", listOf(
-            Item("🌙", "Sleep sounds", "Today → Life → Wind down → Sleep sounds. The sound fades out and stops. Stop it from the notification. Your alarms are not changed."),
-            Item("📝", "Empty your head", "Write one thing on each line and close the box. Find them in the parking lot."),
-            Item("⭐", "Three good things", "Write up to three lines. Tap a gold day in the calendar to read it again."),
-            Item("✅", "Evening routine", "Add your steps, then tap Start. A notice each evening is optional. No lock needs it."),
+            Item("🌙", "Sleep sounds", "Today → Life → Wind down → Sleep sounds. The sound fades out and stops. Stop it from the notification. Your alarms are not changed.", "sleepsound"),
+            Item("📝", "Empty your head", "Write one thing on each line and close the box. Find them in the parking lot.", "head"),
+            Item("⭐", "Three good things", "Write up to three lines. Tap a gold day in the calendar to read it again.", "good"),
+            Item("✅", "Evening routine", "Add your steps, then tap Start. A notice each evening is optional. No lock needs it.", "routine"),
         )),
         Section("Progress and friends", listOf(
-            Item("📈", "You tab", "Your level is a mountain. The light shows how far you are to the next level. Below it: your numbers, your weeks and your screen time."),
-            Item("📊", "Weekly report", "In You: learning time, distracting time, top apps, your reasons and a 24-hour clock of when urges hit. Tap share to send a short text."),
-            Item("👋", "Friends", "Friends tab → turn on. Share your code or type a friend's code. Tap a friend to cheer them on."),
-            Item("🃏", "Card duel", "Friends → Duels. Pick a friend and play 10 of your cards. Your friend plays the same cards. You mark yourselves, so be honest."),
+            Item("📈", "You tab", "Your level is a mountain. The light shows how far you are to the next level. Below it: your numbers, your weeks and your screen time.", "you"),
+            Item("📊", "Weekly report", "In You: learning time, distracting time, top apps, your reasons and a 24-hour clock of when urges hit. Tap share to send a short text.", "report"),
+            Item("👋", "Friends", "Friends tab → turn on. Share your code or type a friend's code. Tap a friend to cheer them on.", "friends"),
+            Item("🃏", "Card duel", "Friends → Duels. Pick a friend and play 10 of your cards. Your friend plays the same cards. You mark yourselves, so be honest.", "duels"),
             Item("🏆", "Leagues", "Each week you join a league of up to 20 people. Finish in the green zone to move up on Monday."),
             Item("☀️", "Morning challenge", "Tap a friend → Start a 7-day morning challenge. It starts the day after your friend accepts. Each of you sees the other's days."),
-            Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that."),
-            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, and your brain game scores stay on your phone and in your backups. The level and compass read motion sensors and save no readings. Delete your data in Settings → Privacy."),
+            Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that.", "year"),
+            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, and your brain game, typing and reading scores stay on your phone and in your backups. The level and compass read motion sensors and save no readings. Delete your data in Settings → Privacy."),
         )),
         Section("Reminders", listOf(
             Item("🔥", "Streak at risk", "After 7 pm, if you have not kept your streak yet."),
             Item("🌙", "Daily recap", "At 9 pm: minutes learning, minutes distracting and pickups. Not on Sunday."),
-            Item("📊", "Weekly report", "Sunday after 6 pm."),
+            Item("📊", "Weekly report", "Sunday after 6 pm.", "report"),
             Item("👏", "Cheers and league", "When a friend cheers you on, it arrives at once. You also hear when someone passes you in your league."),
-            Item("⚙️", "Turn them off", "Settings → Reminders. Each one has its own switch. No reminders in quiet hours or while paused."),
+            Item("⚙️", "Turn them off", "Settings → Reminders. Each one has its own switch. No reminders in quiet hours or while paused.", "settings"),
         )),
         Section("Locked In Pro", listOf(
-            Item("⭐", "Free trial", "Settings → Locked In Pro → Start the free trial. 7 days, no card."),
-            Item("💳", "Buy Pro", "Settings → Locked In Pro → pick a plan. You pay on a Stripe page. Pro turns on by itself on that phone."),
+            Item("⭐", "Free trial", "Settings → Locked In Pro → Start the free trial. 7 days, no card.", "pro"),
+            Item("💳", "Buy Pro", "Settings → Locked In Pro → pick a plan. You pay on a Stripe page. Pro turns on by itself on that phone.", "pro"),
             Item("🔑", "Your key", "A Pro key looks like LI-XXXX-XXXX-XXXX. We email it to you. Type it on another phone to get Pro there. One key works on up to 3 phones."),
             Item("📧", "Lost key", "Pro screen → \"Lost your key? Email it to me\". Type the email you paid with."),
             Item("🤖", "AI with no key", "Pro uses Locked In AI when you have no Gemini key. Your own key comes first."),
@@ -578,9 +603,9 @@ object WhatsNew {
             Item("📱", "Widget", "Long-press the home screen → Widgets → Locked In. Drag it to the home screen. The large size shows the most."),
             Item("👆", "Shortcuts", "Long-press the app icon for Lesson, Focus or Review."),
             Item("🟦", "Quick Settings tile", "Add the Focus tile to start a 25-minute focus session."),
-            Item("💾", "Backup", "Settings → Backup & about → Save a backup. One file moves everything to a new phone. It has your AI keys, so keep it private."),
+            Item("💾", "Backup", "Settings → Backup & about → Save a backup. One file moves everything to a new phone. It has your AI keys, so keep it private.", "settings"),
             Item("🛠️", "Crash reports", "If the app crashes, it shows the error the next time and asks if it may send it. It has no name and no ID."),
-            Item("⬇️", "Updates", "Settings → Backup & about → Check for updates."),
+            Item("⬇️", "Updates", "Settings → Backup & about → Check for updates.", "settings"),
         )),
     )
 
@@ -602,6 +627,7 @@ object WhatsNew {
 fun WhatsNewDialog(notes: List<WhatsNew.Note>, tour: Boolean, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val scroll = rememberScrollState()
+        val go: (String) -> Unit = { r -> MainActivity.openRoute.value = r; onClose() }
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
           Box(Modifier.weight(1f)) {
             Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
@@ -612,10 +638,10 @@ fun WhatsNewDialog(notes: List<WhatsNew.Note>, tour: Boolean, onClose: () -> Uni
                     }
                 }
                 Column(Modifier.padding(horizontal = 20.dp)) {
-                    notes.flatMap { it.items }.forEach { Entry(it) }
+                    notes.flatMap { it.items }.forEach { Entry(it, go) }
                     if (tour) {
                         if (notes.isNotEmpty()) SectionTitle("All features", Modifier.padding(top = 14.dp))
-                        Group { WhatsNew.TOUR.forEachIndexed { i, sec -> if (i > 0) GroupLine(16.dp); Part(sec) } }
+                        Group { WhatsNew.TOUR.forEachIndexed { i, sec -> if (i > 0) GroupLine(16.dp); Part(sec, go) } }
                     }
                     Spacer(Modifier.height(16.dp))
                 }
@@ -630,20 +656,21 @@ fun WhatsNewDialog(notes: List<WhatsNew.Note>, tour: Boolean, onClose: () -> Uni
 
 /** One part of the list of features. It opens with a tap. */
 @Composable
-private fun Part(sec: WhatsNew.Section) {
+private fun Part(sec: WhatsNew.Section, go: (String) -> Unit) {
     var open by rememberSaveable(sec.title) { mutableStateOf(false) }
     LineRow(null, sec.title, "${sec.items.size} features", onClick = { open = !open }, end = { Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, if (open) "Close" else "Open", tint = extra.muted) })
-    AnimatedVisibility(open) { Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { sec.items.forEach { Entry(it) } } }
+    AnimatedVisibility(open) { Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { sec.items.forEach { Entry(it, go) } } }
 }
 
 @Composable
-private fun Entry(i: WhatsNew.Item) {
+private fun Entry(i: WhatsNew.Item, go: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top) {
         Pic(i.emoji, 24.dp)
         Spacer(Modifier.width(14.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(i.title, style = MaterialTheme.typography.titleMedium)
             Text(i.text, style = MaterialTheme.typography.bodyMedium, color = extra.muted)
+            i.route?.let { r -> GhostButton("Try it", Modifier.padding(top = 4.dp)) { go(r) } }
         }
     }
 }

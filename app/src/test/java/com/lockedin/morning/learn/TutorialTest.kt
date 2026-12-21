@@ -1,0 +1,50 @@
+package com.lockedin.morning.learn
+
+import com.lockedin.morning.ui.main.WhatsNew
+import com.lockedin.morning.ui.toolbox.ToolHelp
+import com.lockedin.morning.ui.toolbox.Toolbox
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class TutorialTest {
+    /** Every route name in the navigation of the app: `composable("name")`. */
+    private val known: Set<String> by lazy {
+        val file = File("src/main/java/com/lockedin/morning/ui/main/MainScaffold.kt")
+        assertTrue("Cannot find ${file.absolutePath}", file.exists())
+        Regex("""composable\("([^"]+)"""").findAll(file.readText()).map { it.groupValues[1] }.toSet()
+    }
+
+    private val routes: List<String> by lazy {
+        (WhatsNew.NOTES.flatMap { it.items } + WhatsNew.TOUR.flatMap { it.items }).mapNotNull { it.route }
+    }
+
+    @Test fun everyToolHasSteps() {
+        val ids = Toolbox.ALL.map { it.id }
+        assertEquals(ids.size, ids.toSet().size)
+        assertEquals(ids.toSet(), ToolHelp.STEPS.keys)
+        for ((id, steps) in ToolHelp.STEPS) assertTrue("$id has ${steps.size} steps", steps.size in 2..5)
+    }
+
+    @Test fun stepsAreShort() {
+        for ((id, steps) in ToolHelp.STEPS) for (s in steps) {
+            assertTrue("$id has a blank step", s.isNotBlank())
+            assertTrue("$id has a long step: $s", s.length < 140)
+        }
+    }
+
+    @Test fun routesAreReal() {
+        assertTrue(known.contains("toolbox"))
+        assertTrue(routes.isNotEmpty())
+        for (r in routes) {
+            assertTrue("A route cannot have an argument: $r", '{' !in r)
+            // "tool/coin" fits the one route "tool/{id}". The next test checks the id.
+            if (!r.startsWith("tool/")) assertTrue("Unknown route: $r", r in known)
+        }
+    }
+
+    @Test fun toolRoutesNameATool() {
+        for (r in routes.filter { it.startsWith("tool/") }) assertTrue("No tool for $r", Toolbox.byId(r.removePrefix("tool/")) != null)
+    }
+}

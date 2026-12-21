@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -113,6 +115,27 @@ private fun ToolGrid(tools: List<Tool>, favs: Set<String>, onOpen: (String) -> U
 fun ToolScreen(id: String, onBack: () -> Unit) {
     val tool = Toolbox.byId(id)
     LifePage(tool?.title ?: "Toolbox", onBack) {
-        if (tool == null) Text("This tool is not here.", color = extra.muted) else tool.screen(this)
+        if (tool == null) Text("This tool is not here.", color = extra.muted) else {
+            HowTo(tool)
+            tool.screen(this)
+        }
+    }
+}
+
+/** The steps of one tool. The first visit shows them open. Later visits show one line. */
+@Composable
+private fun HowTo(tool: Tool) {
+    val steps = ToolHelp.STEPS[tool.id] ?: return
+    val seen = App.settings.toolSeen
+    var open by rememberSaveable(tool.id) { mutableStateOf(tool.id !in seen) }
+    androidx.compose.runtime.LaunchedEffect(tool.id) { if (tool.id !in App.settings.toolSeen) App.settings.toolSeen = App.settings.toolSeen + tool.id }
+    com.lockedin.morning.ui.theme.Group {
+        com.lockedin.morning.ui.theme.LineRow(null, "How to use", if (open) null else "${steps.size} steps", onClick = { open = !open },
+            end = { Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, if (open) "Close" else "Open", tint = extra.muted) })
+        androidx.compose.animation.AnimatedVisibility(open) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                steps.forEachIndexed { i, t -> Text("${i + 1}. $t", style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
     }
 }

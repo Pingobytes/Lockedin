@@ -328,6 +328,8 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var tripNotify by bool(false)
     /** The Toolbox (see ui/toolbox): favourite tool ids, and what the tools save, as JSON (see learn/ToolData.kt). */
     var toolFavs by strSet("")
+    /** Tools whose "How to use" steps were opened once, so the next visit starts closed. */
+    var toolSeen by strSet("")
     var wheelOptions by str("")
     var teamNames by str("")
     var decisions by str("")
@@ -358,6 +360,9 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var toolDeclutterStart by str("")
     /** Brain games: best scores and streaks, one "key=number" on each line (see learn/BrainGames.kt). */
     var toolGames by str("")
+    /** Typing speed and reading speed: the best words a minute. 0 means none yet. */
+    var toolTypingBest by int(0)
+    var toolReadingBest by int(0)
     /** Gadgets: "bpm,signature", level zero "x,y", lamp "colour,brightness", "minutes,seconds", zone ids one a line. */
     var toolMetro by str("")
     var toolLevelZero by str("")
