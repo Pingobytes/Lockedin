@@ -14,7 +14,7 @@ import com.lockedin.morning.ui.theme.tone
 
 /** The groups of the Toolbox, in the order of the page. A group with no tools is not shown. */
 enum class ToolGroup(val title: String) {
-    Everyday("Everyday tools"), Remember("Remember it"), Day("A better day"), Brain("Brain games"), Gadgets("Gadgets")
+    Everyday("Everyday tools"), Remember("Remember it"), Day("A better day"), Brain("Brain games"), Gadgets("Gadgets"), Calm("Calm and body")
 }
 
 /**
@@ -131,6 +131,26 @@ object Toolbox {
             { ring(18f, 19f, 11f); ring(31f, 19f, 11f); ring(24f, 31f, 11f) }, { ColourTrapTool() }),
         Tool("hunt", "Number hunt", "Find 1 to 25 fast", ToolGroup.Brain, { it.Mint },
             { ring(20f, 20f, 14f); line(31f, 31f, 42f, 42f); line(17f, 16f, 21f, 13f); line(21f, 13f, 21f, 27f) }, { NumberHuntTool() }),
+        Tool("tables", "Times tables", "20 sums, as fast as you can", ToolGroup.Brain, { it.Flame },
+            { line(9f, 11f, 21f, 23f); line(21f, 11f, 9f, 23f); line(27f, 17f, 39f, 17f); line(8f, 35f, 22f, 35f); line(8f, 41f, 22f, 41f); line(28f, 32f, 40f, 32f); line(28f, 40f, 40f, 40f) }, { TimesTablesTool() }),
+        Tool("capitals", "Capital cities", "Pick the right capital", ToolGroup.Brain, { it.Sky },
+            { ring(24f, 24f, 17f); line(7f, 24f, 41f, 24f); line(24f, 7f, 24f, 41f); line(12f, 14f, 36f, 14f); line(12f, 34f, 36f, 34f) }, { CapitalsTool() }),
+        Tool("pairs", "Memory pairs", "Flip cards and find the pairs", ToolGroup.Brain, { it.Iris },
+            { box(5f, 8f, 17f, 22f); box(26f, 8f, 17f, 22f); ring(13f, 19f, 4f); ring(34f, 19f, 4f); line(8f, 40f, 40f, 40f) }, { MemoryPairsTool() }),
+        Tool("simon", "Colour echo", "Watch the colours, then repeat", ToolGroup.Brain, { it.Rose },
+            { box(6f, 6f, 16f, 16f, 8f); box(26f, 6f, 16f, 16f, 8f); box(6f, 26f, 16f, 16f, 8f); box(26f, 26f, 16f, 16f, 8f); dot(14f, 14f, 3f) }, { ColourEchoTool() }),
+        Tool("lights", "Lights out", "Switch off every light", ToolGroup.Brain, { it.Gold },
+            { dot(12f, 12f, 4f); dot(24f, 12f, 4f); dot(36f, 12f, 4f); dot(12f, 24f, 4f); ring(24f, 24f, 5f); dot(36f, 24f, 4f); dot(12f, 36f, 4f); dot(24f, 36f, 4f); dot(36f, 36f, 4f) }, { LightsOutTool() }),
+        Tool("g2048", "2048", "Swipe and join the tiles", ToolGroup.Brain, { it.Mint },
+            { box(5f, 5f, 17f, 17f, 4f); box(26f, 5f, 17f, 17f, 4f); box(5f, 26f, 17f, 17f, 4f); line(30f, 34f, 40f, 34f); line(36f, 29f, 41f, 34f); line(36f, 39f, 41f, 34f) }, { Game2048Tool() }),
+        Tool("hangman", "Hangman", "Guess the word, letter by letter", ToolGroup.Brain, { it.Flame },
+            { line(8f, 43f, 32f, 43f); line(16f, 43f, 16f, 6f); line(16f, 6f, 34f, 6f); line(34f, 6f, 34f, 14f); ring(34f, 20f, 6f); line(34f, 26f, 34f, 36f) }, { HangmanTool() }),
+        Tool("trivia", "Quick trivia", "10 questions, true or false", ToolGroup.Brain, { it.Iris },
+            { ring(24f, 24f, 18f); line(18f, 19f, 24f, 13f); line(24f, 13f, 30f, 19f); line(30f, 19f, 24f, 27f); line(24f, 27f, 24f, 30f); dot(24f, 37f, 2.5f) }, { TriviaTool() }),
+        Tool("oddone", "Odd one out", "Spot the tile with a new shade", ToolGroup.Brain, { it.Rose },
+            { box(6f, 6f, 16f, 16f); box(26f, 6f, 16f, 16f); box(6f, 26f, 16f, 16f); ring(34f, 34f, 9f); dot(34f, 34f, 3f) }, { OddOneTool() }),
+        Tool("mini4", "Mini sudoku", "A 4 by 4 number puzzle", ToolGroup.Brain, { it.Sky },
+            { box(6f, 6f, 36f, 36f, 4f); line(24f, 6f, 24f, 42f); line(6f, 24f, 42f, 24f); line(12f, 16f, 18f, 16f); line(30f, 34f, 36f, 34f); dot(15f, 33f, 2.5f); dot(33f, 15f, 2.5f) }, { MiniSudokuTool() }),
         Tool("metronome", "Metronome", "Keep a steady beat", ToolGroup.Gadgets, { it.Flame },
             { line(19f, 6f, 29f, 6f); line(19f, 6f, 9f, 42f); line(29f, 6f, 39f, 42f); line(9f, 42f, 39f, 42f); line(24f, 34f, 34f, 12f); dot(30f, 21f, 3.5f) }, { MetronomeTool() }),
         Tool("level", "Spirit level", "Is it flat?", ToolGroup.Gadgets, { it.Mint },
@@ -171,6 +191,26 @@ object Toolbox {
             { line(24f, 12f, 24f, 40f); line(24f, 12f, 10f, 9f); line(10f, 9f, 6f, 11f); line(6f, 11f, 6f, 36f); line(6f, 36f, 24f, 40f); line(24f, 12f, 38f, 9f); line(38f, 9f, 42f, 11f); line(42f, 11f, 42f, 36f); line(42f, 36f, 24f, 40f) }, { ReadingTool() }),
         Tool("wyr", "Would you rather", "Friendly choices to talk about", ToolGroup.Day, { it.Gold },
             { box(4f, 10f, 17f, 28f, 5f); box(27f, 10f, 17f, 28f, 5f); dot(24f, 24f, 2.5f) }, { WouldYouRatherTool() }),
+        Tool("breathe", "Breathing pacer", "A circle that sets your breath", ToolGroup.Calm, { it.Sky },
+            { ring(24f, 24f, 19f); ring(24f, 24f, 9f); line(24f, 3f, 24f, 7f) }, { BreatheTool() }),
+        Tool("ground", "5-4-3-2-1 grounding", "Calm down with your 5 senses", ToolGroup.Calm, { it.Mint },
+            { ring(10f, 10f, 4f); ring(24f, 10f, 4f); ring(38f, 10f, 4f); ring(17f, 24f, 4f); ring(31f, 24f, 4f); dot(24f, 40f, 4f) }, { GroundTool() }),
+        Tool("relax", "Muscle relax guide", "Tense and release, part by part", ToolGroup.Calm, { it.Iris },
+            { ring(24f, 9f, 5f); line(24f, 15f, 24f, 31f); line(12f, 20f, 36f, 20f); line(24f, 31f, 15f, 43f); line(24f, 31f, 33f, 43f) }, { RelaxTool() }),
+        Tool("worry", "Worry time", "Write worries, then close the box", ToolGroup.Calm, { it.Iris },
+            { box(7f, 20f, 34f, 22f, 4f); line(7f, 20f, 13f, 10f); line(13f, 10f, 35f, 10f); line(35f, 10f, 41f, 20f); line(24f, 28f, 24f, 34f) }, { WorryTool() }),
+        Tool("mood", "Mood check", "Log how you feel each day", ToolGroup.Calm, { it.Gold },
+            { ring(24f, 24f, 19f); dot(17f, 19f, 2.5f); dot(31f, 19f, 2.5f); line(16f, 30f, 24f, 35f); line(24f, 35f, 32f, 30f) }, { MoodTool() }),
+        Tool("sleepcalc", "Sleep calculator", "Bedtimes and wake times", ToolGroup.Calm, { it.Sky },
+            { line(10f, 8f, 28f, 8f); line(28f, 8f, 10f, 24f); line(10f, 24f, 28f, 24f); line(30f, 30f, 42f, 30f); line(42f, 30f, 30f, 42f); line(30f, 42f, 42f, 42f) }, { SleepCalcTool() }),
+        Tool("tapbpm", "Tap tempo", "Tap to find the beats a minute", ToolGroup.Calm, { it.Flame },
+            { ring(24f, 24f, 19f); line(24f, 24f, 24f, 11f); line(24f, 24f, 33f, 30f); dot(24f, 24f, 3f) }, { TapBpmTool() }),
+        Tool("caffeine", "Caffeine cutoff", "When to stop coffee before bed", ToolGroup.Calm, { it.Gold },
+            { box(8f, 16f, 24f, 24f, 5f); line(32f, 22f, 38f, 22f); line(38f, 22f, 38f, 32f); line(38f, 32f, 32f, 32f); line(15f, 4f, 15f, 10f); line(24f, 4f, 24f, 10f) }, { CaffeineTool() }),
+        Tool("waterneed", "How much water", "A rough amount for a day", ToolGroup.Calm, { it.Sky },
+            { line(24f, 5f, 12f, 25f); line(24f, 5f, 36f, 25f); ring(24f, 30f, 12f) }, { WaterNeedTool() }),
+        Tool("affirm", "Daily affirmation", "One kind sentence a day", ToolGroup.Calm, { it.Rose },
+            { line(24f, 5f, 29f, 18f); line(29f, 18f, 43f, 19f); line(43f, 19f, 32f, 28f); line(32f, 28f, 36f, 42f); line(36f, 42f, 24f, 34f); line(24f, 34f, 12f, 42f); line(12f, 42f, 16f, 28f); line(16f, 28f, 5f, 19f); line(5f, 19f, 19f, 18f); line(19f, 18f, 24f, 5f) }, { AffirmTool() }),
     )
 
     fun byId(id: String) = ALL.firstOrNull { it.id == id }

@@ -62,6 +62,9 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(119, listOf(
+            Item("🛠", "20 more tools", "The Toolbox now has 80 tools. A new group, Calm and body, has a breathing pacer, grounding, muscle relax, worry time, a mood check, a sleep calculator, tap tempo, a caffeine cutoff, a water guide and a daily affirmation. Ten new brain games: times tables, capital cities, memory pairs, colour echo, lights out, 2048, hangman, quick trivia, odd one out and mini sudoku. Today → Life → Toolbox.", "toolbox"),
+        )),
         Note(118, listOf(
             Item("🛠", "10 more tools", "The Toolbox now has 60 tools: loan and savings, trip cost, a screen ruler, number systems, text tools, a password maker, Secret Santa, a typing test, a reading test and Would you rather. Today → Life → Toolbox.", "toolbox"),
             Item("❓", "How to use cards", "Every tool has a How to use card at the top. It is open the first time you visit a tool. Tap it to open it again.", "tool/coin"),
@@ -559,8 +562,9 @@ object WhatsNew {
             Item("🛠", "Everyday tools", "Coin and dice, Spin the wheel, Decision helper, Unit converter, Bill splitter, Best price, Percentages, Team picker, Tally counters, Stopwatch, Loan and savings, Trip cost, Screen ruler, Number systems, Text tools, Password maker and Secret Santa.", "toolbox"),
             Item("🔎", "Remember it", "Where did I put it, Lent and borrowed, Where I parked, Clothing sizes, Watch list, Places to try, Recipe box, Wish list, Bucket list and One line a day.", "toolbox"),
             Item("⭐", "A better day", "Wins log, Kindness cards, Daily question, Conversation starters, Word of the day, Riddle of the day, Boredom button, Eye rest, No-spend days, Declutter counter and Would you rather.", "toolbox"),
-            Item("🧠", "Brain games", "Reaction time, Number memory, Pattern repeat, Sliding puzzle, Maths sprint, Word scramble, Noughts and crosses, Hidden mines, Colour trap, Number hunt, Typing speed and Reading speed. Your best scores stay.", "toolbox"),
+            Item("🧠", "Brain games", "Reaction time, Number memory, Pattern repeat, Sliding puzzle, Maths sprint, Word scramble, Noughts and crosses, Hidden mines, Colour trap, Number hunt, Typing speed, Reading speed, Times tables, Capital cities, Memory pairs, Colour echo, Lights out, 2048, Hangman, Quick trivia, Odd one out and Mini sudoku. Your best scores stay.", "toolbox"),
             Item("🧭", "Gadgets", "Metronome, Spirit level, Compass, Night lamp, Hourglass timer, Scoreboard, Game clock for two, World clock, Date calculator and Morse flasher.", "toolbox"),
+            Item("🫧", "Calm and body", "The Toolbox has 80 tools. Calm and body has Breathing pacer, 5-4-3-2-1 grounding, Muscle relax guide, Worry time, Mood check, Sleep calculator, Tap tempo, Caffeine cutoff, How much water and Daily affirmation.", "toolbox"),
             Item("⭐", "Search and stars", "Type in Search the tools to find a tool by name. Tap the star on a tool, or press and hold it, to keep it at the top under Favourites.", "toolbox"),
             Item("💡", "How to use", "Each tool has a How to use card at the top of its page. Tap it to open the steps. Each step is one short sentence.", "toolbox"),
         )),
@@ -578,7 +582,7 @@ object WhatsNew {
             Item("🏆", "Leagues", "Each week you join a league of up to 20 people. Finish in the green zone to move up on Monday."),
             Item("☀️", "Morning challenge", "Tap a friend → Start a 7-day morning challenge. It starts the day after your friend accepts. Each of you sees the other's days."),
             Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that.", "year"),
-            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, and your brain game, typing and reading scores stay on your phone and in your backups. The level and compass read motion sensors and save no readings. Delete your data in Settings → Privacy."),
+            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, your mood log, favourite affirmations, and your brain game, typing and reading scores stay on your phone and in your backups. The level and compass read motion sensors and save no readings. Delete your data in Settings → Privacy."),
         )),
         Section("Reminders", listOf(
             Item("🔥", "Streak at risk", "After 7 pm, if you have not kept your streak yet."),

@@ -238,6 +238,65 @@ object ToolHelp {
             "Tap the numbers 1 to 25 in order, as fast as you can.",
             "The round resets when you leave. Your best time stays.",
         ),
+        "tables" to listOf(
+            "Pick a table from 2 to 12, or Mixed.",
+            "Tap Start. Type each answer on the number pad and tap OK.",
+            "A wrong answer adds 3 seconds. Your time shows at the top.",
+            "Your best time is saved for each table.",
+        ),
+        "capitals" to listOf(
+            "Tap Start. Read the country name.",
+            "Tap one of the 4 capital cities. The right answer shows in green.",
+            "Tap Next question. After 10 questions you see your score.",
+            "Your best score is saved.",
+        ),
+        "pairs" to listOf(
+            "Tap a card to flip it, then tap a second card.",
+            "If the 2 symbols match, they stay open. If not, they turn back.",
+            "Find all 8 pairs in as few moves as you can. Tap New game to deal again.",
+            "Your fewest moves are saved.",
+        ),
+        "simon" to listOf(
+            "Tap Start. Watch the colours light up.",
+            "Tap the same colours in the same order.",
+            "Each level adds one more colour and goes faster.",
+            "One wrong colour ends the game. Your best level is saved.",
+        ),
+        "lights" to listOf(
+            "Tap a light. It flips, and so do the 4 lights next to it.",
+            "Turn all the lights off.",
+            "Every board can be solved. Tap New game for a different board.",
+        ),
+        "g2048" to listOf(
+            "Swipe on the board, or tap the arrow buttons. All tiles slide that way.",
+            "Two equal tiles join into one tile with a bigger number.",
+            "Try to make 2048. The game ends when no move is left.",
+            "Tap New game to start again. Your best score is saved.",
+        ),
+        "hangman" to listOf(
+            "Tap a letter to guess it. Right letters show in the word.",
+            "Each wrong letter adds a part to the gallows. After 7, you lose.",
+            "Tap New word for another word.",
+            "Win streak counts the words in a row that you got. Your best streak is saved.",
+        ),
+        "trivia" to listOf(
+            "Tap Start. Read the question.",
+            "Tap your answer. The right answer shows at once.",
+            "Tap Next question. After 10 questions you see your score.",
+            "Your best score is saved.",
+        ),
+        "oddone" to listOf(
+            "Tap Start. You have 30 seconds.",
+            "Tap the one tile that has a different shade.",
+            "A right tap goes up one level, and the difference gets smaller. A wrong tap costs 2 seconds.",
+            "Your score is the levels you passed. Your best is saved.",
+        ),
+        "mini4" to listOf(
+            "Tap an empty cell. Then tap a number from 1 to 4.",
+            "Each row, column and 2 × 2 box must have 1, 2, 3 and 4 once.",
+            "Numbers that clash turn red. Tap Erase to clear a cell.",
+            "Tap Check to test your numbers. Tap New puzzle for another one.",
+        ),
         "metronome" to listOf(
             "Tap Start to hear the beat.",
             "Change the speed with −5, −1, +1 and +5. Or tap Tap the speed in time with a song.",
@@ -357,6 +416,61 @@ object ToolHelp {
             "Tap the one you like better.",
             "Tap Next to see a new question. Questions do not repeat until you have seen them all.",
             "Talk about your choices with someone. Nothing is saved.",
+        ),
+        "breathe" to listOf(
+            "Choose Box 4-4-4-4, 4-7-8 or Calm 5-5.",
+            "Tap Start. Watch the circle and the words: Breathe in, Hold, Breathe out.",
+            "Your phone gives a soft tick when the word changes. Rounds shows how many you did.",
+            "Tap Stop when you want to end. If you feel dizzy, stop.",
+        ),
+        "ground" to listOf(
+            "Start with 5 things that you see.",
+            "Tap the big circle each time you find one. The number counts down.",
+            "Go on with 4, 3, 2 and 1 things. Then Done shows. Nothing is saved.",
+        ),
+        "relax" to listOf(
+            "Tap Start. The first part is your hands.",
+            "When it says Tense, tighten that part for 5 seconds. When it says Release, let go for 10.",
+            "Tap Pause to wait. Tap Back or Next to change the part.",
+            "Skip any part that hurts.",
+        ),
+        "worry" to listOf(
+            "Tap Start 10 minutes.",
+            "Write your worries in the box until the time is up.",
+            "Tap Close the box. The text clears, and the app does not save it.",
+        ),
+        "mood" to listOf(
+            "Tap the face that fits how you feel today.",
+            "To change it, tap another face. Each day has one mood.",
+            "Last 14 days shows a dot for each day. How often counts each mood.",
+            "The app keeps the last 120 days on your phone.",
+        ),
+        "sleepcalc" to listOf(
+            "Choose I wake up at or I go to bed at.",
+            "Tap the time button and set the time. For bedtime, you can tap Use the time now.",
+            "Read the 2 times below. They use 90 minute cycles and 15 minutes to fall asleep.",
+            "This is a guide, not medical advice.",
+        ),
+        "tapbpm" to listOf(
+            "Tap the big Tap button in rhythm with the music.",
+            "After 2 taps, the BPM and the beat name show, for example Allegro.",
+            "The BPM uses your last 8 taps. After 3 seconds with no tap, it starts again.",
+        ),
+        "caffeine" to listOf(
+            "Tap Bedtime and set when you go to bed.",
+            "Use the Hours before bed stepper. The default is 8.",
+            "Last caffeine at shows your stop time. The table shows about how much caffeine common drinks have.",
+        ),
+        "waterneed" to listOf(
+            "Choose kg or lb and type your weight.",
+            "Choose Low, Medium or High for how active you are.",
+            "Read the range in litres and cups. It is a guide only.",
+        ),
+        "affirm" to listOf(
+            "Read today's sentence. It changes each day.",
+            "Tap Another one to see a different sentence.",
+            "Tap the star to keep it. You can save 30.",
+            "Your favourites show below. Tap the cross to remove one.",
         ),
     )
 }

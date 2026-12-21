@@ -348,6 +348,10 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var toolLines by str("")
 
     /** The "A better day" tools. Sets of days are "2026-12-20,..." (see learn/DayTools.kt). */
+    /** The "Calm and body" tools: "2026-12-20:4,..." (last 120 days) and a set of favourite sentence numbers. */
+    var toolMood by str("")
+    var toolAffirmFav by strSet("")
+
     var toolWins by str("")
     var toolKindDrawn by str("")
     var toolKindDone by str("")
