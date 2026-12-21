@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_box"
+    android:gravity="center_vertical" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="10dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@string/w_days" android:src="@drawable/ic_w_flame" android:tint="@color/w_flame" />
+        <TextView android:id="@+id/w_streak" style="@style/W.Text" android:layout_marginStart="5dp" android:textSize="18sp" android:textStyle="bold" />
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="10dp" android:contentDescription="@string/w_xp" android:src="@drawable/ic_w_bolt" android:tint="@color/w_light" />
+        <TextView android:id="@+id/w_xp" style="@style/W.Text" android:layout_marginStart="4dp" android:fontFamily="sans-serif-medium" android:textSize="15sp" />
+        <ImageView android:id="@+id/w_check" android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="10dp" android:contentDescription="@string/w_done" android:src="@drawable/ic_w_check" android:tint="@color/w_mint" android:visibility="gone" />
+        <TextView android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <LinearLayout android:id="@+id/w_week" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone">
+            <TextView android:id="@+id/w_d0" style="@style/W.Dot" android:layout_marginStart="0dp" />
+            <TextView android:id="@+id/w_d1" style="@style/W.Dot" android:layout_marginStart="3dp" />
+            <TextView android:id="@+id/w_d2" style="@style/W.Dot" android:layout_marginStart="3dp" />
+            <TextView android:id="@+id/w_d3" style="@style/W.Dot" android:layout_marginStart="3dp" />
+            <TextView android:id="@+id/w_d4" style="@style/W.Dot" android:layout_marginStart="3dp" />
+            <TextView android:id="@+id/w_d5" style="@style/W.Dot" android:layout_marginStart="3dp" />
+            <TextView android:id="@+id/w_d6" style="@style/W.Dot" android:layout_marginStart="3dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/w_more" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <ProgressBar android:id="@+id/w_bar" style="@style/W.Bar" android:layout_marginTop="8dp" android:progressDrawable="@drawable/w_bar" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:baselineAligned="false">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/W.Text.Small" android:text="@string/w_lesson" android:textSize="11sp" />
+                <TextView android:id="@+id/w_lesson" style="@style/W.Text" android:textSize="15sp" android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/w_bankbox" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/W.Text.Small" android:text="@string/w_bank" android:textSize="11sp" />
+                <TextView android:id="@+id/w_bank" style="@style/W.Text" android:textSize="15sp" android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/w_next" style="@style/W.Text.Small" android:layout_marginTop="6dp" />
+    </LinearLayout>
+</LinearLayout>

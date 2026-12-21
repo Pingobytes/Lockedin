@@ -4,10 +4,10 @@ import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,7 +25,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -258,7 +259,7 @@ fun ShoppingScreen(onBack: () -> Unit) = LifePage("Shopping list", onBack) {
                 Spacer(Modifier.width(14.dp))
                 Icon(if (x.done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null, tint = if (x.done) tone.Mint else extra.muted)
                 Spacer(Modifier.width(12.dp))
-                Text(x.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+                androidx.compose.material3.Text(x.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
                     color = if (x.done) extra.muted else MaterialTheme.colorScheme.onSurface, textDecoration = if (x.done) TextDecoration.LineThrough else null)
                 IconButton(onClick = { Meals.change { Meals.removeShop(it, x.id) } }) { Icon(Icons.Rounded.Close, "Remove ${x.name}", tint = extra.muted) }
             }

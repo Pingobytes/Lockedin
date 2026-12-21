@@ -7,8 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Column
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,7 +24,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,6 +67,8 @@ fun PhotoScreen(exam: String?, onBack: () -> Unit) = GrowPage("Cards from a book
     var busy by remember { mutableStateOf<String?>(null) }
     val scroll = rememberScrollState()
     LaunchedEffect(cards == null) { scroll.scrollTo(0) }
+    // The text reader is a download, so ask for it before the first photo.
+    LaunchedEffect(Unit) { Photo.prepare(ctx) }
 
     fun read(uri: Uri) {
         busy = "Reading the page…"; error = null

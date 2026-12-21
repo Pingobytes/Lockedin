@@ -30,9 +30,9 @@ import kotlinx.coroutines.launch
 import com.lockedin.morning.ui.theme.tone
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,7 +50,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -322,7 +323,7 @@ fun ExamScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                 Row(Modifier.fillMaxWidth().clickable { Exams.setDone(e.id, c.name, !done) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Tick(done, "${c.name} is done") { Exams.setDone(e.id, c.name, !done) }
                     Spacer(Modifier.width(14.dp))
-                    Text(c.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), color = if (done) extra.muted else MaterialTheme.colorScheme.onSurface,
+                    androidx.compose.material3.Text(c.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), color = if (done) extra.muted else MaterialTheme.colorScheme.onSurface,
                         textDecoration = if (done) TextDecoration.LineThrough else null)
                     if (c.name in todo) Text("Today", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }

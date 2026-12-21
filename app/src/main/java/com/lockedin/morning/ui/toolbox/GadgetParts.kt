@@ -5,7 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.view.ViewGroup
 import android.view.WindowManager
-import androidx.compose.foundation.layout.Box
+import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable

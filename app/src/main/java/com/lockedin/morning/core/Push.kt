@@ -3,13 +3,6 @@ package com.lockedin.morning.core
 import android.content.Context
 import android.os.PowerManager
 import android.util.Log
-import androidx.work.Constraints
-import androidx.work.CoroutineWorker
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.WorkerParameters
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.installations.FirebaseInstallations
@@ -99,22 +92,6 @@ class PushService : FirebaseMessagingService() {
     /** Android gives about 10 seconds here. With a bad connection, a job does it again. */
     override fun onMessageReceived(message: RemoteMessage) {
         val kind = message.data["k"] ?: return
-        try { runBlocking { withTimeout(8_000) { Push.handle(applicationContext, kind) } } } catch (_: Exception) { PushWorker.later(applicationContext, kind) }
-    }
-}
-
-class PushWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
-    override suspend fun doWork(): Result = try {
-        Push.handle(applicationContext, inputData.getString("k") ?: "")
-        Result.success()
-    } catch (e: kotlinx.coroutines.CancellationException) { throw e
-    } catch (_: Exception) { if (runAttemptCount < 4) Result.retry() else Result.failure() }
-
-    companion object {
-        fun later(ctx: Context, kind: String) {
-            WorkManager.getInstance(ctx).enqueueUniqueWork("push-$kind", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<PushWorker>()
-                .setInputData(androidx.work.workDataOf("k" to kind))
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build())
-        }
+        try { runBlocking { withTimeout(8_000) { Push.handle(applicationContext, kind) } } } catch (_: Exception) { Jobs.push(applicationContext, kind) }
     }
 }

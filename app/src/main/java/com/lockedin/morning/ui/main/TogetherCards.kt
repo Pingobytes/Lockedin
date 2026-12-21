@@ -5,10 +5,10 @@ import android.content.Intent
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,7 +19,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -252,8 +253,8 @@ fun AskDialog(minutes: Int, kind0: String, friend: String? = null, onFriends: ()
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun Chips(content: @Composable () -> Unit) =
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+internal fun Chips(modifier: Modifier = Modifier, content: @Composable () -> Unit) =
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 
 /** The friend's timer, on the study screen and on the "done" screen. */
 @Composable

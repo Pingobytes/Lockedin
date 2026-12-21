@@ -5,9 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +40,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Luggage
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FormatQuote
@@ -57,7 +59,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -160,6 +163,8 @@ private fun icon(k: Find.Kind): ImageVector = when (k) {
     Find.Kind.Trip -> Icons.Rounded.Luggage
     Find.Kind.KeyDate -> Icons.Rounded.Event
     Find.Kind.Upkeep -> Icons.Rounded.Build
+    Find.Kind.Map -> Icons.Rounded.Psychology
+    Find.Kind.Recording -> Icons.Rounded.Mic
 }
 
 /** All your own things as one list. Each route is the screen that shows that thing. */
@@ -212,6 +217,8 @@ private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
         com.lockedin.morning.learn.Trips.all().forEach { t -> put(Find.Kind.Trip, t.name, (listOf(t.type.label, t.start) + (t.pack + t.before).map { it.name }).joinToString(", "), "trips") }
         com.lockedin.morning.learn.KeyDates.all().forEach { e -> put(Find.Kind.KeyDate, e.name, (listOf(e.kind.label) + e.gifts).joinToString(", "), "dates") }
         com.lockedin.morning.learn.Upkeep.all().forEach { put(Find.Kind.Upkeep, it.name, com.lockedin.morning.learn.Upkeep.every(it.every, it.months), "upkeep") }
+        com.lockedin.morning.learn.MindMap.all(App.settings.mindMaps).forEach { m -> put(Find.Kind.Map, m.title, m.nodes.joinToString(", ") { it.text }, "mindmap/${m.id}") }
+        com.lockedin.morning.learn.Recordings.read(App.settings.recordings).list.forEach { r -> put(Find.Kind.Recording, r.title, r.marks.joinToString(", ") { it.text }, "recording/${r.id}") }
         com.lockedin.morning.learn.WindDown.good().forEach { (d, l) -> put(Find.Kind.Good, l.joinToString(", "), d, "good") }
     }
 }

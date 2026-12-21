@@ -8,14 +8,15 @@ import android.hardware.SensorManager
 import android.view.Surface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -112,7 +113,7 @@ internal fun ColumnScope.LevelTool() {
     Text(if (level) "Level" else "Not level", style = MaterialTheme.typography.titleLarge, color = if (level) tone.Mint else extra.muted)
     Row(Modifier.fillMaxWidth()) {
         listOf("Left to right" to x, "Bottom to top" to y).forEach { (name, v) ->
-            androidx.compose.foundation.layout.Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            com.lockedin.morning.ui.theme.Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("%.1f°".format(v), style = MaterialTheme.typography.headlineMedium.copy(fontSize = fixedSp(32.dp), lineHeight = fixedSp(38.dp), fontFeatureSettings = "tnum"))
                 Text(name, color = extra.muted, textAlign = TextAlign.Center)
             }

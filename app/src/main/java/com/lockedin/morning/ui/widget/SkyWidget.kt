@@ -1,6 +1,7 @@
 package com.lockedin.morning.ui.widget
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -8,47 +9,16 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
-import androidx.compose.runtime.Composable
+import android.util.SizeF
+import android.util.TypedValue
+import android.widget.RemoteViews
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.glance.GlanceId
-import androidx.glance.GlanceModifier
-import androidx.glance.Image
-import androidx.glance.ImageProvider
-import androidx.glance.LocalContext
-import androidx.glance.LocalSize
-import androidx.glance.action.actionStartActivity
-import androidx.glance.action.clickable
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.cornerRadius
-import androidx.glance.appwidget.provideContent
-import androidx.glance.color.ColorProvider
-import androidx.glance.layout.Alignment
-import androidx.glance.layout.Box
-import androidx.glance.layout.Column
-import androidx.glance.layout.ContentScale
-import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
-import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.padding
-import androidx.glance.layout.size
-import androidx.glance.ColorFilter
-import androidx.glance.background
-import androidx.glance.text.FontWeight
-import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
 import com.lockedin.morning.App
 import com.lockedin.morning.R
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Timetable
-import com.lockedin.morning.ui.main.MainActivity
 import com.lockedin.morning.ui.main.Sky
 import com.lockedin.morning.ui.main.tint
 import kotlin.math.PI
@@ -140,56 +110,28 @@ internal fun drawSky(d: SkyData, w: Int, h: Int, density: Float, page: Int): Bit
     return bmp
 }
 
-class SkyWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget = SkyWidget()
-}
-
 /** The sky of this hour with today on the sun's way. It is drawn again when the data changes and every 30 min. */
-class SkyWidget : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(setOf(DpSize(180.dp, 110.dp), DpSize(280.dp, 140.dp), DpSize(330.dp, 190.dp)))
+class SkyWidgetReceiver : HomeWidget(listOf(SizeF(180f, 110f), SizeF(280f, 140f), SizeF(330f, 190f))) {
+    private var d = SkyData()
+    override suspend fun load() { d = try { Widget.load(); SkyWidgetData.load() } catch (_: Exception) { SkyData(Time.minuteOfDay()) } }
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val d = try { Widget.load(); SkyWidgetData.load() } catch (_: Exception) { SkyData(Time.minuteOfDay()) }
-        provideContent { SkyContent(d) }
-    }
-}
-
-private val white = ColorProvider(day = Color.White, night = Color.White)
-private val soft = ColorProvider(day = Color.White.copy(alpha = 0.85f), night = Color.White.copy(alpha = 0.85f))
-private val dim = ColorProvider(day = Color(0x33000000), night = Color(0x33000000))
-
-@Composable
-private fun SkyContent(d: SkyData) {
-    val ctx = LocalContext.current
-    val size = LocalSize.current
-    val density = ctx.resources.displayMetrics.density
-    // Keep the picture small: a widget bitmap goes through a parcel.
-    val scale = minOf(density, 2f)
-    val dark = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-    val page = if (dark) 0xFF0F192B.toInt() else 0xFFF6F8FC.toInt()
-    val bmp = drawSky(d, (size.width.value * scale).toInt().coerceIn(64, 900), (size.height.value * scale).toInt().coerceIn(64, 700), scale, page)
-    val big = size.height >= 140.dp
-    Box(GlanceModifier.fillMaxSize().cornerRadius(22.dp).clickable(actionStartActivity<MainActivity>())) {
-        Image(ImageProvider(bmp), "Today's sky", GlanceModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-        Column(GlanceModifier.fillMaxSize().padding(start = 14.dp, end = 12.dp, top = 10.dp)) {
-            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                // On a small widget an exam in the next 2 weeks takes the place of the date.
-                Text(if (!big && d.exam.isNotEmpty()) "🎓 ${d.exam}" else Time.todayDate().format(java.time.format.DateTimeFormatter.ofPattern(if (big) "EEEE d MMMM" else "EEE d MMM")),
-                    GlanceModifier.defaultWeight(), style = TextStyle(color = soft, fontSize = 12.sp), maxLines = 1)
-                Row(GlanceModifier.background(dim).cornerRadius(12.dp).padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Image(ImageProvider(R.drawable.ic_w_flame), "Days in a row", GlanceModifier.size(14.dp),
-                        colorFilter = ColorFilter.tint(if (d.doneToday) ColorProvider(day = Color(0xFFFF9D5C), night = Color(0xFFFF9D5C)) else soft))
-                    Text(" ${d.streak}", style = TextStyle(color = white, fontSize = 13.sp, fontWeight = FontWeight.Bold))
-                }
-            }
-            Text(greet(d.min), style = TextStyle(color = white, fontSize = if (big) 24.sp else 19.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-            Text(d.next.ifEmpty { if (d.spans.isEmpty()) "Add your classes: Study, then Timetable" else "Nothing more planned today" },
-                style = TextStyle(color = soft, fontSize = 12.sp), maxLines = 1)
-            if (big && d.exam.isNotEmpty()) Row(GlanceModifier.padding(top = 6.dp).background(dim).cornerRadius(12.dp).padding(horizontal = 9.dp, vertical = 3.dp)) {
-                Text("🎓 ${d.exam}", style = TextStyle(color = white, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-            }
-            Spacer(GlanceModifier.defaultWeight())
-        }
+    override fun draw(ctx: Context, size: SizeF) = RemoteViews(ctx.packageName, R.layout.w_sky).apply {
+        // Keep the picture small: a widget bitmap goes through a parcel.
+        val scale = minOf(ctx.resources.displayMetrics.density, 2f)
+        val dark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val page = if (dark) 0xFF0F192B.toInt() else 0xFFF6F8FC.toInt()
+        val big = size.height >= 140f
+        setImageViewBitmap(R.id.w_pic, drawSky(d, (size.width * scale).toInt().coerceIn(64, 900), (size.height * scale).toInt().coerceIn(64, 700), scale, page))
+        setOnClickPendingIntent(android.R.id.background, open(ctx, null))
+        // On a small widget an exam in the next 2 weeks takes the place of the date.
+        setTextViewText(R.id.w_date, if (!big && d.exam.isNotEmpty()) "🎓 ${d.exam}" else Time.todayDate().format(java.time.format.DateTimeFormatter.ofPattern(if (big) "EEEE d MMMM" else "EEE d MMM")))
+        setInt(R.id.w_fire, "setColorFilter", if (d.doneToday) 0xFFFF9D5C.toInt() else 0xD9FFFFFF.toInt())
+        setTextViewText(R.id.w_streak, "${d.streak}")
+        setTextViewText(R.id.w_greet, greet(d.min))
+        setTextViewTextSize(R.id.w_greet, TypedValue.COMPLEX_UNIT_SP, if (big) 24f else 19f)
+        setTextViewText(R.id.w_next, d.next.ifEmpty { if (d.spans.isEmpty()) "Add your classes: Study, then Timetable" else "Nothing more planned today" })
+        show(R.id.w_exam, big && d.exam.isNotEmpty())
+        setTextViewText(R.id.w_exam, "🎓 ${d.exam}")
     }
 }
 

@@ -2,9 +2,9 @@ package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Box
+import com.lockedin.morning.ui.theme.Column
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +19,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +63,20 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(122, listOf(
+            Item("⬇️", "A much smaller app", "The download is now about 3.8 MB. It was 17.4 MB. Nothing was removed. The text reader for book pages now comes from Google Play services, one time."),
+            Item("🟦", "Crossword", "A puzzle from your own flashcards. Tap a square, read the clue and type. Study → Crossword.", "crossword"),
+            Item("🧠", "Mind maps", "Draw a topic as branches. Drag a branch to move it, then tap Make cards. Study → Mind maps.", "mindmaps"),
+            Item("🎧", "Class recorder", "Record a class. Tap Mark this moment when the teacher says something important, and jump back to it later. Ask before you record. Study → Class recorder.", "recorder"),
+            Item("⚡", "Fast reader", "One word at a time, at the speed that you choose. Paste a text, open a PDF or use your notes. Study → Fast reader.", "fastread"),
+            Item("📈", "Graph calculator", "Sums with a history, and up to 4 graphs. It finds the zeros, the highest and lowest points and the crossings. Study → Graph calculator.", "graph"),
+            Item("🌊", "Focus music", "Your phone writes a new quiet piece each time. 4 moods, no internet. You can also choose it as the sound of the study timer. Study → Focus music.", "music"),
+            Item("⏰", "Desk clock", "A big clock for your desk, in 3 styles. It can also be the screen saver of your phone. Study → Desk clock.", "deskclock"),
+            Item("📷", "Photo a day", "One photo and one line each day. Tap Play to see them as a film. Today → Life → Photo a day.", "photoday"),
+            Item("🌙", "Night sky", "The stars, planets and Moon over your city now. Point your phone at the sky to see their names. Today → Life → Night sky.", "nightsky"),
+            Item("🟦", "QR codes", "Make a code for your Wi-Fi, a link or your cards. A friend scans it and has your cards, with no internet. Today → Life → QR codes.", "qr"),
+            Item("📄", "Scanned PDFs", "From your notes now also reads a PDF that is only pictures of pages. The first pages take about a second each.", "note"),
+        )),
         Note(121, listOf(
             Item("🛠", "200 tools", "The Toolbox now has 200 tools. 90 new ones in 9 new groups: Fitness, Create, Party and games, Family and kids, Travel, Know it, Plan it, Phone tools, and Mind and habits. Use the search box at the top to find any tool. Every tool has a How to use card. Today → Life → Toolbox.", "toolbox"),
         )),
@@ -425,6 +440,11 @@ object WhatsNew {
             Item("📝", "Practice test", "Study → Practice test, or the same button on an exam. You need 4 cards or more. The score comes at the end, and the cards that you missed are due in Review.", "test"),
             Item("🗣️", "Explain it back", "Study → Explain it back. Choose a topic and explain it in your own words, with no notes. You see which points you left out, and their cards are due in Review. With an AI key or Pro, the AI compares the meaning. Without one, the app compares the words.", "explain"),
             Item("💡", "Teach it back", "Study → Teach it back. Explain any topic simply, see hard words and missing examples, answer 3 student questions, then refine your draft to lift your clarity score.", "teach"),
+            Item("🟦", "Crossword", "Study → Crossword. It needs 5 cards with short answers, or tap Try an example. Tap a square twice to change the direction. Check marks wrong letters.", "crossword"),
+            Item("🧠", "Mind maps", "Study → Mind maps. Tap a branch, then Add branch, Edit, Colour or Delete. Drag it to move it. Pinch to zoom. Make cards turns each branch into a card.", "mindmaps"),
+            Item("⚡", "Fast reader", "Study → Fast reader. Tap the word to start and stop. Set 100 to 700 words a minute. When it stops, you see the whole sentence.", "fastread"),
+            Item("🎧", "Class recorder", "Study → Class recorder. A mark goes 5 seconds back. Later, tap a flag to hear it, write a question and make cards. The sound stays on your phone. Ask people before you record them.", "recorder"),
+            Item("📈", "Graph calculator", "Study → Graph calculator. Type sin(x) or x^2 − 2. Drag to move, pinch to zoom, tap a line to read a point.", "graph"),
             Item("🧠", "Learn by heart", "Study → Learn by heart. Add your own text, or pick a Bible verse. At the end, say it or type it. At 90% it becomes a card in Review.", "texts"),
             Item("⚡", "Sprint", "Study → Sprint. 60 seconds of your own cards. Tap to see the answer, then Got it or Missed. It keeps your best score and does not change when cards come back. You need 5 cards.", "sprint"),
             Item("🃏", "Match", "Study → Match. Tap a question and its answer. It needs 6 cards with short text. It keeps your best time and does not change when cards come back.", "match"),
@@ -541,6 +561,8 @@ object WhatsNew {
             Item("🧘", "Break moves", "A stick figure shows stretches and a 20-second eye rest. Study → Break moves, or tap it during a break.", "moves"),
             Item("📝", "Park a thought", "Write it down from any app: add the Quick Settings tile, or long press the app icon."),
             Item("🌧️", "Study sounds", "Study → Set the timer → Sound. Rain, waves, deep noise or soft noise. Your phone makes them itself. You can change the sound during study. In silent study they need headphones."),
+            Item("🌊", "Focus music", "Study → Focus music. Pick a mood and a time, then tap Play. The dots are the notes that you hear. It plays with the screen off.", "music"),
+            Item("⏰", "Desk clock", "Study → Desk clock. Tall digits, a round clock or the time in words. Tap Use as screen saver to see it when the phone charges.", "deskclock"),
             Item("🎯", "Subject goals", "Study → Set the timer → This week by subject. Tap + Goal and choose minutes a week. Tap a subject to see its last 6 weeks."),
             Item("🤫", "Silent study", "The timer stops when people talk, and runs again when the room is quiet. Your phone checks the sound itself and saves none of it. The plain timer does not listen."),
             Item("🌬️", "Mindful gate", "A breathing pause before distracting apps and sites. It grows each time you open the app that day. Pick a reason to go in, or tap Back out for XP."),
@@ -556,13 +578,16 @@ object WhatsNew {
             Item("⏸️", "Pause", "Turn off the lesson, the gate and focus blocking for a while, for example on a sick day."),
         )),
         Section("Life tools", listOf(
-            Item("🟦", "The Life page", "Today → Life → Show all. One page of picture tiles in groups: Home, Plans, Health, Calm, Money, and Fun and people. The Toolbox is at the top.", "life"),
+            Item("🟦", "The Life page", "Today → Life → Show all. One page of picture tiles in groups: Home, Plans, Health, Calm, Money, Fun and people, and Look and listen. The Toolbox is at the top.", "life"),
             Item("🏠", "Home", "Meals, Chores, Tomorrow's bag and Pets and plants. Dinners and shopping, jobs that are due, a list to pack, and care for pets and plants.", "meals"),
             Item("📅", "Plans", "Trips, Dates to remember, and Car and home. Packing lists, birthdays and renewals, and jobs that repeat. Each one can send a notice.", "trips"),
             Item("💰", "Money", "Spending, Savings, Bills and Wait to buy. Log what you spend, fill savings jars, and see your bills and their monthly total. You type it all. There is no bank connection.", "money"),
             Item("💧", "Health", "Move and Water. Interval timer, outside time, a sitting break and a daily glass count.", "move"),
             Item("🌙", "Calm", "Wind down and Calm. Sleep sounds, a place for worries, three good things, an evening routine, breathing and a check-in.", "winddown"),
             Item("🤝", "Fun and people", "Keep in touch, Hobbies, Books and Challenges. Who to say hello to, practice timers, a book shelf, and goals for 7, 14 or 30 days.", "life"),
+            Item("📷", "Photo a day", "Take one photo each day and write one line. Tap a day in the calendar to see it big. Play shows a film. An evening notice is optional.", "photoday"),
+            Item("🌙", "Night sky", "Pick your city. Move the slider to see the next 12 hours. Tap a star for its name. Point your phone turns the map with you.", "nightsky"),
+            Item("🟦", "QR codes", "Make: text, a link, Wi-Fi, a contact or a deck of cards. Scan: see what a code holds before you open it.", "qr"),
         )),
         Section("Toolbox", listOf(
             Item("🛠", "Everyday tools", "Coin and dice, Spin the wheel, Decision helper, Unit converter, Bill splitter, Best price, Percentages, Team picker, Tally counters, Stopwatch, Loan and savings, Trip cost, Screen ruler, Number systems, Text tools, Password maker and Secret Santa.", "toolbox"),
@@ -600,7 +625,7 @@ object WhatsNew {
             Item("🏆", "Leagues", "Each week you join a league of up to 20 people. Finish in the green zone to move up on Monday."),
             Item("☀️", "Morning challenge", "Tap a friend → Start a 7-day morning challenge. It starts the day after your friend accepts. Each of you sees the other's days."),
             Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that.", "year"),
-            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, your mood log, favourite affirmations, your favourite idioms, saved dinner ideas and fridge foods with their dates, your writing goal and starred study words, your hours worked this week, typed exchange rates, subscriptions and net worth lines, your workout log and best plank time, your favourite story starters and names, your favourite team names, your star charts, reward jar, reading log and allowance, your travel journal, your priority lists, goals, decision journal and countdowns, your habits, values, strengths, self-care ticks and journal, and your brain game, typing and reading scores, plus your best tap score, stay on your phone and in your backups. The level and compass read motion sensors and save no readings. Delete your data in Settings → Privacy."),
+            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, your mood log, favourite affirmations, your favourite idioms, saved dinner ideas and fridge foods with their dates, your writing goal and starred study words, your hours worked this week, typed exchange rates, subscriptions and net worth lines, your workout log and best plank time, your favourite story starters and names, your favourite team names, your star charts, reward jar, reading log and allowance, your travel journal, your priority lists, goals, decision journal and countdowns, your habits, values, strengths, self-care ticks and journal, and your brain game, typing and reading scores, your best tap score, your crosswords, mind maps, reader text, sums and graphs stay on your phone and in your backups. Your photos of the day and your class recordings stay on your phone and in a backup file, but not in the online backup. The level, compass and night sky read motion sensors and save no readings. Delete your data in Settings → Privacy."),
         )),
         Section("Reminders", listOf(
             Item("🔥", "Streak at risk", "After 7 pm, if you have not kept your streak yet."),

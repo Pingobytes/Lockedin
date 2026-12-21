@@ -14,4 +14,30 @@
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
+
+    <!-- Home-screen widgets -->
+    <style name="W" />
+    <style name="W.Text">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/w_fg</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="W.Text.Small">
+        <item name="android:textColor">@color/w_muted</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="W.Dot">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:text">●</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="W.Bar" parent="android:Widget.ProgressBar.Horizontal">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">6dp</item>
+        <item name="android:max">1000</item>
+    </style>
 </resources>

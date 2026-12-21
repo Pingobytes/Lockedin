@@ -3,7 +3,7 @@ package com.lockedin.morning.ui.toolbox
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,7 +15,8 @@ import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -121,7 +122,7 @@ internal fun ColumnScope.NameTool() {
 }
 
 @Composable
-private fun NameLine(modifier: Modifier, title: String, small: String) = androidx.compose.foundation.layout.Column(modifier) {
+private fun NameLine(modifier: Modifier, title: String, small: String) = com.lockedin.morning.ui.theme.Column(modifier) {
     Text(title, style = MaterialTheme.typography.titleMedium)
     Text(small, style = MaterialTheme.typography.bodySmall, color = extra.muted)
 }

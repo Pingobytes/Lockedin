@@ -1,8 +1,13 @@
 package com.lockedin.morning.guard
 
 import android.app.Activity
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import android.content.Intent
+import com.lockedin.morning.App
+import com.lockedin.morning.core.PlayModule
+import com.lockedin.morning.core.ScanActivity
 import com.lockedin.morning.core.Time
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /** Scans one barcode with the scanner of Google Play services. The app never gets the camera or the picture. */
 object Scan {
@@ -10,15 +15,22 @@ object Scan {
     fun start(a: Activity, onResult: (String?, String?) -> Unit) {
         Morning.scanUntil = Time.now() + 60_000L
         fun end(code: String?, msg: String?) { Morning.scanUntil = 0L; onResult(code, msg) }
-        try {
-            GmsBarcodeScanning.getClient(a).startScan()
-                .addOnSuccessListener { b -> b.rawValue.let { if (it.isNullOrBlank()) end(null, "That code is empty. Try a different one.") else end(it, null) } }
-                .addOnCanceledListener { end(null, null) }
-                .addOnFailureListener { e ->
-                    android.util.Log.w("LockedIn", "scanner: ${e.message}")
-                    // The first time, Google Play services downloads the scanner.
-                    end(null, if ("download" in (e.message ?: "")) "The scanner is downloading. Try again in a minute." else "The scanner did not start.")
+        App.scope.launch(Dispatchers.Main) {
+            try {
+                // The first time, Google Play services downloads the scanner.
+                if (!PlayModule.SCANNER.here(a)) {
+                    if (!PlayModule.SCANNER.get(a, 20_000)) return@launch end(null, "The scanner is downloading. Try again in a minute.")
                 }
-        } catch (_: Exception) { end(null, "This phone has no scanner.") }
+                ScanActivity.answer = { code, error ->
+                    when {
+                        !code.isNullOrBlank() -> end(code, null)
+                        error == ScanActivity.CANCELLED -> end(null, null)
+                        error == 0 -> end(null, "That code is empty. Try a different one.")
+                        else -> { android.util.Log.w("LockedIn", "scanner: $error"); end(null, "The scanner did not start.") }
+                    }
+                }
+                a.startActivity(Intent(a, ScanActivity::class.java))
+            } catch (_: Exception) { end(null, "This phone has no scanner.") }
+        }
     }
 }

@@ -4,9 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +15,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +55,7 @@ import java.time.YearMonth
 import java.util.Locale
 
 /** The drawn picture of one Life tile. */
-internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, Toolbox, All }
+internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, Toolbox, Photo, Sky, Music, Code, All }
 
 @Composable
 internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
@@ -102,6 +103,10 @@ internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
             Glyph.Dates -> { box(8f, 10f, 32f, 33f, 6f); stroke(16f, 6f, 16f, 14f); stroke(32f, 6f, 32f, 14f); stroke(9f, 19f, 39f, 19f); shape { m(24f, 37f); c(9f, 28f, 19f, 19f, 24f, 27f); c(29f, 19f, 39f, 28f, 24f, 37f) } }
             Glyph.Upkeep -> { shape { m(6f, 23f); l(24f, 7f); l(42f, 23f); l(37f, 23f); l(37f, 42f); l(11f, 42f); l(11f, 23f) }; ring(28f, 27f, 5f, false); stroke(24f, 31f, 18f, 37f) }
             Glyph.Toolbox -> { box(6f, 18f, 36f, 23f, 5f); shape(false, false) { m(17f, 17f); l(17f, 9f); l(31f, 9f); l(31f, 17f) }; stroke(7f, 28f, 41f, 28f); stroke(19f, 25f, 19f, 32f); stroke(29f, 25f, 29f, 32f) }
+            Glyph.Photo -> { box(6f, 14f, 36f, 27f, 6f); shape(false, false) { m(16f, 13f); l(19f, 8f); l(29f, 8f); l(32f, 13f) }; ring(24f, 27f, 7f, false) }
+            Glyph.Sky -> { ring(24f, 24f, 18f); stroke(13f, 21f, 21f, 16f); stroke(21f, 16f, 27f, 24f); stroke(27f, 24f, 35f, 22f); stroke(27f, 24f, 24f, 34f); for ((x, y) in listOf(13f to 21f, 21f to 16f, 27f to 24f, 35f to 22f, 24f to 34f)) drawCircle(color, 3.2f * u, at(x, y)) }
+            Glyph.Music -> { ring(14f, 37f, 6f); ring(35f, 33f, 6f); stroke(20f, 37f, 20f, 11f); stroke(41f, 33f, 41f, 7f); stroke(20f, 11f, 41f, 7f); stroke(20f, 18f, 41f, 14f) }
+            Glyph.Code -> { for ((x, y) in listOf(7f to 7f, 28f to 7f, 7f to 28f)) { box(x, y, 13f, 13f, 3f); drawCircle(color, 2f * u, at(x + 6.5f, y + 6.5f)) }; stroke(29f, 29f, 29f, 34f); stroke(35f, 29f, 41f, 29f); stroke(35f, 35f, 35f, 41f); stroke(41f, 35f, 41f, 41f); stroke(29f, 41f, 29.5f, 41f) }
             Glyph.All -> { for (x in listOf(8f, 27f)) for (y in listOf(8f, 27f)) box(x, y, 13f, 13f, 4f) }
         }
     }
@@ -162,6 +167,7 @@ private fun sections(): List<Pair<String, List<Tile>>> {
             Tile(Glyph.Trip, "Trips", when { trip == null -> "Packing made easy"; trip.days(today) < 0 -> "${trip.name}: away"; else -> "${trip.name}: ${KeyDates.inWords(trip.days(today))}" }, "trips", sky, tripSoon),
             Tile(Glyph.Dates, "Dates to remember", when { dateSoon > 0 -> "$dateSoon coming up"; date != null -> "${date.name}: ${KeyDates.inWords(date.left(today))}"; else -> "Birthdays, renewals" }, "dates", rose, dateSoon > 0),
             Tile(Glyph.Upkeep, "Car and home", when { jobs > 0 -> "$jobs due now"; upkeep.isNotEmpty() -> "All up to date"; else -> "Upkeep that repeats" }, "upkeep", gold, jobs > 0),
+            Tile(Glyph.Code, "QR codes", "Wi-Fi, links and cards", "qr", iris),
         ),
         "Health" to listOf(
             Tile(Glyph.Move, "Move", "Intervals, outside, breaks", "move", rose),
@@ -182,6 +188,11 @@ private fun sections(): List<Pair<String, List<Tile>>> {
             Tile(Glyph.Hobby, "Hobbies", when { practising != null -> "${practising.name}: timer on"; hobbies.hobbies.isNotEmpty() -> "Practice and streaks"; else -> "Practice timer" }, "hobbies", iris, practising != null),
             Tile(Glyph.Books, "Books", if (reading != null) "${reading.title}: page ${reading.page}" else "Shelf and quotes", "books", sky),
             Tile(Glyph.Flag, "Challenges", when { toTick > 0 -> "$toTick to tick today"; running.isNotEmpty() -> "All ticked"; else -> "7, 14 or 30 days" }, "challenges", flame, toTick > 0),
+        ),
+        "Look and listen" to listOf(
+            Tile(Glyph.Photo, "Photo a day", "One picture, then a film", "photoday", rose),
+            Tile(Glyph.Sky, "Night sky", "Stars, Moon and planets", "nightsky", iris),
+            Tile(Glyph.Music, "Focus music", "New music each time", "music", mint),
         ),
     )
 }

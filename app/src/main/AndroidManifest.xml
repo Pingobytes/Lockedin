@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -12,6 +13,9 @@
     <!-- Reads your cards aloud and plays sleep sounds, also with the screen off. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The hourly check continues after a restart of the phone. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- The Alarms button on the morning lock opens the clock app. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
@@ -98,10 +102,23 @@
             android:theme="@style/Theme.LockedIn.Lock"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- The barcode scanner for "prove you are up" comes from Google Play services. -->
+        <!-- The barcode scanner for "prove you are up" and the text reader for book pages come from Google Play services. -->
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
-            android:value="barcode_ui" />
+            android:value="barcode_ui,ocr" />
+
+        <!-- Invisible: opens the scanner and gets the code back. -->
+        <activity
+            android:name=".core.ScanActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Usage logs of Google's libraries. This app does not send them. -->
+        <service android:name="com.google.mlkit.common.internal.MlKitComponentDiscoveryService" tools:node="remove" />
+        <service android:name="com.google.firebase.components.ComponentDiscoveryService" android:exported="false">
+            <meta-data android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar" tools:node="remove" />
+        </service>
 
         <!-- The camera app writes the photo of a book page here. -->
         <provider
@@ -111,6 +128,9 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/files" />
         </provider>
+
+        <!-- Hourly check and late notices. -->
+        <service android:name=".core.Jobs" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- The end of a cook timer. -->
         <receiver android:name=".core.CookReceiver" android:exported="false" />
@@ -205,6 +225,21 @@
             android:name=".guard.StudyService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <!-- Records a class, only after a tap on Record. -->
+        <service android:name=".core.RecorderService" android:exported="false" android:foregroundServiceType="microphone" />
+
+        <!-- Desk clock as the screen saver of the phone. -->
+        <service
+            android:name=".core.DeskDream"
+            android:exported="true"
+            android:label="@string/desk_clock"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
 
         <service
             android:name=".core.ListenService"

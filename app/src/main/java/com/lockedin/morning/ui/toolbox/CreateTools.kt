@@ -4,9 +4,9 @@ import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,7 +27,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -111,7 +112,7 @@ internal fun ColumnScope.PaletteTool() {
                     .clickable { copyText(ctx, "Colour", ColourMath.hex(c)); copied = i }.padding(12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (copied == i) "Copied ${ColourMath.hex(c)}" else ColourMath.hex(c), color = ink, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
+                androidx.compose.material3.Text(if (copied == i) "Copied ${ColourMath.hex(c)}" else ColourMath.hex(c), color = ink, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
             }
             IconButton({ locks = if (locked) locks.replace(i.toString(), "") else locks + i }, Modifier.size(52.dp)) {
                 Icon(if (locked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
@@ -160,7 +161,7 @@ internal fun ColumnScope.ColourTool() {
         Box(Modifier.weight(1f).fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) { Text("White text", color = Color.White, style = MaterialTheme.typography.titleMedium) }
     }
     AppCard(Modifier.fillMaxWidth()) {
-        Text(ColourMath.hex(rgb), style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
+        androidx.compose.material3.Text(ColourMath.hex(rgb), style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
         Text(ColourMath.rgbText(rgb), style = MaterialTheme.typography.bodyLarge)
         Text(ColourMath.hslText(rgb), style = MaterialTheme.typography.bodyLarge)
     }

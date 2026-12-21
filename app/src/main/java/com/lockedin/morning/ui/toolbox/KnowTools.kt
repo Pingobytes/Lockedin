@@ -3,12 +3,12 @@ package com.lockedin.morning.ui.toolbox
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +30,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -434,7 +435,7 @@ private fun IdiomCard(i: Int, favs: Set<Int>, full: Boolean, save: (Set<Int>) ->
             Column(Modifier.weight(1f)) {
                 Text(idiom.phrase, style = if (big) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium, color = tone.Iris)
                 Text(idiom.meaning, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge)
-                Text("Example: ${idiom.example}", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, color = extra.muted, fontStyle = FontStyle.Italic)
+                androidx.compose.material3.Text("Example: ${idiom.example}", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, color = extra.muted, fontStyle = FontStyle.Italic)
             }
             IconButton({ save(Idioms.toggle(favs, i)) }, enabled = kept || !full) {
                 Icon(if (kept) Icons.Rounded.Star else Icons.Rounded.StarBorder,

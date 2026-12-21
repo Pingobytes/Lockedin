@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_box"
+    android:gravity="center_vertical" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="8dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/w_min" style="@style/W.Text" android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/w_subject" style="@style/W.Text.Small" android:textSize="13sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/w_start" style="@style/W.Text" android:layout_height="40dp" android:layout_marginStart="8dp" android:background="@drawable/w_button" android:gravity="center"
+            android:paddingHorizontal="16dp" android:textColor="@color/w_on_light" android:textSize="14sp" android:textStyle="bold" />
+    </LinearLayout>
+    <ProgressBar android:id="@+id/w_bar" style="@style/W.Bar" android:layout_marginTop="10dp" android:progressDrawable="@drawable/w_bar" android:visibility="gone" />
+    <ProgressBar android:id="@+id/w_bar_done" style="@style/W.Bar" android:layout_marginTop="10dp" android:progressDrawable="@drawable/w_bar_done" android:visibility="gone" />
+    <TextView android:id="@+id/w_exam" style="@style/W.Text.Small" android:layout_marginTop="8dp" android:visibility="gone" />
+</LinearLayout>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#FF14213A</color>
+    <color name="w_fg">#FFEAF0FA</color>
+    <color name="w_muted">#FF9FB0CC</color>
+    <color name="w_flame">#FFFF9D5C</color>
+    <color name="w_mint">#FF5FD6A0</color>
+    <color name="w_light">#FFFFC765</color>
+    <color name="w_on_light">#FF14213A</color>
+    <color name="w_clear">#66000000</color>
+    <color name="w_track">#33FFFFFF</color>
+</resources>

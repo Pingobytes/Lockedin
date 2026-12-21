@@ -1,12 +1,6 @@
 package com.lockedin.morning.ui.main
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.SystemClock
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -23,7 +17,8 @@ import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -136,25 +131,19 @@ private fun SoundArt(level: Float) = Canvas(Modifier.fillMaxWidth().height(160.d
 @Composable
 fun SleepSoundScreen(onBack: () -> Unit) = LifePage("Sleep sounds", onBack) {
     val ctx = LocalContext.current
-    val playing by SleepSoundService.now.collectAsState()
+    val sound by SleepSoundService.now.collectAsState()
+    val playing = sound?.takeIf { n -> Noise.ALL.any { it.first == n.kind } }
     val kind = watch { App.settings.sleepSound }.ifEmpty { Noise.RAIN }
     val minutes = watch { App.settings.sleepMin }
     rememberNow(1000)
     val left = playing?.let { (it.end - SystemClock.elapsedRealtime()).coerceAtLeast(0) } ?: 0L
-    fun start(k: String, m: Int) {
-        if (!SleepSoundService.start(ctx, k, m)) Toast.makeText(ctx, "The sound could not start.", Toast.LENGTH_SHORT).show()
-    }
-    // The notification has the Stop button, so ask for it before the first sound. The sound starts with any answer.
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { start(kind, minutes) }
+    val start = rememberSoundStart()
 
     SoundArt(playing?.let { WindDown.volume(left, it.total) } ?: 1f)
     Text(if (playing == null) "Stops after $minutes minutes" else "%d:%02d left".format(left / 60_000, left / 1000 % 60),
         style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
     if (playing != null) BigButton("Stop") { SleepSoundService.stop(ctx) }
-    else BigButton("Play") {
-        if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
-            ask.launch(Manifest.permission.POST_NOTIFICATIONS) else start(kind, minutes)
-    }
+    else BigButton("Play") { start(kind, minutes) }
     SectionTitle("Sound")
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Noise.ALL.forEach { (k, e, name) -> SelectChip("$e $name", kind == k) { App.settings.sleepSound = k; if (playing != null) start(k, minutes) } }

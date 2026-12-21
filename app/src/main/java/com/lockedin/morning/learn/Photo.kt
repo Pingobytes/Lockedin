@@ -5,18 +5,22 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.ExifInterface
 import android.net.Uri
-import com.google.android.gms.tasks.Task
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.google.android.gms.dynamic.ObjectWrapper
+import com.google.android.gms.dynamite.DynamiteModule
+import com.google.android.gms.internal.mlkit_vision_text_common.zzxp
+import com.google.android.gms.internal.mlkit_vision_text_common.zzxu
+import com.google.android.gms.internal.mlkit_vision_text_common.zzxw
+import com.google.android.gms.internal.mlkit_vision_text_common.zzxy
+import com.google.android.gms.internal.mlkit_vision_text_common.zzya
+import com.lockedin.morning.core.PlayModule
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.File
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
-/** Reads the text of a book page from a picture, on the phone (ML Kit, its model is in the app). The picture is not kept. */
+/**
+ * Reads the text of a book page from a picture, on the phone, with the text reader of Google Play services (ML Kit).
+ * The phone downloads that reader once and shares it between apps. The picture is not sent and not kept.
+ */
 object Photo {
     private const val MAX_SIDE = 4000
 
@@ -29,22 +33,41 @@ object Photo {
     }
     fun clear(ctx: Context) { dir(ctx).listFiles()?.forEach { it.delete() } }
 
-    private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { c ->
-        addOnSuccessListener { c.resume(it) }
-        addOnFailureListener { c.resumeWithException(it) }
-        addOnCanceledListener { c.cancel() }
+    /** Gets the reader before you need it. */
+    fun prepare(ctx: Context) = PlayModule.READER.later(ctx)
+
+    /** Opens the reader for [work], and closes it after. */
+    private suspend fun <T> withReader(ctx: Context, work: suspend (zzxu) -> T): T {
+        if (!PlayModule.READER.get(ctx, 90_000)) throw Exception("The phone must download the text reader once, with Google Play services. Check your internet connection and try again.")
+        // The same calls as in Google's ML Kit (text-recognition 19.1.1), without its usage logs.
+        val reader = try {
+            val box = DynamiteModule.load(ctx, DynamiteModule.PREFER_REMOTE, "com.google.android.gms.vision.ocr")
+            zzxw.zza(box.instantiate("com.google.android.gms.vision.text.mlkit.TextRecognizerCreator")).zzd(ObjectWrapper.wrap(ctx)).also { it.zzd() }
+        } catch (e: Exception) { android.util.Log.w("LockedIn", "text reader", e); throw Exception("The text reader did not start. Try again in a minute.") }
+        return try { work(reader) } finally { try { reader.zze() } catch (_: Exception) {} }
+    }
+
+    /** The text of [bmp], which must turn [turn] degrees to stand upright. */
+    private fun zzxu.lines(bmp: Bitmap, turn: Int): String {
+        val out = try { zzf(ObjectWrapper.wrap(bmp), zzxp(-1, bmp.width, bmp.height, turn / 90, android.os.SystemClock.elapsedRealtime())) }
+            catch (_: Exception) { throw Exception("The phone could not read this picture.") }
+        return join(out.zzb().map { b -> (b as zzxy).zze().map { (it as zzya).zza() } })
     }
 
     suspend fun text(ctx: Context, uri: Uri): String = withContext(Dispatchers.IO) {
-        val (bmp, turn) = load(ctx, uri)
-        val reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-        try {
-            val out = try { reader.process(InputImage.fromBitmap(bmp, turn)).await() } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (_: Exception) { throw Exception("The phone could not read this picture.") }
-            val t = join(out.textBlocks.map { b -> b.lines.map { it.text } })
-            if (t.count { it.isLetter() } < 20) throw Exception("I found no text in this picture. Hold the phone straight above the page, with good light.")
-            t
-        } finally { reader.close(); bmp.recycle() }
+        withReader(ctx) { reader ->
+            val (bmp, turn) = load(ctx, uri)
+            try {
+                val t = reader.lines(bmp, turn)
+                if (t.count { it.isLetter() } < 20) throw Exception("I found no text in this picture. Hold the phone straight above the page, with good light.")
+                t
+            } finally { bmp.recycle() }
+        }
+    }
+
+    /** Reads [count] pages that [page] draws, one after the other. */
+    suspend fun pages(ctx: Context, count: Int, page: (Int) -> Bitmap): String = withReader(ctx) { reader ->
+        (0 until count).map { i -> val b = page(i); try { reader.lines(b, 0) } finally { b.recycle() } }.joinToString("\n")
     }
 
     /** One paragraph for each block. Words that are cut at the end of a line become whole again. */

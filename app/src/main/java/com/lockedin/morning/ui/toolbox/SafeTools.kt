@@ -9,7 +9,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -85,7 +86,7 @@ internal fun ColumnScope.PasswordTool() {
     made?.let { m ->
         val strength = Password.strength(m.bits)
         AppCard(Modifier.fillMaxWidth()) {
-            Text(m.text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center)
+            androidx.compose.material3.Text(m.text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center)
         }
         Text("Strength: $strength (${m.bits.toInt()} bits)", style = MaterialTheme.typography.titleMedium,
             color = when (strength) { "weak" -> tone.Rose; "fair" -> tone.Gold; else -> tone.Mint })

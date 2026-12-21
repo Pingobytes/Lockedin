@@ -13,7 +13,7 @@ object Find {
         Good("Three good things"), Meal("Meals"), Shopping("Shopping list"), Chore("Chores"),
         Book("Books"), Quote("Quotes"), Challenge("Challenges"),
         Spend("Spending"), Goal("Savings goals"), Bill("Bills"), Care("Pets and plants"), Hobby("Hobbies"),
-        Trip("Trips"), KeyDate("Dates to remember"), Upkeep("Car and home"),
+        Trip("Trips"), KeyDate("Dates to remember"), Upkeep("Car and home"), Map("Mind maps"), Recording("Recordings"),
     }
 
     /** [route] = the screen that a tap opens. [body] is searched too. */

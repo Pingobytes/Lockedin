@@ -9,8 +9,11 @@
     *** Companion;
     kotlinx.serialization.KSerializer serializer(...);
 }
-# pdfbox-android: optional JPEG 2000 support that this app does not ship.
--dontwarn com.gemalto.jp2.**
-# The app is open source. Real names and line numbers make crash reports readable.
--dontobfuscate
+# Short names make the app much smaller. Each release has a mapping.txt that turns a crash report back into real names.
+-repackageclasses ''
+-allowaccessmodification
 -keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+# Google's logging parts are left out (see build.gradle.kts).
+-dontwarn com.google.mlkit.**
+-dontwarn com.google.android.datatransport.**

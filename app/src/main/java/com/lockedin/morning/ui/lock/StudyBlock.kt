@@ -9,7 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -191,7 +192,7 @@ private fun Running() {
         Text(text, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
         if (!resting && next > 0) Text("Break in $next min", style = MaterialTheme.typography.labelLarge, color = tone.Sky, modifier = Modifier.padding(top = 10.dp))
         if (resting) com.lockedin.morning.ui.theme.AppCard(Modifier.fillMaxWidth().padding(top = 14.dp), onClick = { moving = true }) {
-            androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+            com.lockedin.morning.ui.theme.Row(verticalAlignment = Alignment.CenterVertically) {
                 com.lockedin.morning.ui.main.MovingFigure(0, Modifier.size(72.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text("Stretch with me", style = MaterialTheme.typography.titleMedium)
@@ -236,11 +237,11 @@ private fun SoundChips(silent: Boolean) {
     val playing by Sounds.playing.collectAsState()
     Spacer(Modifier.height(18.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        (listOf(Triple("", "🔇", "No sound")) + Noise.ALL).forEach { (k, e, name) ->
+        (listOf(Triple("", "🔇", "No sound")) + Noise.STUDY).forEach { (k, e, name) ->
             SelectChip(e, sound == k, Modifier.semantics { contentDescription = name }) { App.settings.studySound = k; Sounds.sync(fresh = true) }
         }
     }
-    Noise.ALL.firstOrNull { it.first == playing }?.let { Text("${it.third} plays while the timer runs", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp)) }
+    Noise.STUDY.firstOrNull { it.first == playing }?.let { Text("${it.third} plays while the timer runs", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp)) }
 }
 
 /** The apps you allowed for study, for example a Bible app. */

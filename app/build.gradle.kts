@@ -24,6 +24,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The app is in English. Without this, every library brings its words in 80 more languages.
+    androidResources { localeFilters += "en" }
+
     // A fixed signing key (from GitHub secrets) so new builds install over old ones.
     val ksFile = rootProject.file("keystore.jks")
     signingConfigs {
@@ -71,9 +74,9 @@ android {
     }
 
     packaging {
-        // pdfbox-android brings BouncyCastle, with 6 MB of tables for ciphers that a PDF never uses.
-        resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin", "org/bouncycastle/**")
-        // The text reader for book pages is a native library. Phones are ARM; compressed, the APK is much smaller.
+        resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin",
+            "/META-INF/*.version", "/META-INF/**/*.version", "/META-INF/*.kotlin_module", "**/*.kotlin_builtins", "**/*.kotlin_metadata", "/*.properties", "/META-INF/**/LICENSE*")
+        // Phones are ARM.
         jniLibs.excludes += setOf("lib/x86/**", "lib/x86_64/**")
         jniLibs.useLegacyPackaging = true
     }
@@ -82,7 +85,15 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+        // Kotlin already checks null at compile time. These run-time checks only add code.
+        freeCompilerArgs.addAll("-Xno-param-assertions", "-Xno-call-assertions", "-Xno-receiver-assertions")
     }
+}
+
+composeCompiler {
+    // Names of composables for the profiler. Nobody profiles the published app.
+    includeTraceMarkers.set(false)
+    includeSourceInformation.set(false)
 }
 
 ksp {
@@ -106,9 +117,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.0")
     implementation("androidx.lifecycle:lifecycle-process:2.9.0")
     implementation("androidx.navigation:navigation-compose:2.9.0")
-    implementation("androidx.datastore:datastore-preferences:1.1.7")
-    implementation("androidx.work:work-runtime-ktx:2.10.1")
-    implementation("androidx.glance:glance-appwidget:1.1.1")
 
     implementation("androidx.room:room-runtime:2.7.1")
     implementation("androidx.room:room-ktx:2.7.1")
@@ -116,16 +124,21 @@ dependencies {
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
-    implementation("io.coil-kt:coil-compose:2.7.0")
 
-    // Barcode scanner of Google Play services ("prove you are up"). Needs no camera permission.
-    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
-    // Reads the text of a photographed book page, on the phone. The model is in the app: no download and no waiting.
-    implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Barcode scanner ("prove you are up") and text reader (book pages, PDFs) of Google Play services. Only the types that talk to
+    // them come from here: core/PlayModule.kt, core/ScanActivity.kt and learn/Photo.kt. Keep this exact version, its names change.
+    implementation("com.google.android.gms:play-services-base:18.9.0")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition-common:19.1.1") {
+        exclude(group = "com.google.mlkit")
+        exclude(group = "com.google.android.datatransport")
+        exclude(group = "com.google.firebase")
+    }
     // Instant notices for friends and study invites (core/Push.kt).
-    implementation("com.google.firebase:firebase-messaging:26.0.3")
-    // Reads the text of a PDF for lessons from your own notes.
-    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    implementation("com.google.firebase:firebase-messaging:26.0.3") {
+        // Sends usage logs to Google. Messaging works without it.
+        exclude(group = "com.google.android.datatransport", module = "transport-runtime")
+        exclude(group = "com.google.android.datatransport", module = "transport-backend-cct")
+    }
 
     testImplementation("junit:junit:4.13.2")
     // Android's own JSON classes are empty in unit tests.

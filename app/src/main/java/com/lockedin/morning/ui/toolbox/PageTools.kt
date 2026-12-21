@@ -5,10 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Box
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +25,8 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -93,7 +94,7 @@ private fun Tick(text: String, on: Boolean, flip: () -> Unit) =
     Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox) { flip() }.heightIn(min = 48.dp).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Checkbox(on, null)
-        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (on) extra.muted else MaterialTheme.colorScheme.onSurface,
+        androidx.compose.material3.Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (on) extra.muted else MaterialTheme.colorScheme.onSurface,
             textDecoration = if (on) TextDecoration.LineThrough else null)
     }
 

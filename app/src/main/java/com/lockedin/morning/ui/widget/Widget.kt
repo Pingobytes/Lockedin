@@ -1,52 +1,25 @@
 package com.lockedin.morning.ui.widget
 
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.glance.ColorFilter
-import androidx.glance.GlanceId
-import androidx.glance.Image
-import androidx.glance.ImageProvider
-import androidx.glance.layout.size
-import com.lockedin.morning.R
-import androidx.glance.GlanceModifier
-import androidx.glance.LocalSize
-import androidx.glance.action.clickable
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.LinearProgressIndicator
-import androidx.glance.appwidget.SizeMode
-import androidx.glance.action.actionStartActivity
-import androidx.glance.appwidget.cornerRadius
-import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.updateAll
-import androidx.glance.background
-import androidx.glance.color.ColorProvider
-import androidx.glance.layout.Alignment
-import androidx.glance.layout.Column
-import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
-import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.height
-import androidx.glance.layout.padding
-import androidx.glance.layout.width
-import androidx.glance.text.FontWeight
-import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.util.SizeF
+import android.view.View
+import android.widget.RemoteViews
 import com.lockedin.morning.App
+import com.lockedin.morning.R
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Study
 import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.ui.main.chosenSubject
-import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Paths
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.main.MainActivity
+import com.lockedin.morning.ui.main.chosenSubject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,91 +79,89 @@ object Widget {
         job?.cancel()
         job = App.scope.launch {
             delay(2000)
-            try { load(); LockedInWidget().updateAll(App.ctx); StudyWidget().updateAll(App.ctx); SkyWidget().updateAll(App.ctx) } catch (_: Exception) {}
+            try { load(); LockedInWidgetReceiver().redraw(App.ctx); StudyWidgetReceiver().redraw(App.ctx); SkyWidgetReceiver().redraw(App.ctx) } catch (_: Exception) {}
         }
     }
 }
 
-class LockedInWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget = LockedInWidget()
-}
+/** A home-screen widget in Android's own views. Each size in [sizes] has its own picture, and Android shows the one that fits. */
+abstract class HomeWidget(private val sizes: List<SizeF>) : AppWidgetProvider() {
+    /** Reads what the widget shows. */
+    protected abstract suspend fun load()
+    protected abstract fun draw(ctx: Context, size: SizeF): RemoteViews
 
-class LockedInWidget : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(setOf(SMALL, WIDE))
+    override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) = soon(ctx, ids)
+    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle) = soon(ctx, intArrayOf(id))
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        Widget.load()
-        provideContent {
-            val d by Widget.state.collectAsState()
-            Content(d)
+    private fun soon(ctx: Context, ids: IntArray) {
+        val wait = goAsync()
+        App.scope.launch {
+            try { load(); show(ctx, ids) } catch (e: Exception) { android.util.Log.w("LockedIn", "widget", e) } finally { wait.finish() }
+        }
+    }
+
+    /** Draws each widget of this kind again. */
+    suspend fun redraw(ctx: Context) {
+        val ids = AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, javaClass))
+        if (ids.isNotEmpty()) { load(); show(ctx, ids) }
+    }
+
+    private fun show(ctx: Context, ids: IntArray) {
+        val mgr = AppWidgetManager.getInstance(ctx)
+        if (Build.VERSION.SDK_INT >= 31) { mgr.updateAppWidget(ids, RemoteViews(sizes.associateWith { draw(ctx, it) })); return }
+        ids.forEach { id ->
+            val o = mgr.getAppWidgetOptions(id)
+            fun fit(w: String, h: String) = draw(ctx, fit(sizes, o.getInt(w).toFloat(), o.getInt(h).toFloat()))
+            mgr.updateAppWidget(id, RemoteViews(
+                fit(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+                fit(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)))
         }
     }
 
     companion object {
-        val SMALL = DpSize(110.dp, 48.dp)
-        val WIDE = DpSize(250.dp, 110.dp)
+        /** The biggest size that fits in [w] x [h] dp, or the smallest one. */
+        fun fit(sizes: List<SizeF>, w: Float, h: Float): SizeF =
+            sizes.filter { it.width <= w && it.height <= h }.maxByOrNull { it.width * it.height } ?: sizes.minBy { it.width * it.height }
+
+        /** Opens the app, on [route] if there is one. Each route needs its own action, or Android gives all buttons the same intent. */
+        fun open(ctx: Context, route: String?): PendingIntent = PendingIntent.getActivity(ctx, 0,
+            Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).setAction("open.${route ?: "app"}")
+                .apply { if (route != null) putExtra(MainActivity.EXTRA_OPEN, route) },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 }
 
-internal val bg = ColorProvider(day = Color(0xFFFFFFFF), night = Color(0xFF14213A))
-internal val fg = ColorProvider(day = Color(0xFF14213A), night = Color(0xFFEAF0FA))
-internal val muted = ColorProvider(day = Color(0xFF53627C), night = Color(0xFF9FB0CC))
-private val flame = ColorProvider(day = Color(0xFFB8470E), night = Color(0xFFFF9D5C))
-internal val mint = ColorProvider(day = Color(0xFF0B7A4F), night = Color(0xFF5FD6A0))
-internal val light = ColorProvider(day = Color(0xFF1F4E96), night = Color(0xFFFFC765))
-internal val onLight = ColorProvider(day = Color.White, night = Color(0xFF14213A))
-internal val clearBg = ColorProvider(day = Color(0x66FFFFFF), night = Color(0x66000000))
-internal val track = ColorProvider(day = Color(0x261F4E96), night = Color(0x33FFFFFF))
+internal fun RemoteViews.show(id: Int, on: Boolean) = setViewVisibility(id, if (on) View.VISIBLE else View.GONE)
+/** A text colour that follows light and dark mode. */
+internal fun RemoteViews.tint(ctx: Context, id: Int, color: Int) {
+    if (Build.VERSION.SDK_INT >= 31) setColor(id, "setTextColor", color) else setTextColor(id, ctx.getColor(color))
+}
+internal fun RemoteViews.box(clear: Boolean) = setInt(android.R.id.background, "setBackgroundResource", if (clear) R.drawable.w_box_clear else R.drawable.w_box)
 
-@Composable
-private fun Content(d: WidgetData) {
-    val open = GlanceModifier.clickable(actionStartActivity<MainActivity>())
-    val wide = LocalSize.current.width >= 200.dp && LocalSize.current.height >= 100.dp
-    Column(
-        GlanceModifier.fillMaxSize().background(if (d.clear) clearBg else bg).cornerRadius(22.dp).padding(horizontal = 14.dp, vertical = 10.dp).then(open),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Image(ImageProvider(R.drawable.ic_w_flame), "Days in a row", GlanceModifier.size(20.dp), colorFilter = ColorFilter.tint(flame))
-            Text(" ${d.streak}", style = TextStyle(color = fg, fontSize = 18.sp, fontWeight = FontWeight.Bold))
-            Spacer(GlanceModifier.width(10.dp))
-            Image(ImageProvider(R.drawable.ic_w_bolt), "XP today", GlanceModifier.size(18.dp), colorFilter = ColorFilter.tint(light))
-            Text(" ${d.xp} of ${d.goal}", style = TextStyle(color = fg, fontSize = 15.sp, fontWeight = FontWeight.Medium))
-            if (wide) {
-                Spacer(GlanceModifier.defaultWeight())
-                if (d.week.isEmpty()) Text("Locked In", style = TextStyle(color = muted, fontSize = 12.sp))
-                else Row {
-                    d.week.forEachIndexed { i, on ->
-                        // Glance keeps 10 children per row at most: pad the dots, no spacers.
-                        Text("●", GlanceModifier.padding(start = if (i == 0) 0.dp else 3.dp),
-                            style = TextStyle(color = if (on) light else if (i == 6) muted else track, fontSize = 11.sp))
-                    }
-                }
-            } else {
-                Spacer(GlanceModifier.width(10.dp))
-                if (d.lessonDone) Image(ImageProvider(R.drawable.ic_w_check), "Lesson done", GlanceModifier.size(18.dp), colorFilter = ColorFilter.tint(mint))
-            }
+/** Streak, XP, lesson and bank. */
+class LockedInWidgetReceiver : HomeWidget(listOf(SizeF(110f, 48f), SizeF(250f, 110f))) {
+    override suspend fun load() { Widget.load() }
+
+    override fun draw(ctx: Context, size: SizeF) = RemoteViews(ctx.packageName, R.layout.w_streak).apply {
+        val d = Widget.state.value
+        val wide = size.width >= 200f && size.height >= 100f
+        box(d.clear)
+        setOnClickPendingIntent(android.R.id.background, open(ctx, null))
+        setTextViewText(R.id.w_streak, "${d.streak}")
+        setTextViewText(R.id.w_xp, "${d.xp} of ${d.goal}")
+        show(R.id.w_check, !wide && d.lessonDone)
+        show(R.id.w_week, wide && d.week.isNotEmpty())
+        show(R.id.w_more, wide)
+        if (!wide) return@apply
+        intArrayOf(R.id.w_d0, R.id.w_d1, R.id.w_d2, R.id.w_d3, R.id.w_d4, R.id.w_d5, R.id.w_d6).forEachIndexed { i, id ->
+            tint(ctx, id, if (d.week.getOrElse(i) { false }) R.color.w_light else if (i == 6) R.color.w_muted else R.color.w_track)
         }
-        if (!wide) return@Column
-        Spacer(GlanceModifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = (d.xp.toFloat() / d.goal.coerceAtLeast(1)).coerceIn(0f, 1f),
-            modifier = GlanceModifier.fillMaxWidth().height(6.dp), color = light, backgroundColor = track,
-        )
-        Spacer(GlanceModifier.height(10.dp))
-        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(GlanceModifier.defaultWeight()) {
-                Text("Lesson", style = TextStyle(color = muted, fontSize = 11.sp))
-                Text(if (d.lessonDone) "Done" else if (d.lessonSkipped) "Skipped" else "Waiting", style = TextStyle(color = if (d.lessonDone) mint else fg, fontSize = 15.sp, fontWeight = FontWeight.Bold))
-            }
-            if (d.bankOn) Column(GlanceModifier.defaultWeight()) {
-                Text("Screen-time bank", style = TextStyle(color = muted, fontSize = 11.sp), maxLines = 1)
-                Text("${d.bankMin} min", style = TextStyle(color = fg, fontSize = 15.sp, fontWeight = FontWeight.Bold))
-            }
-        }
-        if (d.next.isNotEmpty()) {
-            Spacer(GlanceModifier.height(6.dp))
-            Text("Next: ${d.next}", style = TextStyle(color = muted, fontSize = 12.sp), maxLines = 1)
-        }
+        setProgressBar(R.id.w_bar, 1000, d.xp * 1000 / d.goal.coerceAtLeast(1), false)
+        setTextViewText(R.id.w_lesson, if (d.lessonDone) "Done" else if (d.lessonSkipped) "Skipped" else "Waiting")
+        tint(ctx, R.id.w_lesson, if (d.lessonDone) R.color.w_mint else R.color.w_fg)
+        show(R.id.w_bankbox, d.bankOn)
+        setTextViewText(R.id.w_bank, "${d.bankMin} min")
+        show(R.id.w_next, d.next.isNotEmpty())
+        setTextViewText(R.id.w_next, "Next: ${d.next}")
     }
 }

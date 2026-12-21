@@ -2,7 +2,7 @@ package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,7 +15,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -207,7 +208,7 @@ internal fun ColumnScope.PeriodicTool() {
     if (sel != null) AppCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(sel.symbol, style = MaterialTheme.typography.displayMedium, color = tone.Sky)
-            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+            com.lockedin.morning.ui.theme.Column(Modifier.weight(1f)) {
                 Text(sel.name, style = MaterialTheme.typography.headlineSmall)
                 Text("Atomic number ${sel.number}", color = extra.muted)
             }
@@ -228,7 +229,7 @@ internal fun ColumnScope.PeriodicTool() {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("${e.number}", Modifier.weight(0.2f), color = extra.muted)
                 Text(e.symbol, Modifier.weight(0.2f), style = MaterialTheme.typography.titleLarge, color = tone.Sky)
-                androidx.compose.foundation.layout.Column(Modifier.weight(0.6f)) {
+                com.lockedin.morning.ui.theme.Column(Modifier.weight(0.6f)) {
                     Text(e.name, style = MaterialTheme.typography.titleMedium)
                     Text(e.group, style = MaterialTheme.typography.bodySmall, color = extra.muted)
                 }

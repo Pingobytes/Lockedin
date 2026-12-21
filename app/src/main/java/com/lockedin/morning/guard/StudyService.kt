@@ -42,6 +42,8 @@ class StudyService : Service() {
         /** Call this only while a screen of the app is open. */
         fun start(ctx: Context) {
             if (running || !allowed(ctx)) return
+            // The class recorder has the microphone.
+            if (com.lockedin.morning.core.RecorderService.now.value != null) { blocked(); return }
             try { ctx.startForegroundService(Intent(ctx, StudyService::class.java)) } catch (_: Exception) { blocked() }
         }
         fun stop(ctx: Context) { try { ctx.stopService(Intent(ctx, StudyService::class.java)) } catch (_: Exception) {} }

@@ -3,9 +3,9 @@ package com.lockedin.morning.ui.main
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -150,7 +151,7 @@ private fun Overview(lights: List<Light>) {
                 three.forEach { Text("${counts.getValue(it)}", style = MaterialTheme.typography.titleLarge, color = colors.getValue(it)) }
             }
         }
-        androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+        com.lockedin.morning.ui.theme.Box(contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(132.dp)) {
                 val w = 16.dp.toPx()
                 val step = 360f / lights.size.coerceAtLeast(1)

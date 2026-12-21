@@ -24,7 +24,7 @@ object Backup {
     fun export(ctx: Context, uri: Uri): Int =
         ctx.contentResolver.openOutputStream(uri)?.use { export(ctx, it) } ?: throw Exception("Couldn't open the file")
 
-    /** [pictures] = also the picture files of "Label the picture". */
+    /** [pictures] = also your pictures, your photos of the day and your recordings. The online backup leaves them out. */
     fun export(ctx: Context, out: java.io.OutputStream, pictures: Boolean = true): Int {
         // Move everything from the write-ahead log into the main database file first.
         App.db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { it.moveToFirst() }
@@ -40,8 +40,8 @@ object Backup {
                 zip.putNextEntry(ZipEntry(MARK)); zip.write("Locked In backup ${Time.today()} v1\n".toByteArray()); zip.closeEntry()
                 add("db/$DB", ctx.getDatabasePath(DB))
                 File(ctx.dataDir, "shared_prefs").listFiles()?.forEach { add("prefs/${it.name}", it) }
-                val skip = File(ctx.filesDir, PictureFiles.DIR)
-                ctx.filesDir.walkTopDown().onEnter { pictures || it != skip }.filter { it.isFile }.forEach { add("files/" + it.relativeTo(ctx.filesDir).path, it) }
+                val skip = listOf(PictureFiles.DIR, "dayphotos", "recordings").map { File(ctx.filesDir, it) }
+                ctx.filesDir.walkTopDown().onEnter { pictures || it !in skip }.filter { it.isFile }.forEach { add("files/" + it.relativeTo(ctx.filesDir).path, it) }
             }
         }
         return (bytes / 1024).toInt()

@@ -19,7 +19,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -78,7 +79,9 @@ fun MainScaffold() {
     LaunchedEffect(pending) {
         val r = pending ?: return@LaunchedEffect
         MainActivity.openRoute.value = null
-        if (TABS.any { it.route == r }) nav.goTab(r) else nav.navigate(r) { launchSingleTop = true }
+        // The name can come from another app or from an old shortcut: a page that does not exist opens nothing.
+        if (TABS.any { it.route == r }) nav.goTab(r)
+        else try { nav.navigate(r) { launchSingleTop = true } } catch (e: IllegalArgumentException) { android.util.Log.w("Nav", "No page: $r") }
     }
     RoomWatch(onCards = route == "today" || route == "study" || route == "friends")
     Scaffold(
@@ -102,7 +105,7 @@ fun MainScaffold() {
             }
         },
     ) { pad ->
-      androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+      com.lockedin.morning.ui.theme.Box(Modifier.fillMaxSize()) {
         NavHost(
             nav, startDestination = "today", modifier = Modifier.fillMaxSize(),
             enterTransition = { fadeIn() }, exitTransition = { fadeOut() },
@@ -126,6 +129,18 @@ fun MainScaffold() {
             composable("duelnew/{friend}") { e -> DuelNewScreen(e.arguments?.getString("friend") ?: "", onBack = { nav.popBackStack() }) }
             composable("duel/{id}") { e -> DuelScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
             composable("sprint") { SprintScreen(onBack = { nav.popBackStack() }) }
+            composable("crossword") { CrosswordScreen(onBack = { nav.popBackStack() }) }
+            composable("mindmaps") { MindMapsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("mindmap/{id}") { e -> MindMapScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
+            composable("fastread") { FastReadScreen(onBack = { nav.popBackStack() }) }
+            composable("graph") { GraphScreen(onBack = { nav.popBackStack() }) }
+            composable("qr") { QrScreen(onBack = { nav.popBackStack() }, onOpen = { r -> if (r == "review") nav.leaveToReview() else nav.navigate(r) { launchSingleTop = true } }) }
+            composable("photoday") { PhotoDayScreen(onBack = { nav.popBackStack() }) }
+            composable("recorder") { RecorderScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("recording/{id}") { e -> RecordingScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
+            composable("deskclock") { DeskClockScreen(onBack = { nav.popBackStack() }) }
+            composable("nightsky") { NightSkyScreen(onBack = { nav.popBackStack() }) }
+            composable("music") { MusicScreen(onBack = { nav.popBackStack() }) }
             composable("match") { MatchScreen(onBack = { nav.popBackStack() }) }
             composable("palaces") { PalacesScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("palace/{id}") { e -> PalaceScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }

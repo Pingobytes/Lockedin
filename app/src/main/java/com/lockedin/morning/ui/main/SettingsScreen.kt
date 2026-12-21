@@ -19,15 +19,15 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -80,7 +80,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
@@ -1296,9 +1297,8 @@ private fun SitesCard() {
 @Composable
 private fun WidgetCard() {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    fun pin(cls: Class<out androidx.glance.appwidget.GlanceAppWidgetReceiver>) = scope.launch {
-        val ok = try { androidx.glance.appwidget.GlanceAppWidgetManager(ctx).requestPinGlanceAppWidget(cls) } catch (_: Exception) { false }
+    fun pin(cls: Class<out com.lockedin.morning.ui.widget.HomeWidget>) {
+        val ok = try { android.appwidget.AppWidgetManager.getInstance(ctx).requestPinAppWidget(android.content.ComponentName(ctx, cls), null, null) } catch (_: Exception) { false }
         if (!ok) Toast.makeText(ctx, "Long-press your home screen, tap Widgets, then find Locked In.", Toast.LENGTH_LONG).show()
     }
     Card("Home-screen widgets") {

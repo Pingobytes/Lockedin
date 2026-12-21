@@ -99,7 +99,7 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 # APK: app/build/outputs/apk/release/app-release.apk
 ```
 
-Stack: Kotlin 2.1, Jetpack Compose (Material 3), Room, WorkManager, Coil. Minimum Android 8.0 (API 26), target API 35.
+Stack: Kotlin 2.1, Jetpack Compose (Material 3), Room. Minimum Android 8.0 (API 26), target API 35.
 
 CI (`.github/workflows/build.yml`) builds a signed APK on every push to `main` and publishes it as the latest release. It then runs the app on an emulator and pushes screenshots of each screen to the `ui-screens` branch.
 

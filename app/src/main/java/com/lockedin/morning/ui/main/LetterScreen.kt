@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Box
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,7 +81,7 @@ fun NoteCard(text: String, modifier: Modifier = Modifier) {
         Column(Modifier.padding(start = 42.dp, end = 18.dp, top = 30.dp, bottom = 24.dp)) {
             // 26 dp high, so that the text starts at 56 dp.
             Box(Modifier.height(26.dp)) { Text("A note from me", style = MaterialTheme.typography.labelMedium, color = INK_SOFT) }
-            Text(text, color = INK, fontFamily = FontFamily.Serif, fontSize = 17.sp, lineHeight = 26.sp, onTextLayout = { layout = it })
+            androidx.compose.material3.Text(text, color = INK, fontFamily = FontFamily.Serif, fontSize = 17.sp, lineHeight = 26.sp, onTextLayout = { layout = it })
         }
     }
 }

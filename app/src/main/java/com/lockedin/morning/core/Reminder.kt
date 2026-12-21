@@ -9,19 +9,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.WorkerParameters
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.main.MainActivity
-import java.util.concurrent.TimeUnit
 
 /** Evening nudge (once a day, after 7pm): "your streak is at risk" or "cards are due". */
-class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
-    override suspend fun doWork(): Result {
+class ReminderWorker(private val applicationContext: Context) {
+    suspend fun doWork() {
         val s = App.settings
         Wallpaper.daily(applicationContext)
         weekly()
@@ -35,19 +29,18 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         Pro.refresh()
         Pro.autoBackup()
         com.lockedin.morning.learn.Lessons.prefetchAsync()
-        if (!s.onboarded || !s.eveningReminder || s.isPaused() || com.lockedin.morning.guard.Guard.inWorkHours() || Time.hour() < 19) return Result.success()
-        if (s.sp.getString("remindedDay", "") == Time.today()) return Result.success()
+        if (!s.onboarded || !s.eveningReminder || s.isPaused() || com.lockedin.morning.guard.Guard.inWorkHours() || Time.hour() < 19) return
+        if (s.sp.getString("remindedDay", "") == Time.today()) return
         val streak = Progress.streak()
         com.lockedin.morning.learn.Exams.refresh()
         val due = App.db.cards().dueReviews(Time.now(), 50).size
         val text = when {
             streak.atRisk -> "Your ${streak.days}-day streak ends at midnight. Review 10 cards or finish a lesson to keep it." to "🔥 Keep your streak"
             !streak.doneToday && due > 0 -> "$due cards are ready. Ten minutes now keeps them in your head for weeks." to "🧠 Time to review"
-            else -> return Result.success()
+            else -> return
         }
         notify(applicationContext, text.second, text.first)
         s.sp.edit().putString("remindedDay", Time.today()).apply()
-        return Result.success()
     }
 
     /** An exam is near. At most one notice a day. */
@@ -92,6 +85,9 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         send(s.tripNotify, "tripDay", "trips", 63) { com.lockedin.morning.learn.Trips.takeNotice(Time.todayDate()) }
         send(s.dateNotify, "dateDay", "dates", 64) { com.lockedin.morning.learn.KeyDates.takeNotice(Time.todayDate()) }
         send(s.upkeepNotify, "upkeepDay", "upkeep", 65) { com.lockedin.morning.learn.Upkeep.takeNotice(Time.todayDate()) }
+        send(s.photoNotice, "photoDay", "photoday", 66, from = 19 * 60) {
+            com.lockedin.morning.learn.DayPhotos.run { if (needsNotice(file(applicationContext, Time.todayDate()).exists(), Time.minuteOfDay())) "📷 Your photo of today" to "One picture, one line. It takes a moment." else null }
+        }
         send(s.routineNotify, "routineDay", "routine", 54, from = s.routineAt, until = 24 * 60) { com.lockedin.morning.learn.WindDown.run { notice(steps()) } }
     }
 
@@ -211,8 +207,7 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         }
 
         fun schedule(ctx: Context) {
-            WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("reminder", ExistingPeriodicWorkPolicy.KEEP,
-                PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.HOURS).build())
+            Jobs.hourly(ctx)
         }
 
         fun notify(ctx: Context, title: String, text: String, open: String? = null, id: Int = 11, /** On top of the app you use now. */ loud: Boolean = false) {

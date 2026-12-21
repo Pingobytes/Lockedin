@@ -1,5 +1,6 @@
 package com.lockedin.morning.guard
 
+import com.lockedin.morning.learn.Music
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -18,10 +19,14 @@ object Noise {
     /** Kind, symbol, name. */
     val ALL = listOf(Triple(RAIN, "🌧️", "Rain"), Triple(WAVES, "🌊", "Waves"), Triple(DEEP, "🟤", "Deep noise"), Triple(SOFT, "⚪", "Soft noise"))
 
+    /** The study timer can also play focus music (see learn/Music.kt). */
+    val STUDY = ALL + Music.MOODS.map { Triple(it.id, it.emoji, it.name) }
+
     private const val SEC = 12
     private const val JOIN = RATE // one second
 
     fun make(kind: String, seed: Int = 7): ShortArray {
+        Music.mood(kind)?.let { return Music.loop(it, seed) }
         val rnd = Random(seed)
         val n = SEC * RATE
         val raw = when (kind) {

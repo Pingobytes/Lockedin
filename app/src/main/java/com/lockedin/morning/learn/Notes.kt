@@ -6,11 +6,6 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.Video
 import com.lockedin.morning.data.VideoStatus
-import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
-import com.tom_roush.pdfbox.io.MemoryUsageSetting
-import com.tom_roush.pdfbox.pdmodel.PDDocument
-import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
-import com.tom_roush.pdfbox.text.PDFTextStripper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
@@ -31,7 +26,6 @@ object Notes {
 
     const val MIN_CHARS = 400
     const val MAX_CHARS = 120_000
-    private const val MAX_PAGES = 80
     private const val MAX_BYTES = 25 * 1024 * 1024
 
     data class Draft(val title: String, val text: String, val from: String)
@@ -49,8 +43,8 @@ object Notes {
 
     // ------------------------------------------------------------------ read
 
-    /** Blocking. Reads a web page, or a PDF behind a link. */
-    private fun fetch(url: String): Draft {
+    /** Reads a web page, or a PDF behind a link. */
+    private suspend fun fetch(url: String): Draft {
         val u = URL(url.replaceFirst("http://", "https://"))
         val c = u.openConnection() as HttpURLConnection
         try {
@@ -61,7 +55,7 @@ object Notes {
             val type = c.contentType?.lowercase() ?: ""
             val bytes = c.inputStream.use { limited(it) }
             val host = c.url.host.removePrefix("www.")
-            if ("pdf" in type) return Draft(u.path.substringAfterLast('/').removeSuffix(".pdf").ifBlank { host }, pdfText(bytes.inputStream()), host)
+            if ("pdf" in type) return Draft(u.path.substringAfterLast('/').removeSuffix(".pdf").ifBlank { host }, Pdf.text(App.ctx, bytes), host)
             val charset = Regex("charset=\"?([\\w-]+)").find(type)?.groupValues?.get(1)
             val raw = String(bytes, try { charset(charset ?: "utf-8") } catch (_: Exception) { Charsets.UTF_8 })
             if ("html" !in type && "<html" !in raw.take(2000).lowercase()) return Draft(host, raw, host)
@@ -80,25 +74,13 @@ object Notes {
         }
     }
 
-    private fun pdfText(i: InputStream): String {
-        PDFBoxResourceLoader.init(App.ctx)
-        try {
-            PDDocument.load(i, MemoryUsageSetting.setupTempFileOnly().setTempDir(App.ctx.cacheDir)).use { doc ->
-                val t = PDFTextStripper().apply { sortByPosition = true; endPage = MAX_PAGES }.getText(doc)
-                if (t.count { it.isLetter() } < MIN_CHARS / 2) throw Exception("This PDF has no text, only pictures. Use a PDF where you can select the text.")
-                return t
-            }
-        } catch (_: InvalidPasswordException) { throw Exception("This PDF has a password.") }
-        catch (_: OutOfMemoryError) { throw Exception("This PDF is too big for the phone.") }
-    }
-
     suspend fun fromPdf(ctx: Context, uri: Uri): Draft = withContext(Dispatchers.IO) {
         val name = try {
             ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
         } catch (_: Exception) { null }
         val bytes = try { ctx.contentResolver.openInputStream(uri)?.use { limited(it) } }
             catch (_: SecurityException) { null } catch (_: java.io.IOException) { null } ?: throw Exception("The file did not open. Use Pick a PDF.")
-        Draft((name ?: "PDF").removeSuffix(".pdf").replace('_', ' ').take(120), tidy(pdfText(bytes.inputStream())), "PDF")
+        Draft((name ?: "PDF").removeSuffix(".pdf").replace('_', ' ').take(120), tidy(Pdf.text(ctx, bytes)), "PDF")
     }
 
     suspend fun fromLink(url: String): Draft = withContext(Dispatchers.IO) {

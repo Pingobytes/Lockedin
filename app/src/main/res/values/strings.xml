@@ -11,4 +11,11 @@
     <string name="tile_focus">Focus</string>
     <string name="sc_park">Park a thought</string>
     <string name="make_card">Make a card</string>
+    <string name="w_days">Days in a row</string>
+    <string name="w_xp">XP today</string>
+    <string name="w_done">Lesson done</string>
+    <string name="w_lesson">Lesson</string>
+    <string name="w_bank">Screen-time bank</string>
+    <string name="w_sky">Today\'s sky</string>
+    <string name="desk_clock">Locked In desk clock</string>
 </resources>

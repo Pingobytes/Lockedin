@@ -116,8 +116,18 @@ object Recall {
         drafts.remove(r.t)
         if (!first) return@withContext 0
         if (xp > 0) Progress.award(xp)
-        Progress.log("study", if (xp == 0) "Cards from a book page: ${cards.size}" else "Wrote what you learned: ${cards.size} ${if (cards.size == 1) "card" else "cards"}", r.subject)
+        Progress.log("study", if (xp == 0) "New cards: ${cards.size}" else "Wrote what you learned: ${cards.size} ${if (cards.size == 1) "card" else "cards"}", r.subject)
         xp
+    }
+
+    /** For cards that you can make again. A question that is already there only gets its new answer. Returns how many cards are new or changed. */
+    suspend fun remake(r: StudySession, text: String, cards: List<QA>): Int = withContext(Dispatchers.IO) {
+        val old = App.db.cards().all().filter { it.kind == CardKind.FLASH }.associateBy { it.front }
+        val (again, fresh) = cards.partition { it.front.trim() in old }
+        val changed = again.mapNotNull { q -> old.getValue(q.front.trim()).takeIf { it.back != q.back.trim() }?.copy(back = q.back.trim()) }
+        changed.forEach { App.db.cards().update(it) }
+        if (fresh.isNotEmpty()) save(r, text, fresh, xp = 0)
+        fresh.size + changed.size
     }
 
     suspend fun delete(id: String) = withContext(Dispatchers.IO) { App.db.cards().deleteForVideo(id); App.db.videos().delete(id) }

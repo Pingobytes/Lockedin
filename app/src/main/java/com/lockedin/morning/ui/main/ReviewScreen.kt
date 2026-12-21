@@ -7,12 +7,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.Box
+import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
+import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -27,6 +27,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Home
@@ -47,7 +54,8 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -197,6 +205,8 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 val matchBest = watch { App.settings.matchBest }
                 LineRow(Icons.Rounded.Extension, "Match", if (matchBest > 0) "Pair questions and answers. Best: ${com.lockedin.morning.learn.Match.clock(matchBest)}" else "Pair questions and answers against the clock", onClick = { onOpen("match") }, end = { More() })
                 GroupLine()
+                LineRow(Icons.Rounded.GridView, "Crossword", "Your own cards as a puzzle", onClick = { onOpen("crossword") }, end = { More() })
+                GroupLine()
                 val palaces = watch { com.lockedin.morning.learn.Palace.all().size }
                 LineRow(Icons.Rounded.Home, "Memory palace", if (palaces == 0) "Put a list on a walk through a house" else if (palaces == 1) "1 palace" else "$palaces palaces", onClick = { onOpen("palaces") }, end = { More() })
                 GroupLine()
@@ -218,6 +228,24 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 LineRow(Icons.Rounded.FormatQuote, "Learn by heart", if (texts.isEmpty()) "A verse, a poem or a definition" else "${texts.size - open} learned" + if (open > 0) ", $open in progress" else "", onClick = { onOpen("texts") }, end = { More() })
                 GroupLine()
                 LineRow(Icons.Rounded.PhotoCamera, "Cards from a book page", "Photograph it, and your phone reads the text", onClick = { onOpen("photo") }, end = { More() })
+            }
+        }
+        item {
+            SectionTitle("Study tools")
+            Group {
+                val maps = watch { com.lockedin.morning.learn.MindMap.all(App.settings.mindMaps).size }
+                LineRow(Icons.Rounded.Psychology, "Mind maps", if (maps == 0) "Draw a topic as branches, then make cards" else if (maps == 1) "1 map" else "$maps maps", onClick = { onOpen("mindmaps") }, end = { More() })
+                GroupLine()
+                val taping by com.lockedin.morning.core.RecorderService.now.collectAsState()
+                LineRow(Icons.Rounded.Mic, "Class recorder", if (taping != null) "Recording now" else "Record a class and mark what matters", tint = if (taping != null) tone.Rose else MaterialTheme.colorScheme.primary, onClick = { onOpen("recorder") }, end = { More() })
+                GroupLine()
+                LineRow(Icons.Rounded.Speed, "Fast reader", "One word at a time, at your speed", onClick = { onOpen("fastread") }, end = { More() })
+                GroupLine()
+                LineRow(Icons.Rounded.Calculate, "Graph calculator", "Sums, functions and their graphs", onClick = { onOpen("graph") }, end = { More() })
+                GroupLine()
+                LineRow(Icons.Rounded.GraphicEq, "Focus music", "Your phone writes quiet music while you work", onClick = { onOpen("music") }, end = { More() })
+                GroupLine()
+                LineRow(Icons.Rounded.Schedule, "Desk clock", "A big clock for your desk", onClick = { onOpen("deskclock") }, end = { More() })
             }
         }
         if (total > 0) item {

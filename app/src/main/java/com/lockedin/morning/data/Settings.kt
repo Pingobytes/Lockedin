@@ -122,6 +122,32 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var scheduleHeadsUp by bool(true)
     var focusDnd by bool(false)
 
+    // ---------- Build 122: new pages (each one is JSON or a plain value; see the file in learn/ with the same name)
+    /** The crossword that you work on now, and how many you finished. */
+    var crossword by str("")
+    var crosswordsDone by int(0)
+    var mindMaps by str("")
+    /** Fast reader: the text, the word you are at, and the words a minute. */
+    var readerText by str("")
+    var readerAt by int(0)
+    var readerWpm by int(250)
+    /** Graph calculator: the functions and the last results. */
+    var graphs by str("")
+    var calcHistory by str("")
+    /** Night sky: the name of your city. */
+    var skyCity by str("")
+    /** Class recorder: the list of recordings. The sound files are in files/recordings. */
+    var recordings by str("")
+    /** Desk clock: tall | round | words, and the seconds. */
+    var deskStyle by str("tall")
+    var deskSeconds by bool(true)
+    /** Photo a day: the lines under the photos, and the evening notice. */
+    var photoLines by str("")
+    var photoNotice by bool(false)
+    /** Focus music: the mood, and the minutes. */
+    var musicMood by str("")
+    var musicMinutes by int(25)
+
     // ---------- Daily lesson (the lock)
     var lessonLock by bool(true)
     var windowStartHour by int(5)
