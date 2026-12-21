@@ -13,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.lockedin.morning.App
-import com.lockedin.morning.core.ReminderWorker
 import com.lockedin.morning.data.Genres
 import com.lockedin.morning.learn.Lessons
 import com.lockedin.morning.learn.Notes
@@ -37,7 +36,6 @@ class MainActivity : ComponentActivity() {
         // Chores that are not needed for the first frame: run them after it, off the main thread.
         window.decorView.post {
             App.scope.launch {
-                ReminderWorker.schedule(this@MainActivity)
                 com.lockedin.morning.core.CookAlarms.rearm(applicationContext)
                 Genres.refreshAsync()
                 YouTube.warmUpAsync()

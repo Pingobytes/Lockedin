@@ -8,6 +8,7 @@ import com.lockedin.morning.data.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** App-wide singletons: database, settings, lock state, and a background scope. */
 class App : Application() {
@@ -16,6 +17,8 @@ class App : Application() {
         instance = this
         com.lockedin.morning.core.Crash.install(this)
         com.lockedin.morning.core.Push.init(this)
+        // Here and not only in the main screen: after an update Android starts the guard service first, and reminders must go on.
+        scope.launch { try { com.lockedin.morning.core.ReminderWorker.schedule(this@App) } catch (e: Exception) { android.util.Log.w("LockedIn", "hourly job", e) } }
     }
 
     companion object {

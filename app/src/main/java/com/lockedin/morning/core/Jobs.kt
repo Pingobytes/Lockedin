@@ -6,6 +6,7 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import android.os.PersistableBundle
 import android.util.Log
 import com.lockedin.morning.App
@@ -59,12 +60,15 @@ class Jobs : JobService() {
                 .setMinimumLatency(if (tried == 0) 0L else 30_000L shl (tried - 1)).build())
         }
 
-        /** Builds up to 121 used WorkManager. Its jobs and its database stay on the phone after the update, so remove them once. */
+        /**
+         * Builds up to 121 used WorkManager. Its jobs and its database stay on the phone after the update, so remove them.
+         * From Android 14 on, WorkManager has a job list of its own.
+         */
         private fun old(ctx: Context, js: JobScheduler) {
+            val list = if (Build.VERSION.SDK_INT >= 34) js.forNamespace("androidx.work.systemjobscheduler") else js
+            list.allPendingJobs.filter { it.service.className.startsWith("androidx.work.") }.forEach { list.cancel(it.id) }
             val db = File(ctx.noBackupFilesDir, "androidx.work.workdb")
-            if (!db.exists()) return
-            js.allPendingJobs.filter { it.service.className.startsWith("androidx.work.") }.forEach { js.cancel(it.id) }
-            android.database.sqlite.SQLiteDatabase.deleteDatabase(db)
+            if (db.exists()) android.database.sqlite.SQLiteDatabase.deleteDatabase(db)
         }
     }
 }
