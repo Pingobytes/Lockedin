@@ -346,14 +346,41 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var toolWishes by str("")
     var toolBucket by str("")
     var toolLines by str("")
+    /** The Family tools: star chart goals, reward jar, reading log and allowance, as text lines (see learn/FamilyKit.kt). */
+    var toolStars by str("")
+    var toolRewardJar by str("")
+    var toolReadLog by str("")
+    var toolAllowance by str("")
 
     /** The "A better day" tools. Sets of days are "2026-12-20,..." (see learn/DayTools.kt). */
     /** The "Calm and body" tools: "2026-12-20:4,..." (last 120 days) and a set of favourite sentence numbers. */
     var toolMood by str("")
     var toolAffirmFav by strSet("")
+    /** The "Know it" tools: kept idioms, as numbers of places in the list (up to 30). */
+    var toolIdiomFav by strSet("")
     /** The "Kitchen and home" tools: saved dinner idea numbers (up to 20), and fridge foods as "name;day" lines (up to 60). */
     var toolDinnerFav by strSet("")
+    /** The Create tools: kept story starters ("L12" or "M3-5-7") and kept names ("Pet|Biscuit"), up to 30 each. */
+    var toolStoryFav by strSet("")
+    var toolNameFav by strSet("")
+    var toolTeamFav by strSet("")
+    /** The "Plan it" tools (see learn/PlanKit.kt): matrix tasks, today's lists, today's blocks, the last weekly review, decisions, the goal ladder and countdowns. */
+    var toolMatrix by str("")
+    var toolTop3 by str("")
+    var toolOneThreeFive by str("")
+    var toolBlocks by str("")
+    var toolWeekly by str("")
+    var toolDecisions by str("")
+    var toolLadder by str("")
+    var toolCountdowns by str("")
     var toolFridge by str("")
+
+    /** The "Mind and habits" tools (see learn/MindKit.kt): habit ticks, top values, strengths, today's self-care ticks and journal entries. */
+    var toolHabits by str("")
+    var toolValues by str("")
+    var toolStrengths by str("")
+    var toolSelfCare by str("")
+    var toolJournal by str("")
 
     var toolWins by str("")
     var toolKindDrawn by str("")
@@ -381,11 +408,20 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var toolScore by str("")
     var toolClockSetup by str("")
     var toolCities by str("")
+    /** The Travel tools: the travel journal (see learn/Travel.kt, one entry on each line) and the luggage limit in kg. */
+    var toolTravelLog by str("")
+    var toolLuggageLimit by str("23")
     /** Money and work tools (see learn/WorkMoney.kt): this week's hours, typed exchange rates, subscriptions and net worth lines. */
     var toolTimesheet by str("")
     var toolFx by str("")
     var toolSubs by str("")
     var toolNetWorth by str("")
+    /** Fitness tools: the best plank time in seconds, and the workout log (see learn/Fitness.kt), one entry on each line. */
+    var toolPlankBest by int(0)
+    var toolWorkout by str("")
+    /** Phone tools: the first day of the week in the Year calendar (0 Monday, 1 Sunday) and the best tap score in 10 seconds. */
+    var toolWeekStart by int(0)
+    var toolTapBest by int(0)
     var dateNotify by bool(false)
     var upkeepNotify by bool(false)
     /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */
