@@ -174,7 +174,7 @@ internal fun ColumnScope.MetronomeTool() {
 }
 
 /** Three soft bell notes. */
-private fun chime(): ShortArray {
+internal fun chime(): ShortArray {
     val rate = 32_000
     val notes = listOf(880.0, 1109.0, 1319.0)
     return ShortArray(rate * 2) { i ->

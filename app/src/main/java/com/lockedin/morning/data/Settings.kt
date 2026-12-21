@@ -351,12 +351,18 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     /** The "Calm and body" tools: "2026-12-20:4,..." (last 120 days) and a set of favourite sentence numbers. */
     var toolMood by str("")
     var toolAffirmFav by strSet("")
+    /** The "Kitchen and home" tools: saved dinner idea numbers (up to 20), and fridge foods as "name;day" lines (up to 60). */
+    var toolDinnerFav by strSet("")
+    var toolFridge by str("")
 
     var toolWins by str("")
     var toolKindDrawn by str("")
     var toolKindDone by str("")
     var toolQuestions by str("")
     var toolWords by str("")
+    /** The Study helpers: the one writing goal (see learn/StudyMath.kt) and the starred study words (see learn/StudyWords.kt). */
+    var toolWordGoal by str("")
+    var toolVocabFav by str("")
     var toolRiddleGot by str("")
     var toolRiddleMissed by str("")
     var toolNoSpend by str("")
@@ -375,6 +381,11 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var toolScore by str("")
     var toolClockSetup by str("")
     var toolCities by str("")
+    /** Money and work tools (see learn/WorkMoney.kt): this week's hours, typed exchange rates, subscriptions and net worth lines. */
+    var toolTimesheet by str("")
+    var toolFx by str("")
+    var toolSubs by str("")
+    var toolNetWorth by str("")
     var dateNotify by bool(false)
     var upkeepNotify by bool(false)
     /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */

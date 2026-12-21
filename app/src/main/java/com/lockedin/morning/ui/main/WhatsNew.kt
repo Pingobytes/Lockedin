@@ -62,6 +62,9 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(120, listOf(
+            Item("🛠", "30 more tools", "The Toolbox now has 110 tools. Kitchen and home: recipe scaler, oven temperatures, egg timer, ingredient swaps, what's for dinner, fridge dates, coffee ratio, pan sizes, paint and area, laundry symbols. Money and work: pay converter, overtime, hours worked, stacked discounts, currency by hand, subscriptions, rent splitter, net worth, debt payoff, savings goal date. Study helpers: grade and GPA calculators, quadratic solver, fractions, prime factors, shape formulas, citation helper, writing goal, word of the day and a periodic table. Today → Life → Toolbox.", "toolbox"),
+        )),
         Note(119, listOf(
             Item("🛠", "20 more tools", "The Toolbox now has 80 tools. A new group, Calm and body, has a breathing pacer, grounding, muscle relax, worry time, a mood check, a sleep calculator, tap tempo, a caffeine cutoff, a water guide and a daily affirmation. Ten new brain games: times tables, capital cities, memory pairs, colour echo, lights out, 2048, hangman, quick trivia, odd one out and mini sudoku. Today → Life → Toolbox.", "toolbox"),
         )),
@@ -564,7 +567,10 @@ object WhatsNew {
             Item("⭐", "A better day", "Wins log, Kindness cards, Daily question, Conversation starters, Word of the day, Riddle of the day, Boredom button, Eye rest, No-spend days, Declutter counter and Would you rather.", "toolbox"),
             Item("🧠", "Brain games", "Reaction time, Number memory, Pattern repeat, Sliding puzzle, Maths sprint, Word scramble, Noughts and crosses, Hidden mines, Colour trap, Number hunt, Typing speed, Reading speed, Times tables, Capital cities, Memory pairs, Colour echo, Lights out, 2048, Hangman, Quick trivia, Odd one out and Mini sudoku. Your best scores stay.", "toolbox"),
             Item("🧭", "Gadgets", "Metronome, Spirit level, Compass, Night lamp, Hourglass timer, Scoreboard, Game clock for two, World clock, Date calculator and Morse flasher.", "toolbox"),
-            Item("🫧", "Calm and body", "The Toolbox has 80 tools. Calm and body has Breathing pacer, 5-4-3-2-1 grounding, Muscle relax guide, Worry time, Mood check, Sleep calculator, Tap tempo, Caffeine cutoff, How much water and Daily affirmation.", "toolbox"),
+            Item("🫧", "Calm and body", "The Toolbox has 110 tools. Calm and body has Breathing pacer, 5-4-3-2-1 grounding, Muscle relax guide, Worry time, Mood check, Sleep calculator, Tap tempo, Caffeine cutoff, How much water and Daily affirmation.", "toolbox"),
+            Item("🍳", "Kitchen and home", "Recipe scaler, Oven temperatures, Egg timer, Ingredient swaps, What's for dinner, Fridge dates, Coffee ratio, Baking pan sizes, Paint and area and Laundry symbols.", "toolbox"),
+            Item("💶", "Money and work", "Pay converter, Overtime pay, Hours worked, Stacked discounts, Currency by hand, Subscriptions, Rent splitter, Net worth, Debt payoff and Savings goal date. They are guides, not financial advice.", "toolbox"),
+            Item("🎓", "Study helpers", "Grade calculator, GPA calculator, Quadratic solver, Fraction calculator, Prime factors, Shape formulas, Citation helper, Writing goal, Study word of the day and Periodic table. They are guides: check your teacher's rules.", "toolbox"),
             Item("⭐", "Search and stars", "Type in Search the tools to find a tool by name. Tap the star on a tool, or press and hold it, to keep it at the top under Favourites.", "toolbox"),
             Item("💡", "How to use", "Each tool has a How to use card at the top of its page. Tap it to open the steps. Each step is one short sentence.", "toolbox"),
         )),
@@ -582,7 +588,7 @@ object WhatsNew {
             Item("🏆", "Leagues", "Each week you join a league of up to 20 people. Finish in the green zone to move up on Monday."),
             Item("☀️", "Morning challenge", "Tap a friend → Start a 7-day morning challenge. It starts the day after your friend accepts. Each of you sees the other's days."),
             Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that.", "year"),
-            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, your mood log, favourite affirmations, and your brain game, typing and reading scores stay on your phone and in your backups. The level and compass read motion sensors and save no readings. Delete your data in Settings → Privacy."),
+            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, your mood log, favourite affirmations, saved dinner ideas and fridge foods with their dates, your writing goal and starred study words, your hours worked this week, typed exchange rates, subscriptions and net worth lines, and your brain game, typing and reading scores stay on your phone and in your backups. The level and compass read motion sensors and save no readings. Delete your data in Settings → Privacy."),
         )),
         Section("Reminders", listOf(
             Item("🔥", "Streak at risk", "After 7 pm, if you have not kept your streak yet."),
