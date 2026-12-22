@@ -17,5 +17,7 @@
     <string name="w_lesson">Lesson</string>
     <string name="w_bank">Screen-time bank</string>
     <string name="w_sky">Today\'s sky</string>
+    <string name="home">Locked In calm home</string>
+    <string name="inbox">Locked In quiet inbox</string>
     <string name="desk_clock">Locked In desk clock</string>
 </resources>

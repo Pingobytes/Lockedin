@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 76 76">
+  <defs>
+    <linearGradient id="s" gradientUnits="userSpaceOnUse" x1="54" y1="14" x2="54" y2="90"><stop offset="0" stop-color="#1a3670"/><stop offset=".5" stop-color="#3b6cb0"/><stop offset=".84" stop-color="#f0a97c"/><stop offset="1" stop-color="#ffc98a"/></linearGradient>
+    <clipPath id="c"><rect x="18" y="18" width="72" height="72" rx="17"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <path fill="url(#s)" d="M0 0h108v108H0z"/>
+    <path fill="#24467f" d="M0 80c18-10 34-6 54-3 20 3 36-7 54-3v34H0z"/>
+    <path fill="#0f192b" d="M0 90c24 6 44-8 70-2 16 4 28 0 38-2v22H0z"/>
+    <path fill="#ffc765" d="M45.5 50a8.5 8.5 0 0 1 17 0z"/>
+    <path fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" d="M39 52v-7a15 15 0 0 1 30 0v7"/>
+    <path fill="#fff" d="M37 50h34a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H37a6 6 0 0 1-6-6V56a6 6 0 0 1 6-6z"/>
+    <path fill="#17315f" d="M54 58.500a4 4 0 0 1 2.200 7.300l1.200 6.700h-6.800l1.200-6.700A4 4 0 0 1 54 58.500z"/>
+  </g>
+</svg>

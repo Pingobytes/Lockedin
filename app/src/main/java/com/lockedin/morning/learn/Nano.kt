@@ -7,6 +7,7 @@ import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.prompt.Generation
 import com.google.mlkit.genai.prompt.GenerativeModel
+import com.google.mlkit.genai.prompt.ImagePart
 import com.google.mlkit.genai.prompt.TextPart
 import com.google.mlkit.genai.prompt.generateContentRequest
 import com.lockedin.morning.App
@@ -75,16 +76,18 @@ object Nano {
     fun limit(): Int = s.nanoLimit
 
     /** Blocking. Android lets an app use it only while you see the app. */
-    fun ask(prompt: String): String = runBlocking {
+    fun ask(prompt: String, jpeg: ByteArray? = null): String = runBlocking {
         if (!ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) throw Exception("works only while the app is open")
         one.withLock {
             val m = model()
             try { s.nanoLimit = m.getTokenLimit() } catch (e: CancellationException) { throw e } catch (_: Exception) {}
+            val pic = jpeg?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
             var last: Exception? = null
             for (wait in listOf(0L, 2_000L, 6_000L)) {
                 delay(wait)
                 try {
-                    val r = m.generateContent(generateContentRequest(TextPart(cut(prompt, room(s.nanoLimit)))) { temperature = 0.3f })
+                    val words = TextPart(cut(prompt, room(s.nanoLimit)))
+                    val r = m.generateContent(if (pic == null) generateContentRequest(words) { temperature = 0.3f } else generateContentRequest(ImagePart(pic), words) { temperature = 0.1f })
                     val t = r.candidates.firstOrNull()?.text.orEmpty().trim()
                     if (t.isNotEmpty()) return@withLock t
                     last = Exception("empty reply")

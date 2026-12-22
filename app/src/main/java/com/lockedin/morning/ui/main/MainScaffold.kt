@@ -79,6 +79,8 @@ fun MainScaffold() {
     LaunchedEffect(pending) {
         val r = pending ?: return@LaunchedEffect
         MainActivity.openRoute.value = null
+        // The page is open already. A new copy of it would stop what it does now, for example open a file.
+        if (nav.currentDestination?.route == r) return@LaunchedEffect
         // The name can come from another app or from an old shortcut: a page that does not exist opens nothing.
         if (TABS.any { it.route == r }) nav.goTab(r)
         else try { nav.navigate(r) { launchSingleTop = true } } catch (e: IllegalArgumentException) { android.util.Log.w("Nav", "No page: $r") }
@@ -142,6 +144,14 @@ fun MainScaffold() {
             composable("tags") { TagsScreen(onBack = { nav.popBackStack() }) }
             composable("yours/{page}") { e -> YoursScreen(e.arguments?.getString("page").orEmpty(), onBack = { nav.popBackStack() }) }
             composable("pc") { PcScreen(onBack = { nav.popBackStack() }) }
+            composable("calmhome") { CalmHomeScreen(onBack = { nav.popBackStack() }) }
+            composable("studyfilm") { StudyFilmScreen(onBack = { nav.popBackStack() }, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
+            composable("inbox") { InboxScreen(onBack = { nav.popBackStack() }) }
+            composable("markwork") { MarkWorkScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("timetablephoto") { TimetablePhotoScreen(onBack = { nav.popBackStack() }) }
+            composable("anki") { AnkiScreen(onBack = { nav.popBackStack() }, onOpen = { if (it == "review") nav.leaveToReview() else nav.navigate(it) { launchSingleTop = true } }) }
+            composable("calendarplan") { CalendarPlanScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("livetimer") { LiveTimerScreen(onBack = { nav.popBackStack() }) }
             composable("places") { PlacesScreen(onBack = { nav.popBackStack() }) }
             composable("health") { HealthScreen(onBack = { nav.popBackStack() }) { nav.navigate(it) { launchSingleTop = true } } }
             composable("graph") { GraphScreen(onBack = { nav.popBackStack() }) }
@@ -179,7 +189,7 @@ fun MainScaffold() {
             composable("test") { TestScreen("", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
             composable("test/{exam}") { e -> TestScreen(e.arguments?.getString("exam") ?: "", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
             composable("listen") { ListenScreen(onBack = { nav.popBackStack() }) }
-            composable("timetable") { TimetableScreen(onBack = { nav.popBackStack() }, onStudy = { nav.navigate("study") { launchSingleTop = true } }) }
+            composable("timetable") { TimetableScreen(onBack = { nav.popBackStack() }, onStudy = { nav.navigate("study") { launchSingleTop = true } }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("homework") { HomeworkScreen(onBack = { nav.popBackStack() }, onStudy = { nav.navigate("study") { launchSingleTop = true } }) }
             composable("blurt/{id}") { e -> BlurtScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
             composable("week") { WeekScreen(onBack = { nav.popBackStack() }, onShare = { nav.navigate("timeline") { launchSingleTop = true } }) }
@@ -217,7 +227,8 @@ fun MainScaffold() {
             composable("sitting") { SittingScreen(onBack = { nav.popBackStack() }) }
             composable("meals") { MealsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("mymeals") { MyMealsScreen(onBack = { nav.popBackStack() }) }
-            composable("shopping") { ShoppingScreen(onBack = { nav.popBackStack() }) }
+            composable("shopping") { ShoppingScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("household") { HouseholdScreen(onBack = { nav.popBackStack() }) }
             composable("cooktimers") { CookTimersScreen(onBack = { nav.popBackStack() }) }
             composable("chores") { ChoresScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("books") { BooksScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }

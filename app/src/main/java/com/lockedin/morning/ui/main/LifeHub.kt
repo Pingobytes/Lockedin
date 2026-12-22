@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -61,7 +62,7 @@ import java.time.YearMonth
 import java.util.Locale
 
 /** The drawn picture of one Life tile. */
-internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, Toolbox, Photo, Sky, Music, Code, DayTape, Sticker, Pin, Pc, Steps, All }
+internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, Toolbox, Photo, Sky, Music, Code, DayTape, Sticker, Pin, Pc, Steps, Tray, Hut, Family, All }
 
 @Composable
 internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
@@ -120,6 +121,11 @@ internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
             Glyph.Pin -> { shape { m(24f, 43f); c(17f, 34f, 10f, 27f, 10f, 19f); c(10f, 1f, 38f, 1f, 38f, 19f); c(38f, 27f, 31f, 34f, 24f, 43f) }; ring(24f, 18f, 5f, false) }
             Glyph.Pc -> { box(5f, 8f, 38f, 25f, 4f); stroke(24f, 34f, 24f, 41f); stroke(15f, 42f, 33f, 42f); ring(24f, 20.5f, 6f, false); stroke(20f, 16.5f, 28f, 24.5f) }
             Glyph.Steps -> { shape { m(12f, 25f); c(5f, 18f, 9f, 6f, 15f, 6f); c(22f, 6f, 21f, 17f, 19f, 25f) }; stroke(12f, 31f, 18f, 31f); shape { m(30f, 35f); c(27f, 27f, 26f, 16f, 33f, 16f); c(39f, 16f, 43f, 28f, 36f, 35f) }; stroke(30f, 41f, 36f, 41f) }
+            // Letters that wait in a tray.
+            Glyph.Tray -> { box(14f, 6f, 20f, 18f, 3f); shape(false, false) { m(15f, 9f); l(24f, 16f); l(33f, 9f) }; shape { m(5f, 25f); l(16f, 25f); c(17f, 33f, 31f, 33f, 32f, 25f); l(43f, 25f); l(43f, 42f); l(5f, 42f) } }
+            // A phone with a sun and six dots.
+            Glyph.Family -> { shape { m(8f, 22f); l(24f, 7f); l(40f, 22f); l(40f, 42f); l(8f, 42f) }; drawCircle(color, 3.4f * u, at(18.5f, 26f)); drawCircle(color, 3.4f * u, at(29.5f, 26f)); shape(false, false) { m(13f, 36f); c(14f, 30f, 23f, 30f, 24f, 36f); c(25f, 30f, 34f, 30f, 35f, 36f) } }
+            Glyph.Hut -> { box(12f, 5f, 24f, 38f, 6f); drawCircle(color, 4f * u, at(24f, 15f)); for (x in listOf(19f, 24f, 29f)) for (y in listOf(29f, 35f)) drawCircle(color, 1.8f * u, at(x, y)) }
             Glyph.All -> { for (x in listOf(8f, 27f)) for (y in listOf(8f, 27f)) box(x, y, 13f, 13f, 4f) }
         }
     }
@@ -139,6 +145,7 @@ private fun sections(): List<Pair<String, List<Tile>>> {
     val placeIn = watch(App.lock) { App.lock.placeIn }
     val body = watch { if (App.settings.healthOn) HealthDays.read(App.settings.health)[Time.today()] else null }
     val pc = watch { App.settings.pcName }
+    val waiting = com.lockedin.morning.guard.Inbox.held.collectAsState().value.size
     val today = Time.todayDate()
     val locale = Locale.getDefault()
     val wait = watch { WaitBuy.state().items }
@@ -175,6 +182,8 @@ private fun sections(): List<Pair<String, List<Tile>>> {
     val date = KeyDates.sorted(dates, today).firstOrNull { it.left(today) >= 0 }
     val dateSoon = dates.count { it.soon(today) }
     val jobs = Upkeep.dueCount(upkeep, today)
+    val house = watch { com.lockedin.morning.core.Household.now() }
+    val houseDue = house?.due(today) ?: 0
 
     val gold = tone.Gold; val mint = tone.Mint; val sky = tone.Sky; val flame = tone.Flame; val iris = tone.Iris; val rose = tone.Rose
     val all = listOf(
@@ -183,6 +192,7 @@ private fun sections(): List<Pair<String, List<Tile>>> {
             Tile(Glyph.Chores, "Chores", when { choresDue > 0 -> "$choresDue due today"; chores.isNotEmpty() -> "All done"; else -> "What to clean" }, "chores", mint, choresDue > 0),
             Tile(Glyph.Bag, "Tomorrow's bag", when { packing == 0 -> "Packing lists"; left == 0 -> "Packed"; else -> "$left to pack" }, "bag", sky, left > 0),
             Tile(Glyph.Care, "Pets and plants", when { careDue > 0 -> "$careDue to do today"; care.isNotEmpty() -> "All happy"; else -> "Food, water, walks" }, "care", mint, careDue > 0),
+            Tile(Glyph.Family, "Shared home", when { house == null -> "One list for everyone"; houseDue > 0 -> "$houseDue chores due"; house.toBuy > 0 -> "${house.toBuy} to buy"; else -> "All done" }.replace("1 chores", "1 chore"), "household", iris, houseDue > 0),
         ),
         "plans" to listOf(
             Tile(Glyph.Trip, "Trips", when { trip == null -> "Packing made easy"; trip.days(today) < 0 -> "${trip.name}: away"; else -> "${trip.name}: ${KeyDates.inWords(trip.days(today))}" }, "trips", sky, tripSoon),
@@ -194,7 +204,9 @@ private fun sections(): List<Pair<String, List<Tile>>> {
             Tile(Glyph.DayTape, "Where my day went", if (phoneMin > 0) "${DayUse.time(phoneMin)} on the phone" else "Your day, hour by hour", "dayuse", flame),
             Tile(Glyph.Sticker, "Tap to start", when (stickers) { 0 -> "Stickers that start things"; 1 -> "1 sticker"; else -> "$stickers stickers" }, "tags", gold),
             Tile(Glyph.Pin, "Places", places.firstOrNull { it.id == placeIn }?.let { "You are at ${it.name}" } ?: when (places.size) { 0 -> "Library, school, home"; 1 -> places[0].name; else -> "${places.size} places" }, "places", rose),
-            Tile(Glyph.Pc, "Block the PC too", if (pc.isNotEmpty()) "Connected to $pc" else "One timer for both screens", "pc", sky),
+            Tile(Glyph.Tray, "Quiet inbox", if (waiting > 0) "$waiting waiting" else if (watch { App.settings.inboxOn }) "On while you study" else "Messages wait while you study", "inbox", mint, waiting > 0),
+            Tile(Glyph.Hut, "Calm home screen", "Your day and six apps", "calmhome", gold),
+            Tile(Glyph.Pc, "LockedIn on the PC", if (pc.isNotEmpty()) "Connected to $pc" else "Timer, day and cards", "pc", sky),
         ),
         "health" to listOf(
             Tile(Glyph.Steps, "Sleep and steps", when { body == null -> "Real numbers, if you allow it"; body.sleep > 0 -> "Slept ${HealthDays.hours(body.sleep)}"; else -> "${HealthDays.count(body.steps)} steps" }, "health", mint),

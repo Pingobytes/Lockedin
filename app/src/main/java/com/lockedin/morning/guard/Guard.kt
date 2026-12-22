@@ -97,6 +97,7 @@ object Guard {
     fun startBreak(min: Int): Boolean {
         if (min <= 0 || min > breakMinutesLeft()) return false
         l.breakUsedMin = l.breakUsedMin + min
+        l.breakFrom = Time.now()
         l.breakUntil = Time.now() + min * 60_000L
         return true
     }
@@ -146,6 +147,7 @@ object Guard {
         l.focusStartedAt = 0L
         l.focusTask = ""
         Dnd.off()
+        Inbox.ended()
         com.lockedin.morning.core.PcLink.poke(completed)
     }
 
@@ -238,6 +240,15 @@ object Guard {
             .putExtra(LockActivity.EXTRA_PKG, pkg)
         if (msg != null) i.putExtra(LockActivity.EXTRA_MSG, msg)
         try { ctx.startActivity(i) } catch (_: Exception) {}
+    }
+
+    /** Locked In itself, and its home screen, are not a way around a lock. */
+    fun reopen(ctx: Context) {
+        val guard = GuardService.isRunning()
+        if (Morning.holding() && guard) open(ctx, SCREEN_MORNING)
+        else if (Night.holding() && guard) open(ctx, SCREEN_NIGHT)
+        // A study session also comes back without the accessibility service, so you can see its timer.
+        else if (Study.on() || (Study.due() && guard)) open(ctx, SCREEN_STUDY)
     }
 
     fun goHome(ctx: Context) {

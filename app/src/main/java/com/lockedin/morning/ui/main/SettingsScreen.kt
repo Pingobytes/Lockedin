@@ -1235,7 +1235,7 @@ private fun FriendsPage() {
     if (leave) AlertDialog(
         onDismissRequest = { leave = false },
         title = { Text("Turn off friends?") },
-        text = { Text("This deletes your friends data from the server and removes you from your friends' lists and your league.") },
+        text = { Text("This deletes your friends data from the server and removes you from your friends' lists and your league." + if (s.homeSaved.isNotEmpty()) " You also leave your shared home." else "") },
         confirmButton = { TextButton(onClick = { leave = false; scope.launch {
             try { com.lockedin.morning.core.Social.leave() } catch (e: Exception) { Toast.makeText(ctx, "Friends is still on: ${e.message}", Toast.LENGTH_LONG).show() }
         } }) { Text("Turn off", color = tone.Rose) } },

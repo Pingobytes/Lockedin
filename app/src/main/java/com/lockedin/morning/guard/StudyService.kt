@@ -34,7 +34,7 @@ class StudyService : Service() {
         @Volatile var running = false
             private set
         private const val CHANNEL = "study"
-        private const val ID = 23
+        const val ID = 23
         private const val BLOCK = VoiceDetector.RATE / 10
 
         fun allowed(ctx: Context) = ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
@@ -152,10 +152,12 @@ class StudyService : Service() {
     }
 
     private fun notifyNow(mic: Study.Mic) {
-        if (alive) try { getSystemService(NotificationManager::class.java)?.notify(ID, note(mic)) } catch (_: Exception) {}
+        if (App.settings.liveTimer) LiveTimer.refresh()
+        else if (alive) try { getSystemService(NotificationManager::class.java)?.notify(ID, note(mic)) } catch (_: Exception) {}
     }
 
     private fun note(mic: Study.Mic): Notification {
+        if (App.settings.liveTimer && Study.on()) return LiveTimer.build(this, LiveTimer.study())
         val pi = PendingIntent.getActivity(this, ID, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(MainActivity.EXTRA_OPEN, "study"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_stat).setOngoing(true).setContentIntent(pi)

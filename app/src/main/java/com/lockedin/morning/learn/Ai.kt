@@ -171,6 +171,21 @@ object Ai {
         throw Exception(if (errors.isEmpty()) "No AI key added" else errors.joinToString("\n"))
     }
 
+    /** The AIs that can look at a picture. The Groq model reads only text. */
+    fun seers(): List<String> = providerNames().filter { it != "Groq" }
+    fun canSee() = seers().isNotEmpty()
+
+    /** A request about one picture ([jpeg], under 1 MB), through the first provider that can look at it. Blocking. */
+    fun look(prompt: String, jpeg: ByteArray): String {
+        val errors = mutableListOf<String>()
+        val b64 by lazy { android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP) }
+        if (geminiReady()) try { return gemini(prompt, null, b64) } catch (e: Exception) { errors.add("${geminiName()}: ${e.message}") }
+        if (hasOpenRouter()) try { return openAi(OPENROUTER, s.openRouterKey, s.openRouterModel, prompt, b64) } catch (e: Exception) { errors.add("OpenRouter: ${e.message}") }
+        if (hasClaude()) try { return claude(prompt, b64) } catch (e: Exception) { errors.add("Claude: ${e.message}") }
+        if (Nano.on) try { return Nano.ask(prompt, jpeg) } catch (e: Exception) { errors.add("${Nano.NAME}: ${e.message}") }
+        throw Exception(if (errors.isEmpty()) "No AI that can look at a picture" else errors.joinToString("\n"))
+    }
+
     /** "Test" button in settings. Returns a short success note. */
     fun test(provider: String): String {
         val p = "Reply with just the word OK."
@@ -191,11 +206,13 @@ object Ai {
     private const val OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
     private const val SYSTEM = "You are an expert teacher who writes sharp, fair study material. You output valid JSON only when asked for JSON."
 
-    private fun openAi(url: String, key: String, model: String, prompt: String): String {
+    private fun openAi(url: String, key: String, model: String, prompt: String, picture: String? = null): String {
         val body = JSONObject().put("model", model.trim()).put("max_tokens", 7000)
             .put("messages", JSONArray()
                 .put(JSONObject().put("role", "system").put("content", SYSTEM))
-                .put(JSONObject().put("role", "user").put("content", prompt)))
+                .put(JSONObject().put("role", "user").put("content", if (picture == null) prompt else JSONArray()
+                    .put(JSONObject().put("type", "text").put("text", prompt))
+                    .put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", "data:image/jpeg;base64,$picture"))))))
         var last: Exception? = null
         for (attempt in 0 until 2) {
             try {
@@ -217,10 +234,12 @@ object Ai {
         throw last ?: Exception("failed")
     }
 
-    private fun claude(prompt: String): String {
+    private fun claude(prompt: String, picture: String? = null): String {
         val body = JSONObject().put("model", s.claudeModel.trim().ifEmpty { "claude-haiku-5-5" }).put("max_tokens", 7000)
             .put("system", SYSTEM)
-            .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
+            .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", if (picture == null) prompt else JSONArray()
+                .put(JSONObject().put("type", "image").put("source", JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", picture)))
+                .put(JSONObject().put("type", "text").put("text", prompt)))))
         val resp = try {
             Http.post("https://api.anthropic.com/v1/messages", body.toString(), mapOf(
                 "x-api-key" to s.claudeKey.trim(), "anthropic-version" to "2023-06-01", "Content-Type" to "application/json",
@@ -233,9 +252,10 @@ object Ai {
 
     private val GEMINI_FALLBACK = listOf("gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite")
 
-    private fun gemini(prompt: String, youtubeUrl: String?): String {
+    private fun gemini(prompt: String, youtubeUrl: String?, picture: String? = null): String {
         val parts = JSONArray()
         if (youtubeUrl != null) parts.put(JSONObject().put("fileData", JSONObject().put("fileUri", youtubeUrl)).put("videoMetadata", JSONObject().put("fps", 0.1)))
+        if (picture != null) parts.put(JSONObject().put("inlineData", JSONObject().put("mimeType", "image/jpeg").put("data", picture)))
         parts.put(JSONObject().put("text", prompt))
         val gen = JSONObject()
         if (prompt.contains("JSON")) gen.put("responseMimeType", "application/json")
@@ -329,7 +349,7 @@ object Ai {
 
     // ------------------------------------------------------------------ helpers
 
-    private fun json(raw: String): JSONObject {
+    internal fun json(raw: String): JSONObject {
         val a = raw.indexOf('{'); val b = raw.lastIndexOf('}')
         if (a < 0 || b <= a) throw Exception("didn't reply with JSON")
         return JSONObject(raw.substring(a, b + 1))

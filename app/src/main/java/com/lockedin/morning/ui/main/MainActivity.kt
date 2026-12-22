@@ -60,16 +60,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Locked In itself is not a way around the morning lock.
-        if (com.lockedin.morning.guard.Morning.holding() && com.lockedin.morning.guard.GuardService.isRunning())
-            com.lockedin.morning.guard.Guard.open(this, com.lockedin.morning.guard.Guard.SCREEN_MORNING)
-        else if (com.lockedin.morning.guard.Night.holding() && com.lockedin.morning.guard.GuardService.isRunning())
-            com.lockedin.morning.guard.Guard.open(this, com.lockedin.morning.guard.Guard.SCREEN_NIGHT)
-        // A study session also comes back without the accessibility service, so you can see its timer.
-        else if (com.lockedin.morning.guard.Study.on() || (com.lockedin.morning.guard.Study.due() && com.lockedin.morning.guard.GuardService.isRunning()))
-            com.lockedin.morning.guard.Guard.open(this, com.lockedin.morning.guard.Guard.SCREEN_STUDY)
+        com.lockedin.morning.guard.Guard.reopen(this)
         com.lockedin.morning.learn.Exams.refreshSoon()
         com.lockedin.morning.core.Push.register(this)
+        com.lockedin.morning.core.Household.refreshSoon()
+        com.lockedin.morning.core.PcLink.look()
         App.scope.launch { Genres.refreshAsync() }
         App.scope.launch { com.lockedin.morning.learn.Nano.checkOnce() }
         // Health Connect answers only while the app is open.
@@ -116,6 +111,8 @@ class MainActivity : ComponentActivity() {
         }
         // Health Connect asks why the app wants the numbers.
         if (i?.action == Intent.ACTION_VIEW_PERMISSION_USAGE) { i.action = null; openRoute.value = "settings/PRIVACY"; return }
+        // A deck file from Anki, opened from the files app or the browser.
+        if (i?.action == Intent.ACTION_VIEW && i.data != null) { i.action = null; com.lockedin.morning.core.AnkiFile.incoming.value = i.data; openRoute.value = "anki"; return }
         if (i?.action != Intent.ACTION_SEND) return
         if (i.type == "application/pdf") {
             i.action = null

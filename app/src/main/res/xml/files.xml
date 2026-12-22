@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths><cache-path name="photos" path="photos/" /><cache-path name="share" path="share/" /></paths>
+<paths><cache-path name="photos" path="photos/" /><files-path name="films" path="films/" /><cache-path name="share" path="share/" /></paths>

@@ -60,7 +60,6 @@ fun PhotoScreen(exam: String?, onBack: () -> Unit) = GrowPage("Cards from a book
     var title by rememberSaveable { mutableStateOf(e?.open?.firstOrNull()?.name ?: "") }
     var text by rememberSaveable { mutableStateOf("") }
     var pages by rememberSaveable { mutableStateOf(0) }
-    var shot by rememberSaveable { mutableStateOf("") }
     var cards by remember { mutableStateOf<List<Recall.QA>?>(null) }
     var aiError by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -82,12 +81,11 @@ fun PhotoScreen(exam: String?, onBack: () -> Unit) = GrowPage("Cards from a book
             finally { busy = null; Photo.clear(ctx) }
         }
     }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok && shot.isNotEmpty()) read(Uri.parse(shot)) else Photo.clear(ctx); shot = "" }
+    val camera = rememberCamera({ error = it }) { read(it) }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) read(u) }
     fun take() {
         error = null
-        val u = Photo.target(ctx); shot = u.toString()
-        try { camera.launch(u) } catch (_: android.content.ActivityNotFoundException) { error = "This phone has no camera app. Choose a picture instead." }
+        camera()
     }
     fun choose() = gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
 

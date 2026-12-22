@@ -159,7 +159,7 @@ object Timetable {
         // A recap can only come after its class.
         val ready = needs.filter { n -> classes.none { it.on(dow) && it.end > now && plain(n.name).equals(it.name, true) && n.why.startsWith("Go over") } }
         val later = needs - ready.toSet()
-        val busy = classes.filter { it.on(dow) }.map { it.start to it.end } + dates
+        val busy = classes.filter { it.on(dow) }.map { it.start to it.end } + dates + com.lockedin.morning.core.PhoneCalendar.busy(day)
         val most = (s.planMost - done.values.sum()).coerceAtLeast(0)
         val peak = s.bestHour.takeIf { s.planPeak && it >= 0 }
         if (later.isEmpty()) return fitPeak(ready, from, s.planTo, busy, most, peak)

@@ -23,6 +23,22 @@ class PcLineTest {
         assertNull(PcLine.unseal(PcLine.key("ZZZZZZZZZZ"), """46266e6dbd39717f2b2166b26d8d1b16e72a008a4468508b385461cfbf358401 {"n":5,"ok":true}"""))
     }
 
+    // The same lines are in pc/test_pc.py.
+    @Test fun hiddenLines() {
+        val nonce = ByteArray(16) { it.toByte() }
+        assertEquals("2 AAECAwQFBgcICQoLDA0OD7cvohdO2QTp89M4kicWVqktu6IFEyFRcPpCW2UpZ5QXGFkwhmKH5XFIsmK3zZpIUy6VUBA+WxOahXA=",
+            PcLine.hide(key, "{\"n\":5,\"t\":\"Größe \uD83C\uDF0D\"}", nonce = nonce))
+        val back = "2 AAECAwQFBgcICQoLDA0ODxq4o706v66R88H42QqHvBFJTDN6NBs0zagLlDio99i0dV/g2pqO0MqvtXz1Bpm8oeG2Vu05L1w7Tdc="
+        assertEquals("ä", PcLine.show(key, back)!!.getString("t"))
+        assertNull(PcLine.show(key, back, back = false))  // an answer is not a question
+        assertNull(PcLine.show(PcLine.key("ZZZZZZZZZZ"), back))
+        assertNull(PcLine.show(key, back.replace("ODxq4", "ODxq5")))
+        for (bad in listOf("", "2 ", "2 AAAA", "2 ???")) assertNull(PcLine.show(key, bad))
+        val long = "{\"t\":\"${"x".repeat(20_000)}\"}"
+        assertEquals(20_000, PcLine.show(key, PcLine.hide(key, long), back = false)!!.getString("t").length)
+        assertFalse(PcLine.hide(key, long) == PcLine.hide(key, long))
+    }
+
     @Test fun codes() {
         assertEquals("ABCDEFGHJK", PcLine.clean(" abcde fghjk\n"))
         assertTrue(PcLine.whole("ABCDE-FGHJK"))

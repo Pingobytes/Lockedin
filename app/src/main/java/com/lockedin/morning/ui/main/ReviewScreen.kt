@@ -1,5 +1,9 @@
 package com.lockedin.morning.ui.main
 
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.EventNote
+import androidx.compose.material.icons.rounded.Grading
 import androidx.compose.material.icons.rounded.Style
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -189,6 +193,9 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                     val b = plan.blocks.firstOrNull()
                     LineRow(Icons.Rounded.CalendarMonth, "Timetable", b?.let { "Next: ${it.need.name.substringAfter(' ')} at ${Time.hhmm(it.start)}" } ?: "Your classes, and study around them", onClick = { onOpen("timetable") }, end = { More() })
                 },
+                Entry("calendarplan") {
+                    LineRow(Icons.Rounded.EventNote, "Plan until the exam", if (watch { App.settings.calOn }) "Study blocks around your calendar" else "Your free hours before each exam", onClick = { onOpen("calendarplan") }, end = { More() })
+                },
                 Entry("hours") {
                     val best = watch { App.settings.bestHour }
                     LineRow(Icons.Rounded.WbTwilight, "Best hours", if (best >= 0) "You study best at ${Time.hhmm(best * 60)}" else "Find the hour at which you study best", onClick = { onOpen("hours") }, end = { More() })
@@ -202,6 +209,9 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 Entry("facedown") {
                     LineRow(Icons.Rounded.Smartphone, "Face down", "Lay the phone on its screen and count the time", onClick = { onOpen("facedown") }, end = { More() })
                 },
+                Entry("livetimer") {
+                    LineRow(Icons.Rounded.Timer, "Live timer", if (watch { App.settings.liveTimer }) "On your lock screen while you study" else "It is off", onClick = { onOpen("livetimer") }, end = { More() })
+                },
                 Entry("ritual") {
                     val ritualOn = watch { com.lockedin.morning.learn.Ritual.state().shows }
                     LineRow(Icons.Rounded.Checklist, "Start ritual", if (ritualOn) "On. A short list before you study" else "Set a short list to do before you study", onClick = { onOpen("ritual") }, end = { More() })
@@ -214,6 +224,9 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
         "ways" -> item("ways") {
             SectionTitle("Ways to learn")
             Rows("study/ways", hidden, listOf(
+                Entry("markwork") {
+                    LineRow(Icons.Rounded.Grading, "Mark my work", "A photo of your answer finds the step that went wrong", onClick = { onOpen("markwork") }, end = { More() })
+                },
                 Entry("maths") {
                     val m = watch { com.lockedin.morning.learn.Maths.read(App.settings.maths) }
                     LineRow(Icons.Rounded.Functions, "Maths practice", if (m.done == 0) "Endless questions, with every step explained" else "${m.right} of ${m.done} right so far",
@@ -270,6 +283,9 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
         "tools" -> item("tools") {
             SectionTitle("Study tools")
             Rows("study/tools", hidden, listOf(
+                Entry("anki") {
+                    LineRow(Icons.Rounded.Style, "Anki decks", "Open a ready-made deck and study it here", onClick = { onOpen("anki") }, end = { More() })
+                },
                 Entry("essays") {
                     val n = watch { com.lockedin.morning.learn.Essays.all(App.settings.essays).size }
                     LineRow(Icons.Rounded.EditNote, "Essay planner", if (n == 0) "Your answer, your quotes, then write against the clock" else if (n == 1) "1 essay" else "$n essays",
@@ -291,6 +307,9 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 },
                 Entry("music") {
                     LineRow(Icons.Rounded.GraphicEq, "Focus music", "Your phone writes quiet music while you work", onClick = { onOpen("music") }, end = { More() })
+                },
+                Entry("studyfilm") {
+                    LineRow(Icons.Rounded.Videocam, "Study film", if (watch { App.settings.filmNext }) "Your next session gets a film" else "A session as a film of 20 seconds", onClick = { onOpen("studyfilm") }, end = { More() })
                 },
                 Entry("deskclock") {
                     LineRow(Icons.Rounded.Schedule, "Desk clock", "A big clock for your desk", onClick = { onOpen("deskclock") }, end = { More() })

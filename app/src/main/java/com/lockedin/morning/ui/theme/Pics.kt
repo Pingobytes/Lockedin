@@ -1,5 +1,9 @@
 package com.lockedin.morning.ui.theme
 
+import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.DesktopWindows
+import androidx.compose.material.icons.rounded.SquareFoot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -163,7 +167,7 @@ private val PICS: Map<String, ImageVector> = mapOf(
     "📤" to Icons.Rounded.Share, "⭐" to Icons.Rounded.Star, "💳" to Icons.Rounded.CreditCard, "🔑" to Icons.Rounded.Key,
     "📧" to Icons.Rounded.Mail, "👀" to Icons.Rounded.Visibility, "👏" to Icons.Rounded.ThumbUp, "🃏" to Icons.Rounded.Style,
     "🍽" to Icons.Rounded.Restaurant, "🛒" to Icons.Rounded.ShoppingCart, "⏲" to Icons.Rounded.Timer,
-    "🧹" to Icons.Rounded.CleaningServices, "🏠" to Icons.Rounded.Home,
+    "🧹" to Icons.Rounded.CleaningServices, "🏠" to Icons.Rounded.Home, "📥" to Icons.Rounded.Inbox, "🎥" to Icons.Rounded.Videocam, "🖥" to Icons.Rounded.DesktopWindows, "📐" to Icons.Rounded.SquareFoot,
     "🕊" to Icons.Rounded.Spa, "🟢" to Icons.Rounded.Circle,
 )
 

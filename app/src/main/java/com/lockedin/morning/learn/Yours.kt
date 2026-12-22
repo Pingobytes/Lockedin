@@ -27,21 +27,21 @@ object Yours {
 
         Part(Page.Study, "coming", "Coming up", "Exams and homework"),
         Part(Page.Study, "plan", "Plan", "Timetable, reading, breaks", items(
-            "ask=Ask the teacher", "timetable=Timetable", "hours=Best hours", "plan=Reading plans", "moves=Break moves",
-            "facedown=Face down", "ritual=Start ritual", "wallpaper=Countdown wallpaper")),
+            "ask=Ask the teacher", "timetable=Timetable", "calendarplan=Plan until the exam", "hours=Best hours", "plan=Reading plans", "moves=Break moves",
+            "facedown=Face down", "livetimer=Live timer", "ritual=Start ritual", "wallpaper=Countdown wallpaper")),
         Part(Page.Study, "ways", "Ways to learn", "Games, tests and practice", items(
-            "maths=Maths practice", "speak=Speaking practice", "sprint=Sprint", "match=Match", "crossword=Crossword", "palaces=Memory palace",
+            "markwork=Mark my work", "maths=Maths practice", "speak=Speaking practice", "sprint=Sprint", "match=Match", "crossword=Crossword", "palaces=Memory palace",
             "mnemonic=Mnemonic maker", "pictures=Label the picture", "explain=Explain it back", "teach=Teach it back",
             "test=Practice test", "listen=Read aloud", "texts=Learn by heart", "photo=Cards from a book page")),
         Part(Page.Study, "tools", "Study tools", "Essays, maps, recorder", items(
-            "essays=Essay planner", "mindmaps=Mind maps", "recorder=Class recorder", "fastread=Fast reader", "graph=Graph calculator",
-            "music=Focus music", "deskclock=Desk clock")),
+            "anki=Anki decks", "essays=Essay planner", "mindmaps=Mind maps", "recorder=Class recorder", "fastread=Fast reader", "graph=Graph calculator",
+            "music=Focus music", "deskclock=Desk clock", "studyfilm=Study film")),
         Part(Page.Study, "memory", "Memory", "What you know, and all cards"),
 
-        Part(Page.Life, "home", "Home", "Meals, chores, bag", items("meals=Meals", "chores=Chores", "bag=Tomorrow's bag", "care=Pets and plants")),
+        Part(Page.Life, "home", "Home", "Meals, chores, bag", items("meals=Meals", "chores=Chores", "bag=Tomorrow's bag", "care=Pets and plants", "household=Shared home")),
         Part(Page.Life, "plans", "Plans", "Trips and dates", items("trips=Trips", "dates=Dates to remember", "upkeep=Car and home", "qr=QR codes")),
         Part(Page.Life, "phone", "Phone and PC", "Your day, stickers, places", items(
-            "dayuse=Where my day went", "tags=Tap to start", "places=Places", "pc=Block the PC too")),
+            "dayuse=Where my day went", "tags=Tap to start", "places=Places", "inbox=Quiet inbox", "calmhome=Calm home screen", "pc=LockedIn on the PC")),
         Part(Page.Life, "health", "Health", "Sleep, steps, water", items("health=Sleep and steps", "move=Move", "water=Water")),
         Part(Page.Life, "calm", "Calm", "Sleep and breathing", items("winddown=Wind down", "calm=Calm")),
         Part(Page.Life, "money", "Money", "Spending and savings", items("money=Spending", "savings=Savings", "bills=Bills", "waitbuy=Wait to buy")),

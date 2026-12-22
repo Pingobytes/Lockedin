@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LockedIn
+GenericName=Study timer and cards
+Comment=The timer, the list of today and your cards, from your phone
+Exec=@BIN@/lockedin-pc open
+Icon=lockedin-pc
+Terminal=false
+Categories=Education;
+Keywords=study;cards;timer;homework;focus;

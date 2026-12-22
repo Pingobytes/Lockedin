@@ -63,7 +63,7 @@ class ReminderWorker(private val applicationContext: Context) {
     }
 
     /** Wait to buy, keep in touch, tomorrow's bag, chores, challenges, bills, care, trips, dates, upkeep and the evening routine. Each is opt-in, at most once a day, and never during a lock. */
-    private fun life() {
+    private suspend fun life() {
         val s = App.settings
         if (!s.onboarded || s.isPaused()) return
         val g = com.lockedin.morning.guard.Guard
@@ -76,10 +76,13 @@ class ReminderWorker(private val applicationContext: Context) {
             notify(applicationContext, n.first, n.second, open = open, id = id)
         }
         water(locked)
+        // The chores of the shared home, as they are now: somebody else can have done one.
+        if (s.choreNotify && s.homeSaved.isNotEmpty() && s.sp.getString("choreDay", "") != Time.today()) try { Household.sync() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) {}
+        val home = Household.chores()
         send(s.waitNotify, "waitBuyDay", "waitbuy", 51) { com.lockedin.morning.learn.WaitBuy.run { notice(state().items, Time.now()) } }
         send(s.touchNotify, "touchDay", "touch", 52) { com.lockedin.morning.learn.Touch.run { notice(all(), Time.todayDate()) } }
         send(s.bagNotify, "bagDay", "bag", 53, from = s.bagAt, until = 24 * 60) { com.lockedin.morning.learn.Bag.run { notice(state(), tomorrow()) } }
-        send(s.choreNotify, "choreDay", "chores", 58) { com.lockedin.morning.learn.Chores.run { notice(all(), Time.todayDate()) } }
+        send(s.choreNotify, "choreDay", "chores", 58) { com.lockedin.morning.learn.Chores.run { notice((all() + home).distinctBy { it.name.lowercase() }, Time.todayDate()) } }
         send(s.challengeNotify, "challengeDay", "challenges", 59, from = 17 * 60) { com.lockedin.morning.learn.Challenges.run { notice(all(), Time.todayDate()) } }
         send(s.billNotify, "billDay", "bills", 61) { com.lockedin.morning.learn.Money.run { notice(state(), Time.todayDate()) } }
         send(s.careNotify, "careDay", "care", 62) { com.lockedin.morning.learn.Care.run { notice(all(), Time.todayDate()) } }

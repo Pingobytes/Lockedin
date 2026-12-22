@@ -180,7 +180,6 @@ fun PicturesScreen(exam: String, onBack: () -> Unit, onOpen: (String) -> Unit) =
     val all = watch { Pictures.all() }
     val sets = if (exam.isEmpty()) all else all.filter { it.exam == exam }
     // The phone can close the app while the camera is open, so this must come back.
-    var shot by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var ask by remember { mutableStateOf<Pictures.Deck?>(null) }
@@ -195,7 +194,7 @@ fun PicturesScreen(exam: String, onBack: () -> Unit, onOpen: (String) -> Unit) =
             if (ok) onOpen("picture/${deck.id}") else error = "The phone could not read this picture."
         }
     }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok && shot.isNotEmpty()) add(Uri.parse(shot)) else Photo.clear(ctx); shot = "" }
+    val camera = rememberCamera({ error = it }) { add(it) }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) add(u) }
 
     Column(Modifier.padding(pad).fillMaxSize()) {
@@ -233,11 +232,7 @@ fun PicturesScreen(exam: String, onBack: () -> Unit, onOpen: (String) -> Unit) =
                 CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text("Saving the picture…")
             } else if (all.size >= Pictures.MAX_SETS) Text("You have ${Pictures.MAX_SETS} pictures. Delete one to add more.", color = extra.muted)
             else {
-                BigButton("📷 Take a photo") {
-                    error = null
-                    val u = Photo.target(ctx); shot = u.toString()
-                    try { camera.launch(u) } catch (_: android.content.ActivityNotFoundException) { error = "This phone has no camera app. Choose a picture instead." }
-                }
+                BigButton("📷 Take a photo") { error = null; camera() }
                 Spacer(Modifier.height(8.dp))
                 GhostButton("🖼️ Choose a picture") { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
             }

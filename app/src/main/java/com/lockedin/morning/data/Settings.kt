@@ -228,6 +228,22 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var studyInvites by bool(true)
     /** A break after this many minutes of study. 0 = no breaks. */
     var studyEvery by int(0)
+    /** The timer in the status bar, on the lock screen and in the notification list (guard/LiveTimer.kt). */
+    var liveTimer by bool(true)
+    /** Study film (core/StudyFilm.kt): film the next session, and with which camera. */
+    var filmNext by bool(false)
+    var filmFront by bool(true)
+    /** The apps on the calm home screen (ui/main/HomeActivity.kt). Empty = the usual ones of the phone. */
+    var homeApps by str("")
+    /** Quiet inbox (guard/Inbox.kt): hold notifications back while you study, and also in a focus session. */
+    var inboxOn by bool(false)
+    var inboxFocus by bool(false)
+    var inboxCodes by bool(true)
+    /** Names of people that come through (one on each line), and apps. */
+    var inboxPeople by str("")
+    var inboxApps by strSet("")
+    /** How many it held back so far. */
+    var inboxCount by int(0)
     /** The sound during study (see guard/Noise.kt), or empty. */
     var studySound by str("")
     /** Minutes a week for each subject (JSON, see learn/Subjects.kt). */
@@ -242,6 +258,15 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var planTo by int(21 * 60)
     /** Minutes of study a day, at most. */
     var planMost by int(120)
+    /** The shared home: the last lists from the server, and the changes that it does not have yet. */
+    var homeSaved by str("")
+    var homeOps by str("")
+    /** Your phone calendar: its events take time in the study plan. [calOff]: calendars that do not count. [calMine]: the events that this app made. */
+    var calOn by bool(false)
+    var calOff by strSet("")
+    var calMine by str("")
+    /** Minutes for one chapter, for the plan until the exam. */
+    var calEach by int(45)
     var planTell by bool(true)
     /** Homework (JSON, see learn/Homework.kt). */
     var homework by str("[]")
@@ -473,10 +498,13 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     /** Make it yours (see learn/Yours.kt): the order of the parts, and what is hidden. */
     var yoursOrder by str("")
     var yoursHidden by strSet("")
-    /** Block the PC too (see core/PcLink.kt). The key belongs to this phone and your PC only. */
+    /** LockedIn on the PC (see core/PcLink.kt). The key belongs to this phone and your PC only. */
     var pcKey by str("")
     var pcName by str("")
     var pcHost by str("")
+    /** 2 = the PC has the page, and reads encrypted lines. [pcGot] = the last thing from the page that this phone did. */
+    var pcV by int(1)
+    var pcGot by long(0L)
     var pcWords by strSet("youtube,reddit,x,instagram,tiktok,facebook,netflix,twitch,steam,discord")
     var pcFocus by bool(true)
     var dateNotify by bool(false)
@@ -597,6 +625,7 @@ class LockState(ctx: Context) : KvStore(ctx, "lock") {
     var lockedSec by int(0)
     var breakUsedMin by int(0)
     var breakUntil by long(0L)
+    var breakFrom by long(0L)
     var msgUsedSec by int(0)
     var quizJson by str("")
     var quizRound by int(0)
@@ -662,6 +691,15 @@ class LockState(ctx: Context) : KvStore(ctx, "lock") {
     var studyEvery by int(0)
     var studyBreaks by int(0)
     var studyBreakEnd by long(0L)
+    /** The camera makes pictures of this session (core/StudyFilm.kt). */
+    var filmOn by bool(false)
+    /** How long this break is, and the study time (ms) at which the last one came. */
+    var studyRestSec by int(300)
+    var studyBreakAt by long(0L)
+    /** Quiet inbox (guard/Inbox.kt): keys of the notifications that wait, as JSON, and until when the phone keeps them. No words of them. */
+    var inboxKeys by str("[]")
+    var inboxDrop by str("[]")
+    var inboxUntil by long(0L)
     var studyDay by str("")
     var studyDaySec by int(0)
     var studySkipDay by str("")

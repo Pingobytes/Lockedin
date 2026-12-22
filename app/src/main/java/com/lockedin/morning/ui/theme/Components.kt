@@ -138,7 +138,7 @@ fun LineRow(
     }
     Column(Modifier.weight(1f)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = if (faded) extra.muted else MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        if (!sub.isNullOrBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = extra.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (!sub.isNullOrBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = extra.muted, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 3 else 2, overflow = TextOverflow.Ellipsis)
     }
     if (end != null) { Spacer(Modifier.width(10.dp)); end() }
 }

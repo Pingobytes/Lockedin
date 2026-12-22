@@ -17,6 +17,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.ShoppingCart
@@ -234,7 +235,7 @@ private fun Basket(need: Int, got: Int) {
 }
 
 @Composable
-fun ShoppingScreen(onBack: () -> Unit) = LifePage("Shopping list", onBack) {
+fun ShoppingScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Shopping list", onBack) {
     val ctx = LocalContext.current
     val state = watch { Meals.state() }
     var item by rememberSaveable { mutableStateOf("") }
@@ -243,6 +244,8 @@ fun ShoppingScreen(onBack: () -> Unit) = LifePage("Shopping list", onBack) {
     fun add() { if (item.isNotBlank()) { Meals.addShop(Meals.ingredients(item)); item = ""; note = "" } }
 
     Basket(state.shop.size - got, got)
+    val home = watch { com.lockedin.morning.core.Household.now() }
+    Group { LineRow(Icons.Rounded.Groups, home?.let { "The list of ${it.name}" } ?: "Share a list with your home", home?.let { if (it.toBuy > 0) "${it.toBuy} to buy" else "Nothing to buy" } ?: "When one person ticks the milk, it is ticked for all.", tint = tone.Iris, onClick = { onOpen("household") }, end = { More() }) }
     OutlinedTextField(item, { item = it.replace("\n", "").take(200) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Add an item") },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { add() }))
     BigButton("Add", enabled = item.isNotBlank() && state.shop.size < Meals.MAX_SHOP) { add() }

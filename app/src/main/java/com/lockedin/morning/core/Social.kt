@@ -130,18 +130,26 @@ object Social {
         }
     }
 
-    /** Turn friends on: make a secret and register. Returns the friend code. */
-    suspend fun join(name: String, emoji: String): String = withContext(Dispatchers.IO) {
+    /** Makes a secret and a name on the server. A shared home needs only this, and Friends stays off. */
+    suspend fun register(name: String, emoji: String) = withContext(Dispatchers.IO) {
         val s = App.settings
         if (s.socialSecret.isEmpty()) {
             val b = ByteArray(32).also { SecureRandom().nextBytes(it) }
             s.socialSecret = b.joinToString("") { "%02x".format(it) }
         }
         val r = json.parseToJsonElement(call("li_register", args("p_name" to name, "p_emoji" to emoji))).jsonObject
+        // The server keeps the first name of a phone that it knows. This is the name of now.
+        if (s.socialId.isNotEmpty() && (name != s.socialName || emoji != s.socialEmoji)) call("li_profile", args("p_name" to name, "p_emoji" to emoji))
         s.socialCode = r["code"]!!.jsonPrimitive.content
         s.socialId = r["id"]!!.jsonPrimitive.content
         s.socialEmoji = emoji
         s.socialName = name
+    }
+
+    /** Turn friends on: make a secret and register. Returns the friend code. */
+    suspend fun join(name: String, emoji: String): String = withContext(Dispatchers.IO) {
+        val s = App.settings
+        register(name, emoji)
         s.pushSent = ""
         s.socialOn = true
         // Before the next call that waits: the join screen closes now, and that stops this function.
@@ -167,6 +175,7 @@ object Social {
         com.lockedin.morning.guard.Together.rooms.value = emptyList(); com.lockedin.morning.guard.Together.halls.value = emptyList()
         com.lockedin.morning.App.lock.dateMarks = ""; com.lockedin.morning.guard.Dates.set(emptyList())
         Push.off(App.ctx)
+        Household.forget()
     }
 
     private var lastSync = 0L

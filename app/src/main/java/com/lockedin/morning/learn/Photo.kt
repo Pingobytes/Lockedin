@@ -12,6 +12,7 @@ import com.google.android.gms.internal.mlkit_vision_text_common.zzxu
 import com.google.android.gms.internal.mlkit_vision_text_common.zzxw
 import com.google.android.gms.internal.mlkit_vision_text_common.zzxy
 import com.google.android.gms.internal.mlkit_vision_text_common.zzya
+import com.google.android.gms.internal.mlkit_vision_text_common.zzyc
 import com.lockedin.morning.core.PlayModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -51,8 +52,13 @@ object Photo {
     private fun zzxu.lines(bmp: Bitmap, turn: Int): String {
         val out = try { zzf(ObjectWrapper.wrap(bmp), zzxp(-1, bmp.width, bmp.height, turn / 90, android.os.SystemClock.elapsedRealtime())) }
             catch (_: Exception) { throw Exception("The phone could not read this picture.") }
-        return join(out.zzb().map { b -> (b as zzxy).zze().map { (it as zzya).zza() } })
+        return join(linesOf(out.zzb()))
     }
+
+    // The reader gives blocks (zzxy) of lines (zzyc) of words (zzya), see Text.TextBlock, Text.Line and Text.Element in ML Kit.
+    internal fun linesOf(blocks: List<*>): List<List<String>> = blocks.map { b -> (b as zzxy).zze().map { (it as zzyc).zza() } }
+    internal fun wordsOf(blocks: List<*>): List<List<Pair<String, android.graphics.Rect?>>> =
+        blocks.flatMap { b -> (b as zzxy).zze().map { l -> (l as zzyc).zze().map { w -> (w as zzya).zza() to w.zzb() } } }
 
     suspend fun text(ctx: Context, uri: Uri): String = withContext(Dispatchers.IO) {
         withReader(ctx) { reader ->
@@ -63,6 +69,42 @@ object Photo {
                 t
             } finally { bmp.recycle() }
         }
+    }
+
+    /** A piece of text and its place in the upright picture. */
+    data class Word(val text: String, val l: Int, val t: Int, val r: Int, val b: Int) { val x get() = (l + r) / 2; val y get() = (t + b) / 2; val h get() = b - t }
+
+    /** Each line of text in the picture as its words with their places. */
+    suspend fun words(ctx: Context, uri: Uri): List<List<Word>> = withContext(Dispatchers.IO) {
+        withReader(ctx) { reader ->
+            val bmp = upright(load(ctx, uri))
+            try {
+                val out = try { reader.zzf(ObjectWrapper.wrap(bmp), zzxp(-1, bmp.width, bmp.height, 0, android.os.SystemClock.elapsedRealtime())) }
+                    catch (_: Exception) { throw Exception("The phone could not read this picture.") }
+                wordsOf(out.zzb()).map { l -> l.mapNotNull { (w, r) -> r?.let { Word(w, it.left, it.top, it.right, it.bottom) } } }.filter { it.isNotEmpty() }
+            } finally { bmp.recycle() }
+        }
+    }
+
+    /** The picture upright and small enough to send: its long side is at most [side], and it is under 900 KB. */
+    suspend fun jpeg(ctx: Context, uri: Uri, side: Int = 1500): ByteArray = withContext(Dispatchers.IO) {
+        val big = upright(load(ctx, uri))
+        val k = side.toFloat() / maxOf(big.width, big.height)
+        val bmp = if (k >= 1f) big else Bitmap.createScaledBitmap(big, (big.width * k).toInt().coerceAtLeast(1), (big.height * k).toInt().coerceAtLeast(1), true).also { big.recycle() }
+        try {
+            var out = ByteArray(0)
+            for (q in listOf(82, 68, 50, 32)) {
+                out = java.io.ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, q, it) }.toByteArray()
+                if (out.size < 900_000) break
+            }
+            out
+        } finally { bmp.recycle() }
+    }
+
+    private fun upright(p: Pair<Bitmap, Int>): Bitmap {
+        val (b, turn) = p
+        if (turn == 0) return b
+        return Bitmap.createBitmap(b, 0, 0, b.width, b.height, android.graphics.Matrix().apply { postRotate(turn.toFloat()) }, true).also { if (it !== b) b.recycle() }
     }
 
     /** Reads [count] pages that [page] draws, one after the other. */

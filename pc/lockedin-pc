@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 """LockedIn on the PC: when you study on the phone, this PC is quiet and the sites that you chose go away.
+A page in your browser shows the timer and the list of today, and you type cards on it.
 
-  lockedin-pc pair       show a code, and type it in the app (Life, Block the PC too)
+  lockedin-pc open       open the page (it is also in the start menu)
+  lockedin-pc pair       show a code, and type it in the app (Life, LockedIn on the PC)
   lockedin-pc status     what runs now, and how the phone can reach this PC
   lockedin-pc off        open the PC again now, until the next study session
   lockedin-pc uninstall  remove the program and its settings
 
-The phone sends one signed line: who, why, how many seconds are left, and the names of the sites. Nothing goes to the
-internet, and no window title leaves this PC. The block ends by itself when the time is over.
+The phone sends one signed line: who, why, how many seconds are left, and the names of the sites. The list of today and
+your cards travel encrypted. Nothing goes to the internet, and no window title leaves this PC. Only this PC can open the
+page. The block ends by itself when the time is over.
 """
+import base64
 import glob
 import hashlib
 import hmac
+import http.server
 import json
 import os
 import secrets
@@ -24,9 +29,13 @@ import threading
 import time
 
 PORT = int(os.environ.get("LOCKEDIN_PC_PORT", "47600"))
+WEB = PORT + 1
 HOME = os.path.expanduser("~")
 CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME", HOME + "/.config"), "lockedin-pc")
 STATE = os.path.join(CONF, "state.json")
+WAITING = os.path.join(CONF, "page.json")
+HERE = os.path.dirname(os.path.realpath(__file__))
+SHARE = os.path.join(HOME, ".local/share/lockedin-pc")
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 APP = "com.lockedin.morning"
 BUS = "au.lockedin.Pc"
@@ -66,46 +75,250 @@ def unseal(key, line, back=False):
         return None
 
 
-def load():
+def _parts(key, back):
+    who = b"pc" if back else b"phone"
+    return [hmac.new(bytes.fromhex(key), w + who, hashlib.sha256).digest() for w in (b"hide ", b"sign ")]
+
+
+def _mix(k, nonce, data):
+    """The data with a stream of HMAC-SHA256 blocks over it. The same call hides and shows."""
+    out = bytearray()
+    for i in range(0, len(data), 32):
+        block = hmac.new(k, nonce + (i // 32).to_bytes(4, "big"), hashlib.sha256).digest()
+        out += bytes(a ^ b for a, b in zip(data[i:i + 32], block))
+    return bytes(out)
+
+
+def hide(key, body, back=False, nonce=None):
+    """One encrypted line: "2 ", then a random start, the hidden JSON text and its signature. Your list and your cards go this way."""
+    k, sign = _parts(key, back)
+    nonce = nonce or secrets.token_bytes(16)
+    c = nonce + _mix(k, nonce, json.dumps(body, separators=(",", ":"), ensure_ascii=False).encode())
+    return b"2 " + base64.b64encode(c + hmac.new(sign, c, hashlib.sha256).digest()) + b"\n"
+
+
+def show(key, line, back=False):
+    """The JSON object, or None when the signature is wrong."""
+    k, sign = _parts(key, back)
     try:
-        with open(STATE) as f:
+        raw = base64.b64decode(line.strip()[2:], validate=True)
+        c, mac = raw[:-32], raw[-32:]
+        if len(c) < 16 or not hmac.compare_digest(mac, hmac.new(sign, c, hashlib.sha256).digest()):
+            return None
+        body = json.loads(_mix(k, c[:16], c[16:]))
+        return body if isinstance(body, dict) else None
+    except ValueError:
+        return None
+
+
+def read_file(path):
+    try:
+        with open(path) as f:
             return json.load(f)
     except (OSError, ValueError):
         return {}
 
 
-def store(s):
+def write_file(path, s):
     os.makedirs(CONF, mode=0o700, exist_ok=True)
-    tmp = f"{STATE}.{os.getpid()}"
+    tmp = f"{path}.{os.getpid()}"
     with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
         json.dump(s, f)
-    os.replace(tmp, STATE)
+    os.replace(tmp, path)
+
+
+def load():
+    return read_file(STATE)
+
+
+def store(s):
+    write_file(STATE, s)
 
 
 LOCK = threading.Lock()
+MAX_LINE = 90_000
 
 
-def answer(line, act, addr="this PC"):
+def answer(line, act, addr="this PC", page=None):
     """Checks one line from the phone and gives the signed answer, or None. act(message) runs only for a new, real message."""
+    two = line.startswith(b"2 ") and page is not None
     with LOCK:
         s = load()
         key = s.get("key")
-        if not key or len(line) > 4000:
+        if not key or len(line) > (MAX_LINE if two else 4000):
             return None
-        m = unseal(key, line)
+        m = show(key, line) if two else unseal(key, line)
         if m is None or not isinstance(m.get("n"), int):
             return None
         name = socket.gethostname()
         # An old line does nothing: someone could have copied it. The phone sends again with a higher number.
         if m["n"] <= s.get("n", 0):
-            return seal(key, {"n": m["n"], "ok": False, "last": s["n"], "name": name}, True)
+            old = {"n": m["n"], "ok": False, "last": s["n"], "name": name}
+            return hide(key, old, True) if two else seal(key, old, True)
         s["n"] = m["n"]
         s["phone"] = str(m.get("from", "phone"))[:40]
         s["seen"] = int(time.time())
         s["way"] = addr
         store(s)
     act(m)
-    return seal(key, {"n": m["n"], "ok": True, "name": name}, True)
+    if two:
+        page.take(m)
+        return hide(key, {"n": m["n"], "ok": True, "name": name, "page": page.open(), "ops": page.next()}, True)
+    # "v" tells the phone that this PC has the page and can read encrypted lines.
+    return seal(key, {"n": m["n"], "ok": True, "name": name, "v": 2}, True)
+
+
+# ---------------------------------------------------------------------- the page in the browser
+
+class Page:
+    """The day of the phone, and what you did on the page that the phone does not have yet.
+    Only that last part is saved on this PC, so that a card is never lost."""
+    START_OK = 45       # a start that waited longer than this must not lock the phone
+    MAX_TEXT = 300      # the same as in the app
+
+    def __init__(self):
+        self.lock = threading.RLock()
+        f = read_file(WAITING)
+        self.token = f.get("token") or secrets.token_urlsafe(32)
+        self.ops = f.get("ops") or []
+        self.last = f.get("last") or 0
+        self.cards = [dict(o) for o in self.ops if o["op"] == "card"]
+        self.day, self.at, self.heard = None, 0.0, None
+        self.seen = float("-inf")
+        self.tickets = {}
+        self.given = 0
+        self.wake = threading.Event()
+
+    def save(self):
+        write_file(WAITING, {"token": self.token, "ops": self.ops, "last": self.last})
+
+    # with the phone
+
+    def take(self, m):
+        with self.lock:
+            got = m.get("got", 0)
+            rest = [o for o in self.ops if o["i"] > got]
+            if len(rest) != len(self.ops):
+                self.ops = rest
+                self.save()
+            self.heard = time.monotonic()
+            if isinstance(m.get("day"), dict):
+                self.day, self.at = m["day"], self.heard
+
+    def next(self):
+        """What the phone must do, oldest first. It asks again until nothing is left."""
+        with self.lock:
+            fresh = [o for o in self.ops if o["op"] != "start" or 0 <= time.time() - o["at"] <= self.START_OK]
+            if len(fresh) != len(self.ops):
+                self.ops = fresh
+                self.save()
+            out, size = [], 0
+            for o in self.ops[:40]:
+                size += len(json.dumps(o))
+                if out and size > 12_000:
+                    break
+                out.append(o)
+            if out:
+                self.given = max(self.given, out[-1]["i"])
+            return out
+
+    def open(self):
+        return time.monotonic() - self.seen < 12
+
+    def wants(self):
+        """A reason to wake the phone: something waits for it, or somebody looks at an old day."""
+        with self.lock:
+            return bool(self.ops) or (self.open() and (self.heard is None or time.monotonic() - self.heard > 15))
+
+    # with the browser
+
+    def ticket(self):
+        """Opens the page one time, within a minute. It is in the address, so it must not be worth anything later."""
+        with self.lock:
+            now = time.monotonic()
+            self.tickets = {k: t for k, t in self.tickets.items() if t > now}
+            t = secrets.token_urlsafe(18)
+            self.tickets[t] = now + 60
+            return t
+
+    def enter(self, ticket):
+        with self.lock:
+            if self.tickets.pop(str(ticket), 0) < time.monotonic():
+                return None
+            self.save()
+            return self.token
+
+    def look(self):
+        with self.lock:
+            was = self.open()
+            self.seen = time.monotonic()
+        if not was:
+            self.wake.set()
+
+    def view(self):
+        s = load()
+        with self.lock:
+            now = time.monotonic()
+            d = self.day if self.day and self.day.get("date") == time.strftime("%Y-%m-%d") else None
+            out = {"paired": bool(s.get("key")), "phone": s.get("phone"), "ago": None if self.heard is None else int(now - self.heard),
+                   "day": None, "waiting": len(self.ops),
+                   "cards": [{"i": c["i"], "f": c["f"], "b": c["b"], "deck": c["deck"], "sent": not any(o["i"] == c["i"] for o in self.ops)} for c in reversed(self.cards[-60:])]}
+            if d is None:
+                return out
+            d = json.loads(json.dumps(d))
+            t = d.get("timer") or {}
+            for k in ("left", "rest"):
+                if t.get(k) and not t.get("held"):
+                    t[k] = max(0, int(t[k] - (now - self.at)))
+            if t.get("on") and not t.get("rest") and not t.get("left"):
+                t["on"] = False
+            ticks = {o["id"]: o["on"] for o in self.ops if o["op"] == "tick"}
+            for row in d.get("list", []):
+                if row.get("id") in ticks:
+                    row["done"] = ticks[row["id"]]
+            out["starting"] = any(o["op"] == "start" and 0 <= time.time() - o["at"] <= self.START_OK for o in self.ops)
+            out["day"] = d
+            return out
+
+    def do(self, b):
+        """One thing from the page. Returns what is wrong, or None."""
+        kind = b.get("op")
+        with self.lock:
+            new = []
+            if kind == "cards":
+                rows = b.get("cards")
+                if not isinstance(rows, list) or not 0 < len(rows) <= 200:
+                    return "Type 1 to 200 cards at a time."
+                for c in rows:
+                    f, k = (str(c.get(x, "")).strip()[:self.MAX_TEXT] for x in ("f", "b"))
+                    if not f or not k:
+                        return "A card needs a question and an answer."
+                    new.append({"op": "card", "exam": str(b.get("exam", ""))[:60], "deck": str(b.get("deck", ""))[:80], "f": f, "b": k})
+                if len(self.ops) + len(new) > 2000:
+                    return "2000 cards wait for the phone. Open LockedIn on the phone first."
+            elif kind == "tick" and isinstance(b.get("on"), bool):
+                self.ops = [o for o in self.ops if o.get("id") != b.get("id") or o["i"] <= self.given]
+                new.append({"op": "tick", "id": str(b.get("id", ""))[:80], "on": b["on"]})
+            elif kind == "start" and isinstance(b.get("min"), int) and 5 <= b["min"] <= 180:
+                self.ops = [o for o in self.ops if o["op"] != "start"]
+                new.append({"op": "start", "key": str(b.get("key", ""))[:120], "min": b["min"], "at": time.time()})
+            elif kind == "undo":
+                i = b.get("i")
+                if not isinstance(i, int) or i <= self.given or not any(o["i"] == i and o["op"] == "card" for o in self.ops):
+                    return "The phone has this card already. Delete it there."
+                self.ops = [o for o in self.ops if o["i"] != i or o["op"] != "card"]
+                self.cards = [c for c in self.cards if c["i"] != i]
+            else:
+                return "This page is old. Load it again."
+            for o in new:
+                self.last = max(self.last + 1, int(time.time() * 1000))
+                self.ops.append({"i": self.last, **o})
+                if o["op"] == "card":
+                    self.cards.append(self.ops[-1])
+            self.save()
+        if new:
+            self.wake.set()
+        return None
 
 
 # ---------------------------------------------------------------------- which windows
@@ -256,7 +469,7 @@ class Block:
         return max(0, int(self.end - time.monotonic()))
 
     def take(self, m):
-        """A real message from the phone."""
+        """A real message from the phone. It can come in often, so a message without a change does nothing new."""
         if m.get("hello"):
             self.desk.say("smartphone", f"Connected to {str(m.get('from', 'your phone'))[:40]}")
         left = m.get("left", 0)
@@ -300,7 +513,7 @@ class Block:
 
 # ---------------------------------------------------------------------- the ways to this PC
 
-def serve_net(act):
+def serve_net(act, page=None):
     """The phone comes over the cable or wireless debugging (TCP, this PC only), or over Wi-Fi (UDP)."""
 
     class Tcp(socketserver.StreamRequestHandler):
@@ -308,7 +521,7 @@ def serve_net(act):
 
         def handle(self):
             try:
-                back = answer(self.rfile.readline(4001), act, "cable or wireless debugging")
+                back = answer(self.rfile.readline(MAX_LINE + 1), act, "cable or wireless debugging", page)
                 if back:
                     self.wfile.write(back)
             except OSError:
@@ -317,7 +530,7 @@ def serve_net(act):
     class Udp(socketserver.BaseRequestHandler):
         def handle(self):
             data, sock = self.request
-            back = answer(data, act, "Wi-Fi")
+            back = answer(data, act, "Wi-Fi", page)
             if back:
                 try:
                     sock.sendto(back, self.client_address)
@@ -328,8 +541,127 @@ def serve_net(act):
         allow_reuse_address = True
         daemon_threads = True
 
-    for make in (lambda: TcpServer(("127.0.0.1", PORT), Tcp), lambda: socketserver.UDPServer(("0.0.0.0", PORT), Udp)):
+    class UdpServer(socketserver.UDPServer):
+        max_packet_size = 65_535
+
+    for make in (lambda: TcpServer(("127.0.0.1", PORT), Tcp), lambda: UdpServer(("0.0.0.0", PORT), Udp)):
         threading.Thread(target=make().serve_forever, daemon=True).start()
+
+
+FILES = {"/": ("page.html", "text/html; charset=utf-8"), "/albert.ttf": ("albert_sans.ttf", "font/ttf"),
+         "/alumni.ttf": ("alumni_sans.ttf", "font/ttf"), "/icon.svg": ("lockedin-pc.svg", "image/svg+xml")}
+
+
+def web(page):
+    """The page, for the browser of this PC only. Another website cannot read it: it does not have the token, and a wrong Host or Origin gets nothing."""
+    hosts = {f"127.0.0.1:{WEB}", f"localhost:{WEB}"}
+
+    class Http(http.server.BaseHTTPRequestHandler):
+        timeout = 10
+
+        def log_message(self, *a):
+            pass
+
+        def give(self, code, body, kind="application/json"):
+            data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
+            self.send_response(code)
+            for k, v in (("Content-Type", kind), ("Content-Length", str(len(data))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
+                         ("Referrer-Policy", "no-referrer"), ("Cross-Origin-Resource-Policy", "same-origin"),
+                         ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; "
+                                                     "font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")):
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(data)
+
+        def real(self):
+            origin = self.headers.get("Origin")
+            return self.headers.get("Host") in hosts and (origin is None or origin.removeprefix("http://") in hosts)
+
+        def known(self):
+            return hmac.compare_digest(self.headers.get("X-LockedIn", "").encode(), page.token.encode())
+
+        def do_GET(self):
+            path = self.path.split("?")[0]
+            if not self.real():
+                return self.give(403, {"error": "no"})
+            if path == "/api/day":
+                if not self.known():
+                    return self.give(401, {"error": "Open the page from the start menu."})
+                page.look()
+                return self.give(200, page.view())
+            if path not in FILES:
+                return self.give(404, {"error": "no"})
+            name, kind = FILES[path]
+            for d in (HERE, os.path.join(HERE, "../app/src/main/res/font"), SHARE):
+                if os.path.isfile(os.path.join(d, name)):
+                    with open(os.path.join(d, name), "rb") as f:
+                        return self.give(200, f.read(), kind)
+            self.give(404, {"error": "This file is not there. Run install.sh again."})
+
+        def do_POST(self):
+            size = int(self.headers.get("Content-Length") or 0)
+            if not self.real() or self.headers.get("Content-Type") != "application/json" or not 0 < size <= 300_000:
+                return self.give(403, {"error": "no"})
+            try:
+                b = json.loads(self.rfile.read(size))
+            except ValueError:
+                b = None
+            if not isinstance(b, dict):
+                return self.give(400, {"error": "no"})
+            if self.path == "/api/in":
+                t = page.enter(b.get("ticket"))
+                return self.give(200, {"token": t}) if t else self.give(401, {"error": "Open the page from the start menu."})
+            if not self.known():
+                return self.give(401, {"error": "Open the page from the start menu."})
+            if self.path != "/api/do":
+                return self.give(404, {"error": "no"})
+            wrong = page.do(b)
+            self.give(400 if wrong else 200, {"error": wrong} if wrong else page.view())
+
+    class Server(http.server.ThreadingHTTPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+
+    try:
+        threading.Thread(target=Server(("127.0.0.1", WEB), Http).serve_forever, daemon=True).start()
+    except OSError as e:
+        # Another program has the port. The block still works.
+        print("no page:", e, flush=True)
+
+
+PHONES = set()
+
+
+def adb_poke():
+    """Asks the phones on adb to come by now. Only this shell of adb may do that (the app checks it)."""
+    for serial in list(PHONES):
+        try:
+            s = adb_open(serial, f"shell:am broadcast -n {APP}/.core.PcPoke")
+            if s:
+                with s:
+                    while s.recv(4096):
+                        pass
+        except OSError:
+            pass
+
+
+def poker(page):
+    """Wakes the phone when something waits for it, or when somebody looks at the page. Without an answer it tries less often."""
+    tries, last = 0, 0.0
+    while True:
+        new = page.wake.wait(5)
+        page.wake.clear()
+        if new:
+            tries = 0
+            time.sleep(0.4)     # more ticks can come right after the first one
+        if not page.wants():
+            tries = 0
+            continue
+        if not new and time.monotonic() - last < (20 if tries < 6 else 300):
+            continue
+        last = time.monotonic()
+        tries += 1
+        adb_poke()
 
 
 def adb(sock, text):
@@ -357,6 +689,7 @@ def adb_link(serial):
             seen = b"".join(iter(lambda: s.recv(4096), b""))
         if APP.encode() not in seen:
             return
+        PHONES.add(serial)
         s = adb_open(serial, f"reverse:forward:tcp:{PORT};tcp:{PORT}")
         if s:
             with s:
@@ -382,6 +715,7 @@ def adb_watch():
                         raise OSError("closed")
                     rows = f.read(int(size, 16)).decode(errors="replace").splitlines()
                     now = {r.split("\t")[0] for r in rows if r.endswith("\tdevice")}
+                    PHONES.intersection_update(now)
                     for serial in now - ready:
                         threading.Thread(target=adb_link, args=(serial,), daemon=True).start()
                     ready = now
@@ -399,6 +733,7 @@ def run():
     name = dbus.service.BusName(BUS, bus, do_not_queue=True)
     desk = Desk(bus)
     block = Block(desk, GLib)
+    page = Page()
 
     class Face(dbus.service.Object):
         @dbus.service.method(BUS, in_signature="s", out_signature="b", async_callbacks=("ok", "bad"))
@@ -418,13 +753,19 @@ def run():
         def Status(self):
             return json.dumps({"on": block.on(), "left": block.left(), "why": block.why, "words": desk.words or []})
 
+        @dbus.service.method(BUS, out_signature="s")
+        def Ticket(self):
+            return page.ticket()
+
         @dbus.service.method(BUS)
         def Off(self):
             block.skip = block.on()
             block.stop()
 
     Face(name, "/")
-    serve_net(lambda m: GLib.idle_add(lambda: (block.take(m), False)[1]))
+    serve_net(lambda m: GLib.idle_add(lambda: (block.take(m), False)[1]), page)
+    web(page)
+    threading.Thread(target=poker, args=(page,), daemon=True).start()
     threading.Thread(target=adb_watch, daemon=True).start()
     loop = GLib.MainLoop()
     try:
@@ -449,18 +790,33 @@ def ask(method):
         return None
 
 
+def open_page():
+    t = ask("Ticket")
+    if t is None:
+        subprocess.run(["systemctl", "--user", "start", "lockedin-pc.service"], check=False)
+        for _ in range(20):
+            time.sleep(0.25)
+            t = ask("Ticket")
+            if t is not None:
+                break
+    if t is None:
+        print("The service does not run. Look at it: systemctl --user status lockedin-pc")
+        return
+    subprocess.Popen(["xdg-open", f"http://127.0.0.1:{WEB}/#{t}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
 def pair():
     code = "".join(secrets.choice(SIGNS) for _ in range(10))
     s = load()
     store({"key": key_of(code), "n": 0, "last": s.get("phone", "")})
-    print(f"\n    {code[:5]}-{code[5:]}\n\n1. Open LockedIn on the phone.\n2. Open Today, Life, Show all, Block the PC too.\n3. Type the code.\n")
+    print(f"\n    {code[:5]}-{code[5:]}\n\n1. Open LockedIn on the phone.\n2. Open Today, Life, Show all, LockedIn on the PC.\n3. Type the code.\n")
     print("I wait for the phone. Press Ctrl+C to stop.", flush=True)
     try:
         for _ in range(600):
             time.sleep(1)
             now = load()
             if now.get("phone"):
-                print(f"Connected to {now['phone']}, over {now.get('way', 'Wi-Fi')}.")
+                print(f"Connected to {now['phone']}, over {now.get('way', 'Wi-Fi')}. Open the page: lockedin-pc open, or LockedIn in the start menu.")
                 return
     except KeyboardInterrupt:
         print()
@@ -492,21 +848,27 @@ How the phone reaches this PC:
 def uninstall():
     for a in (["systemctl", "--user", "disable", "--now", "lockedin-pc.service"],):
         subprocess.run(a, check=False)
-    for p in [HOME + "/.config/systemd/user/lockedin-pc.service", STATE, os.path.join(RUN, "lockedin-pc.js"), HOME + "/.local/bin/lockedin-pc"] + glob.glob(STATE + ".*"):
+    waits = len(read_file(WAITING).get("ops") or [])
+    if waits:
+        print(f"{waits} cards or ticks did not reach the phone. They go away too.")
+    for p in [HOME + "/.config/systemd/user/lockedin-pc.service", STATE, WAITING, os.path.join(RUN, "lockedin-pc.js"), HOME + "/.local/bin/lockedin-pc",
+              HOME + "/.local/share/applications/lockedin-pc.desktop", HOME + "/.local/share/icons/hicolor/scalable/apps/lockedin-pc.svg",
+              *(os.path.join(SHARE, n) for n in ("page.html", "albert_sans.ttf", "alumni_sans.ttf", "lockedin-pc.svg"))] + glob.glob(STATE + ".*") + glob.glob(WAITING + ".*"):
         try:
             os.remove(p)
         except FileNotFoundError:
             pass
-    try:
-        os.rmdir(CONF)
-    except OSError:
-        pass
+    for d in (CONF, SHARE):
+        try:
+            os.rmdir(d)
+        except OSError:
+            pass
     subprocess.run(["systemctl", "--user", "daemon-reload"], check=False)
     print("LockedIn is off this PC.")
 
 
 def main():
-    todo = {"run": run, "pair": pair, "status": status, "uninstall": uninstall}
+    todo = {"run": run, "open": open_page, "pair": pair, "status": status, "uninstall": uninstall}
     what = sys.argv[1] if len(sys.argv) == 2 else ""
     if what == "off":
         print("The service does not run." if ask("Status") is None else (ask("Off"), "The PC is open until the next study session.")[1])

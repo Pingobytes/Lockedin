@@ -16,17 +16,26 @@
     <!-- The hourly check continues after a restart of the phone. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Study film: a time-lapse of your study session. The camera runs only when you turn it on, and the film stays on the phone. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- The Alarms button on the morning lock opens the clock app. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The study timer as a live update: a chip in the status bar. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Where my day went: which app was open. You allow it in the phone settings. The records stay on the phone. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- Stickers that start a study session or end the morning lock. -->
     <uses-permission android:name="android.permission.NFC" />
+    <!-- Plan until the exam: the free hours in your phone calendar, and the study blocks if you put them there. Asked for on that page only. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
     <!-- Places: focus starts when you arrive. Off until you add a place. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -88,8 +97,37 @@
                 <data android:mimeType="text/plain" />
                 <data android:mimeType="application/pdf" />
             </intent-filter>
+            <!-- Open a deck file from Anki. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/apkg" />
+                <data android:mimeType="application/x-apkg" />
+                <data android:mimeType="application/colpkg" />
+                <data android:mimeType="application/vnd.anki" />
+            </intent-filter>
             <!-- Long-press the app icon: lesson, focus, review, friends. -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- The calm home screen. It is off until you choose it in the app (ui/main/HomeActivity.kt). -->
+        <activity
+            android:name=".ui.main.HomeActivity"
+            android:enabled="false"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/home"
+            android:launchMode="singleTask"
+            android:screenOrientation="nosensor"
+            android:stateNotNeeded="true"
+            android:taskAffinity="com.lockedin.morning.home"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
         <!-- "Make a card" in the menu of selected text, in any app. -->
@@ -189,8 +227,25 @@
         <!-- Hourly check and late notices. -->
         <service android:name=".core.Jobs" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
 
+        <!-- The buttons of the live timer. -->
+        <receiver android:name=".guard.TimerReceiver" android:exported="false" />
+
+        <!-- Quiet inbox: holds notifications back while you study. Off until you allow it in the phone settings. -->
+        <service
+            android:name=".guard.InboxService"
+            android:exported="true"
+            android:label="@string/inbox"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- The end of a cook timer. -->
         <receiver android:name=".core.CookReceiver" android:exported="false" />
+
+        <!-- LockedIn on the PC: the PC asks for a visit over adb. Only the shell of adb has this permission. -->
+        <receiver android:name=".core.PcPoke" android:exported="true" android:permission="android.permission.DUMP" />
 
         <!-- Pocket cards: Show answer and the ratings in the notification. -->
         <receiver android:name=".core.PocketReceiver" android:exported="false" />

@@ -39,7 +39,7 @@ class YoursTest {
         // One item of a hidden part: only this item comes back.
         val one = Yours.set("life/calm/calm", true, setOf("life/calm"))
         assertEquals(setOf("life/calm/winddown"), one)
-        assertEquals(7, Yours.count(Page.Study, setOf("study/tools")))
+        assertEquals(Yours.PARTS.first { it.id == "study/tools" }.items.size, Yours.count(Page.Study, setOf("study/tools")))
     }
 
     @Test fun presetsUseRealNames() {

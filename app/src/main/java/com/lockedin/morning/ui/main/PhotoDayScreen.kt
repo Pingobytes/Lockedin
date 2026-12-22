@@ -109,7 +109,6 @@ fun PhotoDayScreen(onBack: () -> Unit) {
     var film by rememberSaveable { mutableStateOf(false) }
     var month by rememberSaveable { mutableStateOf(YearMonth.from(today).toString()) }
     // The phone can close the app while the camera is open, so these two must come back.
-    var shot by rememberSaveable { mutableStateOf("") }
     var target by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
@@ -131,15 +130,11 @@ fun PhotoDayScreen(onBack: () -> Unit) {
             version++; busy = false
         }
     }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        if (ok && shot.isNotEmpty()) read(Uri.parse(shot), true) else Photo.clear(ctx)
-        shot = ""
-    }
+    val camera = rememberCamera({ error = it }) { read(it, true) }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) read(u, false) }
     fun take(day: LocalDate) {
         error = ""; target = day.toString()
-        val u = Photo.target(ctx); shot = u.toString()
-        try { camera.launch(u) } catch (_: android.content.ActivityNotFoundException) { error = "This phone has no camera app. Choose a picture instead." }
+        camera()
     }
     fun choose(day: LocalDate) {
         error = ""; target = day.toString()

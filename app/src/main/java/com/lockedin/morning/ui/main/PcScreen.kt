@@ -74,9 +74,9 @@ private const val PAIR = "~/.local/bin/lockedin-pc pair"
 private val SITES = listOf("youtube" to "YouTube", "reddit" to "Reddit", "x" to "X", "instagram" to "Instagram", "tiktok" to "TikTok", "facebook" to "Facebook",
     "netflix" to "Netflix", "twitch" to "Twitch", "steam" to "Steam", "discord" to "Discord", "pinterest" to "Pinterest", "amazon" to "Amazon")
 
-/** Block the PC too: connect a Linux PC, and choose what goes away there while you study. */
+/** LockedIn on the PC: connect a Linux PC, open the page there, and choose what goes away while you study. */
 @Composable
-fun PcScreen(onBack: () -> Unit) = LifePage("Block the PC too", onBack) {
+fun PcScreen(onBack: () -> Unit) = LifePage("LockedIn on the PC", onBack) {
     val s = App.settings
     val paired = watch { s.pcKey.isNotEmpty() }
     val name = watch { s.pcName }
@@ -89,6 +89,7 @@ fun PcScreen(onBack: () -> Unit) = LifePage("Block the PC too", onBack) {
         Text(if (tell == PcLink.Tell.NO) "Is the PC on? It must be in the same Wi-Fi as this phone, or linked with a cable. Run  lockedin-pc status  on the PC for help."
             else "Start the study timer. The PC turns on Do Not Disturb, and the sites below go away after a warning of 5 seconds. In your breaks and at the end, the PC is open again.", color = extra.muted, textAlign = TextAlign.Center)
         BigButton(if (tell == PcLink.Tell.TRYING) "Asking the PC…" else "Test the connection", enabled = tell != PcLink.Tell.TRYING) { scope.launch { PcLink.test() } }
+        OnThePc(watch { s.pcV } >= 2)
         Words()
         SectionTitle("When")
         Group { NoticeRow("In a focus session too", "Not only with the study timer", watch { s.pcFocus }) { s.pcFocus = it; PcLink.poke() } }
@@ -105,7 +106,7 @@ private fun Connect(tell: PcLink.Tell) {
     val scope = rememberCoroutineScope()
     var code by remember { mutableStateOf("") }
     Text("One timer for both screens", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-    Text("When you study on the phone, your PC is quiet too, and YouTube and the others go away there. It works on Kubuntu and other Linux with KDE Plasma 6.", color = extra.muted, textAlign = TextAlign.Center)
+    Text("When you study on the phone, your PC is quiet too, and YouTube and the others go away there. A page on the PC shows the timer and your day, and you type cards on it. It works on Kubuntu and other Linux with KDE Plasma 6.", color = extra.muted, textAlign = TextAlign.Center)
     AppCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Step(1, "Open Konsole on the PC and run this") {
@@ -127,7 +128,22 @@ private fun Connect(tell: PcLink.Tell) {
             }
         }
     }
-    Text("The phone and the PC talk to each other without a server. Each message is signed with your code.", style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center)
+    Text("The phone and the PC talk to each other without a server. Each message is signed with your code, and your day and your cards travel encrypted.", style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center)
+}
+
+/** The page in the browser of the PC: how to open it, or how to get it on a PC with an older program. */
+@Composable
+private fun OnThePc(ready: Boolean) {
+    val clip = LocalClipboardManager.current
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(if (ready) "Type cards on the PC" else "New: a page on the PC", style = MaterialTheme.typography.titleMedium)
+            Text(if (ready) "Open LockedIn in the start menu of the PC. The page shows this timer and your day. Type a question, press Enter, type the answer, press Enter: the card goes to this phone."
+                else "It shows this timer and your day, and you type cards on it. Run this line again on the PC to get it. Your phone stays connected.", color = extra.muted)
+            if (!ready) { Code(INSTALL); GhostButton("Copy") { clip.setText(AnnotatedString(INSTALL)) } }
+            else Text("Over a cable or wireless debugging, the PC calls the phone by itself. Over Wi-Fi only, the cards come when you open this app or while you study.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        }
+    }
 }
 
 /** Shows ABCDEFGHJK as ABCDE-FGHJK, and the cursor stays at the right place. */

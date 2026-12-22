@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LockedIn</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: Albert; src: url(/albert.ttf); font-weight: 100 900; font-display: block }
+@font-face { font-family: Alumni; src: url(/alumni.ttf); font-weight: 100 900; font-display: block }
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#e6edf6, #0f192b); --paper: light-dark(#fff, #18253c); --high: light-dark(#eef3fa, #22314c);
+  --ink: light-dark(#14213a, #edf2fa); --soft: light-dark(#53627b, #a3b1ca); --line: light-dark(#d3ddeb, #2e3e5c);
+  --main: light-dark(#1f4e96, #ffc765); --on-main: light-dark(#fff, #14213a);
+  --good: light-dark(#0b7a4f, #5fd6a2); --late: light-dark(#c02b3b, #ff7c82); --rule: light-dark(#c9d8ee, #2b3c5a); --red: light-dark(#e58a92, #a8505b);
+}
+* { box-sizing: border-box; margin: 0 }
+html { height: 100% }
+body { min-height: 100%; background: var(--ground); color: var(--ink); font: 400 16px/1.5 Albert, system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+button, input, select, textarea { font: inherit; color: inherit }
+button { cursor: pointer; border: 0; background: none }
+h1, h2, .tall { font-family: Alumni, sans-serif; font-weight: 700; line-height: 1 }
+h2 { font-size: 34px }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px }
+[hidden] { display: none !important }
+
+.desk { max-width: 1360px; margin: 0 auto; padding: 24px 32px 48px; display: grid; grid-template-columns: minmax(340px, 5fr) 7fr; gap: 24px 40px; align-items: start }
+
+/* The sky: the sun is the timer. */
+.sky { position: relative; border-radius: 24px; overflow: hidden; color: #fff; background: #17315f; isolation: isolate }
+.sky svg { display: block; width: 100%; height: 340px }
+.sky .say { position: absolute; inset: 24px 28px auto; display: flex; justify-content: space-between; align-items: baseline; gap: 16px }
+.sky .what { font-weight: 600; overflow-wrap: anywhere }
+.sky .link { font-size: 14px; color: #dbe7fb; white-space: nowrap; display: flex; align-items: center; gap: 8px }
+.sky .link::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #5fd6a2 }
+.sky .link.gone::before { background: #ffc765 }
+.time { position: absolute; left: 28px; bottom: 18px; font-size: 128px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; line-height: .8 }
+.under { position: absolute; right: 28px; bottom: 20px; text-align: right; font-size: 15px; color: #dbe7fb; max-width: 46% }
+#sun, #glow { transition: transform 1s linear }
+
+/* Start a session. */
+.start { background: var(--paper); border-radius: 0 0 24px 24px; margin-top: -24px; padding: 44px 28px 24px; display: grid; gap: 16px }
+.start label, .deck label { font-weight: 600; font-size: 15px }
+select, input[type=text] { width: 100%; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--high); padding: 0 14px }
+.mins { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 12px; background: var(--high); padding: 4px }
+.mins label { font-weight: 600; text-align: center; border-radius: 9px; padding: 9px 0; cursor: pointer; line-height: 22px }
+.mins input { position: absolute; opacity: 0; pointer-events: none }
+.mins label:has(:checked) { background: var(--main); color: var(--on-main) }
+.mins label:has(:focus-visible) { outline: 3px solid var(--main); outline-offset: 2px }
+.big { height: 52px; border-radius: 14px; padding: 0 24px; background: var(--main); color: var(--on-main); font-weight: 700; transition: transform .12s, filter .12s }
+.big:hover { filter: brightness(1.08) } .big:active { transform: scale(.98) } .big:disabled { opacity: .45; cursor: default; filter: none; transform: none }
+.note { color: var(--soft); font-size: 15px }
+
+/* Today. */
+.today { margin-top: 32px }
+.today ul { list-style: none; padding: 0; margin-top: 12px }
+.today li { display: grid; grid-template-columns: 32px 1fr auto; gap: 4px 12px; align-items: center; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line) }
+.today li:last-child { border: 0 }
+.today b { font-weight: 600; display: block; overflow-wrap: anywhere }
+.today small { font-size: 14px; color: var(--soft); display: block }
+.today .late small { color: var(--late) }
+.today .done b { color: var(--soft); text-decoration: line-through }
+.today input { appearance: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--soft); cursor: pointer; display: grid; place-items: center; transition: background .15s, border-color .15s }
+.today input::after { content: ""; width: 6px; height: 12px; border: solid var(--paper); border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg) scale(0); transition: transform .15s }
+.today input:checked { background: var(--good); border-color: var(--good) }
+.today input:checked::after { transform: translateY(-2px) rotate(45deg) scale(1) }
+.today .dot { width: 26px; text-align: center; font-size: 18px }
+.quiet { font-weight: 600; color: var(--main); padding: 8px 12px; border-radius: 10px; white-space: nowrap }
+.quiet:hover { background: var(--high) }
+
+/* The index card. */
+.deck { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 48px }
+.deck div { display: flex; align-items: center; gap: 12px; flex: 0 1 360px } .deck label { white-space: nowrap }
+.card { margin-top: 16px; background: var(--paper); border-radius: 8px; box-shadow: 0 1px 0 var(--line), 0 14px 30px -18px light-dark(#14213a66, #000); position: relative; overflow: hidden }
+.card textarea { --step: 40px; display: block; width: 100%; border: 0; resize: none; outline: 0; background: transparent; field-sizing: content; min-height: calc(var(--step) * 3 + 14px);
+  line-height: var(--step); font-size: 23px; padding: 14px 28px 0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--step) - 1px), var(--rule) calc(var(--step) - 1px) var(--step)); background-position: 0 10px; background-attachment: local }
+.card textarea:focus { box-shadow: inset 5px 0 0 var(--main) }
+.card textarea::placeholder { color: var(--soft); opacity: .75 }
+.card #f { font-weight: 600; border-bottom: 2px solid var(--red); min-height: calc(var(--step) * 2 + 16px) }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 16px }
+.foot .big { min-width: 180px }
+kbd { font: 600 14px/1 Albert, sans-serif; background: var(--paper); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 3px 7px }
+
+.pile { margin-top: 36px }
+.pile header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px }
+.pile ul { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 8px }
+.pile li { background: var(--paper); border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: center; padding: 10px 8px 10px 20px; min-height: 60px; overflow-wrap: anywhere }
+.pile li > :nth-child(1) { font-weight: 600 } .pile li > :nth-child(2) { border-left: 2px solid var(--red); padding-left: 16px }
+.pile .state { width: 88px; text-align: center; color: var(--good); font-size: 14px; font-weight: 600 }
+.pile li.new { animation: drop .32s cubic-bezier(.2, .9, .3, 1) }
+@keyframes drop { from { transform: translateY(-46px) scale(1.03); opacity: .2 } }
+.clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
+
+/* Nothing to show yet. */
+.gate { max-width: 560px; margin: 12vh auto 0; padding: 0 24px; display: grid; gap: 18px }
+.gate img { width: 88px } .gate h1 { font-size: 56px } .gate ol { padding-left: 22px; display: grid; gap: 10px } .gate p { font-size: 18px }
+code { font: 600 15px/1.6 ui-monospace, monospace; background: var(--paper); border-radius: 8px; padding: 4px 9px }
+#bad { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--ground); padding: 12px 20px; border-radius: 12px; font-weight: 600; max-width: calc(100vw - 32px) }
+
+@media (max-width: 940px) { .desk { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 40px } .write { order: -1 } .time { font-size: 104px } .foot { flex-wrap: wrap } .foot .big { flex: 1 } }
+@media (max-width: 560px) { .deck { flex-wrap: wrap; gap: 8px } .deck div { flex: 1 1 100% } .pile li { grid-template-columns: 1fr auto; gap: 4px 12px } .pile li > :nth-child(2) { grid-row: 2; border: 0; padding: 0 } .pile .state, .pile .quiet { grid-row: 1 / 3; grid-column: 2; width: auto } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<main class="gate" id="gate" hidden><img src="/icon.svg" alt=""><h1 id="gt"></h1><p id="gp"></p><ol id="gl"></ol></main>
+
+<main class="desk" id="desk" hidden>
+  <div>
+    <section class="sky" aria-label="Timer">
+      <svg viewBox="0 0 520 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop id="g1" offset="0"/><stop id="g2" offset=".6"/><stop id="g3" offset="1"/></linearGradient>
+          <radialGradient id="r"><stop offset="0" stop-color="#fff3d0" stop-opacity=".75"/><stop offset="1" stop-color="#ffc765" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="520" height="340" fill="url(#g)"/>
+        <g id="stars" fill="#fff"><circle cx="46" cy="96" r="1.500"/><circle cx="120" cy="64" r="1"/><circle cx="188" cy="118" r="1.300"/><circle cx="262" cy="74" r="1.600"/><circle cx="338" cy="108" r="1"/><circle cx="402" cy="70" r="1.400"/><circle cx="476" cy="112" r="1.200"/><circle cx="84" cy="146" r="1"/><circle cx="440" cy="150" r="1"/></g>
+        <path id="way" d="M30 262Q260 -36 490 262" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <circle id="glow" r="74" fill="url(#r)"/><circle id="sun" r="19" fill="#ffd98a"/>
+        <path d="M0 236C70 196 128 214 196 224C286 238 352 190 520 214V340H0Z" fill="#3a67a8" opacity=".85"/>
+        <path d="M0 252C96 226 170 258 262 246C360 232 432 250 520 238V340H0Z" fill="#24467f"/>
+        <path d="M0 268C120 286 250 250 370 262C440 268 484 262 520 256V340H0Z" fill="#12213c"/>
+      </svg>
+      <div class="say"><span class="what" id="what"></span><span class="link" id="link"></span></div>
+      <div class="time tall" id="time" role="timer"></div>
+      <div class="under" id="under"></div>
+    </section>
+    <form class="start" id="start">
+      <label for="key">What do you study?</label>
+      <select id="key"></select>
+      <div class="mins" role="radiogroup" aria-label="Minutes" id="mins"></div>
+      <button class="big" id="go">Start 25 minutes</button>
+      <p class="note">Your phone locks for this time, and this PC is quiet.</p>
+    </form>
+    <section class="today"><h2>Today</h2><ul id="list"></ul></section>
+  </div>
+
+  <section class="write">
+    <div class="deck"><h2>Write a card</h2><div><label for="deck">Put it in</label><select id="deck"></select></div></div>
+    <form id="card">
+      <div class="card">
+        <textarea id="f" maxlength="300" aria-label="Question" placeholder="Question" autofocus></textarea>
+        <textarea id="b" maxlength="300" aria-label="Answer" placeholder="Answer"></textarea>
+      </div>
+      <div class="foot"><p class="note" id="hint"></p><button class="big" id="save" disabled>Save card</button></div>
+    </form>
+    <section class="pile" id="pile" hidden><header><h2 id="count"></h2><span class="note" id="wait"></span></header><ul id="cards"></ul></section>
+  </section>
+</main>
+<div id="bad" role="alert" hidden></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id), S = localStorage;
+let token = S.getItem("t") || "", view = null, got = 0, seen = new Set(), first = true, busy = false;
+const KINDS = { task: "📝", habit: "", chore: "🧹", exam: "🎓", study: "📖", cards: "🧠" };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const plural = (n, one, many) => n === 1 ? `1 ${one}` : `${n} ${many}`;
+
+async function call(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-LockedIn": token }, body: JSON.stringify(body) } : { headers: { "X-LockedIn": token } });
+  const j = await r.json();
+  if (r.status === 401 && path !== "/api/in") { token = ""; S.removeItem("t"); gate("Open LockedIn from the start menu", "This tab cannot open the page by itself, so that no other program can read your day. LockedIn is in the start menu of this PC, or run this:", ["lockedin-pc open"]); }
+  if (!r.ok) throw new Error(j.error || "This did not work. Try again.");
+  return j;
+}
+function bad(t) { $("bad").textContent = t; $("bad").hidden = false; clearTimeout(bad.t); bad.t = setTimeout(() => $("bad").hidden = true, 5000); }
+function gate(title, text, steps) {
+  $("gate").hidden = false; $("desk").hidden = true; document.title = "LockedIn";
+  $("gt").textContent = title; $("gp").textContent = text;
+  $("gl").replaceChildren(...steps.map(s => { const li = el("li"); s.startsWith("lockedin-pc") ? li.append(el("code", "", "~/.local/bin/" + s)) : li.append(s); return li; }));
+  $("gl").style.listStyle = steps.length > 1 ? "" : "none"; $("gl").style.paddingLeft = steps.length > 1 ? "" : "0";
+}
+async function doIt(b) { try { draw(await call("/api/do", b)); return true; } catch (e) { bad(e instanceof TypeError ? "The LockedIn service on this PC does not answer." : e.message); return false; } }
+
+// ---- the sky. p = how much of the session is over, or null.
+const NIGHT = ["#0f1f45", "#2b4f8f", "#e09a78"], DAY = ["#2f7fd0", "#79b8ea", "#cfe6f5"];
+const mix = (a, b, p) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - p) + parseInt(b.slice(i, i + 2), 16) * p).toString(16).padStart(2, "0")).join("");
+function sky(p, rest) {
+  const light = p == null ? 0 : Math.sin(Math.min(1, p * 1.25) * Math.PI / 2), t = p == null ? 0.02 : 0.06 + p * 0.88;
+  [1, 2, 3].forEach(i => $("g" + i).setAttribute("stop-color", mix(NIGHT[i - 1], DAY[i - 1], light * 0.9)));
+  const x = 30 * (1 - t) ** 2 + 2 * 260 * t * (1 - t) + 490 * t * t, y = 262 * (1 - t) ** 2 + 2 * -36 * t * (1 - t) + 262 * t * t;
+  for (const id of ["sun", "glow"]) $(id).style.transform = `translate(${x}px, ${y}px)`;
+  $("stars").style.opacity = Math.max(0, 0.9 - light * 1.3); $("way").style.opacity = p == null ? 0 : 1; $("sun").style.opacity = rest ? 0.55 : 1;
+}
+const mmss = s => (s >= 3600 ? Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") : Math.floor(s / 60)) + ":" + String(s % 60).padStart(2, "0");
+
+function clock() {
+  if (!view || !view.day) return;
+  const t = view.day.timer, gone = Math.floor((performance.now() - got) / 1000), rest = Math.max(0, (t.rest || 0) - gone);
+  const left = Math.max(0, t.left - (t.rest || t.held ? 0 : gone)), on = t.on && (left > 0 || rest > 0);
+  const now = new Date();
+  $("start").hidden = on || view.starting;
+  document.querySelector(".sky").style.borderRadius = on || view.starting ? "24px" : "24px 24px 0 0";
+  if (view.starting && !on) { sky(null); $("what").textContent = "Your phone starts now"; $("time").textContent = "···"; $("under").textContent = "Look at the phone"; document.title = "LockedIn"; return; }
+  if (!on) {
+    sky(null); $("what").textContent = now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    $("time").textContent = now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
+    const d = view.day; $("under").textContent = d.goal ? `${d.studied} of ${d.goal} min studied today` : d.studied ? `${d.studied} min studied today` : "No study yet today"; document.title = "LockedIn"; return;
+  }
+  sky(1 - left / Math.max(1, t.total), rest > 0);
+  $("what").textContent = rest > 0 ? "Break" : t.subject || "Study"; $("time").textContent = mmss(rest || left);
+  $("under").textContent = t.held ? "waits until it is quiet" : rest > 0 ? `then ${mmss(left)} more` : `until ${new Date(Date.now() + left * 1000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`;
+  document.title = `${mmss(rest || left)} ${rest > 0 ? "Break" : t.subject || "Study"}`;
+}
+
+// ---- the lists
+function options(sel, rows) {
+  const sig = JSON.stringify(rows); if (sel.dataset.sig === sig) return;
+  const was = sel.value || S.getItem(sel.id) || ""; sel.dataset.sig = sig;
+  sel.replaceChildren(...rows.map(r => { const o = el("option", "", r.t); o.value = r.id; return o; }));
+  if (rows.some(r => r.id === was)) sel.value = was;
+}
+function today(rows) {
+  const sig = JSON.stringify(rows); if ($("list").dataset.sig === sig) return; $("list").dataset.sig = sig;
+  const focus = document.activeElement?.dataset?.id;
+  $("list").replaceChildren(...rows.map(r => {
+    const li = el("li", (r.done ? "done " : "") + (r.late ? "late" : "")), text = el("label");
+    text.append(el("b", "", r.t)); if (r.s) text.append(el("small", "", r.s));
+    if (r.tick) {
+      const c = el("input"); c.type = "checkbox"; c.checked = !!r.done; c.id = c.dataset.id = r.id; text.htmlFor = r.id;
+      c.onchange = () => doIt({ op: "tick", id: r.id, on: c.checked }); li.append(c, text, el("span", "", r.done ? "" : r.e || ""));
+    } else {
+      li.append(el("span", "dot", r.e || KINDS[r.k] || ""), text);
+      if (r.min) { const b = el("button", "quiet", `Start ${r.min} min`); b.type = "button"; b.disabled = view.day.timer.on; b.hidden = b.disabled; b.onclick = () => doIt({ op: "start", key: r.key, min: r.min }); li.append(b); } else li.append(el("span"));
+    }
+    return li;
+  }));
+  if (focus) document.getElementById(focus)?.focus();
+}
+function pile(cards) {
+  $("pile").hidden = !cards.length; $("count").textContent = plural(cards.length, "new card", "new cards");
+  const waits = cards.filter(c => !c.sent).length;
+  $("wait").textContent = waits ? (away() ? `${waits === 1 ? "It waits" : waits + " wait"} here. Open LockedIn on the phone to fetch ${waits === 1 ? "it" : "them"}.` : "Going to the phone") : "All on the phone";
+  $("cards").replaceChildren(...cards.map(c => {
+    const li = el("li", !first && !seen.has(c.i) ? "new" : ""); seen.add(c.i);
+    li.append(el("span", "clip", c.f), el("span", "clip", c.b));
+    if (c.sent) li.append(el("span", "state", "Saved")); else { const b = el("button", "quiet", "Take back"); b.type = "button"; b.onclick = async () => { if (await doIt({ op: "undo", i: c.i }) && !$("f").value && !$("b").value) { $("f").value = c.f; $("b").value = c.b; type(); $("f").focus(); } }; li.append(b); }
+    return li;
+  }));
+}
+const away = () => view.ago == null || view.ago > 40;
+
+function draw(v) {
+  const old = view; view = v; got = performance.now();
+  if (!v.paired || !v.phone) return gate("Connect your phone", "The page shows the timer and the list of your phone, and your cards go to it.", ["lockedin-pc pair", "On the phone, open LockedIn, then Today, Life, Show all, LockedIn on the PC.", "Type the code that this PC shows."]);
+  if (!v.day) return gate("Open LockedIn on the phone", v.ago == null ? `This page waits for ${v.phone}. Open the app there one time. If nothing happens, update the app: it needs build 125 or later.` : `${v.phone} did not send the list of today yet. Open the app there one time.`, []);
+  $("gate").hidden = true; const fresh = $("desk").hidden; $("desk").hidden = false;
+  $("link").textContent = away() ? `${v.phone} is away` : v.phone; $("link").classList.toggle("gone", away());
+  options($("key"), v.day.study); options($("deck"), v.day.decks); today(v.day.list);
+  const sig = JSON.stringify([v.cards, away()]); if (sig !== draw.sig) { draw.sig = sig; pile(v.cards); }
+  if (v.day.say && v.day.say !== draw.say) bad(v.day.say); draw.say = v.day.say;
+  first = false; clock(); if (fresh) $("f").focus();
+}
+
+// ---- type a card
+/** "question - answer" on each line, as you copy it from a list or a table. */
+function pairs(text) {
+  const rows = text.split("\n").map(l => l.trim()).filter(Boolean); if (rows.length < 2) return null;
+  for (const cut of [/\t+/, /\s+[-–—=]\s+/, /\s*;\s*/, /:\s+/]) {
+    const all = rows.map(l => { const m = cut.exec(l); return m && m.index > 0 ? { f: l.slice(0, m.index).trim().slice(0, 300), b: l.slice(m.index + m[0].length).trim().slice(0, 300) } : null; });
+    if (all.every(c => c && c.f && c.b)) return all.slice(0, 200);
+  }
+  return null;
+}
+let list = null;
+function type() {
+  const f = $("f").value.trim(), b = $("b").value.trim();
+  if (list && $("f").value !== list.text) list = null;
+  $("save").disabled = busy || !(list || (f && b)); $("save").textContent = list ? `Save ${list.cards.length} cards` : "Save card";
+  const far = Math.max($("f").value.length, $("b").value.length);
+  $("hint").replaceChildren(...(list ? ["Each line is one card."] : far > 250 ? [`${300 - far} characters left`] : [el("kbd", "", "Enter"), f && document.activeElement === $("b") ? " saves the card." : " goes to the answer, then saves. Paste a list to make many cards."]));
+}
+async function save() {
+  const cards = list ? list.cards : [{ f: $("f").value.trim(), b: $("b").value.trim() }];
+  if (busy || !cards[0].f || !cards[0].b) return;
+  busy = true; const d = $("deck"), ok = await doIt({ op: "cards", exam: d.value, deck: d.selectedOptions[0]?.textContent || "", cards }); busy = false;
+  if (ok) { list = null; $("f").value = $("b").value = ""; $("f").focus(); }
+  type();
+}
+$("f").addEventListener("paste", e => {
+  const text = (e.clipboardData.getData("text/plain") || "").replace(/\r/g, ""), cards = $("f").value.trim() ? null : pairs(text);
+  if (!cards) return;
+  e.preventDefault(); const lines = text.split("\n").filter(l => l.trim()); $("f").value = lines.slice(0, 6).join("\n") + (lines.length > 6 ? `\nand ${lines.length - 6} more` : "");
+  list = { cards, text: $("f").value }; type(); $("save").focus();
+});
+for (const id of ["f", "b"]) {
+  $(id).addEventListener("input", type); $(id).addEventListener("focus", type);
+  $(id).addEventListener("keydown", e => { if (e.key !== "Enter" || e.shiftKey || e.isComposing) return; e.preventDefault(); if (list) save(); else if (id === "f" && $("f").value.trim()) $("b").focus(); else if (id === "b") save(); });
+}
+$("card").onsubmit = e => { e.preventDefault(); save(); };
+
+// ---- start
+const MINS = [15, 25, 45, 60]; let min = +S.getItem("min") || 25; if (!MINS.includes(min)) min = 25;
+$("mins").append(...MINS.map(m => { const l = el("label", "", m + " min"), r = el("input"); r.type = "radio"; r.name = "min"; r.checked = m === min; r.onchange = () => { min = m; S.setItem("min", m); $("go").textContent = `Start ${m} minutes`; }; l.prepend(r); return l; }));
+$("go").textContent = `Start ${min} minutes`;
+$("start").onsubmit = e => { e.preventDefault(); doIt({ op: "start", key: $("key").value, min }); };
+for (const id of ["key", "deck"]) $(id).onchange = () => S.setItem(id, $(id).value);
+
+// ---- the loop
+async function tick() {
+  clearTimeout(tick.t);
+  if (!document.hidden && token) try { draw(await call("/api/day")); tick.miss = 0; } catch (e) { if (token && ++tick.miss === 3) bad("The LockedIn service on this PC does not answer."); }
+  if (token) tick.t = setTimeout(tick, 1500);
+}
+tick.miss = 0;
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+setInterval(clock, 1000);
+(async () => {
+  const ticket = location.hash.slice(1);
+  if (ticket) { history.replaceState(null, "", "/"); try { token = (await call("/api/in", { ticket })).token; S.setItem("t", token); } catch (e) { token = S.getItem("t") || ""; } }
+  if (!token) return gate("Open LockedIn from the start menu", "This tab cannot open the page by itself, so that no other program can read your day. LockedIn is in the start menu of this PC, or run this:", ["lockedin-pc open"]);
+  type(); tick();
+})();
+</script>
+</body>
+</html>

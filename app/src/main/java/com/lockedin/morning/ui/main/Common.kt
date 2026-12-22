@@ -39,13 +39,13 @@ import kotlin.math.roundToInt
 data class InstalledApp(val pkg: String, val label: String, val icon: ImageBitmap?)
 
 /** Launcher apps on this phone (not including Locked In itself), sorted by name. */
-fun installedApps(ctx: Context): List<InstalledApp> {
+fun installedApps(ctx: Context, own: Boolean = false): List<InstalledApp> {
     val pm = ctx.packageManager
     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return pm.queryIntentActivities(intent, 0)
         .map { it.activityInfo.packageName to it }
         .distinctBy { it.first }
-        .filter { it.first != ctx.packageName }
+        .filter { own || it.first != ctx.packageName }
         .map { (pkg, ri) ->
             InstalledApp(pkg, ri.loadLabel(pm).toString(), try { ri.loadIcon(pm).toBitmap(96).asImageBitmap() } catch (_: Exception) { null })
         }

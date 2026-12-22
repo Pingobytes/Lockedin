@@ -93,6 +93,7 @@ class GuardService : AccessibilityService() {
     private var gateShownAt = 0L
     private var lastShortsCheck = 0L
     private var notifShown = 0L
+    private var notifFace = ""
 
     // Distracting-app time is buffered and saved every ~15 s.
     private val pendingSec = HashMap<String, Double>()
@@ -525,20 +526,21 @@ class GuardService : AccessibilityService() {
             if (l.focusUntil in 1..Time.now()) Guard.endFocus(true)
             return
         }
-        if (notifShown == until) return
         val sched = Guard.scheduleActive()
-        val title = if (sched != null && !Guard.focusActive()) "${sched.name} — distracting apps are blocked"
-            else if (Guard.focusActive()) "Focus — distracting apps are blocked" else "Break — the lesson comes back when this hits zero"
-        val pi = PendingIntent.getActivity(this, 0,
-            Intent(this, com.lockedin.morning.ui.main.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val n = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(com.lockedin.morning.R.drawable.ic_stat)
-            .setContentTitle(title)
-            .setUsesChronometer(true).setChronometerCountDown(true).setWhen(until).setShowWhen(true)
-            .setOngoing(true).setContentIntent(pi).build()
-        try { nm.notify(NOTIF_TIMER, n) } catch (_: Exception) {}
+        val focus = Guard.focusActive()
+        val at = Time.hhmm(java.time.Instant.ofEpochMilli(until).atZone(java.time.ZoneId.systemDefault()).let { it.hour * 60 + it.minute })
+        val from = when {
+            Guard.onBreak() && l.active -> l.breakFrom.takeIf { it in 1 until until } ?: Time.now()
+            focus -> l.focusStartedAt
+            else -> until - ((sched?.let { (it.endMin - it.startMin + 1440) % 1440 } ?: 0).coerceAtLeast(1)) * 60_000L
+        }
+        val title = if (Guard.onBreak() && l.active) "Break" else if (focus) l.focusTask.ifBlank { "Focus" } else sched?.name ?: "Focus"
+        val text = if (Guard.onBreak() && l.active) "The lesson comes back at $at" else "Distracting apps are blocked until $at"
+        val face = LiveTimer.focus(title, text, from, until, Time.now())
+        if (notifShown == until && notifFace == face.key) return
+        try { nm.notify(NOTIF_TIMER, LiveTimer.build(this, face, "today")) } catch (_: Exception) {}
         notifShown = until
+        notifFace = face.key
     }
 
     // ------------------------------------------------------------------ helpers

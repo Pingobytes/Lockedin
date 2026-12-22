@@ -170,7 +170,7 @@ private fun Running() {
     ) {
         Spacer(Modifier.height(72.dp))
         val color = if (resting) tone.Sky else if (running) tone.Gold else tone.Rose
-        com.lockedin.morning.ui.main.SunTimer(if (resting) 1f - pause / (Study.breakMin(App.lock.studyEvery) * 60f) else 1f - left / goal.toFloat(), color, still = !running && !resting) {
+        com.lockedin.morning.ui.main.SunTimer(if (resting) 1f - pause / App.lock.studyRestSec.coerceAtLeast(60).toFloat() else 1f - left / goal.toFloat(), color, still = !running && !resting) {
             Text(if (resting) "break" else if (running) "left" else "stopped", style = MaterialTheme.typography.titleMedium, color = if (running || resting) extra.muted else color, modifier = Modifier.padding(top = 24.dp))
             Text(Time.clock(if (resting) pause else left), style = MaterialTheme.typography.displayLarge)
         }
@@ -201,8 +201,10 @@ private fun Running() {
                 com.lockedin.morning.ui.theme.More()
             }
         }
+        com.lockedin.morning.ui.main.FilmDot(Modifier.padding(top = 14.dp))
         com.lockedin.morning.ui.main.FriendTimer(Modifier.padding(top = 18.dp))
         Spacer(Modifier.height(16.dp))
+        if (resting) WaitingNotes()
         GhostButton(if (parked == 0) "Park a thought" else "Park a thought ($parked parked)") { parking = true }
         if (resting) {
             Spacer(Modifier.height(20.dp))
@@ -219,11 +221,32 @@ private fun Running() {
             BigButton(if (running) "Pause" else "Start", color = if (running) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.primary,
                 textColor = if (running) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimary) { if (Study.running()) Study.hold() else Study.resume() }
         }
+        if (!resting && Study.canBreak()) { Spacer(Modifier.height(10.dp)); GhostButton("Take a break", color = tone.Sky) { Study.breakNow() } }
         if (!resting) SoundChips(silent)
         AllowedApps()
         Spacer(Modifier.height(24.dp))
         Lifeline(ctx)
     }
+}
+
+/** In a break: what the quiet inbox kept. The phone stays locked, so you read it here and answer after the session. */
+@Composable
+private fun WaitingNotes() {
+    val held by com.lockedin.morning.guard.Inbox.held.collectAsState()
+    if (held.isEmpty()) return
+    var open by rememberSaveable { mutableStateOf(false) }
+    com.lockedin.morning.ui.theme.AppCard(Modifier.fillMaxWidth(), onClick = { open = !open }) {
+        com.lockedin.morning.ui.theme.Row(verticalAlignment = Alignment.CenterVertically) {
+            com.lockedin.morning.ui.theme.Pic("📥", 28.dp)
+            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                Text(if (held.size == 1) "1 notification waited" else "${held.size} notifications waited", style = MaterialTheme.typography.titleMedium)
+                Text(com.lockedin.morning.guard.Inbox.count(held.map { it.app }), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            }
+            Text(if (open) "Hide" else "Read", style = MaterialTheme.typography.labelLarge, color = tone.Sky)
+        }
+    }
+    if (open) { Spacer(Modifier.height(10.dp)); com.lockedin.morning.ui.main.HeldRows(held, 8) }
+    Spacer(Modifier.height(12.dp))
 }
 
 /** Rain, waves or noise. In silent study only with headphones, or the phone would hear it. */

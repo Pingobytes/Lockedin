@@ -112,7 +112,7 @@ object Mine {
 
     /** Changes the text but keeps what you remember: a typo fix must not start the card again. */
     suspend fun edit(c: Card, front: String, back: String) = withContext(Dispatchers.IO) {
-        val f = front.trim().take(MAX); val b = back.trim().take(MAX)
+        val f = front.trim().take(maxOf(MAX, c.front.length)); val b = back.trim().take(maxOf(MAX, c.back.length))
         val next = if (c.kind == CardKind.MCQ && b != Hard.answer(c)) c.copy(front = f, back = b, kind = CardKind.FLASH, options = "", answer = 0)
             else if (c.kind == CardKind.MCQ) c.copy(front = f) else c.copy(front = f, back = b)
         App.db.cards().update(next)

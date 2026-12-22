@@ -10,6 +10,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -50,6 +52,37 @@ object PcLine {
         if (same && text.isNotEmpty()) JSONObject(text) else null
     } catch (_: Exception) { null }
 
+    // ---- The encrypted line: "2 ", then a random start, the hidden text and its signature. The day and your cards go this way.
+
+    private fun hmac(key: ByteArray, vararg parts: ByteArray) = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(key, "HmacSHA256")) }.run { parts.forEach { update(it) }; doFinal() }
+    private fun parts(key: String, back: Boolean) = listOf("hide ", "sign ").map { hmac(bytes(key), (it + if (back) "pc" else "phone").toByteArray()) }
+
+    /** The data with a stream of HMAC-SHA256 blocks over it. The same call hides and shows. */
+    private fun mix(k: ByteArray, nonce: ByteArray, data: ByteArray): ByteArray {
+        val out = data.copyOf()
+        val mac = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(k, "HmacSHA256")) }
+        for (i in 0 until (data.size + 31) / 32) {
+            mac.update(nonce); mac.update(byteArrayOf((i ushr 24).toByte(), (i ushr 16).toByte(), (i ushr 8).toByte(), i.toByte()))
+            val block = mac.doFinal()
+            for (j in 0 until minOf(32, data.size - i * 32)) out[i * 32 + j] = (data[i * 32 + j].toInt() xor block[j].toInt()).toByte()
+        }
+        return out
+    }
+
+    fun hide(key: String, json: String, back: Boolean = false, nonce: ByteArray = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }): String {
+        val (k, sign) = parts(key, back)
+        val c = nonce + mix(k, nonce, json.toByteArray())
+        return "2 " + java.util.Base64.getEncoder().encodeToString(c + hmac(sign, c))
+    }
+
+    /** What the PC sent ([back]), or null when the signature is wrong. */
+    fun show(key: String, line: String, back: Boolean = true): JSONObject? = try {
+        val (k, sign) = parts(key, back)
+        val raw = java.util.Base64.getDecoder().decode(line.trim().removePrefix("2 "))
+        val c = raw.copyOf(raw.size - 32)
+        if (java.security.MessageDigest.isEqual(raw.copyOfRange(raw.size - 32, raw.size), hmac(sign, c))) JSONObject(String(mix(k, c.copyOf(16), c.copyOfRange(16, c.size)))) else null
+    } catch (_: Exception) { null }
+
     /** What the phone does now. [rest] = a break in the study session. */
     data class Now(val study: Boolean, val rest: Boolean, val studyLeft: Int, val subject: String, val focus: Boolean, val focusLeft: Int, val task: String)
 
@@ -75,6 +108,9 @@ object PcLink {
     val tell = MutableStateFlow(Tell.NONE)
     private var job: Job? = null
     @Volatile private var n = 0L
+    /** Somebody looks at the page on the PC now. */
+    @Volatile private var looking = false
+    private val one = Mutex()
 
     fun paired() = App.settings.pcKey.isNotEmpty()
 
@@ -82,18 +118,48 @@ object PcLink {
         PcLine.Now(Study.on(), Study.onBreak(), Study.leftSec(), App.lock.studySubject, Guard.focusActive(), Guard.focusLeftSec(), App.lock.focusTask), App.settings.pcFocus)
 
     /** Call this when study or focus starts, stops or pauses. While something is on, the PC gets the time that is left each minute. */
-    @Synchronized fun poke(done: Boolean = false) {
+    @Synchronized fun poke(done: Boolean = false, max: Int = 4) {
         if (!paired()) return
         job?.cancel()
         job = App.scope.launch(Dispatchers.IO) {
-            var tries = 0
+            var tries = 0; var missed = 0
             while (paired()) {
                 val on = now()
-                val ok = send(App.settings.pcKey, on, done && on == null)
+                val ok = talk(done && on == null, missed)
+                if (ok) missed = 0 else { missed++; looking = false }
                 // The block on the PC ends by itself, so "off" is not worth more than a few tries.
-                if (on == null && (ok || ++tries >= 4)) break
-                delay(if (ok) EVERY else 20_000L)
+                if (now() == null && !looking && (ok || ++tries >= max)) break
+                delay(if (!ok) 20_000L else if (looking) 5_000L else EVERY)
             }
+        }
+    }
+
+    /** The app opened: gets the cards that you typed on the PC. */
+    fun look() { if (paired() && job?.isActive != true) poke(max = 1) }
+
+    /** The PC asks for a visit: something waits there, or somebody opened the page. */
+    suspend fun visit() { if (paired()) { talk(false, 0); if (looking) look() } }
+
+    /** A PC with the page gets the whole day, encrypted. An older one gets only the timer. */
+    private suspend fun talk(done: Boolean, missed: Int): Boolean =
+        if (App.settings.pcV >= 2) contact(done) || (missed >= 1 && send(App.settings.pcKey, now(), done)) else send(App.settings.pcKey, now(), done)
+
+    /** Sends the day and does what you typed and ticked on the PC, until nothing is left there. True = the PC answered. */
+    private suspend fun contact(done: Boolean): Boolean = withContext(Dispatchers.IO) {
+        one.withLock {
+            tell.value = Tell.TRYING
+            for (round in 0 until 100) {
+                suspend fun ask() = trip(App.settings.pcKey, body(now(), done && round == 0, false).put("got", App.settings.pcGot).put("day", PcDay.now()), true)
+                var back = ask()
+                if (back != null && !back.optBoolean("ok")) { n = back.optLong("last", n); back = ask() }
+                if (back?.optBoolean("ok") != true) { tell.value = Tell.NO; return@withLock false }
+                tell.value = Tell.OK
+                looking = back.optBoolean("page")
+                val ops = back.optJSONArray("ops")
+                if (ops == null || ops.length() == 0) break
+                PcDay.run(ops)
+            }
+            true
         }
     }
 
@@ -110,16 +176,16 @@ object PcLink {
         // The clock of the phone went back: use a number after the last one that the PC knows.
         if (back != null && !back.optBoolean("ok")) { n = back.optLong("last", n); back = trip(key, body(on, done, hello)) }
         val ok = back?.optBoolean("ok") == true
-        if (ok) App.settings.pcName = back!!.optString("name").take(40)
+        if (ok) { App.settings.pcName = back!!.optString("name").take(40); App.settings.pcV = back.optInt("v", 1) }
         tell.value = if (ok) Tell.OK else Tell.NO
         ok
     }
 
     /** One question and its answer: first over adb, then to the last address, then to all in this Wi-Fi. */
-    private fun trip(key: String, b: JSONObject): JSONObject? {
-        val line = PcLine.seal(key, b.toString()) + "\n"
+    private fun trip(key: String, b: JSONObject, hidden: Boolean = false): JSONObject? {
+        val line = (if (hidden) PcLine.hide(key, b.toString()) else PcLine.seal(key, b.toString())) + "\n"
         val n = b.getLong("n")
-        fun real(s: String?) = s?.let { PcLine.unseal(key, it) }?.takeIf { it.optLong("n") == n }
+        fun real(s: String?) = s?.let { if (hidden) PcLine.show(key, it) else PcLine.unseal(key, it) }?.takeIf { it.optLong("n") == n }
         try {
             Socket().use { s ->
                 s.connect(InetSocketAddress("127.0.0.1", PORT), 1500)
@@ -134,9 +200,10 @@ object PcLink {
                 s.broadcast = true
                 s.soTimeout = 1200
                 val all = (listOf(App.settings.pcHost) + around()).filter { it.isNotEmpty() }.distinct()
-                repeat(2) {
-                    for (a in all) try { s.send(DatagramPacket(data, data.size, InetAddress.getByName(a), PORT)) } catch (_: Exception) {}
-                    val p = DatagramPacket(ByteArray(1000), 1000)
+                repeat(2) { turn ->
+                    // The long line goes first to the PC alone: a call to all in the Wi-Fi gets lost more often.
+                    for (a in if (hidden && turn == 0) all.take(1) else all) try { s.send(DatagramPacket(data, data.size, InetAddress.getByName(a), PORT)) } catch (_: Exception) {}
+                    val p = DatagramPacket(ByteArray(if (hidden) 65_000 else 1000), if (hidden) 65_000 else 1000)
                     try {
                         s.receive(p)
                         real(String(p.data, 0, p.length))?.let { App.settings.pcHost = p.address.hostAddress.orEmpty(); return it }
@@ -166,6 +233,7 @@ object PcLink {
     suspend fun pair(code: String): Boolean = withContext(Dispatchers.Default) {
         val key = PcLine.key(code)
         if (!send(key, null, hello = true)) return@withContext false
+        App.settings.pcGot = 0L
         App.settings.pcKey = key
         poke()
         true

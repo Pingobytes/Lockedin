@@ -52,6 +52,12 @@ import com.lockedin.morning.learn.Timetable
 import com.lockedin.morning.ui.lock.rememberStudyStart
 import com.lockedin.morning.ui.theme.AppCard
 import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.GhostButton
+import com.lockedin.morning.ui.theme.Group
+import com.lockedin.morning.ui.theme.LineRow
+import com.lockedin.morning.ui.theme.More
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
 import com.lockedin.morning.ui.theme.Brand
 import com.lockedin.morning.ui.theme.Pill
 import com.lockedin.morning.ui.theme.SectionTitle
@@ -59,7 +65,7 @@ import com.lockedin.morning.ui.theme.extra
 import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 
-private val DAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+internal val DAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 private val HOUR = 46.dp
 private val RULER = 34.dp
 
@@ -77,13 +83,14 @@ internal fun minute() = produceState(Time.minuteOfDay()) { while (true) { value 
 
 @Composable
 internal fun planOf(all: List<StudySession>, min: Int): Timetable.Plan {
-    val change = watch { with(App.settings) { listOf(classes, exams, homework, subjectGoals, studySubjects, studyPlans, planFrom, planTo, planMost, planPeak, bestHour) } }
-    return remember(all, min, change) { Timetable.today(all) }
+    val change = watch { with(App.settings) { listOf(classes, exams, homework, subjectGoals, studySubjects, studyPlans, planFrom, planTo, planMost, planPeak, bestHour, calOn, calOff) } }
+    val dates by com.lockedin.morning.core.PhoneCalendar.events.collectAsState()
+    return remember(all, min, change, dates) { Timetable.today(all) }
 }
 
 /** The week with your classes, and the study plan of today. */
 @Composable
-fun TimetableScreen(onBack: () -> Unit, onStudy: () -> Unit) = GrowPage("Timetable", onBack) { pad ->
+fun TimetableScreen(onBack: () -> Unit, onStudy: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Timetable", onBack) { pad ->
     val s = App.settings
     val classes = watch { Timetable.all() }
     val all by App.db.study().all().collectAsState(emptyList())
@@ -109,6 +116,8 @@ fun TimetableScreen(onBack: () -> Unit, onStudy: () -> Unit) = GrowPage("Timetab
             }
             Spacer(Modifier.height(12.dp))
             BigButton("+ Add a class", height = 50.dp) { edit = classes.lastOrNull()?.let { fresh.copy(start = it.start, end = it.end) } ?: fresh }
+            Spacer(Modifier.height(10.dp))
+            GhostButton("📷 Read a photo of my timetable") { onOpen("timetablephoto") }
         }
         item {
             SectionTitle("When you can study", Modifier.padding(top = 14.dp))
@@ -117,6 +126,9 @@ fun TimetableScreen(onBack: () -> Unit, onStudy: () -> Unit) = GrowPage("Timetab
                 TimeBox("Until", watch { s.planTo }, Modifier.weight(1f)) { time = "to" }
             }
             IntSlider("At most each day", watch { s.planMost }, 30..300, step = 15, format = { Time.hm(it * 60L) }) { s.planMost = it }
+            Group(Modifier.padding(vertical = 6.dp)) {
+                LineRow(Icons.Rounded.CalendarMonth, "My phone calendar", if (watch { s.calOn }) "Its appointments take time in this plan" else "Plan your study around your appointments", onClick = { onOpen("calendarplan") }, end = { More() })
+            }
             SwitchRow("Tell me when it is time", watch { s.planTell }, "A notice when a part of the plan begins.") { s.planTell = it }
             SwitchRow("Block distracting apps in class", watch { s.classBlock }, "The same apps as in a focus session. You can always hold to exit.") { s.classBlock = it }
         }
@@ -131,7 +143,7 @@ fun TimetableScreen(onBack: () -> Unit, onStudy: () -> Unit) = GrowPage("Timetab
 
 /** The grid: a column for each day. Filled = a class, outlined = study. The line is now. */
 @Composable
-private fun Week(classes: List<Timetable.Lesson>, plan: Timetable.Plan, now: Int, onClass: (Timetable.Lesson) -> Unit) {
+internal fun Week(classes: List<Timetable.Lesson>, plan: Timetable.Plan, now: Int, onClass: (Timetable.Lesson) -> Unit) {
     val today = Time.todayDate().dayOfWeek.value - 1
     val days = (0..6).filter { d -> d < 5 || d == today || classes.any { it.on(d) } }
     val first = (minOf(classes.minOf { it.start }, plan.blocks.minOfOrNull { it.start } ?: 1440)) / 60
@@ -223,7 +235,7 @@ fun TimetableCard(all: List<StudySession>, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun ClassDialog(first: Timetable.Lesson, onClose: () -> Unit) {
+internal fun ClassDialog(first: Timetable.Lesson, onDelete: (Timetable.Lesson) -> Unit = { Timetable.remove(it.id) }, onSave: (Timetable.Lesson) -> Unit = { Timetable.save(it) }, onClose: () -> Unit) {
     var c by remember { mutableStateOf(first) }
     var time by remember { mutableStateOf<String?>(null) }
     AlertDialog(
@@ -239,10 +251,10 @@ private fun ClassDialog(first: Timetable.Lesson, onClose: () -> Unit) {
                 }
                 if (c.end <= c.start) Text("The end must be after the start.", style = MaterialTheme.typography.bodySmall, color = tone.Rose, modifier = Modifier.padding(top = 6.dp))
                 else Text("Is it at another time on another day? Add it again with the same name.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
-                if (first.id.isNotEmpty()) TextButton(onClick = { Timetable.remove(first.id); onClose() }) { Text("Delete this class", color = tone.Rose) }
+                if (first.id.isNotEmpty()) TextButton(onClick = { onDelete(first); onClose() }) { Text("Delete this class", color = tone.Rose) }
             }
         },
-        confirmButton = { TextButton(enabled = c.name.isNotBlank() && c.days != 0 && c.end > c.start, onClick = { Timetable.save(c.copy(name = c.name.trim())); onClose() }) { Text("Save") } },
+        confirmButton = { TextButton(enabled = c.name.isNotBlank() && c.days != 0 && c.end > c.start, onClick = { onSave(c.copy(name = c.name.trim())); onClose() }) { Text("Save") } },
         dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
     )
     time?.let { w ->

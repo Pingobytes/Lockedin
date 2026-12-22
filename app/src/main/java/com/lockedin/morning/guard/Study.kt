@@ -127,9 +127,11 @@ object Study {
         l.studyEvery = if (room == null && !hall) s.studyEvery else 0
         l.studyBreaks = 0
         l.studyBreakEnd = 0L
+        l.studyBreakAt = 0L
         l.studyStartedAt = Time.now()
         l.studyOn = true
         Together.begin(room)
+        com.lockedin.morning.core.StudyFilm.begin(ctx)
         live.value = Live()
         Progress.log("study", "Study started: ${sec / 60} min", l.studySubject)
         Dnd.on(force = hall)
@@ -148,6 +150,7 @@ object Study {
         arm()
         Together.poke()
         Sounds.sync()
+        LiveTimer.refresh()
     }
 
     private fun cues() = Hall.cues(l.studyGoalSec - l.studyReadSec, l.studyReadSec)
@@ -179,7 +182,7 @@ object Study {
         if (was && voices) l.studyStops = l.studyStops + 1
         ui.removeCallbacks(alarm)
         awake(false)
-        if (was) { Together.poke(); Sounds.sync() }
+        if (was) { Together.poke(); Sounds.sync(); LiveTimer.refresh() }
     }
 
     /** Saves the time so far, so that a crash loses only seconds. */
@@ -199,6 +202,7 @@ object Study {
         else if (running() && toBreakMs().let { it != null && it <= 0 }) startBreak()
         else if (l.studyBreakEnd > 0 && !onBreak()) endBreak(true)
         else if (Time.now() - l.studyStartedAt !in 0..l.studyGoalSec * 1000L + EXTRA) stop()
+        LiveTimer.sync()
     }
 
     // ------------------------------------------------------------------ breaks
@@ -208,19 +212,34 @@ object Study {
     fun nextBreakMs(every: Int, had: Int, goalMs: Long): Long? = if (every <= 0) null else ((had + 1) * every * MIN).takeIf { goalMs - it >= 2 * MIN }
     /** How many breaks a session of [min] minutes has. */
     fun breaksIn(min: Int, every: Int): Int = generateSequence(0) { it + 1 }.first { nextBreakMs(every, it, min * MIN) == null }
+    /** The study minutes at which these breaks come. */
+    fun breaksAt(min: Int, every: Int): List<Int> = List(breaksIn(min, every)) { (it + 1) * every }
+
+    /** You can take a break yourself after this many minutes of study. It lasts [REST_MIN], or as long as the breaks of the session. */
+    const val OWN_BREAK = 15
+    const val REST_MIN = 5
+    fun mayBreak(elapsedMs: Long, lastMs: Long, goalMs: Long) = elapsedMs - lastMs >= OWN_BREAK * MIN && goalMs - elapsedMs >= 2 * MIN
+    /** Not in the exam hall, and not with a friend: each phone would have its break at another time. */
+    fun canBreak() = l.studyOn && !hall() && !onBreak() && l.studyWith.isEmpty() && mayBreak(elapsedMs(), l.studyBreakAt, l.studyGoalSec * 1000L)
+    /** Your own break. It takes the place of the next automatic one. */
+    @Synchronized fun breakNow() { if (canBreak()) startBreak() }
 
     fun onBreak() = l.studyOn && l.studyBreakEnd > 0 && l.studyBoot == boot() && SystemClock.elapsedRealtime() < l.studyBreakEnd
     fun breakLeftSec() = ((l.studyBreakEnd - SystemClock.elapsedRealtime() + 999) / 1000).toInt().coerceAtLeast(0)
 
     @Synchronized private fun startBreak() {
         hold()
-        val min = breakMin(l.studyEvery)
+        val min = if (l.studyEvery > 0) breakMin(l.studyEvery) else REST_MIN
         l.studyBreaks = l.studyBreaks + 1
+        l.studyBreakAt = l.studyAccMs
+        l.studyRestSec = min * 60
         l.studyBreakEnd = SystemClock.elapsedRealtime() + min * MIN
         if (!silent()) awake(true, min * MIN)
         ui.postDelayed(alarm, min * MIN + 200)
         PcLink.poke()
         ReminderWorker.notify(App.ctx, "☕ Break: $min min", "Stand up, drink water and look far away.", open = "study", id = ID_BREAK)
+        LiveTimer.refresh()
+        Inbox.pause()
     }
 
     /** The break is over: the plain timer runs, and silent study waits for quiet. */
@@ -228,6 +247,7 @@ object Study {
         if (l.studyBreakEnd == 0L) return
         l.studyBreakEnd = 0L
         if (!silent()) resume()
+        LiveTimer.refresh()
         PcLink.poke()
         if (tell) ReminderWorker.notify(App.ctx, "📖 Back to study", "${Time.clock(leftSec())} left, ${l.studySubject}", open = "study", id = ID_BREAK)
         else App.ctx.getSystemService(android.app.NotificationManager::class.java)?.cancel(ID_BREAK)
@@ -243,7 +263,10 @@ object Study {
         l.studyOn = false
         Sounds.sync()
         StudyService.stop(App.ctx)
+        LiveTimer.sync()
+        if (l.filmOn) com.lockedin.morning.core.StudyFilm.finish(App.ctx)
         Dnd.off()
+        Inbox.ended()
         PcLink.poke(done)
         com.lockedin.morning.ui.widget.Widget.refreshSoon()
         val day = Time.today()

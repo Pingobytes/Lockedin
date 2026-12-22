@@ -71,16 +71,21 @@ The app works without AI: it builds fill-in-the-blank questions from the caption
 
 On some phones (for example a new Galaxy or Pixel), Android has a small AI of its own. The app uses it when you have no key: Settings → Daily lesson → AI on this phone. The text stays on the phone.
 
-## Block the PC too (Linux with KDE Plasma 6)
+## LockedIn on the PC (Linux with KDE Plasma 6)
 
-When you study on the phone, the PC turns on Do Not Disturb, and the sites that you chose go away.
+When you study on the phone, the PC turns on Do Not Disturb, and the sites that you chose go away. A page in your browser shows the timer and the list of today. You can tick things off, start the timer and type cards with a real keyboard. Paste a list ("word - meaning" on each line) to make many cards at once.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Pingobytes/Lockedin/main/pc/install.sh | bash
 ~/.local/bin/lockedin-pc pair
 ```
 
-Type the code in the app: Life → Block the PC too. The phone finds the PC over adb (cable or wireless debugging) or over the same Wi-Fi. If a firewall is on, `lockedin-pc status` shows the rule to add. `lockedin-pc off` opens the PC again, and `lockedin-pc uninstall` removes all of it. It needs no root. The tests: `python3 pc/test_pc.py`.
+1. Type the code in the app: Life → LockedIn on the PC.
+2. Open **LockedIn** in the start menu of the PC, or run `lockedin-pc open`.
+
+The phone finds the PC over adb (cable or wireless debugging) or over the same Wi-Fi. If a firewall is on, `lockedin-pc status` shows the rule to add. Over adb, the PC can call the phone at once. Over Wi-Fi only, your cards wait on the PC until you open the app or study. `lockedin-pc off` opens the PC again, and `lockedin-pc uninstall` removes all of it. It needs no root.
+
+Your day and your cards travel encrypted with a key from your code. The page answers only to the browser of this PC. The tests: `python3 pc/test_pc.py`.
 
 ## Genres and channels
 

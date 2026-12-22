@@ -30,7 +30,7 @@ object Usage {
 
     /** Home screens and parts of Android are not apps that you use. */
     private fun skip(ctx: Context): Set<String> =
-        ctx.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0).map { it.activityInfo.packageName }.toSet() + setOf("com.android.systemui", "android")
+        ctx.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0).map { it.activityInfo.packageName }.toSet() - ctx.packageName + setOf("com.android.systemui", "android")
 
     /** Blocking. The phone keeps the records for about a week. */
     fun spans(ctx: Context, day: LocalDate): List<DayUse.Span> {
@@ -42,6 +42,8 @@ object Usage {
         val e = UsageEvents.Event()
         while (q.hasNextEvent()) {
             q.getNextEvent(e)
+            // The calm home screen of this app is a home screen too.
+            if (e.className?.endsWith(".HomeActivity") == true) continue
             when (e.eventType) {
                 ON -> out.add(DayUse.Event(e.timeStamp, e.packageName, e.className.orEmpty(), true))
                 OFF, STOPPED -> out.add(DayUse.Event(e.timeStamp, e.packageName, e.className.orEmpty(), false))

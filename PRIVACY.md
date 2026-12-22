@@ -30,13 +30,17 @@ The server gets your name, emoji, XP, streak, level and if you did today's lesso
 
 Friends uses Firebase Cloud Messaging from Google, so that a notice arrives at once. Google gives the app on your phone a random ID, and our server keeps it. When there is news, our server sends one word to that ID, for example "study". The message has no names and no text. Your phone then gets the news from our server. Google can see when a message arrives and your internet address. When you turn Friends off, our server deletes the ID and the app stops this. If Friends was never on, the app does not ask Google for an ID.
 
+## Shared home (off until you make or join a home)
+
+The server keeps the name of your home, its code, your name and emoji, and the two lists: the items to buy, the chores, who ticked them and on which day. The people who joined with the code can see all of this, and nobody else can. If Friends is off, a shared home makes a profile on the server with only your name and emoji. When you leave, your name goes away. When the last person leaves, the server deletes the lists.
+
 ## AI
 
-If you add your own AI key, the text of a lesson, your answers, what you write after a study session, the text of a book page that you photograph, what you say in Explain it back or Teach it back with the cards of that topic, your goal and the numbers for the coach go from your phone to that company (Google, Groq, OpenRouter or Anthropic). With Pro and no Gemini key, they go through our server to Google. Our server counts the requests and does not save the text. Check-in notes are never sent.
+If you add your own AI key, the text of a lesson, your answers, what you write after a study session, the text of a book page that you photograph, the photo and the text of your own work in Mark my work, the photo of a timetable if you tap Let the AI read the photo, what you say in Explain it back or Teach it back with the cards of that topic, your goal and the numbers for the coach go from your phone to that company (Google, Groq, OpenRouter or Anthropic). With Pro and no Gemini key, they go through our server to Google. Our server counts the requests and does not save the text. Check-in notes are never sent.
 
 ## AI on this phone
 
-On some phones, Android has a small AI (Gemini Nano). If it is there and you did not turn it off, it works on the texts that this page names under AI, for example the text of a lesson. The work is done on your phone, and the text does not leave it. Android downloads the AI model from Google. The library from Google in this app normally sends technical usage numbers to Google. Locked In has that part taken out.
+On some phones, Android has a small AI (Gemini Nano). If it is there and you did not turn it off, it works on the texts that this page names under AI, for example the text of a lesson, or on the photo in Mark my work. The work is done on your phone, and the text does not leave it. Android downloads the AI model from Google. The library from Google in this app normally sends technical usage numbers to Google. Locked In has that part taken out.
 
 ## Where my day went (off until you allow it)
 
@@ -54,13 +58,29 @@ If you allow it, the app reads your sleep times and your steps from Health Conne
 
 A sticker holds only a random name, and the name of this app. What it does is saved on your phone. The app reads a sticker only when you touch it.
 
+## Quiet inbox (off until you allow it)
+
+With notification access, the app sees your new notifications while you study and asks Android to hold them back until the end. It shows them on one page after that. It keeps them in memory only: it does not save their words and does not send them. It leaves calls, alarms and the people that you choose alone.
+
+## Your phone calendar (off until you allow it)
+
+With calendar access, the app reads the times of your events to find free hours for study. The events stay in the memory of your phone, and no server and no AI gets them. If you tap the button to put your study plan in the calendar, the app adds its own study blocks there. It changes or deletes only the blocks that it made. If your calendar belongs to an online account, for example Google, that company also gets these blocks.
+
+## Study film (off until you turn it on)
+
+While you study with the study film on, the front or back camera takes one small picture every few seconds, with no sound. At the end your phone makes a film from them and deletes the pictures. The film stays on your phone. It goes to another place only if you tap Share or save it in your gallery.
+
+## Anki decks
+
+The app reads the deck file that you choose, on your phone. It saves the cards that you bring in, and sends nothing.
+
 ## Speaking practice
 
 Your phone's speech app listens when you tap the microphone and gives Locked In the words that it heard. Some speech apps send the sound to their company, for example Google. Locked In does not save the sound.
 
-## Block the PC too (off until you connect a PC)
+## LockedIn on the PC (off until you connect a PC)
 
-The phone sends a short message to your own PC, over the cable, wireless debugging or your Wi-Fi: the subject or the name of the focus session, the seconds that are left, the model of the phone and your list of sites. It is signed with your code but not hidden, so another person in the same Wi-Fi could read it. No server gets it. The PC program compares the titles of your windows with your list. The titles do not leave the PC.
+The phone talks to your own PC, over the cable, wireless debugging or your Wi-Fi. No server gets any of it. The PC gets the subject or the name of the focus session, the seconds that are left, the model of the phone and your list of sites. For the page on the PC it also gets your day: study blocks, homework, exams, habits, chores and how many cards are due. The PC sends back the cards that you typed and what you ticked. These messages are encrypted with your code. Only the first message, the test and messages to an older PC program are signed but not hidden. The PC keeps your day in memory only, and saves a card only until the phone has it. Only the browser of that PC can open the page. The PC program compares the titles of your windows with your list. The titles do not leave the PC.
 
 ## Videos and web pages
 
@@ -76,7 +96,7 @@ If the app crashes, it asks you before it sends anything. A report has the error
 
 ## Photos of book pages
 
-When you make cards from a book page, your phone reads the text from the picture itself, with the text reader of Google Play services. Your phone downloads this reader once. A PDF that is only pictures of pages is read in the same way. The picture is never sent. Google can get technical data about its reader, for example its speed and errors, but not your picture or text. The app deletes its own photo when the text is read.
+When you make cards from a book page, your phone reads the text from the picture itself, with the text reader of Google Play services. Your phone downloads this reader once. A PDF that is only pictures of pages is read in the same way. The picture is never sent. Google can get technical data about its reader, for example its speed and errors, but not your picture or text. The app deletes its own photo when the text is read. Mark my work and Photo to timetable read a photo in the same way when you have no AI. With your own AI key, the page tells you that the photo goes to that company.
 
 ## Pictures for Label the picture
 
@@ -96,7 +116,7 @@ We use Supabase for the server. We do not sell your data or share it for ads.
 
 ## Delete your data
 
-In the app, open Settings → Privacy → **Delete my server data**. This deletes your friends profile with all that belongs to it, and your cloud backup. Your Pro licence stays, because Pro needs it. To delete the data on your phone, uninstall the app.
+In the app, open Settings → Privacy → **Delete my server data**. This deletes your friends profile with all that belongs to it, your place in a shared home, and your cloud backup. Your Pro licence stays, because Pro needs it. To delete the data on your phone, uninstall the app.
 
 ## Children
 
