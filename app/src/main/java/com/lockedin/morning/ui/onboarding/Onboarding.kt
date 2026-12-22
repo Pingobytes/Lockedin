@@ -379,7 +379,8 @@ private fun AiStep(next: () -> Unit) {
     val ctx = LocalContext.current
     val s = App.settings
     var key by remember { mutableStateOf(s.geminiKey) }
-    Head("Smarter lessons with AI", "Optional and free. A Gemini key lets the app write notes, quizzes and flashcards from each video, also from a video without captions.")
+    Head("Smarter lessons with AI", if (com.lockedin.morning.learn.Ai.stays()) "This phone has its own AI, so you can skip this page. A free Gemini key is better with long videos, and it also works with a video without captions."
+        else "Optional and free. A Gemini key lets the app write notes, quizzes and flashcards from each video, also from a video without captions.")
     Text("1. Open Google AI Studio and sign in.\n2. Tap \"Create API key\".\n3. Copy it and paste it here.", style = MaterialTheme.typography.bodyLarge)
     Spacer(Modifier.height(14.dp))
     GhostButton("Open aistudio.google.com/apikey", color = MaterialTheme.colorScheme.primary) { openUrl(ctx, "https://aistudio.google.com/apikey") }

@@ -355,7 +355,7 @@ private fun Detail(sec: Sec) {
                 Sec.BANK -> BankPage()
                 Sec.INSTEAD -> InsteadPage()
                 Sec.BLOCK -> BlockPage()
-                Sec.LOOK -> { Card(null) { ThemePicker() }; WidgetCard() }
+                Sec.LOOK -> { Card(null) { ThemePicker() }; YoursFoot(com.lockedin.morning.learn.Yours.Page.Today) { MainActivity.openRoute.value = it }; WidgetCard() }
                 Sec.PAUSE -> PausePage()
                 Sec.PERMS -> Permissions()
                 Sec.ABOUT -> { BackupPage(); Updates(); AboutPage() }
@@ -800,10 +800,11 @@ private fun BlockPage() {
 @Composable
 private fun AiPage() {
     Card(null) {
-        Hint("AI writes your notes, quiz and flashcards, and grades \"explain it back\". Without a key, a simpler built-in quiz is used.")
+        Hint("AI writes your notes, quiz and flashcards, and grades \"explain it back\". Without an AI, a simpler built-in quiz is used.")
         if (com.lockedin.morning.core.Pro.active) Hint("Pro: with no Gemini key, Locked In AI is used. Your own key comes first.")
         else ProHint("Pro gives you AI with no key.")
     }
+    PhoneAi()
     Card("Keys") {
         val s = live()
         KeyField("Gemini key (recommended, free)", "aistudio.google.com/apikey", s.geminiKey, "Gemini") { s.geminiKey = it }
@@ -814,6 +815,35 @@ private fun AiPage() {
     Card("Video search") {
         val s = live()
         KeyField("YouTube Data API key (optional)", "console.cloud.google.com", s.youtubeKey, null) { s.youtubeKey = it }
+    }
+}
+
+/** Gemini Nano, on phones that have it. */
+@Composable
+private fun PhoneAi() {
+    val s = live()
+    val scope = rememberCoroutineScope()
+    var state by remember { mutableStateOf<com.lockedin.morning.learn.Nano.State?>(null) }
+    var says by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val nano = com.lockedin.morning.learn.Nano
+    LaunchedEffect(s.nanoOn) { if (s.nanoOn) state = nano.check() }
+    Card("AI on this phone") {
+        SwitchRow("Use the phone AI", s.nanoOn, "Gemini Nano. Free, with no key and no internet. Your text does not leave the phone.") { s.nanoOn = it }
+        if (s.nanoOn) when (state) {
+            null -> Hint("Looking for it…")
+            com.lockedin.morning.learn.Nano.State.NONE -> Hint("This phone does not have it. It comes with some newer phones, for example Galaxy S25 and Pixel 9. Use a free key below.")
+            com.lockedin.morning.learn.Nano.State.DOWNLOADING -> Hint("Android is downloading it now. Come back later.")
+            com.lockedin.morning.learn.Nano.State.CAN_DOWNLOAD -> {
+                Hint(says.ifEmpty { "Your phone can have it. The download is large (1 to 4 GB): use Wi-Fi." })
+                if (!busy) GhostButton("Download it") { busy = true; scope.launch { val e = nano.download { says = "$it MB downloaded" }; says = e ?: ""; state = nano.check(); busy = false } }
+            }
+            com.lockedin.morning.learn.Nano.State.READY -> {
+                Hint(says.ifEmpty { if (com.lockedin.morning.learn.Ai.stays()) "Ready. It writes your quizzes, cards, plans and feedback." else "Ready. Your keys come first. The phone AI helps when they do not answer." })
+                if (!busy) TextButton(onClick = { busy = true; says = "Asking it…"; scope.launch { says = try { withContext(Dispatchers.IO) { com.lockedin.morning.learn.Ai.test(nano.NAME) } } catch (e: Exception) { "It ${e.message}" }; busy = false } }) { Text("Test it") }
+            }
+        }
+        Hint("It is smaller than the online AIs. It cannot watch a video without captions, and it can be wrong more often.")
     }
 }
 

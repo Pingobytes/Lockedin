@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.provider.Settings.Global
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Haptics
+import com.lockedin.morning.core.PcLink
 import com.lockedin.morning.core.ReminderWorker
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.StudySession
@@ -68,8 +69,8 @@ object Study {
     /** What the microphone hears now. */
     val live = MutableStateFlow(Live())
 
-    /** The home screen widget asked for a start. The Study page does it. */
-    val wantStart = MutableStateFlow(false)
+    /** The home screen widget or a sticker asked for a start. The Study page does it. -1 = no, 0 = with the minutes of the page, or the minutes. */
+    val wantStart = MutableStateFlow(-1)
 
     /** Minutes that another page chose for the Study page. 0 = none. */
     val wantMin = MutableStateFlow(0)
@@ -134,6 +135,7 @@ object Study {
         Dnd.on(force = hall)
         if (kind == SILENT) StudyService.start(ctx) else resume()
         com.lockedin.morning.ui.widget.Widget.refreshSoon()
+        PcLink.poke()
         Guard.open(ctx, Guard.SCREEN_STUDY)
     }
 
@@ -217,6 +219,7 @@ object Study {
         l.studyBreakEnd = SystemClock.elapsedRealtime() + min * MIN
         if (!silent()) awake(true, min * MIN)
         ui.postDelayed(alarm, min * MIN + 200)
+        PcLink.poke()
         ReminderWorker.notify(App.ctx, "☕ Break: $min min", "Stand up, drink water and look far away.", open = "study", id = ID_BREAK)
     }
 
@@ -225,6 +228,7 @@ object Study {
         if (l.studyBreakEnd == 0L) return
         l.studyBreakEnd = 0L
         if (!silent()) resume()
+        PcLink.poke()
         if (tell) ReminderWorker.notify(App.ctx, "📖 Back to study", "${Time.clock(leftSec())} left, ${l.studySubject}", open = "study", id = ID_BREAK)
         else App.ctx.getSystemService(android.app.NotificationManager::class.java)?.cancel(ID_BREAK)
     }
@@ -240,6 +244,7 @@ object Study {
         Sounds.sync()
         StudyService.stop(App.ctx)
         Dnd.off()
+        PcLink.poke(done)
         com.lockedin.morning.ui.widget.Widget.refreshSoon()
         val day = Time.today()
         l.studyDaySec = todaySec() + sec

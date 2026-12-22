@@ -10,8 +10,9 @@ import org.json.JSONObject
  * "explain it back" prompt; and grades your explanation.
  *
  * Uses your own keys, in this order: Gemini (free key; can also watch the video itself when
- * there's no transcript), Groq (free key), OpenRouter (free models), Claude. With no key at
- * all, a built-in fill-in-the-blank quiz is made from the transcript.
+ * there's no transcript), Groq (free key), OpenRouter (free models), Claude. With no key, the AI
+ * on the phone does it ([Nano], on some phones). With no AI at all, a built-in fill-in-the-blank
+ * quiz is made from the transcript.
  */
 object Ai {
     data class Mcq(val q: String, val options: List<String>, val answer: Int, val explain: String, val at: String)
@@ -36,7 +37,12 @@ object Ai {
     fun hasCloud() = !hasGemini() && com.lockedin.morning.core.Pro.active
     private fun geminiReady() = hasGemini() || hasCloud()
     private fun geminiName() = if (hasGemini()) "Gemini" else "Locked In AI"
-    fun configured() = geminiReady() || hasGroq() || hasOpenRouter() || hasClaude()
+    private fun online() = geminiReady() || hasGroq() || hasOpenRouter() || hasClaude()
+    fun configured() = online() || Nano.on
+    /** Only the AI on the phone: nothing goes to the internet. */
+    fun stays() = Nano.on && !online()
+    /** For the texts that say where your words go. */
+    fun where(what: String) = if (stays()) "The AI on this phone reads $what. It does not leave the phone" else "$what goes to your AI (${providerNames().first()})".replaceFirstChar { it.uppercase() }
 
     fun providerNames(): List<String> = buildList {
         if (hasGemini()) add("Gemini")
@@ -44,6 +50,7 @@ object Ai {
         if (hasGroq()) add("Groq")
         if (hasOpenRouter()) add("OpenRouter")
         if (hasClaude()) add("Claude")
+        if (Nano.on) add(Nano.NAME)
     }
 
     // ------------------------------------------------------------------ lesson pack
@@ -71,6 +78,10 @@ object Ai {
             if (hasClaude()) try {
                 return parsePack(claude(packPrompt(title, channel, transcript, questions, false, note)), "Claude")
             } catch (e: Exception) { errors.add("Claude: ${e.message}") }
+            // The small model sometimes forgets a bracket: it gets a second try.
+            if (Nano.on) for (n in listOf(minOf(questions, 6), 4)) try {
+                return parsePack(Nano.ask(packPrompt(title, channel, fit(transcript, Nano.room(Nano.limit()) - 2_500), n, false, note)), Nano.NAME)
+            } catch (e: Exception) { errors.add("${Nano.NAME}: ${e.message}") }
             builtIn(transcript, questions, note)?.let { return it }
             errors.add(if (note) "The built-in quiz needs a longer text" else "Built-in quiz: transcript too short")
         } else {
@@ -156,6 +167,7 @@ object Ai {
         if (hasGroq()) try { return openAi(GROQ, s.groqKey, s.groqModel, prompt) } catch (e: Exception) { errors.add("Groq: ${e.message}") }
         if (hasOpenRouter()) try { return openAi(OPENROUTER, s.openRouterKey, s.openRouterModel, prompt) } catch (e: Exception) { errors.add("OpenRouter: ${e.message}") }
         if (hasClaude()) try { return claude(prompt) } catch (e: Exception) { errors.add("Claude: ${e.message}") }
+        if (Nano.on) try { return Nano.ask(prompt) } catch (e: Exception) { errors.add("${Nano.NAME}: ${e.message}") }
         throw Exception(if (errors.isEmpty()) "No AI key added" else errors.joinToString("\n"))
     }
 
@@ -167,6 +179,7 @@ object Ai {
             "Groq" -> openAi(GROQ, s.groqKey, s.groqModel, p)
             "OpenRouter" -> openAi(OPENROUTER, s.openRouterKey, s.openRouterModel, p)
             "Claude" -> claude(p)
+            Nano.NAME -> Nano.ask(p)
             else -> throw Exception("unknown provider")
         }
         return "Works: \"${r.trim().take(20)}\""

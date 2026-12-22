@@ -69,6 +69,19 @@ The app works without AI: it builds fill-in-the-blank questions from the caption
 - The app tries the providers in the order above. If one fails, it tries the next.
 - Keys stay on your phone. Requests go straight from your phone to the provider.
 
+On some phones (for example a new Galaxy or Pixel), Android has a small AI of its own. The app uses it when you have no key: Settings → Daily lesson → AI on this phone. The text stays on the phone.
+
+## Block the PC too (Linux with KDE Plasma 6)
+
+When you study on the phone, the PC turns on Do Not Disturb, and the sites that you chose go away.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Pingobytes/Lockedin/main/pc/install.sh | bash
+~/.local/bin/lockedin-pc pair
+```
+
+Type the code in the app: Life → Block the PC too. The phone finds the PC over adb (cable or wireless debugging) or over the same Wi-Fi. If a firewall is on, `lockedin-pc status` shows the rule to add. `lockedin-pc off` opens the PC again, and `lockedin-pc uninstall` removes all of it. It needs no root. The tests: `python3 pc/test_pc.py`.
+
 ## Genres and channels
 
 - 11 genres: Business & sales, Educational, Study & productivity, Science & maths, Sports, Fitness & health, Money & investing, Tech & coding, History, Mindset, Languages.

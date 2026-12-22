@@ -97,7 +97,7 @@ fun NoteScreen(onBack: () -> Unit, onDone: (String) -> Unit) = GrowPage("From yo
             if (link != null) run("Reading the page…") { take(Notes.fromLink(link)) }
             else run("Writing your lesson…") { onDone(Notes.make(Notes.Draft(title, text, from))) }
         }
-        Text(if (Ai.configured()) "The text goes to your AI (${Ai.providerNames().first()}) to write the lesson. Do not use private documents."
+        Text(if (Ai.configured()) (if (Ai.stays()) "The AI on this phone writes the lesson. The text does not leave the phone." else "The text goes to your AI (${Ai.providerNames().first()}) to write the lesson. Do not use private documents.")
             else "With no AI key, you get a simple fill-in-the-blank quiz, and the text stays on this phone. For better questions, add a free key in Settings → Daily lesson, or get Pro.",
             style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 10.dp))
         Spacer(Modifier.navigationBarsPadding().height(24.dp))

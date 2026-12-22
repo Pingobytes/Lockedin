@@ -71,6 +71,9 @@ class MainActivity : ComponentActivity() {
         com.lockedin.morning.learn.Exams.refreshSoon()
         com.lockedin.morning.core.Push.register(this)
         App.scope.launch { Genres.refreshAsync() }
+        App.scope.launch { com.lockedin.morning.learn.Nano.checkOnce() }
+        // Health Connect answers only while the app is open.
+        if (App.settings.healthOn) App.scope.launch { com.lockedin.morning.core.Health.refresh(this@MainActivity) }
         // Renews the Pro licence once a day, and picks up a purchase made in Stripe checkout.
         App.scope.launch { com.lockedin.morning.core.Pro.refresh() }
     }
@@ -99,7 +102,7 @@ class MainActivity : ComponentActivity() {
                 "@study" -> {
                     val g = com.lockedin.morning.guard.Guard
                     if (!com.lockedin.morning.guard.Study.on() && !com.lockedin.morning.guard.Morning.holding() && !com.lockedin.morning.guard.Night.holding() && !g.lessonHolding())
-                        com.lockedin.morning.guard.Study.wantStart.value = true
+                        com.lockedin.morning.guard.Study.wantStart.value = 0
                     openRoute.value = "study"
                 }
                 "@focus" -> {
@@ -111,6 +114,8 @@ class MainActivity : ComponentActivity() {
                 else -> openRoute.value = r
             }
         }
+        // Health Connect asks why the app wants the numbers.
+        if (i?.action == Intent.ACTION_VIEW_PERMISSION_USAGE) { i.action = null; openRoute.value = "settings/PRIVACY"; return }
         if (i?.action != Intent.ACTION_SEND) return
         if (i.type == "application/pdf") {
             i.action = null

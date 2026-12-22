@@ -1,0 +1,14 @@
+[Unit]
+Description=LockedIn: a quiet PC while you study on the phone
+PartOf=graphical-session.target
+After=graphical-session.target plasma-kwin_wayland.service
+
+[Service]
+ExecStart=%h/.local/bin/lockedin-pc run
+Restart=on-failure
+RestartSec=5
+MemoryMax=150M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=graphical-session.target

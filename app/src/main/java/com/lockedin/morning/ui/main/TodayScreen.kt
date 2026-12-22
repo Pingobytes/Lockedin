@@ -80,6 +80,7 @@ import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.learn.Recall
 import com.lockedin.morning.learn.Timetable
 import com.lockedin.morning.learn.Year
+import com.lockedin.morning.learn.Yours
 import com.lockedin.morning.ui.theme.AppCard
 import com.lockedin.morning.ui.theme.Bar
 import com.lockedin.morning.ui.theme.BigButton
@@ -154,6 +155,7 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
     val tired = Sleep.warn(nextExam?.daysLeft(Time.todayDate()), Sleep.nights(sleeps.associate { it.day to it.sleep }, Time.todayDate(), Sleep.RECENT))
     var telling by remember { mutableStateOf<com.lockedin.morning.learn.Exams.Exam?>(null) }
     val plan = planOf(sessions, min)
+    val mine = watch { Yours.shown(Yours.Page.Today, App.settings.yoursOrder, App.settings.yoursHidden) }
     val list = rememberLazyListState()
 
     // While the sky is behind the clock, the icons up there are white.
@@ -184,13 +186,16 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
             rereadDue.forEach { (e, n) -> part { Banner("Re-read for ${e.title}", if (n == 1) "1 chapter is due for another look." else "$n chapters are due for another look.", tone.Mint, "Re-read") { onGrow("reread/${e.id}") } } }
             redo?.let { (n, id) -> part { Banner("Redo today", if (n == 1) "1 mistake is ready for another try." else "$n mistakes are ready for another try.", tone.Iris, "Redo") { onGrow("mistakes/$id") } } }
             part(4) { NowStep(plan, min, today, onReview, onGrow) }
-            part { DayList(plan, sessions.filter { it.day == Time.today() }.sumOf { it.sec } / 60, today, onReview, onLearn, onGrow) }
-            part { LifeGroup(onGrow) }
-            part { Score(today) }
-            part { IdeaCard() }
             if (yearNew) part { com.lockedin.morning.ui.theme.Group { YearRow { onGrow("year") } } }
-            part { FocusCard(focusUntil, now) }
-            part { Quests(today) }
+            mine.forEach { p -> when (p.key) {
+                "day" -> part { DayList(plan, sessions.filter { it.day == Time.today() }.sumOf { it.sec } / 60, today, onReview, onLearn, onGrow) }
+                "life" -> part { LifeGroup(onGrow) }
+                "score" -> part { Score(today) }
+                "idea" -> part { IdeaCard() }
+                "focus" -> part { FocusCard(focusUntil, now) }
+                "quests" -> part { Quests(today) }
+            } }
+            part { YoursFoot(Yours.Page.Today, onGrow) }
         }
         // When the sky is gone, scrolled text must not go under the clock.
         if (!sky) Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(MaterialTheme.colorScheme.background))

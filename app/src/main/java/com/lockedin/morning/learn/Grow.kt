@@ -388,7 +388,8 @@ object Grow {
 
     // ------------------------------------------------------------------ what helps you
 
-    data class Link(val what: String, val diff: Double, val days: Int)
+    /** [health] = it comes from your health data: the coach does not get it. */
+    data class Link(val what: String, val diff: Double, val days: Int, val health: Boolean = false)
 
     /** Mean mood on days with it, minus days without it. Null with fewer than 4 days on either side. */
     fun moodGap(days: List<Pair<Boolean, Int>>): Double? {
@@ -407,10 +408,18 @@ object Grow {
         val scroll = mood.map { stats[it.day]?.distractSec ?: 0 }.sorted()[mood.size / 2]
         fun test(what: String, days: List<Checkin> = mood, f: (DayStat?, Checkin) -> Boolean) =
             moodGap(days.map { f(stats[it.day], it) to it.mood })?.takeIf { abs(it) >= 0.4 }?.let { Link(what, it, days.size) }
+        val body = if (s.healthOn) HealthDays.read(s.health) else emptyMap()
+        val sleepLine = HealthDays.usual(body.values.map { it.sleep }) / 30 * 30
+        val stepLine = HealthDays.usual(body.values.map { it.steps }) / 500 * 500
+        val slept = mood.filter { (body[it.day]?.sleep ?: 0) > 0 }
+        val real = if (sleepLine > 0) test("you slept more than ${HealthDays.hours(sleepLine)}", slept) { _, c -> (body[c.day]?.sleep ?: 0) > sleepLine }?.copy(health = true) else null
         return (listOf(
+            real,
+            if (stepLine > 0) test("you walked more than ${HealthDays.count(stepLine)} steps", mood.filter { (body[it.day]?.steps ?: 0) > 0 }) { _, c -> (body[c.day]?.steps ?: 0) > stepLine }?.copy(health = true) else null,
             test("you did a lesson") { d, _ -> (d?.lessons ?: 0) > 0 },
             test("you did a focus session") { d, _ -> (d?.focusMin ?: 0) >= 15 },
-            test("you slept well (4–5)", mood.filter { it.sleep > 0 }) { _, c -> c.sleep >= 4 },
+            // Real numbers are better than how you felt about the night.
+            if (slept.size >= 8) null else test("you slept well (4–5)", mood.filter { it.sleep > 0 }) { _, c -> c.sleep >= 4 },
             if (scroll >= 300) test("you used distracting apps less than ${Time.hm(scroll.toLong())}") { d, _ -> (d?.distractSec ?: 0) < scroll } else null,
         ) + dao.habitsNow().map { h ->
             test("you did \"${h.name}\"", mood.filter { c -> c.day >= h.createdDay && Time.parse(c.day)?.let { dueOn(h, it) } == true }) { _, c -> c.day in marks[h.id].orEmpty() }
@@ -464,7 +473,7 @@ object Grow {
         val c = dao.checkinsNow(Time.daysAgo(6))
         if (c.isNotEmpty()) append("Check-ins (1–5, 0 = no answer): " + c.joinToString { "mood ${it.mood} energy ${it.energy} sleep ${it.sleep}" } + "\n")
         experiments().takeLast(4).forEach { append("Experiment: ${it.title}. ${it.result.ifBlank { "Running now." }}\n") }
-        links().forEach { append("Pattern: mood is ${"%+.1f".format(it.diff)} on days when ${it.what}.\n") }
+        links().filter { !it.health }.forEach { append("Pattern: mood is ${"%+.1f".format(it.diff)} on days when ${it.what}.\n") }
     }
 
     /** Throws when no AI answers. Call off the main thread. */

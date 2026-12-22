@@ -104,7 +104,7 @@ fun PhotoScreen(exam: String?, onBack: () -> Unit) = GrowPage("Cards from a book
                 OutlinedTextField(title, { title = it.replace("\n", "").take(60) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name, for example Photosynthesis") })
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(text, { text = it.take(Recall.MAX_PAGE_CHARS) }, Modifier.fillMaxWidth().heightIn(max = 340.dp), enabled = busy == null, minLines = 6, shape = RoundedCornerShape(18.dp))
-                Text(if (Ai.configured()) "This text goes to your AI, and it writes the cards. The picture does not." else "The app makes simple cards from the sentences. For better cards, add a free AI key in Settings → Daily lesson.",
+                Text(if (Ai.configured()) (if (Ai.stays()) "The AI on this phone writes the cards. The text and the picture do not leave the phone." else "This text goes to your AI, and it writes the cards. The picture does not.") else "The app makes simple cards from the sentences. For better cards, add a free AI key in Settings → Daily lesson.",
                     style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
                 Spacer(Modifier.height(18.dp))
             }

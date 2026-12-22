@@ -26,6 +26,7 @@ class ReminderWorker(private val applicationContext: Context) {
         homework()
         life()
         com.lockedin.morning.learn.Hours.refresh()
+        try { Usage.refresh(applicationContext) } catch (e: Exception) { android.util.Log.w("LockedIn", "usage", e) }
         Pro.refresh()
         Pro.autoBackup()
         com.lockedin.morning.learn.Lessons.prefetchAsync()

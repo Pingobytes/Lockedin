@@ -448,6 +448,37 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     /** Phone tools: the first day of the week in the Year calendar (0 Monday, 1 Sunday) and the best tap score in 10 seconds. */
     var toolWeekStart by int(0)
     var toolTapBest by int(0)
+    /** Maths practice (see learn/Maths.kt): what you know, as JSON, and the topics you chose (empty = all). */
+    var maths by str("")
+    var mathsTopics by strSet("")
+    /** Essays and their quotes, as JSON (see learn/Essay.kt). */
+    var essays by str("")
+    /** Speaking practice (see learn/Speak.kt): the language, your own sentences and the best scores, as JSON. */
+    var speakLang by str("en-GB")
+    var speakOwn by str("")
+    var speakBest by str("")
+    /** Where my day went (see learn/DayUse.kt): the totals of past days, as JSON. */
+    var dayUse by str("")
+    /** Stickers and places (see learn/Tags.kt, learn/Places.kt), as JSON. */
+    var tags by str("")
+    var places by str("")
+    /** Sleep and steps from Health Connect (see core/Health.kt): day to [minutes asleep, steps], as JSON. Off until you turn it on. */
+    var healthOn by bool(false)
+    var health by str("")
+    /** The AI of the phone itself (see learn/Nano.kt). Off until you turn it on. */
+    var nanoOn by bool(true)
+    var nanoHere by bool(false)
+    /** Tokens that the phone AI reads and writes in one go. */
+    var nanoLimit by int(4000)
+    /** Make it yours (see learn/Yours.kt): the order of the parts, and what is hidden. */
+    var yoursOrder by str("")
+    var yoursHidden by strSet("")
+    /** Block the PC too (see core/PcLink.kt). The key belongs to this phone and your PC only. */
+    var pcKey by str("")
+    var pcName by str("")
+    var pcHost by str("")
+    var pcWords by strSet("youtube,reddit,x,instagram,tiktok,facebook,netflix,twitch,steam,discord")
+    var pcFocus by bool(true)
     var dateNotify by bool(false)
     var upkeepNotify by bool(false)
     /** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */
@@ -569,6 +600,10 @@ class LockState(ctx: Context) : KvStore(ctx, "lock") {
     var msgUsedSec by int(0)
     var quizJson by str("")
     var quizRound by int(0)
+
+    /** Places (core/PlaceWatch.kt): the place that started the focus session, and "id|time" of the place where you are. */
+    var placeFocus by str("")
+    var placeIn by str("")
 
     // Morning lock. *Day values are dates ("yyyy-MM-dd").
     var mornStart by long(0L)

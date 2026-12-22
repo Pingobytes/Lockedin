@@ -17,6 +17,7 @@ class App : Application() {
         instance = this
         com.lockedin.morning.core.Crash.install(this)
         com.lockedin.morning.core.Push.init(this)
+        scope.launch { com.lockedin.morning.core.PlaceWatch.sync(this@App) }
         // Here and not only in the main screen: after an update Android starts the guard service first, and reminders must go on.
         scope.launch { try { com.lockedin.morning.core.ReminderWorker.schedule(this@App) } catch (e: Exception) { android.util.Log.w("LockedIn", "hourly job", e) } }
     }

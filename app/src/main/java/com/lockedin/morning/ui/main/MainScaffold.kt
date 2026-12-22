@@ -133,6 +133,17 @@ fun MainScaffold() {
             composable("mindmaps") { MindMapsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("mindmap/{id}") { e -> MindMapScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
             composable("fastread") { FastReadScreen(onBack = { nav.popBackStack() }) }
+            composable("maths") { MathsScreen(onBack = { nav.popBackStack() }) }
+            composable("essays") { EssaysScreen(onBack = { nav.popBackStack() }) { nav.navigate("essay/$it") { launchSingleTop = true } } }
+            composable("essay/{id}") { e -> (e.arguments?.getString("id")?.toLongOrNull() ?: 0L).let { id -> EssayScreen(id, onBack = { nav.popBackStack() }) { nav.navigate("essaywrite/$id") { launchSingleTop = true } } } }
+            composable("essaywrite/{id}") { e -> EssayWriteScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
+            composable("speak") { SpeakScreen(onBack = { nav.popBackStack() }) }
+            composable("dayuse") { DayUseScreen(onBack = { nav.popBackStack() }) }
+            composable("tags") { TagsScreen(onBack = { nav.popBackStack() }) }
+            composable("yours/{page}") { e -> YoursScreen(e.arguments?.getString("page").orEmpty(), onBack = { nav.popBackStack() }) }
+            composable("pc") { PcScreen(onBack = { nav.popBackStack() }) }
+            composable("places") { PlacesScreen(onBack = { nav.popBackStack() }) }
+            composable("health") { HealthScreen(onBack = { nav.popBackStack() }) { nav.navigate(it) { launchSingleTop = true } } }
             composable("graph") { GraphScreen(onBack = { nav.popBackStack() }) }
             composable("qr") { QrScreen(onBack = { nav.popBackStack() }, onOpen = { r -> if (r == "review") nav.leaveToReview() else nav.navigate(r) { launchSingleTop = true } }) }
             composable("photoday") { PhotoDayScreen(onBack = { nav.popBackStack() }) }

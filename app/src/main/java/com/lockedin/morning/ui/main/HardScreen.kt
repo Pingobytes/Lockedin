@@ -112,7 +112,7 @@ fun HardScreen(onBack: () -> Unit) = GrowPage("Hard cards", onBack) { pad ->
             }
         }
         if (list.isNotEmpty() && !ai) item {
-            Text("Add an AI key in Settings, then the app can split cards and find memory hooks for you.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            Text("This phone has no AI of its own that the app can use. Add an AI key in Settings, then the app can split cards and find memory hooks for you.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
         }
         if (paused.isNotEmpty()) item {
             SectionTitle("Paused")

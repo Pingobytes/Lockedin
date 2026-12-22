@@ -34,13 +34,26 @@ class TutorialTest {
         }
     }
 
+    private fun source(name: String) = File("src/main/java/com/lockedin/morning/ui/main/$name.kt").readText()
+
+    /** "Make it yours" lists the same rows and tiles as the pages, and each one opens a page. */
+    @Test fun yoursKnowsAllRows() {
+        fun keys(p: Yours.Page) = Yours.PARTS.filter { it.page == p }.flatMap { it.items }.map { it.key }.sorted()
+        assertEquals(Regex("""Entry\("(\w+)"\)""").findAll(source("ReviewScreen")).map { it.groupValues[1] }.toList().sorted(), keys(Yours.Page.Study))
+        val tiles = Regex("""Tile\(Glyph\.\w+, .*?"(\w+)", (?:gold|mint|sky|flame|iris|rose)""").findAll(source("LifeHub")).map { it.groupValues[1] }.toList().sorted()
+        assertEquals(tiles, keys(Yours.Page.Life))
+        for (i in Yours.PARTS.flatMap { it.items }) assertTrue("Unknown page: ${i.key}", i.key in known)
+    }
+
     @Test fun routesAreReal() {
         assertTrue(known.contains("toolbox"))
         assertTrue(routes.isNotEmpty())
         for (r in routes) {
             assertTrue("A route cannot have an argument: $r", '{' !in r)
             // "tool/coin" fits the one route "tool/{id}". The next test checks the id.
-            if (!r.startsWith("tool/")) assertTrue("Unknown route: $r", r in known)
+            if (r.startsWith("settings/")) assertTrue("Unknown settings page: $r", Regex("(?m)^    ${r.substringAfter('/')}\\(").containsMatchIn(source("SettingsScreen")))
+            else if (r.startsWith("yours/")) assertTrue("Unknown page: $r", Yours.Page.entries.any { it.key == r.substringAfter('/') })
+            else if (!r.startsWith("tool/")) assertTrue("Unknown route: $r", r in known)
         }
     }
 

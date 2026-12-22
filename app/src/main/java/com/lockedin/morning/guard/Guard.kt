@@ -126,6 +126,7 @@ object Guard {
         l.focusUntil = Time.now() + minutes * 60_000L
         Progress.log("focus", "Focus started: $minutes min", l.focusTask)
         Dnd.on()
+        com.lockedin.morning.core.PcLink.poke()
     }
 
     /** Ends focus. Full minutes count either way; finishing gives a bonus. */
@@ -145,6 +146,7 @@ object Guard {
         l.focusStartedAt = 0L
         l.focusTask = ""
         Dnd.off()
+        com.lockedin.morning.core.PcLink.poke(completed)
     }
 
     // ------------------------------------------------------------------ daily limits

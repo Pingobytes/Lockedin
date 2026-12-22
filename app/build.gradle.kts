@@ -133,6 +133,14 @@ dependencies {
         exclude(group = "com.google.android.datatransport")
         exclude(group = "com.google.firebase")
     }
+    // Places: focus starts when you arrive (core/PlaceWatch.kt).
+    implementation("com.google.android.gms:play-services-location:21.4.0")
+    // The AI on the phone, with no key (learn/Nano.kt). Without the parts that send usage logs to Google: the empty classes in
+    // com/google/android/datatransport take their place.
+    implementation("com.google.mlkit:genai-prompt:1.0.0") {
+        exclude(group = "com.google.android.datatransport", module = "transport-runtime")
+        exclude(group = "com.google.android.datatransport", module = "transport-backend-cct")
+    }
     // Instant notices for friends and study invites (core/Push.kt).
     implementation("com.google.firebase:firebase-messaging:26.0.3") {
         // Sends usage logs to Google. Messaging works without it.

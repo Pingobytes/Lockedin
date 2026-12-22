@@ -1,0 +1,521 @@
+#!/usr/bin/env python3
+"""LockedIn on the PC: when you study on the phone, this PC is quiet and the sites that you chose go away.
+
+  lockedin-pc pair       show a code, and type it in the app (Life, Block the PC too)
+  lockedin-pc status     what runs now, and how the phone can reach this PC
+  lockedin-pc off        open the PC again now, until the next study session
+  lockedin-pc uninstall  remove the program and its settings
+
+The phone sends one signed line: who, why, how many seconds are left, and the names of the sites. Nothing goes to the
+internet, and no window title leaves this PC. The block ends by itself when the time is over.
+"""
+import glob
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import signal
+import socket
+import socketserver
+import subprocess
+import sys
+import threading
+import time
+
+PORT = int(os.environ.get("LOCKEDIN_PC_PORT", "47600"))
+HOME = os.path.expanduser("~")
+CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME", HOME + "/.config"), "lockedin-pc")
+STATE = os.path.join(CONF, "state.json")
+RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+APP = "com.lockedin.morning"
+BUS = "au.lockedin.Pc"
+SCRIPT = "lockedin-pc"
+MAX_LEFT = 6 * 3600
+WARN_SEC = 5
+SIGNS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+# ---------------------------------------------------------------------- the signed line
+
+def clean(code):
+    return "".join(c for c in code.upper() if c in SIGNS)
+
+
+def key_of(code):
+    return hashlib.pbkdf2_hmac("sha256", clean(code).encode(), b"lockedin-pc-1", 200_000).hex()
+
+
+def seal(key, body, back=False):
+    """One line: the signature, a space, then the JSON text. An answer has another signature than a question."""
+    text = json.dumps(body, separators=(",", ":"), ensure_ascii=False)
+    mac = hmac.new(bytes.fromhex(key), (b"pc:" if back else b"phone:") + text.encode(), hashlib.sha256).hexdigest()
+    return f"{mac} {text}\n".encode()
+
+
+def unseal(key, line, back=False):
+    """The JSON object, or None when the signature is wrong. Nothing is read before the signature is right."""
+    mac, _, text = line.strip().partition(b" ")
+    want = hmac.new(bytes.fromhex(key), (b"pc:" if back else b"phone:") + text, hashlib.sha256).hexdigest().encode()
+    if not hmac.compare_digest(mac, want):
+        return None
+    try:
+        body = json.loads(text)
+        return body if isinstance(body, dict) else None
+    except ValueError:
+        return None
+
+
+def load():
+    try:
+        with open(STATE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def store(s):
+    os.makedirs(CONF, mode=0o700, exist_ok=True)
+    tmp = f"{STATE}.{os.getpid()}"
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        json.dump(s, f)
+    os.replace(tmp, STATE)
+
+
+LOCK = threading.Lock()
+
+
+def answer(line, act, addr="this PC"):
+    """Checks one line from the phone and gives the signed answer, or None. act(message) runs only for a new, real message."""
+    with LOCK:
+        s = load()
+        key = s.get("key")
+        if not key or len(line) > 4000:
+            return None
+        m = unseal(key, line)
+        if m is None or not isinstance(m.get("n"), int):
+            return None
+        name = socket.gethostname()
+        # An old line does nothing: someone could have copied it. The phone sends again with a higher number.
+        if m["n"] <= s.get("n", 0):
+            return seal(key, {"n": m["n"], "ok": False, "last": s["n"], "name": name}, True)
+        s["n"] = m["n"]
+        s["phone"] = str(m.get("from", "phone"))[:40]
+        s["seen"] = int(time.time())
+        s["way"] = addr
+        store(s)
+    act(m)
+    return seal(key, {"n": m["n"], "ok": True, "name": name}, True)
+
+
+# ---------------------------------------------------------------------- which windows
+
+RULES = r"""
+// Known sites: how their pages end or start in the title of a browser window.
+const SITES = {
+  youtube: /^youtube( shorts| kids)?$/, reddit: /^(reddit|r\/\w+)$/, instagram: /^instagram( photos and videos)?$/,
+  tiktok: /^tiktok$/, facebook: /^(facebook|messenger)$/, netflix: /^netflix( official site)?$/, twitch: /^twitch$/,
+  discord: /^discord$/, steam: /^(welcome to steam|.+ on steam|steam community.*|steam)$/, pinterest: /^pinterest$/,
+  snapchat: /^snapchat$/, primevideo: /^prime video.*$/, disney: /^disney\+.*$/, amazon: /^(amazon|amazon\.[a-z.]+.*)$/,
+};
+const BROWSER = /chrom|firefox|brave|edge|opera|vivaldi|librewolf|zen|waterfox|floorp|epiphany|falkon|konqueror|browser/;
+
+/** The word that this window matches, or "". Only the title of a browser counts, or the name of an app. */
+function match(caption, cls, words) {
+  const c = String(cls).toLowerCase(), t = String(caption).toLowerCase();
+  const names = c.split(/[^a-z0-9]+/);
+  const web = BROWSER.test(c);
+  const parts = web ? t.split(/\s+[-–—|•·:/]\s+|\s*[|•]\s*|:\s+/).map(p => p.replace(/^\(\d+\+?\)\s*/, "").trim()) : [];
+  for (const raw of words) {
+    const w = raw.toLowerCase().trim();
+    if (!w) continue;
+    if (w.length > 2 && names.includes(w)) return raw;
+    if (!web) continue;
+    if (w === "x" || w === "twitter") { if (/\s\/ x(\s[-–—]|$)| on x: /.test(t) || parts.includes("twitter")) return raw; continue; }
+    const site = SITES[w.replace(/[^a-z0-9]/g, "")];
+    if (site ? parts.some(p => site.test(p)) : parts.includes(w) || (/[ .]/.test(w) && t.includes(w))) return raw;
+  }
+  return "";
+}
+"""
+
+KWIN = RULES + r"""
+const asked = {};
+function word(w) { return match(w.caption, w.resourceClass + " " + w.desktopFileName, WORDS); }
+function look(w) {
+  if (!w || w.deleted || w.minimized || !w.normalWindow) return;
+  const hit = word(w), id = String(w.internalId);
+  if (!hit || asked[id]) return;
+  asked[id] = true;
+  // The answer comes after the warning time. If the window still shows the site, it goes away.
+  callDBus("au.lockedin.Pc", "/", "au.lockedin.Pc", "Seen", hit, function (go) {
+    delete asked[id];
+    if (!go || w.deleted || w.minimized || !word(w)) return;
+    w.minimized = true;
+    callDBus("au.lockedin.Pc", "/", "au.lockedin.Pc", "Gone", String(w.caption));
+  });
+}
+function follow(w) {
+  if (!w || !w.normalWindow) return;
+  w.captionChanged.connect(function () { look(w); });
+  w.minimizedChanged.connect(function () { look(w); });
+  look(w);
+}
+workspace.windowAdded.connect(follow);
+workspace.windowActivated.connect(look);
+workspace.windowList().forEach(follow);
+"""
+
+
+# ---------------------------------------------------------------------- the desktop
+
+class Desk:
+    """Do not disturb, the messages on the screen and the windows. Only the main thread uses it."""
+
+    def __init__(self, bus):
+        self.bus = bus
+        self.cookie = None
+        self.words = None
+
+    def call(self, name, path, face, method, *args):
+        import dbus
+        try:
+            # KWin has two methods with the name loadScript, so do not ask for the list of methods.
+            return dbus.Interface(self.bus.get_object(name, path, introspect=False), face).__getattr__(method)(*args, timeout=5)
+        except (dbus.DBusException, TypeError) as e:
+            print(f"{face}.{method}: {e}", flush=True)
+            return None
+
+    def quiet(self, on, why=""):
+        n = ("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications")
+        if on and self.cookie is None:
+            import dbus
+            self.cookie = self.call(*n, "Inhibit", "lockedin-pc", why, dbus.Dictionary({}, signature="sv"))
+        elif not on and self.cookie is not None:
+            self.call(*n, "UnInhibit", self.cookie)
+            self.cookie = None
+
+    def say(self, icon, text):
+        self.call("org.kde.plasmashell", "/org/kde/osdService", "org.kde.osdService", "showText", icon, text)
+
+    def watch(self, words):
+        """Gives the words to the window manager. None = stop."""
+        if words == self.words:
+            return
+        k = ("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting")
+        if self.words is not None:
+            self.call(*k, "unloadScript", SCRIPT)
+        self.words = None
+        if not words:
+            return
+        path = os.path.join(RUN, "lockedin-pc.js")
+        with open(path, "w") as f:
+            f.write(f"const WORDS = {json.dumps(words)};\n{KWIN}")
+        self.call(*k, "unloadScript", SCRIPT)
+        n = self.call(*k, "loadScript", path, SCRIPT)
+        if n is None or int(n) < 0:
+            return
+        self.call("org.kde.KWin", f"/Scripting/Script{int(n)}", "org.kde.kwin.Script", "run")
+        self.words = words
+
+    def pause(self, title):
+        """Stops the sound of a video that goes away. Other music goes on."""
+        import dbus
+        for name in self.bus.list_names():
+            if not name.startswith("org.mpris.MediaPlayer2."):
+                continue
+            try:
+                o = self.bus.get_object(name, "/org/mpris/MediaPlayer2")
+                m = dbus.Interface(o, "org.freedesktop.DBus.Properties").Get("org.mpris.MediaPlayer2.Player", "Metadata", timeout=2)
+                song = str(m.get("xesam:title", ""))
+                if len(song) > 2 and song.lower() in title.lower():
+                    dbus.Interface(o, "org.mpris.MediaPlayer2.Player").Pause(timeout=2)
+            except dbus.DBusException:
+                pass
+
+
+def clock(sec):
+    m = max(1, round(sec / 60))
+    return f"{m} min" if m < 60 else f"{m // 60} h {m % 60} min" if m % 60 else f"{m // 60} h"
+
+
+class Block:
+    """What is on now. [end] is on the clock of this PC, so the block always ends, also when the phone is gone."""
+
+    def __init__(self, desk, glib):
+        self.desk, self.glib = desk, glib
+        self.end = 0.0
+        self.why = ""
+        self.skip = False
+        self.timer = 0
+
+    def on(self):
+        return self.end > time.monotonic()
+
+    def left(self):
+        return max(0, int(self.end - time.monotonic()))
+
+    def take(self, m):
+        """A real message from the phone."""
+        if m.get("hello"):
+            self.desk.say("smartphone", f"Connected to {str(m.get('from', 'your phone'))[:40]}")
+        left = m.get("left", 0)
+        if not m.get("on") or not isinstance(left, (int, float)) or left <= 0:
+            self.stop(bool(m.get("done")))
+            self.skip = False
+            return
+        if self.skip:
+            return
+        was = self.on()
+        self.end = time.monotonic() + min(left, MAX_LEFT)
+        self.why = str(m.get("why", "Study"))[:80]
+        # The clock comes first: whatever happens after this, the PC opens again in time.
+        if self.timer:
+            self.glib.source_remove(self.timer)
+        self.timer = self.glib.timeout_add(int(min(left, MAX_LEFT) * 1000) + 300, self.over)
+        words = [str(w)[:40] for w in m.get("words", []) if str(w).strip()][:40]
+        self.desk.quiet(True, self.why)
+        self.desk.watch(words)
+        if not was:
+            self.desk.say("chronometer", f"{self.why}: {clock(left)}")
+            print(f"on: {clock(left)}, {len(words)} words", flush=True)
+
+    def over(self):
+        self.timer = 0
+        self.stop(True)
+        return False
+
+    def stop(self, done=False):
+        if self.timer:
+            self.glib.source_remove(self.timer)
+            self.timer = 0
+        was = self.end > 0
+        self.end = 0.0
+        self.desk.watch(None)
+        self.desk.quiet(False)
+        if was:
+            self.desk.say("checkmark", "Done. The PC is open again" if done else "The PC is open again")
+            print("off", flush=True)
+
+
+# ---------------------------------------------------------------------- the ways to this PC
+
+def serve_net(act):
+    """The phone comes over the cable or wireless debugging (TCP, this PC only), or over Wi-Fi (UDP)."""
+
+    class Tcp(socketserver.StreamRequestHandler):
+        timeout = 5
+
+        def handle(self):
+            try:
+                back = answer(self.rfile.readline(4001), act, "cable or wireless debugging")
+                if back:
+                    self.wfile.write(back)
+            except OSError:
+                pass
+
+    class Udp(socketserver.BaseRequestHandler):
+        def handle(self):
+            data, sock = self.request
+            back = answer(data, act, "Wi-Fi")
+            if back:
+                try:
+                    sock.sendto(back, self.client_address)
+                except OSError:
+                    pass
+
+    class TcpServer(socketserver.ThreadingTCPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+
+    for make in (lambda: TcpServer(("127.0.0.1", PORT), Tcp), lambda: socketserver.UDPServer(("0.0.0.0", PORT), Udp)):
+        threading.Thread(target=make().serve_forever, daemon=True).start()
+
+
+def adb(sock, text):
+    b = text.encode()
+    sock.sendall(b"%04x" % len(b) + b)
+    return sock.recv(4) == b"OKAY"
+
+
+def adb_open(serial, text):
+    s = socket.create_connection(("127.0.0.1", 5037), 5)
+    s.settimeout(15)
+    if adb(s, f"host:transport:{serial}") and adb(s, text):
+        return s
+    s.close()
+    return None
+
+
+def adb_link(serial):
+    """Gives a phone with LockedIn a way to this PC through adb: its own port 47600 goes to ours."""
+    try:
+        s = adb_open(serial, f"shell:pm list packages {APP}")
+        if not s:
+            return
+        with s:
+            seen = b"".join(iter(lambda: s.recv(4096), b""))
+        if APP.encode() not in seen:
+            return
+        s = adb_open(serial, f"reverse:forward:tcp:{PORT};tcp:{PORT}")
+        if s:
+            with s:
+                print("linked over adb" if s.recv(4) == b"OKAY" else "adb gave no link", flush=True)
+    except OSError as e:
+        print("adb:", e, flush=True)
+
+
+def adb_watch():
+    """Waits for phones on the adb server that already runs. It never starts or stops that server."""
+    while True:
+        try:
+            with socket.create_connection(("127.0.0.1", 5037), 5) as s:
+                s.settimeout(None)
+                f = s.makefile("rb")
+                s.sendall(b"0012host:track-devices")
+                if f.read(4) != b"OKAY":
+                    raise OSError("no answer")
+                ready = set()
+                while True:
+                    size = f.read(4)
+                    if len(size) < 4:
+                        raise OSError("closed")
+                    rows = f.read(int(size, 16)).decode(errors="replace").splitlines()
+                    now = {r.split("\t")[0] for r in rows if r.endswith("\tdevice")}
+                    for serial in now - ready:
+                        threading.Thread(target=adb_link, args=(serial,), daemon=True).start()
+                    ready = now
+        except (OSError, ValueError):
+            time.sleep(30)
+
+
+def run():
+    import dbus
+    import dbus.mainloop.glib
+    import dbus.service
+    from gi.repository import GLib
+    dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
+    bus = dbus.SessionBus()
+    name = dbus.service.BusName(BUS, bus, do_not_queue=True)
+    desk = Desk(bus)
+    block = Block(desk, GLib)
+
+    class Face(dbus.service.Object):
+        @dbus.service.method(BUS, in_signature="s", out_signature="b", async_callbacks=("ok", "bad"))
+        def Seen(self, word, ok, bad):
+            if not block.on():
+                ok(False)
+                return
+            desk.say("chronometer", f"{block.why}: {clock(block.left())} left. {word} goes away in {WARN_SEC} seconds")
+            GLib.timeout_add_seconds(WARN_SEC, lambda: (ok(block.on()), False)[1])
+
+        @dbus.service.method(BUS, in_signature="s")
+        def Gone(self, title):
+            print("one window went away", flush=True)
+            desk.pause(str(title))
+
+        @dbus.service.method(BUS, out_signature="s")
+        def Status(self):
+            return json.dumps({"on": block.on(), "left": block.left(), "why": block.why, "words": desk.words or []})
+
+        @dbus.service.method(BUS)
+        def Off(self):
+            block.skip = block.on()
+            block.stop()
+
+    Face(name, "/")
+    serve_net(lambda m: GLib.idle_add(lambda: (block.take(m), False)[1]))
+    threading.Thread(target=adb_watch, daemon=True).start()
+    loop = GLib.MainLoop()
+    try:
+        from gi.repository import GLibUnix
+        on_signal = GLibUnix.signal_add
+    except (ImportError, AttributeError):
+        on_signal = GLib.unix_signal_add
+    for s in (signal.SIGTERM, signal.SIGINT):
+        on_signal(GLib.PRIORITY_HIGH, s, loop.quit)
+    print(f"ready on port {PORT}", flush=True)
+    loop.run()
+    block.stop()
+
+
+# ---------------------------------------------------------------------- the commands
+
+def ask(method):
+    import dbus
+    try:
+        return dbus.Interface(dbus.SessionBus().get_object(BUS, "/"), BUS).__getattr__(method)()
+    except dbus.DBusException:
+        return None
+
+
+def pair():
+    code = "".join(secrets.choice(SIGNS) for _ in range(10))
+    s = load()
+    store({"key": key_of(code), "n": 0, "last": s.get("phone", "")})
+    print(f"\n    {code[:5]}-{code[5:]}\n\n1. Open LockedIn on the phone.\n2. Open Today, Life, Show all, Block the PC too.\n3. Type the code.\n")
+    print("I wait for the phone. Press Ctrl+C to stop.", flush=True)
+    try:
+        for _ in range(600):
+            time.sleep(1)
+            now = load()
+            if now.get("phone"):
+                print(f"Connected to {now['phone']}, over {now.get('way', 'Wi-Fi')}.")
+                return
+    except KeyboardInterrupt:
+        print()
+        return
+    print("No phone came. Run `lockedin-pc status` for help.")
+
+
+def status():
+    r = ask("Status")
+    s = load()
+    if r is None:
+        print("The service does not run. Start it: systemctl --user start lockedin-pc")
+    else:
+        b = json.loads(str(r))
+        print(f"On now: {b['why']}, {clock(b['left'])} left. Blocked: {', '.join(b['words'])}" if b["on"] else "Off now. It starts when you study on the phone.")
+    if not s.get("key"):
+        print("No phone yet. Run: lockedin-pc pair")
+    elif not s.get("phone"):
+        print("The code waits for a phone. Lost it? Run: lockedin-pc pair")
+    else:
+        print(f"Phone: {s['phone']}, last message {time.strftime('%-d %B at %H:%M', time.localtime(s.get('seen', 0)))}, over {s.get('way', 'Wi-Fi')}")
+    print(f"""
+How the phone reaches this PC:
+ - Over a cable or wireless debugging (adb), nothing to set.
+ - Over the same Wi-Fi. If a firewall is on, it must allow this port. For ufw:
+     sudo ufw allow from 192.168.0.0/16 to any port {PORT} proto udp""")
+
+
+def uninstall():
+    for a in (["systemctl", "--user", "disable", "--now", "lockedin-pc.service"],):
+        subprocess.run(a, check=False)
+    for p in [HOME + "/.config/systemd/user/lockedin-pc.service", STATE, os.path.join(RUN, "lockedin-pc.js"), HOME + "/.local/bin/lockedin-pc"] + glob.glob(STATE + ".*"):
+        try:
+            os.remove(p)
+        except FileNotFoundError:
+            pass
+    try:
+        os.rmdir(CONF)
+    except OSError:
+        pass
+    subprocess.run(["systemctl", "--user", "daemon-reload"], check=False)
+    print("LockedIn is off this PC.")
+
+
+def main():
+    todo = {"run": run, "pair": pair, "status": status, "uninstall": uninstall}
+    what = sys.argv[1] if len(sys.argv) == 2 else ""
+    if what == "off":
+        print("The service does not run." if ask("Status") is None else (ask("Off"), "The PC is open until the next study session.")[1])
+    elif what in todo:
+        todo[what]()
+    else:
+        print(__doc__)
+        sys.exit(2 if what not in ("", "help", "--help", "-h") else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -455,7 +455,7 @@ private fun PathPicker(content: PaddingValues, hasPath: Boolean, onDone: () -> U
                         busy = false
                     }
                 }
-                if (!hasAi) Text("Needs a free AI key (Settings → Daily lesson) or Pro.", style = MaterialTheme.typography.bodySmall,
+                if (!hasAi) Text("Needs a free AI key (Settings → Daily lesson), Pro, or a phone with its own AI.", style = MaterialTheme.typography.bodySmall,
                     color = extra.muted, modifier = Modifier.padding(top = 8.dp))
                 error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = tone.Rose, modifier = Modifier.padding(top = 8.dp)) }
             }

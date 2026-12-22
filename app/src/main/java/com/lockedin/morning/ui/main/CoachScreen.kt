@@ -119,7 +119,7 @@ fun CoachScreen(onBack: () -> Unit, onSettings: () -> Unit) = GrowPage("Coach", 
             if (ai && chat.isEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     STARTERS.forEach { SelectChip(it, false) { send(it) } }
-                    Text("Your app numbers, habits and goal go to your AI. Your check-in notes do not. The coach can be wrong. It is not a doctor or a therapist.",
+                    Text((if (Ai.stays()) "The coach is the AI on this phone. What you write does not leave the phone." else "Your app numbers, habits and goal go to your AI. Your check-in notes do not.") + " The coach can be wrong. It is not a doctor or a therapist.",
                         style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
                 }
             }

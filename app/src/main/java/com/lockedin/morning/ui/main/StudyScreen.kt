@@ -110,12 +110,12 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
     var group by remember { mutableStateOf(false) }
     var weekly by remember { mutableStateOf(false) }
 
-    // The home screen widget asked for a start.
+    // The home screen widget or a sticker asked for a start.
     val want by Study.wantStart.collectAsState()
     androidx.compose.runtime.LaunchedEffect(want) {
-        if (!want) return@LaunchedEffect
-        Study.wantStart.value = false
-        if (!Study.on()) start(kind, subject, length * 60)
+        if (want < 0) return@LaunchedEffect
+        Study.wantStart.value = -1
+        if (!Study.on()) start(kind, subject, (if (want > 0) want else length) * 60)
     }
     androidx.compose.runtime.LaunchedEffect(subject, goal, daily) { com.lockedin.morning.ui.widget.Widget.refreshSoon() }
     // A new invite or question is at the top.

@@ -79,6 +79,10 @@ import androidx.compose.material.icons.rounded.AccessibilityNew
 import com.lockedin.morning.learn.Plans
 import com.lockedin.morning.learn.Practice
 import com.lockedin.morning.learn.Texts
+import com.lockedin.morning.learn.Yours
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Functions
+import androidx.compose.material.icons.rounded.Translate
 import com.lockedin.morning.ui.review.ReviewSession
 import com.lockedin.morning.ui.theme.AppCard
 import com.lockedin.morning.ui.theme.BigButton
@@ -133,6 +137,8 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
     val done = watch(App.lock) { Study.todaySec() / 60 }
     val studyOn = watch(App.lock) { App.lock.studyOn }
     val waits = waits()
+    val hidden = watch { App.settings.yoursHidden }
+    val parts = watch { Yours.shown(Yours.Page.Study, App.settings.yoursOrder, App.settings.yoursHidden) }
     var add by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
 
@@ -155,7 +161,8 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
             }
         }
         if (total == 0) item { Text("Finish a lesson, write down what you studied or photograph a book page. Each makes cards.", style = MaterialTheme.typography.bodyMedium, color = extra.muted) }
-        item {
+        parts.forEach { part -> when (part.key) {
+        "coming" -> item("coming") {
             SectionTitle("Coming up", action = "Week", onAction = { onOpen("week") }, second = "Add", onSecond = { add = true })
             ExamSeason(exams, date, onOpen)
             Group {
@@ -169,86 +176,128 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 if (rows.size > 6) { GroupLine(); LineRow(null, "${rows.size - 6} more", onClick = { onOpen("homework") }, end = { More() }) }
             }
         }
-        item {
+        "plan" -> item("plan") {
             SectionTitle("Plan")
-            Group {
-                val b = plan.blocks.firstOrNull()
-                val asks = watch { com.lockedin.morning.learn.Ask.all().count { !it.answered } }
-                LineRow(androidx.compose.material.icons.Icons.Rounded.QuestionAnswer, "Ask the teacher",
-                    if (asks == 0) "Save questions for your next class" else if (asks == 1) "1 open question" else "$asks open questions",
-                    onClick = { onOpen("ask") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.CalendarMonth, "Timetable", b?.let { "Next: ${it.need.name.substringAfter(' ')} at ${Time.hhmm(it.start)}" } ?: "Your classes, and study around them", onClick = { onOpen("timetable") }, end = { More() })
-                GroupLine()
-                val best = watch { App.settings.bestHour }
-                LineRow(Icons.Rounded.WbTwilight, "Best hours", if (best >= 0) "You study best at ${Time.hhmm(best * 60)}" else "Find the hour at which you study best", onClick = { onOpen("hours") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.AutoMirrored.Rounded.MenuBook, "Reading plans", plans.lastOrNull()?.let { "Next: ${it.next()}" } ?: "Read a book step by step", onClick = { onOpen(if (plans.isEmpty()) "plan" else "study") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.AccessibilityNew, "Break moves", "Stretches and a 20-second eye rest", onClick = { onOpen("moves") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.Smartphone, "Face down", "Lay the phone on its screen and count the time", onClick = { onOpen("facedown") }, end = { More() })
-                GroupLine()
-                val ritualOn = watch { com.lockedin.morning.learn.Ritual.state().shows }
-                LineRow(Icons.Rounded.Checklist, "Start ritual", if (ritualOn) "On. A short list before you study" else "Set a short list to do before you study", onClick = { onOpen("ritual") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.Wallpaper, "Countdown wallpaper", "Days to your next exam, on your screen", onClick = { onOpen("wallpaper") }, end = { More() })
-            }
+            Rows("study/plan", hidden, listOf(
+                Entry("ask") {
+                    val asks = watch { com.lockedin.morning.learn.Ask.all().count { !it.answered } }
+                    LineRow(androidx.compose.material.icons.Icons.Rounded.QuestionAnswer, "Ask the teacher",
+                        if (asks == 0) "Save questions for your next class" else if (asks == 1) "1 open question" else "$asks open questions",
+                        onClick = { onOpen("ask") }, end = { More() })
+                },
+                Entry("timetable") {
+                    val b = plan.blocks.firstOrNull()
+                    LineRow(Icons.Rounded.CalendarMonth, "Timetable", b?.let { "Next: ${it.need.name.substringAfter(' ')} at ${Time.hhmm(it.start)}" } ?: "Your classes, and study around them", onClick = { onOpen("timetable") }, end = { More() })
+                },
+                Entry("hours") {
+                    val best = watch { App.settings.bestHour }
+                    LineRow(Icons.Rounded.WbTwilight, "Best hours", if (best >= 0) "You study best at ${Time.hhmm(best * 60)}" else "Find the hour at which you study best", onClick = { onOpen("hours") }, end = { More() })
+                },
+                Entry("plan") {
+                    LineRow(Icons.AutoMirrored.Rounded.MenuBook, "Reading plans", plans.lastOrNull()?.let { "Next: ${it.next()}" } ?: "Read a book step by step", onClick = { onOpen(if (plans.isEmpty()) "plan" else "study") }, end = { More() })
+                },
+                Entry("moves") {
+                    LineRow(Icons.Rounded.AccessibilityNew, "Break moves", "Stretches and a 20-second eye rest", onClick = { onOpen("moves") }, end = { More() })
+                },
+                Entry("facedown") {
+                    LineRow(Icons.Rounded.Smartphone, "Face down", "Lay the phone on its screen and count the time", onClick = { onOpen("facedown") }, end = { More() })
+                },
+                Entry("ritual") {
+                    val ritualOn = watch { com.lockedin.morning.learn.Ritual.state().shows }
+                    LineRow(Icons.Rounded.Checklist, "Start ritual", if (ritualOn) "On. A short list before you study" else "Set a short list to do before you study", onClick = { onOpen("ritual") }, end = { More() })
+                },
+                Entry("wallpaper") {
+                    LineRow(Icons.Rounded.Wallpaper, "Countdown wallpaper", "Days to your next exam, on your screen", onClick = { onOpen("wallpaper") }, end = { More() })
+                },
+            ))
         }
-        item {
+        "ways" -> item("ways") {
             SectionTitle("Ways to learn")
-            Group {
-                val last = watch { Practice.scores("").lastOrNull() }
-                val best = watch { App.settings.sprintBest }
-                LineRow(Icons.Rounded.Bolt, "Sprint", if (best > 0) "60 seconds of your cards. Best: $best" else "60 seconds of your cards. How many can you get?", onClick = { onOpen("sprint") }, end = { More() })
-                GroupLine()
-                val matchBest = watch { App.settings.matchBest }
-                LineRow(Icons.Rounded.Extension, "Match", if (matchBest > 0) "Pair questions and answers. Best: ${com.lockedin.morning.learn.Match.clock(matchBest)}" else "Pair questions and answers against the clock", onClick = { onOpen("match") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.GridView, "Crossword", "Your own cards as a puzzle", onClick = { onOpen("crossword") }, end = { More() })
-                GroupLine()
-                val palaces = watch { com.lockedin.morning.learn.Palace.all().size }
-                LineRow(Icons.Rounded.Home, "Memory palace", if (palaces == 0) "Put a list on a walk through a house" else if (palaces == 1) "1 palace" else "$palaces palaces", onClick = { onOpen("palaces") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.AutoAwesome, "Mnemonic maker", "A silly sentence for the first letters of a list", onClick = { onOpen("mnemonic") }, end = { More() })
-                GroupLine()
-                val pictures = watch { com.lockedin.morning.learn.Pictures.all().size }
-                LineRow(Icons.Rounded.Image, "Label the picture", if (pictures == 0) "Hide the labels of a diagram, then name them" else if (pictures == 1) "1 picture" else "$pictures pictures",
-                    onClick = { onOpen("pictures") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.RecordVoiceOver, "Explain it back", "Say a topic in your own words, and see what you left out", onClick = { onOpen("explain") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.Lightbulb, "Teach it back", "Explain it simply, answer student questions, then refine", onClick = { onOpen("teach") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.Quiz, "Practice test", last?.let { "Last score: ${it.percent}%" } ?: "Questions from your cards, with a score at the end", onClick = { onOpen("test") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.Headphones, "Read aloud", "Hear your cards, or walk and recall them", onClick = { onOpen("listen") }, end = { More() })
-                GroupLine()
-                val open = texts.count { it.learned.isEmpty() }
-                LineRow(Icons.Rounded.FormatQuote, "Learn by heart", if (texts.isEmpty()) "A verse, a poem or a definition" else "${texts.size - open} learned" + if (open > 0) ", $open in progress" else "", onClick = { onOpen("texts") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.PhotoCamera, "Cards from a book page", "Photograph it, and your phone reads the text", onClick = { onOpen("photo") }, end = { More() })
-            }
+            Rows("study/ways", hidden, listOf(
+                Entry("maths") {
+                    val m = watch { com.lockedin.morning.learn.Maths.read(App.settings.maths) }
+                    LineRow(Icons.Rounded.Functions, "Maths practice", if (m.done == 0) "Endless questions, with every step explained" else "${m.right} of ${m.done} right so far",
+                        onClick = { onOpen("maths") }, end = { More() })
+                },
+                Entry("speak") {
+                    LineRow(Icons.Rounded.Translate, "Speaking practice", "Say a sentence. Your phone shows which words were clear", onClick = { onOpen("speak") }, end = { More() })
+                },
+                Entry("sprint") {
+                    val best = watch { App.settings.sprintBest }
+                    LineRow(Icons.Rounded.Bolt, "Sprint", if (best > 0) "60 seconds of your cards. Best: $best" else "60 seconds of your cards. How many can you get?", onClick = { onOpen("sprint") }, end = { More() })
+                },
+                Entry("match") {
+                    val matchBest = watch { App.settings.matchBest }
+                    LineRow(Icons.Rounded.Extension, "Match", if (matchBest > 0) "Pair questions and answers. Best: ${com.lockedin.morning.learn.Match.clock(matchBest)}" else "Pair questions and answers against the clock", onClick = { onOpen("match") }, end = { More() })
+                },
+                Entry("crossword") {
+                    LineRow(Icons.Rounded.GridView, "Crossword", "Your own cards as a puzzle", onClick = { onOpen("crossword") }, end = { More() })
+                },
+                Entry("palaces") {
+                    val palaces = watch { com.lockedin.morning.learn.Palace.all().size }
+                    LineRow(Icons.Rounded.Home, "Memory palace", if (palaces == 0) "Put a list on a walk through a house" else if (palaces == 1) "1 palace" else "$palaces palaces", onClick = { onOpen("palaces") }, end = { More() })
+                },
+                Entry("mnemonic") {
+                    LineRow(Icons.Rounded.AutoAwesome, "Mnemonic maker", "A silly sentence for the first letters of a list", onClick = { onOpen("mnemonic") }, end = { More() })
+                },
+                Entry("pictures") {
+                    val pictures = watch { com.lockedin.morning.learn.Pictures.all().size }
+                    LineRow(Icons.Rounded.Image, "Label the picture", if (pictures == 0) "Hide the labels of a diagram, then name them" else if (pictures == 1) "1 picture" else "$pictures pictures",
+                        onClick = { onOpen("pictures") }, end = { More() })
+                },
+                Entry("explain") {
+                    LineRow(Icons.Rounded.RecordVoiceOver, "Explain it back", "Say a topic in your own words, and see what you left out", onClick = { onOpen("explain") }, end = { More() })
+                },
+                Entry("teach") {
+                    LineRow(Icons.Rounded.Lightbulb, "Teach it back", "Explain it simply, answer student questions, then refine", onClick = { onOpen("teach") }, end = { More() })
+                },
+                Entry("test") {
+                    val last = watch { Practice.scores("").lastOrNull() }
+                    LineRow(Icons.Rounded.Quiz, "Practice test", last?.let { "Last score: ${it.percent}%" } ?: "Questions from your cards, with a score at the end", onClick = { onOpen("test") }, end = { More() })
+                },
+                Entry("listen") {
+                    LineRow(Icons.Rounded.Headphones, "Read aloud", "Hear your cards, or walk and recall them", onClick = { onOpen("listen") }, end = { More() })
+                },
+                Entry("texts") {
+                    val open = texts.count { it.learned.isEmpty() }
+                    LineRow(Icons.Rounded.FormatQuote, "Learn by heart", if (texts.isEmpty()) "A verse, a poem or a definition" else "${texts.size - open} learned" + if (open > 0) ", $open in progress" else "", onClick = { onOpen("texts") }, end = { More() })
+                },
+                Entry("photo") {
+                    LineRow(Icons.Rounded.PhotoCamera, "Cards from a book page", "Photograph it, and your phone reads the text", onClick = { onOpen("photo") }, end = { More() })
+                },
+            ))
         }
-        item {
+        "tools" -> item("tools") {
             SectionTitle("Study tools")
-            Group {
-                val maps = watch { com.lockedin.morning.learn.MindMap.all(App.settings.mindMaps).size }
-                LineRow(Icons.Rounded.Psychology, "Mind maps", if (maps == 0) "Draw a topic as branches, then make cards" else if (maps == 1) "1 map" else "$maps maps", onClick = { onOpen("mindmaps") }, end = { More() })
-                GroupLine()
-                val taping by com.lockedin.morning.core.RecorderService.now.collectAsState()
-                LineRow(Icons.Rounded.Mic, "Class recorder", if (taping != null) "Recording now" else "Record a class and mark what matters", tint = if (taping != null) tone.Rose else MaterialTheme.colorScheme.primary, onClick = { onOpen("recorder") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.Speed, "Fast reader", "One word at a time, at your speed", onClick = { onOpen("fastread") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.Calculate, "Graph calculator", "Sums, functions and their graphs", onClick = { onOpen("graph") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.GraphicEq, "Focus music", "Your phone writes quiet music while you work", onClick = { onOpen("music") }, end = { More() })
-                GroupLine()
-                LineRow(Icons.Rounded.Schedule, "Desk clock", "A big clock for your desk", onClick = { onOpen("deskclock") }, end = { More() })
-            }
+            Rows("study/tools", hidden, listOf(
+                Entry("essays") {
+                    val n = watch { com.lockedin.morning.learn.Essays.all(App.settings.essays).size }
+                    LineRow(Icons.Rounded.EditNote, "Essay planner", if (n == 0) "Your answer, your quotes, then write against the clock" else if (n == 1) "1 essay" else "$n essays",
+                        onClick = { onOpen("essays") }, end = { More() })
+                },
+                Entry("mindmaps") {
+                    val maps = watch { com.lockedin.morning.learn.MindMap.all(App.settings.mindMaps).size }
+                    LineRow(Icons.Rounded.Psychology, "Mind maps", if (maps == 0) "Draw a topic as branches, then make cards" else if (maps == 1) "1 map" else "$maps maps", onClick = { onOpen("mindmaps") }, end = { More() })
+                },
+                Entry("recorder") {
+                    val taping by com.lockedin.morning.core.RecorderService.now.collectAsState()
+                    LineRow(Icons.Rounded.Mic, "Class recorder", if (taping != null) "Recording now" else "Record a class and mark what matters", tint = if (taping != null) tone.Rose else MaterialTheme.colorScheme.primary, onClick = { onOpen("recorder") }, end = { More() })
+                },
+                Entry("fastread") {
+                    LineRow(Icons.Rounded.Speed, "Fast reader", "One word at a time, at your speed", onClick = { onOpen("fastread") }, end = { More() })
+                },
+                Entry("graph") {
+                    LineRow(Icons.Rounded.Calculate, "Graph calculator", "Sums, functions and their graphs", onClick = { onOpen("graph") }, end = { More() })
+                },
+                Entry("music") {
+                    LineRow(Icons.Rounded.GraphicEq, "Focus music", "Your phone writes quiet music while you work", onClick = { onOpen("music") }, end = { More() })
+                },
+                Entry("deskclock") {
+                    LineRow(Icons.Rounded.Schedule, "Desk clock", "A big clock for your desk", onClick = { onOpen("deskclock") }, end = { More() })
+                },
+            ))
         }
-        if (total > 0) item {
+        "memory" -> if (total > 0) item("memory") {
             SectionTitle("Memory")
             AppCard(Modifier.fillMaxWidth()) {
                 Row {
@@ -268,6 +317,8 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 }
             }
         }
+        } }
+        item("yours") { YoursFoot(Yours.Page.Study, onOpen) }
     }
     if (add) AlertDialog(
         onDismissRequest = { add = false },
@@ -280,6 +331,17 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
         },
         confirmButton = { TextButton(onClick = { add = false }) { Text("Cancel") } },
     )
+}
+
+/** One row that you can hide on the page "Make it yours". [key] is its key in [Yours.PARTS]. */
+private class Entry(val key: String, val row: @Composable () -> Unit)
+
+@Composable
+private fun Rows(part: String, hidden: Set<String>, all: List<Entry>) = Group {
+    all.filter { "$part/${it.key}" !in hidden }.forEachIndexed { i, e ->
+        if (i > 0) GroupLine()
+        androidx.compose.runtime.key(e.key) { e.row() }
+    }
 }
 
 /** One of the two big tiles: a number, what it is, and the button. */

@@ -76,7 +76,7 @@ fun RecallForm(row: StudySession, modifier: Modifier = Modifier, onClose: () -> 
             Spacer(Modifier.height(16.dp))
             OutlinedTextField(text, ::write, Modifier.fillMaxWidth(), enabled = !busy, minLines = 6, shape = RoundedCornerShape(18.dp),
                 placeholder = { Text("One idea in each sentence") }, trailingIcon = { MicButton { write("$text $it".trim()) } })
-            Text(if (Ai.configured()) "Your text goes to your AI, and it writes the cards. You can change them before you save." else "The app makes a simple card from each sentence. You can change them before you save.",
+            Text(if (Ai.configured()) (if (Ai.stays()) "The AI on this phone writes the cards from your text. You can change them before you save." else "Your text goes to your AI, and it writes the cards. You can change them before you save.") else "The app makes a simple card from each sentence. You can change them before you save.",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
             Spacer(Modifier.height(18.dp))
             if (busy) Row(verticalAlignment = Alignment.CenterVertically) {
