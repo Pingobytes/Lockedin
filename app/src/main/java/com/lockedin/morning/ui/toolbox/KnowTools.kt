@@ -167,7 +167,7 @@ internal fun ColumnScope.AnimalsTool() {
     Chips(listOf("All") + Animals.GROUPS, g) { g = it }
     SearchBox(q, "Search the animals") { q = it }
     val hits = Animals.search(q, if (g == 0) null else Animals.GROUPS[g - 1])
-    Text("${hits.size} animals", color = extra.muted)
+    Text(if (hits.size == 1) "1 animal" else "${hits.size} animals", color = extra.muted)
     if (hits.isEmpty()) Text("No animal found.", color = extra.muted)
     hits.forEach { a ->
         key(a.name) {
@@ -202,7 +202,7 @@ internal fun ColumnScope.BodyTool() {
     Chips(listOf("All") + Body.GROUPS, g) { g = it }
     SearchBox(q, "Search the facts") { q = it }
     val hits = Body.search(q, if (g == 0) null else Body.GROUPS[g - 1])
-    Text("${hits.size} facts", color = extra.muted)
+    Text(if (hits.size == 1) "1 fact" else "${hits.size} facts", color = extra.muted)
     if (hits.isEmpty()) Text("No fact found.", color = extra.muted)
     hits.forEach { f ->
         key(f.text) {

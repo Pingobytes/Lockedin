@@ -1168,7 +1168,7 @@ private fun LimitsPage() {
     val s = live()
     val limits = Guard.limits()
     val pm = ctx.packageManager
-    val keys = (s.gatedApps.filter { pm.getLaunchIntentForPackage(it) != null } +
+    val keys = (s.gatedApps.filter { com.lockedin.morning.core.Practice.on || pm.getLaunchIntentForPackage(it) != null } +
         (if (s.siteBlocking) s.gatedSites.map { Guard.SITE + it } else emptyList()) + limits.keys).distinct()
     val used by androidx.compose.runtime.produceState(emptyMap<String, Int>()) {
         val day = Time.today()

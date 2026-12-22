@@ -31,7 +31,7 @@ What was good today? Small things count.
 > tap Save
 > wait 1
 The day is gold in the calendar.
-> scroll Your days
+> scroll Month before
 > wait 1
 Tap a gold day on a bad evening, and read it again.
 > wait 1.5
@@ -89,8 +89,9 @@ Tap a friend and send a cheer.
 @in Friends → Duels
 @set friends=on
 A friend sent you 5 cards. Play the same cards.
-> wait 1
+> tap Play
 > tap Start
+> wait 0.5
 Say the answer, tap to see it, then be honest.
 > tap Show answer
 > tap Got it
@@ -347,12 +348,15 @@ Your AI keys are in the file, so keep it private.
 > wait 1
 
 # f-crash | Crash reports | today | 🛠️
-Did the app close by itself? We are sorry.
+@set crash=on
+Did the app close by itself? The next time, it asks you about it.
+> wait 2
+You can read the report before you decide.
+> tap Show the report
 > wait 1.5
-The next time, it shows the error and asks if it may send it.
-> wait 1.5
-The report has no name and no ID. You decide.
-> wait 1.5
+It has no name and no ID. Nothing goes out without your tap.
+> tap Do not send
+> wait 1
 
 # f-updates | Updates | settings/ABOUT | ⬇️
 @in Settings → Backup & about

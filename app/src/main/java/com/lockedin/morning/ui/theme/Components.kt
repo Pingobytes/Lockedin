@@ -273,12 +273,12 @@ fun Pill(text: String, modifier: Modifier = Modifier, color: Color = MaterialThe
 }
 
 @Composable
-fun SelectChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun SelectChip(text: String, selected: Boolean, modifier: Modifier = Modifier, side: Dp = 14.dp, onClick: () -> Unit) {
     val bg = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else extra.card
     val stroke = if (selected) MaterialTheme.colorScheme.primary else extra.stroke
     Box(
         modifier.clip(RoundedCornerShape(14.dp)).background(bg).border(1.5.dp, stroke, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
+            .clickable(onClick = onClick).padding(horizontal = side, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         PicText(text, style = MaterialTheme.typography.labelLarge, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)

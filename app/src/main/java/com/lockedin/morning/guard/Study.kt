@@ -94,7 +94,7 @@ object Study {
     private fun boot() = Global.getInt(App.ctx.contentResolver, Global.BOOT_COUNT, 0)
 
     /** The clock is running now. After a restart of the phone or of the service, it is not. */
-    fun running() = l.studyOn && l.studySince > 0 && l.studyBoot == boot() && (!silent() || StudyService.running)
+    fun running() = l.studyOn && l.studySince > 0 && l.studyBoot == boot() && (!silent() || StudyService.running || com.lockedin.morning.core.Practice.on)
 
     fun elapsedMs(): Long = l.studyAccMs + if (running()) (Time.elapsed() - l.studySince).coerceAtLeast(0) else 0L
     fun leftSec(): Int = ((l.studyGoalSec * 1000L - elapsedMs() + 999) / 1000).toInt().coerceAtLeast(0)

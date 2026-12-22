@@ -63,7 +63,7 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
-        Note(129, listOf(
+        Note(130, listOf(
             Item("📺", "Mini videos", "Each feature now has its own short video: more than 400. A hand shows you where to tap on the real app, with made-up data. Find them in Settings → Backup & about → Mini videos, or tap the play button at the top of a page.", "videos"),
             Item("📺", "Video of the day", "Today shows one mini video that you have not seen. Turn it off in Make it yours.", "today"),
             Item("✏️", "Quick add", "Type \"biology test on Friday\", \"spent 4.50 on lunch\" or \"buy milk\". The app puts each line on the right page. It works without internet.", "add"),
@@ -75,6 +75,7 @@ object WhatsNew {
             Item("🎯", "Study bingo", "Study → Study bingo. Nine small study tasks each day. Three in a row is a bingo.", "studybingo"),
             Item("⏱️", "Guess the time", "Study → Guess the time. Guess how long a task takes, then see how long it really took.", "guesstime"),
             Item("⏳", "Time capsule", "Life → Time capsule. Write to yourself and choose the day when it opens.", "capsule"),
+            Item("✅", "Repaired", "The travel phrases no longer close the app when you close the big words. The reward jar shows the names of your rewards again."),
         )),
         Note(125, listOf(
             Item("🖥", "LockedIn on the PC", "A page on your Kubuntu PC with your timer and your day. Type a question, Enter, the answer, Enter: the card is on your phone. Run the install line again on the PC to get it.", "pc"),

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -214,7 +215,7 @@ internal fun ColumnScope.RewardJarTool() {
                         Text(r.name, fontWeight = FontWeight.Bold)
                         Text("${r.price} points", color = extra.muted, style = MaterialTheme.typography.bodySmall)
                     }
-                    BigButton("Get it", color = tone.Gold, enabled = PointJar.canBuy(s, i), height = 44.dp) { save(PointJar.buy(s, i)) }
+                    BigButton("Get it", Modifier.width(96.dp), color = tone.Gold, enabled = PointJar.canBuy(s, i), height = 44.dp) { save(PointJar.buy(s, i)) }
                     IconButton({ save(PointJar.removeReward(s, i)) }) { Icon(Icons.Rounded.Close, "Remove ${r.name}") }
                 }
             }
@@ -291,7 +292,7 @@ internal fun ColumnScope.ReadLogTool() {
     BigButton("Add to my log", color = tone.Mint) { save(ReadLog.add(list, today, title, minutes)); title = "" }
 
     if (list.isNotEmpty()) {
-        Text("Last ${minOf(20, list.size)} entries", style = MaterialTheme.typography.titleMedium)
+        Text(if (list.size == 1) "Last entry" else "Last ${minOf(20, list.size)} entries", style = MaterialTheme.typography.titleMedium)
         list.take(20).forEachIndexed { i, e ->
             key(i) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

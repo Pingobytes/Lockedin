@@ -122,7 +122,7 @@ internal fun Player(act: VideoActivity, list: List<Script.Video>, from: Int, loo
         val g = glass ?: return@LaunchedEffect
         delay(650)
         launch { cover.animateTo(0f, tween(if (check) 0 else 320)) }
-        val d = Director(g, show.hand, check, show::go, { show.keys.onBackPressed() }, { q, a -> show.asks = Ask(q, a) }, { t, x -> show.note = t to x })
+        val d = Director(g, show.hand, check, show::go, { show.stage.layers.lastOrNull()?.close?.invoke() ?: show.keys.onBackPressed() }, { q, a -> show.asks = Ask(q, a) }, { t, x -> show.note = t to x })
         director = d
         val t0 = System.currentTimeMillis()
         val n = v.steps.size.coerceAtLeast(1)

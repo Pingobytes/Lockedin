@@ -48,12 +48,17 @@ Calls and alarms work all night.
 > wait 2
 
 # f-nightcards | Cards before sleep | scene/lock/night | 🧠
+@set nightFromMin=1320
 @set nightLock=true
 @set clock=22:20
 In the first hour of the night lock, you can do 5 cards.
-> wait 2
+> wait 1
+> tap 5 cards before sleep
 What you learn last stays best while you sleep.
-> wait 2
+> wait 1
+> tap Show answer
+> wait 1
+> tap Good
 Then put the phone away from the bed.
 > wait 1.5
 
@@ -274,6 +279,7 @@ Do a few cards a day, and the bars stay low.
 > wait 1
 
 # f-inbox | Quiet inbox | inbox | 📥
+@set allow=INBOX
 @in Today → Life → Quiet inbox
 Messages can wait while you study. Turn it on.
 > tap Hold notifications while I study
@@ -283,7 +289,9 @@ Add the names of people who always come through.
 > tap Add
 > wait 1
 In your break, you see who wrote.
-> wait 1.5
+> open today
+> open inbox
+> wait 2
 
 # f-live | Live timer | livetimer | ⏱️
 @in Study → Live timer
@@ -328,8 +336,8 @@ Each day shows what to study and when.
 > scroll Day by day
 > wait 1.5
 Tap this button to put the blocks in your calendar.
-> scroll Put the new plan in my calendar
-> point Put the new plan in my calendar
+> scroll Put them in my calendar
+> point Put them in my calendar
 
 # f-season | Exam season | review | 📅
 @in Study → Coming up
@@ -480,10 +488,12 @@ Write a question down when you have it.
 > tap Add a question
 > type #1 = Why is blood red?
 > tap Save
-In class, open this page and ask.
-> wait 1.5
-Write the answer. Then make a card from it.
-> tap The answer
+After class, tap Answered and write the answer.
+> tap Answered
+> type #1 = The iron in it is red
+> tap Save
+One tap makes a card from it.
+> tap Make a card
 > wait 1.5
 
 # f-calm | Calm | calm | 🧘
@@ -568,7 +578,7 @@ Pack the evening before. Tick what is in your bag.
 Add your own things.
 > scroll Add an item
 > type Add an item = Tissues
-> tap Add an item #2
+> tap Add an item
 On the day before, Today tells you what is left.
 > scroll top
 > wait 1.5
@@ -633,11 +643,14 @@ The line shows if more hours helped you.
 > wait 1.5
 
 # f-after | After an exam | today | 💡
+@set told=Geography
 @in Today, one day after an exam
 One day after an exam, Today asks how it went.
-> wait 2
+> tap Tell
+> tap So-so
 Write one thing that you will do differently.
-> wait 1.5
+> type Next time I will … = start 2 weeks before
+> tap Save
 You see it again when you plan the next exam.
 > open exam
 > wait 2
@@ -767,7 +780,7 @@ A short rest helps you study longer.
 > scroll Breaks
 > wait 1
 Choose after how many minutes you rest.
-> tap 25 min
+> tap 25 + 5
 > wait 1.5
 The phone stays locked in the break. You can skip it.
 > wait 1.5
@@ -877,7 +890,8 @@ A lesson and each right card add more.
 @in Settings → Daily limits
 Give an app a limit for each day.
 > wait 1.5
-> slide #1 = 0.3
+> tap + #1
+> tap + #1
 > wait 1
 At the limit, it stays closed until tomorrow.
 > open scene/lock/limit/com.instagram.android
@@ -909,8 +923,8 @@ You can do the same for Reels.
 Type what you work on.
 > scroll Focus
 > type What do you work on? = Biology notes
-Choose a time and tap Start.
-> tap Start #1
+Tap how long: 25, 50 or 90 minutes.
+> tap 25 min #1
 > wait 1.5
 Distracting apps are closed until the time is over.
 > open scene/home

@@ -142,12 +142,14 @@ internal fun ColumnScope.PhrasesTool() {
         }
     }
     Note("Tap a phrase to show it in big letters. Japanese and Mandarin show in Latin letters, so a local may not read them. Show the screen and point.")
-    if (big.isNotEmpty() && big in Phrases.KEYS) FullScreen({ big = "" }) {
+    // The words of its own: the page still draws one time after a tap closes it, and then [big] is empty.
+    val shown = big
+    if (shown in Phrases.KEYS) FullScreen({ big = "" }) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().clickable(onClickLabel = "Close") { big = "" }.padding(24.dp),
             contentAlignment = Alignment.Center) {
             Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(big, style = MaterialTheme.typography.titleMedium, color = extra.muted, textAlign = TextAlign.Center)
-                Text(l.say(big), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(shown, style = MaterialTheme.typography.titleMedium, color = extra.muted, textAlign = TextAlign.Center)
+                Text(l.say(shown), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Text("${l.name} · tap to close", color = extra.muted, textAlign = TextAlign.Center)
             }
         }

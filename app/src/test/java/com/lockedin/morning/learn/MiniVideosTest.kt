@@ -44,7 +44,8 @@ class MiniVideosTest {
     @Test fun `each tool and each feature of the list has a video`() {
         assertEquals(emptyList<String>(), Toolbox.ALL.map { it.id } - all.map { it.id }.toSet())
         assertEquals(emptyList<String>(), WhatsNew.TOUR.flatMap { it.items }.filter { Videos.forItem(all, it.title, it.route) == null }.map { it.title })
-        assertEquals(emptyList<String>(), WhatsNew.NOTES.first().items.filter { Videos.forItem(all, it.title, it.route) == null }.map { it.title })
+        // "Repaired" tells what works again. It is not a feature.
+        assertEquals(emptyList<String>(), WhatsNew.NOTES.first().items.filter { it.title != "Repaired" }.filter { Videos.forItem(all, it.title, it.route) == null }.map { it.title })
     }
 
     @Test fun `a page finds its own videos`() {

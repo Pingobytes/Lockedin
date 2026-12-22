@@ -15,8 +15,8 @@ You get one small step a day. Is it too hard? The app makes it easier.
 # f-habits | Habits | grow | ✅
 @in Today → Grow → Habits
 Small things that you do most days. Start with one.
-> scroll Add a habit
-> tap Add a habit
+> scroll Habits
+> tap Add
 > type Habit = Stretch
 A cue helps you: after something that you always do.
 > type After… (optional) = I brush my teeth

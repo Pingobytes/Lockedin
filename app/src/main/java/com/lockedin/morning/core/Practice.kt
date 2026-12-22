@@ -33,6 +33,8 @@ object Practice {
     @Volatile var onStudied: (com.lockedin.morning.data.StudySession, Int) -> Unit = { _, _ -> }
     /** The accessibility service of the practice phone is on. */
     @Volatile var guard = true
+    /** The AI can write a quiz for the practice lesson. */
+    @Volatile var quiz = true
     /** What the microphone hears. */
     @Volatile var says = ""
 
@@ -59,6 +61,7 @@ object Practice {
         override fun getSharedPreferences(name: String, mode: Int): SharedPreferences = applicationContext.getSharedPreferences(name, mode)
         override fun getFilesDir(): File = applicationContext.filesDir
         override fun getCacheDir(): File = applicationContext.cacheDir
+        override fun getNoBackupFilesDir(): File = applicationContext.noBackupFilesDir
         override fun startActivity(intent: Intent) = onOpen(intent)
         override fun startActivity(intent: Intent, options: Bundle?) = onOpen(intent)
         override fun startService(service: Intent): ComponentName? = null

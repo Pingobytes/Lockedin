@@ -74,6 +74,10 @@ internal object Seeds {
         Time.shift = java.time.LocalDate.now().atTime(t).atZone(Time.zone()).toInstant().toEpochMilli() - System.currentTimeMillis()
     }
 
+    /** What waited while you studied. */
+    fun held() = listOf(Triple("com.instagram.android", "Mia", "Look at this video!"), Triple("com.zhiliaoapp.musically", "TikTok", "3 new videos for you"), Triple("com.instagram.android", "Leo", "Are you coming on Saturday?"))
+        .mapIndexed { i, (p, who, what) -> com.lockedin.morning.guard.Inbox.Held("held$i", p, com.lockedin.morning.guard.Guard.appName(App.ctx, p), who, what, Time.now() - (i * 7 + 3) * 60_000L, null) }
+
     suspend fun fill() {
         val s = App.settings; val day = Time.todayDate(); val now = Time.now()
         fun ago(n: Long) = Time.format(day.minusDays(n))

@@ -412,7 +412,7 @@ Choose your free time and a place.
 > tap 15 minutes
 > tap Outdoors
 Press the big button for an idea.
-> tap Boredom button
+> tap Boredom button #2
 > scroll Another one
 Not for you? Tap Another one.
 > tap Another one

@@ -109,14 +109,20 @@ Read them, then tap Try again. The quiz starts from the first question.
 > wait 1.5
 
 # f-noquiz | No quiz? | scene/lock/lesson | ✍️
+@set quiz=off
 @set clock=07:10
 Sometimes the app cannot write a quiz for a video.
 > tap Start watching
 > wait 1
+> skip 6m
+> wait 1
 Then you see the button Write a summary instead.
-> wait 1.5
+> tap Write a summary instead
+> wait 1
 Write 40 words or more about the video, and the phone opens.
-> wait 2
+> type #1 = The heart is a muscle with four rooms. The right side sends the blood to the lungs, where it takes in oxygen. The left side sends it to the whole body. Four valves stop the blood from going back, and they make the sound that we hear.
+> tap Submit
+> wait 1.5
 
 # f-lessonbreak | Lesson breaks | scene/lock/lesson | ☕
 @set clock=07:10

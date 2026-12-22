@@ -172,6 +172,7 @@ object Lessons {
 
     /** Blocking-ish: returns the pack, writing it now if needed. */
     suspend fun prepare(videoId: String): PackState = packLock.withLock {
+        if (com.lockedin.morning.core.Practice.on && !com.lockedin.morning.core.Practice.quiz) return PackState.Failed("This video has no words to read.").also { _pack.value = videoId to it }
         loadPack(videoId)?.let { val r = PackState.Ready(it); _pack.value = videoId to r; return r }
         _pack.value = videoId to PackState.Working
         val v = db.videos().get(videoId)

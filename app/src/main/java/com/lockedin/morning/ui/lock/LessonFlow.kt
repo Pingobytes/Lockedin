@@ -155,7 +155,7 @@ private fun VideoPhase(onExit: () -> Unit) {
     val ctx = LocalContext.current
 
     LaunchedEffect(controls, state.playing) {
-        if (controls && state.playing) { delay(3500); controls = false }
+        if (controls && state.playing && !com.lockedin.morning.core.Practice.on) { delay(3500); controls = false }
     }
     LaunchedEffect(state.ended) {
         if (!state.ended) return@LaunchedEffect

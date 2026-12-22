@@ -156,10 +156,17 @@ internal class Show(val video: Script.Video) {
             App.settings.accent = look.second
             Seeds.fill()
             com.lockedin.morning.core.Listen.stop(); com.lockedin.morning.learn.Mine.incoming.value = null
-            Practice.guard = v.set["guard"] != "off"
+            Practice.guard = v.set["guard"] != "off"; Practice.quiz = v.set["quiz"] != "off"
+            com.lockedin.morning.guard.Inbox.held.value = emptyList()
+            File(App.instance.noBackupFilesDir, "crash.txt").run { if (v.set["crash"] == "on") writeText(com.lockedin.morning.core.Crash.text(IllegalStateException("Practice error"))) else delete() }
+            // An exam that was yesterday, with no answer to "How did it go?".
+            v.set["told"]?.let { t ->
+                val e = com.lockedin.morning.learn.Exams.Exam("told", t, Time.format(Time.todayDate().minusDays(1)), listOf(com.lockedin.morning.learn.Exams.Chapter("Maps", Time.today())), Time.format(Time.todayDate().minusDays(20)))
+                App.settings.exams = com.lockedin.morning.learn.Exams.run { write(all() + e) }
+            }
             Server.reset(v.set["friends"] == "on")
             if (v.set["home"] == "on") App.settings.run { socialSecret = "practice"; homeSaved = Server.call("li_home", kotlinx.serialization.json.JsonObject(emptyMap())) }
-            (v.set - setOf("clock", "allow", "says", "friends", "home", "guard")).forEach { (k, x) ->
+            (v.set - setOf("clock", "allow", "says", "friends", "home", "guard", "crash", "told", "quiz")).forEach { (k, x) ->
                 val e = (if (k.startsWith("lock.")) App.lock.sp else App.settings.sp).edit(); val key = k.removePrefix("lock.")
                 when { x == "true" || x == "false" -> e.putBoolean(key, x == "true"); x.endsWith("L") && x.dropLast(1).toLongOrNull() != null -> e.putLong(key, x.dropLast(1).toLong())
                     x.toIntOrNull() != null -> e.putInt(key, x.toInt()); else -> e.putString(key, x) }

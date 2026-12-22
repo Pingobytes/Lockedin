@@ -218,10 +218,10 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectChip("Friends", tab == 0, Modifier.weight(1f)) { tab = 0 }
-                SelectChip("League", tab == 1, Modifier.weight(1f)) { tab = 1 }
-                SelectChip("Groups", tab == 2, Modifier.weight(1f)) { tab = 2 }
-                SelectChip("Duels", tab == 3, Modifier.weight(1f)) { tab = 3 }
+                SelectChip("Friends", tab == 0, Modifier.weight(1f), side = 4.dp) { tab = 0 }
+                SelectChip("League", tab == 1, Modifier.weight(1f), side = 4.dp) { tab = 1 }
+                SelectChip("Groups", tab == 2, Modifier.weight(1f), side = 4.dp) { tab = 2 }
+                SelectChip("Duels", tab == 3, Modifier.weight(1f), side = 4.dp) { tab = 3 }
             }
         }
         if (tab == 3) {

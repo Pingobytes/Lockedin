@@ -145,22 +145,23 @@ internal fun Scene(route: String, s: Show) {
 // ------------------------------------------------------------------ the lock screens
 
 /** The lock that a scene shows must really be on, at an hour when it can be on. */
-private fun lockNow(screen: String) {
+private fun lockNow(screen: String, pkg: String) {
     val s = App.settings; val l = App.lock
     when (screen) {
         Guard.SCREEN_LESSON -> { s.lessonLock = true; Guard.startLesson(App.ctx, open = false) }
+        Guard.SCREEN_LIMIT -> if (pkg !in Guard.limits()) Guard.setLimit(pkg, 30)
         Guard.SCREEN_MORNING -> {
             if (Time.hour() !in 5..10) Seeds.clock("07:10")
             s.morningLock = true
             if (!Morning.holding()) { l.mornDay = Time.today(); l.mornStart = Time.now(); l.mornUntil = Time.now() + s.morningMin * 60_000L; l.mornLive = true }
         }
-        Guard.SCREEN_NIGHT -> { s.nightLock = true; l.nightSkipUntil = 0L; if (!Night.holding()) Seeds.clock("22:20"); l.nightLive = true }
+        Guard.SCREEN_NIGHT -> { s.nightLock = true; l.nightSkipUntil = 0L; if (!Night.holding()) Seeds.clock("22:40"); l.nightLive = true }
     }
 }
 
 @Composable
 private fun Locked(screen: String, pkg: String, s: Show) {
-    var done by remember(screen) { lockNow(screen); mutableStateOf<DoneInfo?>(null) }
+    var done by remember(screen) { lockNow(screen, pkg); mutableStateOf<DoneInfo?>(null) }
     LaunchedEffect(screen) {
         if (screen == Guard.SCREEN_STUDY && !Study.on()) Study.start(App.ctx, Study.TIMER, "🎓 Biology", 25 * 60)
         Practice.onStudied = { row, xp -> done = LockActivity.studyInfo(row, xp) }

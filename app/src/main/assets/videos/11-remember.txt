@@ -37,14 +37,14 @@ Your phone reads your cards to you. Choose which cards.
 Choose how long you get to think.
 > tap 6 s
 Tap Start. You hear the question, a pause, then the answer.
-> tap Start, 10 cards
+> tap Start,
 > wait 2.5
 
 # f-walk | Walk and recall | listen | 🚶
 @in Study → Read aloud → Walk and recall
 Learn while you walk. Tap Walk and recall, then Start.
 > tap Walk and recall
-> tap Start, 10 cards
+> tap Start,
 Say the answer out loud before the phone says it.
 > until Missed
 > wait 2.2
@@ -180,13 +180,13 @@ Drag branches where you want them. Then make cards from the map.
 # f-fastread | Fast reader | fastread | ⚡
 @in Study → Fast reader
 Paste a text that you want to read.
-> type Paste or type your text = The heart is a strong muscle. It pumps blood through your whole body, all day and all night.
+> type Paste or type your text = The heart is a strong muscle. It pumps blood through your whole body, all day and all night. A drop of blood needs about one minute to go all the way round.
 Tap Start reading. One word comes at a time.
 > tap Start reading
 > tap Play
-> wait 3
-Tap Pause, and you see the whole sentence.
+> wait 1.5
 > tap Pause
+Tap Pause, and you see the whole sentence.
 > wait 1.5
 
 # f-recorder | Class recorder | recorder | 🎧

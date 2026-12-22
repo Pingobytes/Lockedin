@@ -78,14 +78,14 @@ Wait 3 seconds with no tap to start a new song.
 > wait 3.5
 
 # caffeine
-The app starts with a 23:00 bedtime and 8 hours before bed.
+The app starts with an 11 pm bedtime and 8 hours before bed.
 > point Last caffeine at
 > wait 1.5
 If coffee keeps you awake, add more hours.
 > tap More: Hours before bed
 > tap More: Hours before bed
-Now your last coffee is at 13:00.
-> point 13:00
+Now your last coffee is at 1 pm.
+> point 1pm
 > wait 1
 The list shows about how much caffeine each drink has.
 > scroll About how much caffeine

@@ -91,7 +91,7 @@ object Inbox {
     val held = MutableStateFlow<List<Held>>(emptyList())
 
     /** You allowed this app to see notifications. */
-    fun allowed(ctx: Context): Boolean = (Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: "")
+    fun allowed(ctx: Context): Boolean = if (com.lockedin.morning.core.Practice.on) "INBOX" in com.lockedin.morning.core.Practice.allowed else (Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: "")
         .split(':').any { ComponentName.unflattenFromString(it)?.packageName == ctx.packageName }
 
     fun ask(ctx: Context) {
@@ -153,6 +153,7 @@ object Inbox {
 
     /** Reads from the phone what waits now. */
     @Synchronized internal fun read(me: InboxService? = InboxService.me) {
+        if (com.lockedin.morning.core.Practice.on) { held.value = if (s.inboxOn) com.lockedin.morning.ui.video.Seeds.held().filter { h -> list(l.inboxDrop).none { it.first == h.key } } else emptyList(); return }
         val drop = list(l.inboxDrop).map { it.first }.toSet()
         val keys = list(l.inboxKeys).filter { it.second > Time.now() - 60_000 }.map { it.first }.toSet() - drop
         held.value = if (me == null || keys.isEmpty()) emptyList() else try {

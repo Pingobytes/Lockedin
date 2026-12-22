@@ -150,6 +150,9 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
         while (n == null && t++ < 12) { nap(100, real = true); n = get() }
         var turns = 0
         while (n == null && scroll && turns++ < 14) { if (!swipe(0.6f, quick = true)) break; n = get() }
+        // Not below: look above.
+        turns = 0
+        while (n == null && scroll && turns++ < 24) { if (!swipe(-0.6f, quick = true)) break; n = get() }
         if (n == null) { trouble += "${a.verb} ${a.what}" + (if (a.n > 1) " #${a.n}" else "") + "   on the page: " + parts(false).flatMap { words(it) }.filter { it.isNotBlank() }.distinct().take(45).joinToString(" ¦ ") { it.take(40) }; return null }
         if (!seen(n)) { bring(n); n = get() ?: n }
         return n
