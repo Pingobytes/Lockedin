@@ -76,8 +76,8 @@ android {
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin",
             "/META-INF/*.version", "/META-INF/**/*.version", "/META-INF/*.kotlin_module", "**/*.kotlin_builtins", "**/*.kotlin_metadata", "/*.properties", "/META-INF/**/LICENSE*")
-        // Phones are ARM.
-        jniLibs.excludes += setOf("lib/x86/**", "lib/x86_64/**")
+        // Phones are ARM. The x86_64 copies (17 KB, 7 KB packed) are for the test emulator on GitHub and for Chromebooks.
+        jniLibs.excludes += setOf("lib/x86/**")
         jniLibs.useLegacyPackaging = true
     }
 }

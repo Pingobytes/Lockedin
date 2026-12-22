@@ -10,7 +10,10 @@ PKG=com.lockedin.morning
 adb root || true
 sleep 3
 adb wait-for-device
-adb install -r -g LockedIn.apk
+# With no app, all the pictures below would show an empty home screen: stop here and say so.
+if ! adb install -r -g LockedIn.apk 2>&1 | tee install.txt | grep -q "^Success"; then
+  echo "::error::The app did not install on the emulator: $(tail -1 install.txt)"; cp install.txt $OUT/videos.txt; exit 1
+fi
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
