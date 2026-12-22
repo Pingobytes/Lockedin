@@ -81,7 +81,7 @@ shot 09-gate-breathing 3
 shot 10-gate-choice 12
 
 # 5. The mini videos: the app plays them fast and says which words it did not find. A run has time for one part of the
-#    list. "Re-run" of this job (attempt 2, 3, …) takes the next part. .github/videos.txt can name the ids to check.
+#    list. "Re-run" of this job (attempt 2, 3, …) takes the next part and starts again after the last one. .github/videos.txt can name the ids to check.
 adb shell am force-stop $PKG
 pages() { # pages <name> <route>…: a picture of each page
   local n=$1; shift
@@ -107,7 +107,8 @@ fi
 VC=$OUT/videos.txt; : > $VC
 if [ -s .github/videos.txt ]; then ids=$(grep -v '^#' .github/videos.txt | tr '\n' ' ')
 else ids=$(cat app/src/main/assets/videos/*.txt | grep '^# ' | sed 's/^# //; s/ *|.*//' | tr '\n' ' '); fi
-todo=$(echo $ids | tr ' ' '\n' | sed -n "$(( (AT - 1) * SIZE + 1 )),$(( AT * SIZE ))p" | tr '\n' ' ')
+PARTS=$(( ($(echo $ids | wc -w) + SIZE - 1) / SIZE )); PART=$(( (AT - 1) % PARTS + 1 ))
+todo=$(echo $ids | tr ' ' '\n' | sed -n "$(( (PART - 1) * SIZE + 1 )),$(( PART * SIZE ))p" | tr '\n' ' ')
 end=$(( $(date +%s) + 1080 ))
 set +x
 while [ -n "$(echo $todo)" ] && [ $(date +%s) -lt $end ]; do
@@ -128,7 +129,7 @@ while [ -n "$(echo $todo)" ] && [ $(date +%s) -lt $end ]; do
   todo=$rest
 done
 [ -n "$(echo $todo)" ] && echo "LEFT $todo" >> $VC
-echo "part $AT: ok $(grep -c '^OK' $VC), bad $(grep '^BAD' $VC | cut -d' ' -f2 | sort -u | wc -l), crash $(grep -c '^CRASH' $VC)" | tee -a $VC
+echo "part $PART of $PARTS: ok $(grep -c '^OK' $VC), bad $(grep '^BAD' $VC | cut -d' ' -f2 | sort -u | wc -l), crash $(grep -c '^CRASH' $VC)" | tee -a $VC
 adb pull /data/data/$PKG/cache/shots $OUT/shots >/dev/null 2>&1
 set -x
 
