@@ -160,7 +160,7 @@ private fun Small(l: Toon.Lesson, seen: Boolean, modifier: Modifier, onPlay: () 
 /** Plays one lesson. The page has the colours of its picture. */
 @Composable
 fun ExplainerScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
-    DisposableEffect(Unit) { SkyBar.value = true; onDispose { SkyBar.value = false } }
+    DisposableEffect(Unit) { val me = Any(); SkyBar.hold(me, true); onDispose { SkyBar.leave(me) } }
     val all = allToons()
     val l = all.firstOrNull { it.id == id }
     if (l == null) {
@@ -182,7 +182,7 @@ fun ExplainerScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
 
     val deep = ink(Toon.mix(l.low, 0, 0.3f))
     val picture: @Composable (Modifier) -> Unit = { m ->
-        Box(m.clip(RoundedCornerShape(26.dp)).clickable(remember { MutableInteractionSource() }, null, onClickLabel = if (c.playing) "Pause" else "Play") { if (over) c.go(0) else { c.playing = !c.playing; if (!c.playing) c.quiet() } }) {
+        Box(m.clip(RoundedCornerShape(26.dp)).semantics { contentDescription = "The picture of the lesson" }.clickable(remember { MutableInteractionSource() }, null, onClickLabel = if (c.playing) "Pause" else "Play") { if (over) c.go(0) else { c.playing = !c.playing; if (!c.playing) c.quiet() } }) {
             ToonPicture(l, Modifier.fillMaxSize()) { c.at }
             if (!c.playing && !over) Box(Modifier.align(Alignment.Center)) { PlayDot(64.dp) }
         }
@@ -221,7 +221,7 @@ private fun Playing(l: Toon.Lesson, c: ToonClock) = Column(Modifier.fillMaxSize(
     val now by remember(c) { derivedStateOf { l.step(c.at) } }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         l.says.forEachIndexed { i, s ->
-            Box(Modifier.weight(s.ms.toFloat()).height(32.dp).clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Go to sentence ${i + 1}") { c.go(s.at) }, contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.weight(s.ms.toFloat()).height(32.dp).semantics { contentDescription = "Sentence ${i + 1}" }.clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Go to sentence ${i + 1}") { c.go(s.at) }, contentAlignment = Alignment.CenterStart) {
                 Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.24f)).drawFill { ((c.at - s.at) / s.ms.toFloat()).coerceIn(0f, 1f) })
             }
         }

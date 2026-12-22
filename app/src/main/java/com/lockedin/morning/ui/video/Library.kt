@@ -95,7 +95,7 @@ internal fun seenVideos(): Set<String> {
 /** The videos about the page that is open. */
 @Composable
 internal fun pageVideos(route: String? = null): List<Script.Video> {
-    if (Practice.on) return emptyList()
+    if (Practice.on && !Practice.guide) return emptyList()
     val e = LocalViewModelStoreOwner.current as? NavBackStackEntry ?: return emptyList()
     val all = allVideos()
     return remember(all, e, route) {

@@ -276,7 +276,7 @@ internal fun BossCard(e: Exams.Exam, onOpen: (String) -> Unit, name: Boolean = f
                 Text(if (name) "${form.boss}, boss of ${e.title}" else "Exam boss: ${form.boss}", style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (f != null) {
                     LifeBar(Modifier.fillMaxWidth().padding(vertical = 7.dp).height(10.dp)) { f.part }
-                    Text(when { f.beaten != null -> "You beat it on ${f.beaten.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))}"; left < 0 -> "It got away"; else -> "${f.life} of ${f.most} life. ${Boss.pace(f, left)} a day beats it" },
+                    Text(when { f.beaten != null -> "You beat it on ${f.beaten.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))}"; left < 0 -> "It got away"; else -> "${f.life} of ${f.most} left. Hit ${Boss.pace(f, left)} a day." },
                         style = MaterialTheme.typography.bodySmall, color = extra.muted)
                 }
             }

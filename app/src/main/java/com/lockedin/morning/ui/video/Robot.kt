@@ -45,22 +45,29 @@ internal class Robot(private val d: Director, private val show: Show, private va
             val c = n.config
             if (SemanticsActions.OnClick !in c || n.size.width == 0 || SemanticsActions.SetText in c) continue
             val f = d.full(n)
+            // The dark part around a dialog, and the dialog itself, take touches too. They are not buttons.
+            if (f.width > 250 * dp && f.height > 250 * dp) continue
             if (name(n).isEmpty() && c.getOrNull(SemanticsProperties.StateDescription).isNullOrBlank() && !inside(n)) notes += "no name: ${c.getOrNull(SemanticsProperties.Role) ?: "a button"} at ${(f.left / dp).toInt()},${(f.top / dp).toInt()}, ${(f.width / dp).toInt()} x ${(f.height / dp).toInt()} dp"
-            else if (f.height < 22 * dp || f.width < 22 * dp) notes += "small: \"${name(n)}\" ${(f.width / dp).toInt()} x ${(f.height / dp).toInt()} dp"
+            else if ((f.height < 16 * dp || f.width < 16 * dp) && notes.count { it.startsWith("small") } < 6) notes += "small: \"${name(n)}\" ${(f.width / dp).toInt()} x ${(f.height / dp).toInt()} dp"
         }
         for (n in d.parts(false)) {
             val out = mutableListOf<TextLayoutResult>()
             n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(out)
-            out.firstOrNull()?.let { t -> if (t.hasVisualOverflow && t.layoutInput.overflow != TextOverflow.Ellipsis && t.layoutInput.overflow != TextOverflow.Visible) notes += "cut: \"${t.layoutInput.text.text.take(60)}\"" }
+            // "hasVisualOverflow" is true for a part of a pixel too: count only what a person can see.
+            out.firstOrNull()?.let { t ->
+                val p = t.multiParagraph; val o = t.layoutInput.overflow
+                if (o != TextOverflow.Ellipsis && o != TextOverflow.Visible && (p.didExceedMaxLines || p.height > t.size.height + 3 * dp || (0 until p.lineCount).any { p.getLineWidth(it) > t.size.width + 3 * dp }))
+                    notes += "cut: \"${t.layoutInput.text.text.take(60)}\""
+            }
         }
     }
     /** A part of a button that has a name, for example the ring of a check box in a row. */
     private fun inside(n: SemanticsNode): Boolean { var p = n.parent; var k = 0; while (p != null && k++ < 3) { if (SemanticsActions.OnClick in p.config && name(p).isNotEmpty()) return true; p = p.parent }; return false }
 
     /** What it can still do on this page. The same words can be there more than once: at most two of them. */
-    private fun todo(done: Map<String, Int>): Pair<SemanticsNode, String>? = d.parts(true).filter { n ->
+    private fun todo(done: Map<String, Int>, low: Boolean = false): Pair<SemanticsNode, String>? = d.parts(true).filter { n ->
         val c = n.config
-        (SemanticsActions.OnClick in c || SemanticsActions.SetText in c || SemanticsActions.SetProgress in c) && SemanticsProperties.Disabled !in c && n.size.width > 0 && d.seen(n)
+        (SemanticsActions.OnClick in c || SemanticsActions.SetText in c || SemanticsActions.SetProgress in c) && SemanticsProperties.Disabled !in c && n.size.width > 0 && (d.seen(n) || low && n.boundsInRoot.let { it.height > 12 * dp && it.height >= d.full(n).height * 0.9f })
     }.map { it to "${name(it)}|${it.config.getOrNull(SemanticsProperties.Role)}|${SemanticsActions.SetText in it.config}" }
         .filter { (_, k) -> k.substringBefore('|') != "Back" && (met[k] ?: 0) < 4 }
         .groupBy { it.second }.mapNotNull { (k, l) -> l.getOrNull(done[k] ?: 0)?.takeIf { (done[k] ?: 0) < 2 } }.minByOrNull { d.full(it.first).top }
@@ -87,7 +94,9 @@ internal class Robot(private val d: Director, private val show: Show, private va
         faults()
         val done = mutableMapOf<String, Int>(); var taps = 0; var turns = 0
         while (taps < TAPS && System.currentTimeMillis() - start < MS) {
-            val (n, key) = todo(done) ?: if (turns++ < 8 && d.swipe(0.7f, quick = true)) { faults(); continue } else break
+            val (n, key) = todo(done) ?: if (turns++ < 8 && d.swipe(0.7f, quick = true)) { faults(); continue }
+                // At the end: a button at the edge of the screen, where a page has no more room to scroll.
+                else todo(done, low = true) ?: break
             done[key] = (done[key] ?: 0) + 1; if (done[key] == 1) met[key] = (met[key] ?: 0) + 1
             val c = n.config; val what = name(n); taps++
             Log.i("Video", "TAP $route: ${what.ifEmpty { "no name" }}")

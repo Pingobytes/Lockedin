@@ -189,7 +189,7 @@ internal fun ToonLesson(videoId: String, state: PlayerState, modifier: Modifier)
     val list = produceState(emptyList<Toon.Lesson>(), videoId) { value = withContext(Dispatchers.Default) { Toons.of(videoId) } }.value
     if (list.isEmpty()) { Box(modifier.background(Color.Black)); return }
     val c = remember(videoId, list) { ToonClock(list, ((minOf(state.current, state.furthest) - 3).coerceAtLeast(0.0) * 1000).toLong()) }
-    LaunchedEffect(c) { state.drawn = true; state.current = c.at / 1000.0; state.playing = true; state.ready = true }
+    LaunchedEffect(c) { state.drawn = true; state.duration = (c.ms / 1000).toInt(); state.current = c.at / 1000.0; state.playing = true; state.ready = true }
     var told by remember(c) { mutableStateOf(c.at / 1000.0) }
     var since by remember(c) { mutableLongStateOf(0L) }
     RunClock(c, App.settings.toonVoice) { dt ->

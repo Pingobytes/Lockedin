@@ -65,6 +65,7 @@ Pages have a play button at the top too. It opens the video of that page.
 
 # f-showme | Show me on this page | today | 👆
 @in the play button at the top of a page
+@set guide=on
 Do you want to try it yourself? Tap the play button of a page.
 > open water
 > tap How this page works

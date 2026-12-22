@@ -85,9 +85,11 @@ fun MainScaffold() {
     if (news == null) CrashDialog()
     LaunchedEffect(pending) {
         var r = pending ?: return@LaunchedEffect
-        MainActivity.openRoute.value = null
         // "Show me on my screen": the page of the video, and the hand on it.
-        if (r.startsWith("guide/")) r = Guide.start(ctx, r.removePrefix("guide/")) ?: return@LaunchedEffect
+        if (r.startsWith("guide/")) r = Guide.start(ctx, r.removePrefix("guide/")).orEmpty()
+        // Only now: a new value stops this effect, and the guide has to read its script first.
+        MainActivity.openRoute.value = null
+        if (r.isEmpty()) return@LaunchedEffect
         // The page is open already. A new copy of it would stop what it does now, for example open a file.
         if (nav.currentDestination?.route == r) return@LaunchedEffect
         // The name can come from another app or from an old shortcut: a page that does not exist opens nothing.

@@ -496,7 +496,8 @@ private fun ExplainPhase(onExit: () -> Unit, onDone: (DoneInfo) -> Unit) {
     val minWords = if (isSummary) 40 else 15
 
     fun finish(bonusXp: Int) {
-        scope.launch {
+        // The end of the lesson takes this page away, and its scope with it. The page "Lesson complete" must still come.
+        scope.launch(kotlinx.coroutines.NonCancellable) {
             val baseXp = l.quizJson.substringAfter("|").toIntOrNull() ?: 0
             val more = l.videosDone + 1 < s.videosPerSession.coerceIn(1, 4)
             l.videosDone = l.videosDone + 1

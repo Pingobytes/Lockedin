@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.theme
 
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -129,7 +130,16 @@ object Themes {
 }
 
 /** True while the sky of the Today page is behind the status bar: its icons are then white. */
-val SkyBar = androidx.compose.runtime.mutableStateOf(false)
+val SkyBar = SkyBarState()
+
+class SkyBarState internal constructor() {
+    var value by androidx.compose.runtime.mutableStateOf(false)
+    private var page: Any? = null
+    /** The page [p] is in front, and says if the top of the screen is dark. */
+    fun hold(p: Any, dark: Boolean) { page = p; value = dark }
+    /** The page [p] is gone. The old page goes after the new one came, so only the page in front can change the colour back. */
+    fun leave(p: Any) { if (page === p) { page = null; value = false } }
+}
 
 /** Gradient for hero cards, matching the current theme. */
 val LocalHero = staticCompositionLocalOf { listOf(Color(0xFF2F66B3), Color(0xFF17315F)) }

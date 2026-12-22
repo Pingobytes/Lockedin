@@ -103,8 +103,9 @@ fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit =
 
     val list = rememberLazyListState()
     val sky by remember { derivedStateOf { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset < 420 } }
-    LaunchedEffect(sky) { SkyBar.value = sky }
-    DisposableEffect(Unit) { onDispose { SkyBar.value = false } }
+    val me = remember { Any() }
+    LaunchedEffect(sky) { SkyBar.hold(me, sky) }
+    DisposableEffect(Unit) { onDispose { SkyBar.leave(me) } }
     var allEvents by rememberSaveable { mutableStateOf(false) }
     val side = Modifier.padding(horizontal = 20.dp)
     Box(Modifier.fillMaxSize()) {

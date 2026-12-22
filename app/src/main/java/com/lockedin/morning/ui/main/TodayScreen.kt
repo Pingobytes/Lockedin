@@ -160,8 +160,9 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
 
     // While the sky is behind the clock, the icons up there are white.
     val sky by remember { derivedStateOf { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset < 420 } }
-    LaunchedEffect(sky) { SkyBar.value = sky }
-    DisposableEffect(Unit) { onDispose { SkyBar.value = false } }
+    val me = remember { Any() }
+    LaunchedEffect(sky) { SkyBar.hold(me, sky) }
+    DisposableEffect(Unit) { onDispose { SkyBar.leave(me) } }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = pad.calculateBottomPadding() + 28.dp)) {

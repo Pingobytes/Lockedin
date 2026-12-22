@@ -39,6 +39,8 @@ object Practice {
     @Volatile var at = ""
     /** The practice phone finds a lesson on the internet. */
     @Volatile var net = true
+    /** The pages of the practice phone have their play button too. */
+    @Volatile var guide = false
     /** What the microphone hears. */
     @Volatile var says = ""
 
