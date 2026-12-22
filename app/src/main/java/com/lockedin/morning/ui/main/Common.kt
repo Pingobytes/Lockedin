@@ -81,7 +81,7 @@ fun requestBattery(ctx: Context) {
 }
 
 fun greeting(name: String): String {
-    val h = java.time.LocalTime.now().hour
+    val h = com.lockedin.morning.core.Time.hour()
     val g = when { h < 5 -> "Up late"; h < 12 -> "Good morning"; h < 18 -> "Good afternoon"; else -> "Good evening" }
     return if (name.isBlank()) g else "$g, ${name.trim()}"
 }

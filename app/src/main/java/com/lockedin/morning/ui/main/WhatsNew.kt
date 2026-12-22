@@ -63,7 +63,7 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
-        Note(131, listOf(
+        Note(132, listOf(
             Item("📺", "Mini videos", "Each feature now has its own short video: more than 400. A hand shows you where to tap on the real app, with made-up data. Find them in Settings → Backup & about → Mini videos, or tap the play button at the top of a page.", "videos"),
             Item("📺", "Video of the day", "Today shows one mini video that you have not seen. Turn it off in Make it yours.", "today"),
             Item("✏️", "Quick add", "Type \"biology test on Friday\", \"spent 4.50 on lunch\" or \"buy milk\". The app puts each line on the right page. It works without internet.", "add"),

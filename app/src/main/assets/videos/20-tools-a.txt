@@ -586,7 +586,7 @@ Tap Start for 10 questions.
 > tap Start
 > wait 2
 Tap the city that you think is the capital.
-> poke 0.5 0.46
+> poke 0.5 0.495
 The app shows the right answer at once.
 > wait 2
 > tap Next question
@@ -651,7 +651,7 @@ Tap Start for 10 quick questions.
 > tap Start
 > wait 2
 Tap your answer. The right one turns green.
-> poke 0.5 0.46
+> poke 0.5 0.55
 > wait 2
 Tap Next question to go on.
 > tap Next question

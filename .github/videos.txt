@@ -1,0 +1,8 @@
+# The ids that the next emulator check plays. Empty or no file = all, in parts.
+trivia
+capitals
+wyr
+f-skipped
+f-capsuletile
+f-widget
+f-habits
