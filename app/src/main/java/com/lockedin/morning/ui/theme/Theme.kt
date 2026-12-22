@@ -183,8 +183,10 @@ fun LockedInTheme(forceDark: Boolean = false, content: @Composable () -> Unit) {
     if (!view.isInEditMode) androidx.compose.runtime.SideEffect {
         val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
         androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = !dark && (forceDark || !sky)
-            isAppearanceLightNavigationBars = !dark
+            // Around the small phone of a mini video it is always night.
+            val night = com.lockedin.morning.core.Practice.on
+            isAppearanceLightStatusBars = !night && !dark && (forceDark || !sky)
+            isAppearanceLightNavigationBars = !night && !dark
         }
     }
     MaterialTheme(colorScheme = scheme, typography = AppType, shapes = AppShapes) {

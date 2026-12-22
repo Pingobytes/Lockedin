@@ -144,10 +144,25 @@ internal fun Scene(route: String, s: Show) {
 
 // ------------------------------------------------------------------ the lock screens
 
+/** The lock that a scene shows must really be on, at an hour when it can be on. */
+private fun lockNow(screen: String) {
+    val s = App.settings; val l = App.lock
+    when (screen) {
+        Guard.SCREEN_LESSON -> { s.lessonLock = true; Guard.startLesson(App.ctx, open = false) }
+        Guard.SCREEN_MORNING -> {
+            if (Time.hour() !in 5..10) Seeds.clock("07:10")
+            s.morningLock = true
+            if (!Morning.holding()) { l.mornDay = Time.today(); l.mornStart = Time.now(); l.mornUntil = Time.now() + s.morningMin * 60_000L; l.mornLive = true }
+        }
+        Guard.SCREEN_NIGHT -> { s.nightLock = true; l.nightSkipUntil = 0L; if (!Night.holding()) Seeds.clock("22:20"); l.nightLive = true }
+    }
+}
+
 @Composable
 private fun Locked(screen: String, pkg: String, s: Show) {
-    var done by remember(screen) { mutableStateOf<DoneInfo?>(null) }
+    var done by remember(screen) { lockNow(screen); mutableStateOf<DoneInfo?>(null) }
     LaunchedEffect(screen) {
+        if (screen == Guard.SCREEN_STUDY && !Study.on()) Study.start(App.ctx, Study.TIMER, "🎓 Biology", 25 * 60)
         Practice.onStudied = { row, xp -> done = LockActivity.studyInfo(row, xp) }
         while (true) {
             delay(400)
@@ -177,7 +192,7 @@ private fun Home(what: String, s: Show) {
     var pick by remember { mutableStateOf(false) }
     var long by remember { mutableStateOf(false) }
     val widgets = remember { mutableStateListOf<String>().apply { if (what in WIDGETS) add(what) } }
-    Box(Modifier.fillMaxSize().background(wall()).combinedClickable(onLongClick = { menu = true }, onClick = { menu = false; long = false }).semantics { contentDescription = "Home screen" }) {
+    Box(Modifier.fillMaxSize().background(wall()).combinedClickable(onLongClick = { menu = true }, onClick = { menu = false; long = false })) {
         if (what == "countdown") CountdownWall() else HomeHills()
         Column(Modifier.fillMaxSize().padding(top = 40.dp, bottom = 16.dp)) {
             if (widgets.isEmpty() && what != "countdown") Column(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -185,8 +200,9 @@ private fun Home(what: String, s: Show) {
                 Text(Time.todayDate().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM")), color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.titleMedium)
             }
             widgets.forEach { w -> RealWidget(w, s) }
-            Spacer(Modifier.weight(1f))
-            (APPS + Icn("Locked In", Color.Transparent, Icons.Rounded.Bolt, "me")).let { if (what == "calm") it.takeLast(1) else it }.chunked(4).forEach { row ->
+            // The empty part: a long press here opens the menu.
+            Spacer(Modifier.fillMaxWidth().weight(1f).semantics { contentDescription = "Home screen" })
+            if (what != "countdown") (APPS + Icn("Locked In", Color.Transparent, Icons.Rounded.Bolt, "me")).let { if (what == "calm") it.takeLast(1) else it }.chunked(4).forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)) {
                     row.forEach { i ->
                         AppIcon(i, Modifier.weight(1f), { if (i.pkg == "me") long = true }) {
@@ -236,7 +252,7 @@ private fun HomeHills() = Canvas(Modifier.fillMaxSize()) {
 @Composable
 private fun CountdownWall() {
     val ctx = LocalContext.current
-    val pic by produceState<android.graphics.Bitmap?>(null) { value = withContext(Dispatchers.Default) { com.lockedin.morning.core.Wallpaper.picture(ctx, Exams.all(), 0, Time.todayDate(), 540, 1100) } }
+    val pic by produceState<android.graphics.Bitmap?>(null) { value = withContext(Dispatchers.Default) { com.lockedin.morning.core.Wallpaper.picture(ctx, com.lockedin.morning.learn.Countdown.pick(Exams.all(), Time.todayDate()), 0, Time.todayDate(), 540, 1100) } }
     pic?.let { b -> Canvas(Modifier.fillMaxSize()) { drawContext.canvas.nativeCanvas.drawBitmap(b, null, android.graphics.RectF(0f, 0f, size.width, size.height), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)) } }
 }
 

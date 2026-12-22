@@ -31,6 +31,8 @@ object Practice {
     /** The mini video that plays gets the pages that the app wants to open. */
     @Volatile var onOpen: (Intent) -> Unit = {}
     @Volatile var onStudied: (com.lockedin.morning.data.StudySession, Int) -> Unit = { _, _ -> }
+    /** The accessibility service of the practice phone is on. */
+    @Volatile var guard = true
     /** What the microphone hears. */
     @Volatile var says = ""
 

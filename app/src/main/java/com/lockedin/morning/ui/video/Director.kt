@@ -168,8 +168,9 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
                     if (abs(by) > 4 && (f.right > b.right - 8 || f.left < b.left + 8)) { act(by, 0f); nap(450, real = true) }
                 }
                 c.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.let { r ->
-                    val by = (f.center.y - h * 0.45f).coerceIn(-r.value(), (r.maxValue() - r.value()).coerceAtLeast(0f))
-                    if (abs(by) > 4) flick(by, act)
+                    // A long list knows only that there is more, not how much: it stops by itself at the end.
+                    val by = f.center.y - h * 0.45f
+                    if (abs(by) > 4 && (if (by > 0) r.maxValue() - r.value() >= 1f else r.value() >= 1f)) flick(by, act)
                 }
             }
             p = p.parent
@@ -195,8 +196,8 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
     private suspend fun swipe(part: Float, quick: Boolean = false): Boolean {
         val n = parts(false).filter { SemanticsActions.ScrollBy in it.config && SemanticsProperties.VerticalScrollAxisRange in it.config }.maxByOrNull { it.size.height.toFloat() * it.size.width } ?: return false
         val r = n.config[SemanticsProperties.VerticalScrollAxisRange]
-        val by = (h * part).coerceIn(-r.value(), (r.maxValue() - r.value()).coerceAtLeast(0f))
-        if (abs(by) < 2) return false
+        val by = h * part
+        if (if (by > 0) r.maxValue() - r.value() < 1f else r.value() < 1f) return false
         val act = n.config[SemanticsActions.ScrollBy].action ?: return false
         if (quick) { act(0f, by); nap(420, real = true) } else flick(by, act)
         return true

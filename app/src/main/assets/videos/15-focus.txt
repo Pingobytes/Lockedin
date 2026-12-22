@@ -58,6 +58,7 @@ Then put the phone away from the bed.
 > wait 1.5
 
 # f-studymode | Study mode | study | 📖
+@set allow=RECORD_AUDIO
 @in Study → Set the timer
 Choose what you study, and tap Start.
 > scroll What
@@ -151,6 +152,7 @@ You see it when you try to open a blocked app.
 > wait 2.5
 
 # f-studyfriend | Study with a friend | study | 👥
+@set allow=RECORD_AUDIO
 @in Study → Set the timer
 @set friends=on
 Ask a friend to study at the same time.
@@ -164,6 +166,7 @@ You see the timer of your friend, and if they stop early.
 > wait 2
 
 # f-rooms | Study rooms | study | 👥
+@set allow=RECORD_AUDIO
 @in Study → Set the timer
 @set friends=on
 A group can study together. Up to 8 people fit in a room.
@@ -172,7 +175,7 @@ A group can study together. Up to 8 people fit in a room.
 > wait 1
 Your timer starts. The others join when they want.
 > tap Start
-> wait 2
+> wait 3
 The room stays open while somebody studies.
 > wait 1
 
@@ -199,7 +202,8 @@ Read a long book in small parts. Tap Another book.
 Tap Start the plan. Each session has its pages.
 > scroll Start the plan
 > tap Start the plan
-> wait 1.5
+> open study
+> scroll Reading plans
 If you miss a day, the plan waits for you.
 > wait 1
 

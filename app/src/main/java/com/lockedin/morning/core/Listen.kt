@@ -71,12 +71,24 @@ object Listen {
     fun start(ctx: Context, cards: List<Card>, recall: Boolean = false) {
         if (cards.isEmpty()) return
         now.value = Now(cards, recall = recall)
+        if (Practice.on) { practice(); return }
         try { service?.play() ?: ctx.startForegroundService(Intent(ctx, ListenService::class.java)) }
         catch (_: Exception) { now.value = null }
     }
-    fun toggle() { service?.toggle() }
-    fun skip(by: Int) { service?.skip(by) }
-    fun stop() { service?.stopSelf() ?: run { now.value = null } }
+    fun toggle() { if (Practice.on) { if (now.value?.playing == true) { mini?.cancel(); now.value = now.value?.copy(playing = false) } else practice() } else service?.toggle() }
+    fun skip(by: Int) { if (Practice.on) practice(by) else service?.skip(by) }
+    fun stop() { mini?.cancel(); service?.stopSelf() ?: run { now.value = null } }
+
+    /** In a mini video no voice speaks. The cards go on in the same steps. */
+    private var mini: Job? = null
+    private fun practice(by: Int = 0) {
+        mini?.cancel()
+        now.value = now.value?.let { it.copy(i = (it.i + by).coerceIn(0, it.cards.lastIndex), step = Step.ASK, playing = true) }
+        mini = App.scope.launch {
+            for ((s, ms) in listOf(Step.ASK to 900L, Step.THINK to 1100L, Step.ANSWER to 3500L)) { now.value = now.value?.copy(step = s); delay(ms) }
+            now.value?.let { if (it.i < it.cards.lastIndex) practice(1) else now.value = it.copy(playing = false, done = true) }
+        }
+    }
 
     /** Walk and recall: "Got it" or "Missed", after you hear the answer. It does not change the review plan. */
     fun mark(got: Boolean) {
@@ -84,7 +96,7 @@ object Listen {
         if (!n.recall || n.done || n.step != Step.ANSWER || n.i in n.marks) return
         val s = Walk.mark(n.cards, n.marks, n.i, got)
         now.value = n.copy(cards = s.queue, marks = s.marks)
-        service?.skip(1)
+        skip(1)
     }
     /** Ends a walk early, and keeps the counts on the screen. */
     fun end() { if (now.value?.marks.isNullOrEmpty()) stop() else service?.finish() ?: stop() }
@@ -96,7 +108,7 @@ object Listen {
         if (c.id in n.rated) return
         now.value = n.copy(rated = n.rated + (c.id to if (good) Fsrs.GOOD else Fsrs.AGAIN))
         App.scope.launch { Lessons.rate(c, if (good) Fsrs.GOOD else Fsrs.AGAIN) }
-        service?.skip(1)
+        skip(1)
     }
 
     /** Words that a voice can read: a gap becomes "blank", and signs go away. */

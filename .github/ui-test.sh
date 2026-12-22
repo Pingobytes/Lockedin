@@ -93,7 +93,7 @@ pages() { # pages <name> <route>…: a picture of each page
     sleep 3; adb exec-out screencap -p > "$OUT/$n-$(echo $r | tr '/' '-').png"
   done
 }
-AT=${GITHUB_RUN_ATTEMPT:-1}; SIZE=${VIDEO_PART:-150}
+AT=${GITHUB_RUN_ATTEMPT:-1}; SIZE=${VIDEO_PART:-120}
 adb shell settings put secure accessibility_enabled 0
 # No "What's new" page over the pictures.
 SX=/data/data/$PKG/shared_prefs/settings.xml

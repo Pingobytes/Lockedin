@@ -125,6 +125,9 @@ internal object Seeds {
         cards(null, 15, "The capital of Australia" to "Canberra", "The author of Hamlet" to "Shakespeare", "The planet with rings" to "Saturn", "The metal with the symbol Fe" to "Iron", "le chat" to "the cat", "la maison" to "the house", "le pain" to "the bread", "l'eau" to "the water")
         App.db.cards().insertAll(rows)
 
+        App.db.videos().upsert(Video("practiceSleep", "Why sleep helps you learn", "Short lessons", 540, "health", VideoStatus.DONE, addedAt = now - 2 * DAY, completedAt = now - DAY,
+            takeaways = "Put your phone in another room before you go to bed.\nGet up at the same time each day, also at the weekend."))
+
         // ---- the last weeks
         for (n in 1..60L) {
             App.db.days().upsert(DayStat(ago(n), xp = 30 + (n * 17 % 60).toInt(), watchSec = (n % 4).toInt() * 500, lessons = if (n % 5 == 4L) 0 else 1, reviews = 8 + (n * 5 % 22).toInt(), reviewsRight = 6 + (n * 5 % 18).toInt(), gateOpens = 3, backOuts = (n % 4).toInt(),

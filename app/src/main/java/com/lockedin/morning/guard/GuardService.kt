@@ -46,7 +46,7 @@ class GuardService : AccessibilityService() {
 
     companion object {
         @Volatile var instance: GuardService? = null
-        fun isRunning() = instance != null
+        fun isRunning() = if (com.lockedin.morning.core.Practice.on) com.lockedin.morning.core.Practice.guard else instance != null
 
         private const val CHANNEL = "guard"
         private const val NOTIF_TIMER = 7

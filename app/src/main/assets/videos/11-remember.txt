@@ -44,11 +44,13 @@ Tap Start. You hear the question, a pause, then the answer.
 @in Study → Read aloud → Walk and recall
 Learn while you walk. Tap Walk and recall, then Start.
 > tap Walk and recall
-> tap Start
+> tap Start, 10 cards
 Say the answer out loud before the phone says it.
-> wait 2
+> until Missed
+> wait 2.2
 Tap Got it or Missed. The buttons on your headphones work too.
-> point Got it
+> tap Got it
+> wait 1.5
 
 # f-pictures | Label the picture | pictures | 🖼️
 @in Study → Label the picture
@@ -64,9 +66,12 @@ Then name the parts one by one. The boxes that you miss come again.
 A test asks your own cards. The score comes at the end.
 > tap No limit
 > tap Start the test
-Type or tap your answer, then go to the next question.
-> wait 1.5
-> tap Next
+First guess your score. Later you see how close you were.
+> tap Save my guess and start
+> wait 1
+Tap an answer. Not sure? Tap Skip and go on.
+> tap Skip
+> wait 1
 You can stop at any time. Missed cards come back in Review.
 > wait 1.5
 
@@ -131,7 +136,7 @@ Tap a word to hear it alone. Then tap Next.
 Photograph your steps on paper, or tap Type it.
 > tap Type it
 Write one step on each line, just as on paper.
-> type One step on each line = 2x + 3 = 11\n2x = 14\nx = 7
+> type Your steps = 2x + 3 = 11\n2x = 14\nx = 7
 Tap Check my steps. A red ring shows the first mistake.
 > tap Check my steps
 > wait 2.5
@@ -167,7 +172,7 @@ Put your topic in the middle.
 Tap Add to grow a branch.
 > tap Add
 > type #1 = Nucleus
-> tap Add #2
+> tap Add
 > wait 1
 Drag branches where you want them. Then make cards from the map.
 > point Make cards
@@ -178,6 +183,7 @@ Paste a text that you want to read.
 > type Paste or type your text = The heart is a strong muscle. It pumps blood through your whole body, all day and all night.
 Tap Start reading. One word comes at a time.
 > tap Start reading
+> tap Play
 > wait 3
 Tap Pause, and you see the whole sentence.
 > tap Pause

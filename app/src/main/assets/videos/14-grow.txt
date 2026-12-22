@@ -46,6 +46,7 @@ Change one thing for a week. Then see if it helped you.
 > wait 1.5
 Pick one and tap Start today.
 > tap No phone for 30 minutes after I wake up
+> tap Start today
 > wait 1
 At the end, you see before and after.
 > wait 1.5
@@ -84,9 +85,10 @@ One minute is enough to feel the change.
 # f-useit | Use it today | today | 💡
 @in Today
 Today shows one idea from your lessons.
-> scroll Idea of the day
+> scroll Use it today
 > wait 1.5
 Use it in real life one time today.
 > wait 1.5
-Then tick it. It gives you 10 XP.
-> wait 1.5
+Then tap I did it. It gives you 10 XP.
+> tap I did it
+> wait 1

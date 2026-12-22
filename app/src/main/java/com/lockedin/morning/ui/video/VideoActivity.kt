@@ -92,7 +92,7 @@ class VideoActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT).let { enableEdgeToEdge(it, it) }
         super.onCreate(null)
         // The keyboard stays closed: the finger types without it.
         window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -155,9 +155,11 @@ internal class Show(val video: Script.Video) {
             App.settings.themeMode = look.first
             App.settings.accent = look.second
             Seeds.fill()
+            com.lockedin.morning.core.Listen.stop(); com.lockedin.morning.learn.Mine.incoming.value = null
+            Practice.guard = v.set["guard"] != "off"
             Server.reset(v.set["friends"] == "on")
             if (v.set["home"] == "on") App.settings.run { socialSecret = "practice"; homeSaved = Server.call("li_home", kotlinx.serialization.json.JsonObject(emptyMap())) }
-            (v.set - setOf("clock", "allow", "says", "friends", "home")).forEach { (k, x) ->
+            (v.set - setOf("clock", "allow", "says", "friends", "home", "guard")).forEach { (k, x) ->
                 val e = (if (k.startsWith("lock.")) App.lock.sp else App.settings.sp).edit(); val key = k.removePrefix("lock.")
                 when { x == "true" || x == "false" -> e.putBoolean(key, x == "true"); x.endsWith("L") && x.dropLast(1).toLongOrNull() != null -> e.putLong(key, x.dropLast(1).toLong())
                     x.toIntOrNull() != null -> e.putInt(key, x.toInt()); else -> e.putString(key, x) }

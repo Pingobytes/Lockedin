@@ -156,8 +156,8 @@ Do you want to choose the next lesson? Search a topic.
 > type Search a topic or paste a link = black holes
 > tap Search #1
 > wait 1.5
-Tap Add to queue on a video that you like.
-> tap Add to queue
+Tap Add on a video that you like.
+> tap + Add
 Videos in the queue come before the videos that the app picks.
 > wait 1.5
 
