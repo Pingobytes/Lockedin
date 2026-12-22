@@ -10,7 +10,6 @@ import android.nfc.Tag
 import android.nfc.tech.Ndef
 import android.nfc.tech.NdefFormatable
 import android.os.Bundle
-import android.widget.Toast
 import com.lockedin.morning.App
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.guard.Morning
@@ -35,7 +34,7 @@ object Stickers {
 
     fun run(ctx: Context, link: String?) {
         val s = App.settings
-        fun say(t: String) = Toast.makeText(ctx, t, Toast.LENGTH_LONG).show()
+        fun say(t: String) = toast(ctx, t, true)
         val id = Tags.idOf(link) ?: return
         val t = Tags.all(s.tags).firstOrNull { it.id == id }
         if (t == null) { say("This sticker is not in your list. Open Stickers in LockedIn to set it up again."); open(ctx, "tags"); return }

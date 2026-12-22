@@ -1,7 +1,6 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.app.TimePickerDialog
-import android.os.SystemClock
+import com.lockedin.morning.ui.theme.askTime
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -87,7 +86,7 @@ import kotlin.math.ceil
 private fun TimeButton(label: String, minutes: Int, set: (Int) -> Unit) {
     val ctx = LocalContext.current
     GhostButton("$label: ${Time.hhmm(minutes)}") {
-        TimePickerDialog(ctx, { _, h, m -> set(h * 60 + m) }, minutes / 60 % 24, minutes % 60, android.text.format.DateFormat.is24HourFormat(ctx)).show()
+        askTime(ctx, minutes, label) { set(it) }
     }
 }
 
@@ -353,7 +352,7 @@ internal fun ColumnScope.TapBpmTool() {
         Text(if (bpm == null) (if (taps.isEmpty()) "Tap the button in rhythm" else "Tap again") else "${Tempo.name(bpm)}, beats a minute",
             Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
-    BigButton("Tap", color = tone.Flame, height = 150.dp) { taps = Tempo.add(taps, SystemClock.elapsedRealtime()) }
+    BigButton("Tap", color = tone.Flame, height = 150.dp) { taps = Tempo.add(taps, Time.elapsed()) }
     Note("The BPM comes from your last ${Tempo.KEEP} taps. It starts again after 3 seconds with no tap.")
     Note("This is for music. It is not for health or heart rate.")
 }

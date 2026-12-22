@@ -1,6 +1,6 @@
 package com.lockedin.morning.ui.main
 
-import android.widget.Toast
+import com.lockedin.morning.core.toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Column
@@ -142,7 +142,7 @@ fun MistakesScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = G
                             SelectChip("Make a card", false) {
                                 scope.launch {
                                     Mistakes.makeCard(id, m)
-                                    Toast.makeText(ctx, "Card made", Toast.LENGTH_SHORT).show()
+                                    toast(ctx, "Card made")
                                 }
                             }
                         }

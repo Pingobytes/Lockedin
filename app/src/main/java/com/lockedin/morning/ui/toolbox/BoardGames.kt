@@ -1,6 +1,5 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -10,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.lockedin.morning.ui.theme.Column
@@ -96,7 +96,7 @@ internal fun ColumnScope.SlidingPuzzleTool() {
                         .clickable(enabled = !solved, role = Role.Button) {
                             val (next, n) = Slide.move(t, w, at)
                             if (n > 0) {
-                                val clock = SystemClock.elapsedRealtime()
+                                val clock = Time.elapsed()
                                 if (startAt == 0L) startAt = clock
                                 saved = next.joinToString(","); moves += n
                                 if (Slide.solved(next)) {
@@ -221,7 +221,7 @@ internal fun ColumnScope.MinesTool() {
         if (over) return
         if (flagMode == 1) { flag(i); return }
         if (Mines.has(flags, i)) return
-        val clock = SystemClock.elapsedRealtime()
+        val clock = Time.elapsed()
         if (mines == 0L) { mines = Mines.place(i, Random()); startAt = clock }
         opened = Mines.open(mines, opened, flags, i)
         if (Mines.lost(mines, opened) || Mines.won(mines, opened)) {
@@ -289,7 +289,7 @@ internal fun ColumnScope.NumberHuntTool() {
     val now = ticking(t.isNotEmpty() && !done)
     val time = if (done) took else if (t.isNotEmpty()) (now - startAt).toInt().coerceAtLeast(0) else 0
     val best = savedScores()["hunt.ms"]
-    fun start() { saved = Hunt.shuffle(Random()).joinToString(","); next = 1; took = 0; missed = 0; startAt = SystemClock.elapsedRealtime() }
+    fun start() { saved = Hunt.shuffle(Random()).joinToString(","); next = 1; took = 0; missed = 0; startAt = Time.elapsed() }
     LaunchedEffect(missed) { if (missed != 0) { delay(350); missed = 0 } }
 
     GameHint("Tap 1 to 25 in order, as fast as you can.")
@@ -308,7 +308,7 @@ internal fun ColumnScope.NumberHuntTool() {
                                 if (v != next) missed = v
                                 else {
                                     next++
-                                    if (v == Hunt.LAST) { took = (SystemClock.elapsedRealtime() - startAt).toInt(); saveBest("hunt.ms", took, lowerWins = true) }
+                                    if (v == Hunt.LAST) { took = (Time.elapsed() - startAt).toInt(); saveBest("hunt.ms", took, lowerWins = true) }
                                 }
                             }
                             .semantics { contentDescription = if (v == 0) "Hidden" else if (got) "$v, found" else "$v" },

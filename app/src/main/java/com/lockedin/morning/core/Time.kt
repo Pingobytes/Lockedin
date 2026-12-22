@@ -11,9 +11,18 @@ import java.time.temporal.TemporalAdjusters
 object Time {
     private val ISO = DateTimeFormatter.ISO_LOCAL_DATE
 
-    fun now(): Long = System.currentTimeMillis()
+    /** Milliseconds that a mini video moved the clock forward (see ui/video). Always 0 in the app. */
+    @Volatile var shift = 0L
+
+    /** How far a mini video jumped forward after it began: "20 minutes later". */
+    @Volatile var jump = 0L
+
+    fun now(): Long = System.currentTimeMillis() + shift
+    /** For timers: it counts also while the phone sleeps, and a change of the clock does not matter. */
+    fun elapsed(): Long = android.os.SystemClock.elapsedRealtime() + jump
     fun zone(): ZoneId = ZoneId.systemDefault()
-    fun todayDate(): LocalDate = LocalDate.now(zone())
+    private fun here() = Instant.ofEpochMilli(now()).atZone(zone())
+    fun todayDate(): LocalDate = here().toLocalDate()
     fun today(): String = todayDate().format(ISO)
     fun dayOf(ms: Long): String = Instant.ofEpochMilli(ms).atZone(zone()).toLocalDate().format(ISO)
     fun parse(day: String): LocalDate? = try { LocalDate.parse(day, ISO) } catch (_: Exception) { null }
@@ -25,11 +34,11 @@ object Time {
         todayDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(weeksAgo)
 
     fun minuteOfDay(): Int {
-        val t = java.time.LocalTime.now(zone())
+        val t = here()
         return t.hour * 60 + t.minute
     }
 
-    fun hour(): Int = java.time.LocalTime.now(zone()).hour
+    fun hour(): Int = here().hour
 
     fun isWeekend(): Boolean = todayDate().dayOfWeek.let { it == DayOfWeek.SATURDAY || it == DayOfWeek.SUNDAY }
 

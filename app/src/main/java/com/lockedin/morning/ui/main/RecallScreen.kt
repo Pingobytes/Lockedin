@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
@@ -96,7 +96,7 @@ fun RecallForm(row: StudySession, modifier: Modifier = Modifier, onClose: () -> 
             CheckCards(list, error, { cards = it }) { good ->
                 // The save also finishes when a lock closes this screen.
                 App.scope.launch { Recall.save(row, text, good) }
-                Toast.makeText(ctx, "Saved, +${Recall.XP} XP. Your cards are in Review.", Toast.LENGTH_LONG).show()
+                toast(ctx, "Saved, +${Recall.XP} XP. Your cards are in Review.", true)
                 onClose()
             }
         }

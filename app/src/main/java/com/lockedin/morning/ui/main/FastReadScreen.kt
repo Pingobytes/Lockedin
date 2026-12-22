@@ -1,7 +1,6 @@
 package com.lockedin.morning.ui.main
 
 import android.content.ClipboardManager
-import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -56,6 +55,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.lockedin.morning.App
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.FastRead
 import com.lockedin.morning.learn.Notes
 import com.lockedin.morning.ui.theme.AppCard
@@ -187,11 +187,11 @@ private fun Player(modifier: Modifier, onDone: () -> Unit) {
         if (!playing) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var since = 0
-            var last = SystemClock.elapsedRealtime()
+            var last = Time.elapsed()
             try {
                 while (playing) {
                     delay(FastRead.millis(tokens[at], wpm, mean, since++))
-                    val now = SystemClock.elapsedRealtime()
+                    val now = Time.elapsed()
                     spent += now - last; last = now
                     words++
                     if (at < tokens.lastIndex) at++ else { ended = true; playing = false }

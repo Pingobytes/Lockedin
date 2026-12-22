@@ -1,0 +1,422 @@
+## Study and remember
+# f-find | Find anything | find | 🔎
+@in Study → the search at the top
+One search box looks in your cards, exams, notes, tools and pages.
+> type Cards, mistakes, exams, notes… = heart
+The results come while you type. Tap one to open it.
+> wait 2
+It finds pages by name too.
+> type #1 = timer
+> wait 1.5
+
+# f-makecard | Make a card | scene/page/text | 🃏
+@in any app → select text → Make a card
+Do you read something worth keeping? Hold a finger on it.
+> hold The first sentence
+Tap Make a card in the menu.
+> tap Make a card
+Tap the words to hide. Each one makes a card.
+> wait 1.5
+
+# f-review | Review | review | 🧠
+@in Study → Review
+Tap Review. Read the question and say the answer in your head.
+> tap Review
+> wait 1
+Tap Show answer.
+> tap Show answer
+Be honest. The app brings a card back just before you forget it.
+> tap Good
+A few minutes a day keep all your cards fresh.
+> wait 1.5
+
+# f-listen | Read aloud | listen | 🎧
+@in Study → Read aloud
+Your phone reads your cards to you. Choose which cards.
+> tap Biology
+Choose how long you get to think.
+> tap 6 s
+Tap Start. You hear the question, a pause, then the answer.
+> tap Start, 10 cards
+> wait 2.5
+
+# f-walk | Walk and recall | listen | 🚶
+@in Study → Read aloud → Walk and recall
+Learn while you walk. Tap Walk and recall, then Start.
+> tap Walk and recall
+> tap Start
+Say the answer out loud before the phone says it.
+> wait 2
+Tap Got it or Missed. The buttons on your headphones work too.
+> point Got it
+
+# f-pictures | Label the picture | pictures | 🖼️
+@in Study → Label the picture
+Photograph a diagram in your book, or choose a picture.
+> point Take a photo
+Draw a box over each label to hide it.
+> wait 1.5
+Then name the parts one by one. The boxes that you miss come again.
+> wait 2
+
+# f-test | Practice test | test/bio | 📝
+@in Study → Practice test
+A test asks your own cards. The score comes at the end.
+> tap No limit
+> tap Start the test
+Type or tap your answer, then go to the next question.
+> wait 1.5
+> tap Next
+You can stop at any time. Missed cards come back in Review.
+> wait 1.5
+
+# f-explain | Explain it back | explain/bio | 🗣️
+@in Study → Explain it back
+If you can explain it, you know it. Choose a topic.
+> tap My cards: Biology
+Explain it in your own words, with no notes.
+> type #1 = Mitochondria make the energy of the cell. The skin is the largest organ. DNA is a double helix.
+The app shows which points you left out.
+> tap Compare it with my cards
+> wait 2.5
+
+# f-teach | Teach it back | teach | 💡
+@in Study → Teach it back
+Choose something that you want to know really well.
+> type #1 = Photosynthesis
+> tap Start teaching
+Explain it as if to a child. Short sentences and an example help.
+> type #1 = Plants make food from light. For example, a leaf uses the sun to make sugar from water and air.
+The app checks how clear it is, and a student asks you questions.
+> tap Check my explanation
+> wait 2.5
+
+# f-maths | Maths practice | maths | ✏️
+@in Study → Maths practice
+Choose the topics that you want to practise.
+> tap Topics
+> wait 1.5
+> tap Practice
+Type the answer with the keys. If you are stuck, tap Show a step.
+> tap Show a step
+> wait 1.5
+Three right answers in a row make a topic harder.
+> wait 1.5
+
+# f-essays | Essay planner | essays | 📝
+@in Study → Essay planner
+Type the question of your essay and how long it must be.
+> type Essay question = Why did the Roman Empire fall?
+> tap 800
+> tap Plan this essay
+Write your answer in one sentence. Then plan each paragraph.
+> wait 2
+The page counts your words and saves your text by itself.
+> scroll down
+> wait 1
+
+# f-speak | Speaking practice | speak | 🗣️
+@in Study → Speaking practice
+Tap Hear it and listen to the sentence.
+> tap Hear it
+> wait 1.5
+Tap Speak and say it. Clear words turn green.
+> point Speak
+Tap a word to hear it alone. Then tap Next.
+> tap Next
+> wait 1.5
+
+# f-markwork | Mark my work | markwork | 📐
+@in Study → Mark my work
+Photograph your steps on paper, or tap Type it.
+> tap Type it
+Write one step on each line, just as on paper.
+> type One step on each line = 2x + 3 = 11\n2x = 14\nx = 7
+Tap Check my steps. A red ring shows the first mistake.
+> tap Check my steps
+> wait 2.5
+Then you get a similar question to try.
+> wait 1
+
+# f-anki | Anki decks | anki | 🧠
+@in Study → Anki decks
+Anki has thousands of ready decks that other people made.
+> point Find a shared deck
+Download a deck, then tap Open a deck file.
+> point Open a deck file
+Choose the decks and the exam. The cards come into your reviews.
+> wait 1.5
+
+# f-crossword | Crossword | crossword | 🟦
+@in Study → Crossword
+The clues are your own questions. Tap Make my puzzle.
+> tap Make my puzzle
+> wait 1
+Tap a square and type the answer. Tap it again to change direction.
+> wait 1.5
+Are you stuck? Tap Show letter.
+> tap Show letter
+> wait 1.5
+
+# f-mindmap | Mind maps | mindmaps | 🧠
+@in Study → Mind maps
+Put your topic in the middle.
+> tap New map
+> type Topic, for example The heart = The cell
+> tap Start map
+Tap Add to grow a branch.
+> tap Add
+> type #1 = Nucleus
+> tap Add #2
+> wait 1
+Drag branches where you want them. Then make cards from the map.
+> point Make cards
+
+# f-fastread | Fast reader | fastread | ⚡
+@in Study → Fast reader
+Paste a text that you want to read.
+> type Paste or type your text = The heart is a strong muscle. It pumps blood through your whole body, all day and all night.
+Tap Start reading. One word comes at a time.
+> tap Start reading
+> wait 3
+Tap Pause, and you see the whole sentence.
+> tap Pause
+> wait 1.5
+
+# f-recorder | Class recorder | recorder | 🎧
+@in Study → Class recorder
+Type the subject before the class begins.
+> type Subject (you can leave this empty) = Biology
+Tap the red button. Ask people before you record them.
+> point Start recording
+Tap Mark this moment when the teacher says something important.
+> wait 1.5
+Later, tap a mark to hear it and make a card.
+> wait 1.5
+
+# f-graph | Graph calculator | graph | 📈
+@in Study → Graph calculator
+Type a sum with the keys, or tap Graph.
+> tap Graph
+Type a function.
+> type #1 = x^2 − 3
+> wait 1
+Drag to move and pinch to zoom.
+> drag 0.5 0.35 0.62 0.45 0.8
+The page lists the zeros and the lowest points.
+> scroll Zeros
+> wait 1
+
+# f-texts | Learn by heart | text/t1 | 🧠
+@in Study → Learn by heart
+First you read the text. Then words go away, a few more each time.
+> wait 1.5
+Do you not know a word? Tap the gap.
+> tap Gap, starts with r
+> wait 1
+Say it out loud, then tap I said it right.
+> tap I said it right
+> wait 1.5
+At the end, the text comes back in Review.
+> wait 1
+
+# f-sprint | Sprint | sprint | ⚡
+@in Study → Sprint
+How many cards do you know in 60 seconds? Tap Start.
+> tap Start
+> wait 1
+Say the answer, tap to see it, then be honest.
+> tap Show answer
+> tap Got it
+> tap Show answer
+> tap Missed
+The app keeps your best score. Your review plan does not change.
+> wait 1.5
+
+# f-match | Match | match | 🃏
+@in Study → Match
+Pair 6 questions with their answers, as fast as you can.
+> tap Start
+> wait 1.5
+Tap a question, then its answer. A wrong pair adds 3 seconds.
+> wait 1.5
+Your best time stays on the start page.
+> wait 1.5
+
+# f-palace | Memory palace | palaces | 🏛️
+@in Study → Memory palace
+Tap New palace and give your list a name.
+> tap New palace
+> type Name of the list = Shopping
+Put one item at each place in the house. Picture something silly.
+> type #2 = Eggs
+> type #3 = Bread
+> type #4 = Apples
+> tap Save
+Walk the route and find each item again.
+> tap Walk the route
+> wait 1
+> tap Show it
+> wait 1.5
+
+# f-mnemonic | Mnemonic maker | mnemonic | 💡
+@in Study → Mnemonic maker
+Type a list that you must know in order.
+> type Your list, one item on each line = Mercury\nVenus\nEarth\nMars
+Tap Give me one. You get a silly sentence with the same first letters.
+> tap Give me one
+> wait 2
+You do not like it? Tap Another one. Then save it or make a card.
+> tap Another one
+> wait 1.5
+
+# f-undo | Undo | review | ↩️
+@in Study → Review
+Did you tap the wrong rating? It happens.
+> tap Review
+> tap Show answer
+> tap Forgot
+> wait 0.6
+Tap Undo, and the card is back.
+> tap Undo
+> wait 1.5
+Then rate it again.
+> wait 1
+
+# f-streak | Streak | today | 🔥
+Do a lesson or 10 reviews each day to keep your streak.
+> point Days in a row
+Each 7 days in a row earn a freeze.
+> wait 1.5
+A freeze saves your streak when you miss a day.
+> tap You
+> point streak freezes
+
+# f-week7 | The week | today | ☀️
+The suns show your last 7 days.
+> wait 1.5
+A bright sun is a day with a lesson or 10 reviews.
+> wait 1.5
+The widget on your home screen shows the same week.
+> open scene/home/streak
+> wait 2
+
+# f-xp | XP and quests | today | ⚡
+You get XP for lessons, cards, focus and for leaving an app.
+> scroll Quests
+Three small quests come each day.
+> point Quests
+Set your daily goal in Settings, then Review.
+> open settings/REVIEW
+> scroll Daily XP goal
+> point Daily XP goal
+
+# order | Put in order | order | 📊
+@in Study → Put in order
+Tap New list. Type a name and the steps in the right order.
+> tap New list
+> type Name = Making tea
+> type Steps, one on each line = Boil water\nAdd tea bag\nPour water\nAdd milk
+> tap Save and practise
+The app mixes the steps. Tap them in the right order.
+> tap Boil water
+> tap Add tea bag
+> tap Pour water
+> tap Add milk
+You see your mistakes and time. A round with no mistakes can set a best time.
+> wait 2
+
+# compare | Compare two things | compare | 👀
+@in Study → Compare two things
+Type two things that you mix up, then tap Compare.
+> type First thing = Frog
+> type Second thing = Toad
+> tap Compare
+Tap a part of the circles. Then add a point to it.
+> tap Both
+> type New point = Lays eggs
+> tap Add
+Tap Test me and choose where each point belongs.
+> tap Test me
+> tap Both
+> wait 1.5
+Tap See my score to finish.
+> tap See my score
+> wait 1.5
+
+# filltable | Fill the table | filltable | 🟦
+@in Study → Fill the table
+Type a table with the headings on line 1.
+> tap New table
+> type Name = To be
+> type Table, one row on each line = Verb, I, you\nto be, am, are
+> tap Save and practise
+Choose Hard, then type in the empty cells.
+> tap Hard
+> type #1 = am
+> type #2 = is
+Tap Check. A wrong cell shows the right answer.
+> tap Check
+> wait 2.5
+
+# drawit | Draw it | drawit | ✏️
+@in Study → Draw it
+Pick a ready topic, or type your own. Then tap Start drawing.
+> tap Volcano
+> tap Start drawing
+Draw it from memory before the sand runs out.
+> drag 0.2 0.65 0.45 0.4 0.55 0.4 0.8 0.65 1.2
+> drag 0.45 0.4 0.5 0.33 0.55 0.4 0.6
+Tap Done and tick the words that you drew and labelled.
+> tap Done
+> tap crater
+> tap vent
+Save the drawing. The app keeps your last 12.
+> tap Save drawing
+> scroll My drawings
+
+# verbs | Verb drills | verbs | 🗣️
+@in Study → Verb drills
+Tap a verb to see all its forms.
+> tap tener
+> wait 2
+> tap Back to the verbs
+Pick a language. Then tap Start 10 questions.
+> tap French
+> tap Start 10 questions
+Tap an answer. Green shows the right form.
+> tap Answer 1
+> wait 2
+Tap Next. Verbs that you miss come back more often.
+> tap Next
+
+# guesstime | Guess the time | guesstime | ⏱️
+@in Study → Guess the time
+Type a task and guess how many minutes it takes.
+> type Task = Maths page 42
+> tap 25 min
+Tap Start. The clock runs also when you close the page.
+> tap Start
+> wait 2
+> skip 34m
+> wait 1.5
+Tap Done when you finish.
+> tap Done
+> wait 1
+The bars compare your guess with the real time.
+> point It took
+
+# studybingo | Study bingo | studybingo | 🎯
+@in Study → Study bingo
+Do a task, then tap its square to stamp it.
+> tap Square 4
+> wait 1
+The middle is free. Three in a row is Bingo.
+> tap Square 6
+> wait 2
+A task does not fit today? Tap Swap a task, then tap it.
+> tap Swap a task
+> tap Square 1
+> wait 1
+The bars show your lines of the last 14 days.
+> point Last 14 days

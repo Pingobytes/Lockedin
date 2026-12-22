@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
+import com.lockedin.morning.core.Practice
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.learn.Speak
@@ -98,13 +99,20 @@ private class Voice(private val ctx: Context) {
         if (!ready) { waiting = { say(text, tag, slow) }; return }
         val r = tts.setLanguage(Locale.forLanguageTag(tag))
         problem = if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) "The voice for ${Speak.language(tag).name} is not on this phone. Add it in the phone settings: Text-to-speech." else ""
-        if (problem.isNotEmpty()) return
+        if (problem.isNotEmpty() || Practice.on) return
         tts.setSpeechRate(if (slow) 0.6f else 0.95f)
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "speak")
     }
 
     fun listen(tag: String, onHeard: (List<String>) -> Unit) {
         tts.stop(); stop(); problem = ""; levels.clear()
+        if (Practice.on) {
+            listening = true
+            val ui = android.os.Handler(android.os.Looper.getMainLooper())
+            for (i in 0..BARS) ui.postDelayed({ levels.add(0.25f + 0.7f * kotlin.math.abs(kotlin.math.sin(i * 0.9f)).toFloat()); if (levels.size > BARS) levels.removeAt(0) }, 70L * i)
+            ui.postDelayed({ listening = false; onHeard(listOf(Practice.says)) }, 70L * BARS + 200)
+            return
+        }
         val e = try { SpeechRecognizer.createSpeechRecognizer(ctx) } catch (_: Exception) { problem = "The speech service of this phone did not start."; return }
         ear = e; listening = true
         var best = emptyList<String>()

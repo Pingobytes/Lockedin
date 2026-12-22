@@ -1,8 +1,8 @@
 package com.lockedin.morning.guard
 
+import com.lockedin.morning.core.toast
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.widget.Toast
 import com.lockedin.morning.App
 
 /** Quick Settings tile: tap to start a 25-minute focus session, tap again to end it. */
@@ -16,10 +16,10 @@ class FocusTile : TileService() {
         super.onClick()
         if (Guard.focusActive()) {
             Guard.endFocus(false)
-            Toast.makeText(this, "Focus ended", Toast.LENGTH_SHORT).show()
+            toast(this, "Focus ended")
         } else {
             Guard.startFocus(App.settings.tileFocusMin)
-            Toast.makeText(this, "Focus on for ${App.settings.tileFocusMin} min. Distracting apps are blocked.", Toast.LENGTH_SHORT).show()
+            toast(this, "Focus on for ${App.settings.tileFocusMin} min. Distracting apps are blocked.")
         }
         refresh()
     }

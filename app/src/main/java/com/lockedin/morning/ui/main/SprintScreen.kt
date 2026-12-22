@@ -1,9 +1,9 @@
 package com.lockedin.morning.ui.main
 
-import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
@@ -111,10 +111,10 @@ fun SprintScreen(onBack: () -> Unit) = GrowPage("Sprint", onBack) { pad ->
     LaunchedEffect(phase, ready, owner) {
         if (phase != RUN || !ready) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            var last = SystemClock.elapsedRealtime()
+            var last = Time.elapsed()
             while (phase == RUN) {
                 delay(100)
-                val now = SystemClock.elapsedRealtime()
+                val now = Time.elapsed()
                 leftMs = Sprint.tick(leftMs, now - last)
                 last = now
                 if (leftMs <= 0) finish()

@@ -4,7 +4,6 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.Build
 import android.os.Process
-import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -16,6 +15,7 @@ import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -381,9 +381,9 @@ internal fun ColumnScope.KeyboardTool() {
 
     LaunchedEffect(phase) {
         if (phase == 1) {
-            if (startedAt == 0L) startedAt = SystemClock.elapsedRealtime()
+            if (startedAt == 0L) startedAt = Time.elapsed()
             while (true) {
-                left = TapTest.SECONDS * 1000L - (SystemClock.elapsedRealtime() - startedAt)
+                left = TapTest.SECONDS * 1000L - (Time.elapsed() - startedAt)
                 if (left <= 0) {
                     left = 0
                     fresh = TapTest.isBest(taps, App.settings.toolTapBest)
@@ -414,7 +414,7 @@ internal fun ColumnScope.KeyboardTool() {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
                 down.consume()
-                if (phase == 0) { taps = 1; startedAt = SystemClock.elapsedRealtime(); left = TapTest.SECONDS * 1000L; fresh = false; phase = 1 }
+                if (phase == 0) { taps = 1; startedAt = Time.elapsed(); left = TapTest.SECONDS * 1000L; fresh = false; phase = 1 }
                 else if (phase == 1) taps++
             }
         }, contentAlignment = Alignment.Center) {

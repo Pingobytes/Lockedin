@@ -1,10 +1,10 @@
 package com.lockedin.morning.ui.lock
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -77,7 +77,7 @@ fun rememberStudyStart(): StudyStart {
         val w = want
         want = null
         if (ok) w?.invoke()
-        else Toast.makeText(ctx, "Silent study needs the microphone. Allow it in Android Settings, or use the plain timer.", Toast.LENGTH_LONG).show()
+        else toast(ctx, "Silent study needs the microphone. Allow it in Android Settings, or use the plain timer.", true)
     }
     return StudyStart(ctx) { then ->
         want = then

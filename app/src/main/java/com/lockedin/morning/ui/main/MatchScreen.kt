@@ -1,6 +1,5 @@
 package com.lockedin.morning.ui.main
 
-import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -8,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
@@ -120,10 +120,10 @@ fun MatchScreen(onBack: () -> Unit) = GrowPage("Match", onBack) { pad ->
     LaunchedEffect(phase, pool != null, owner) {
         if (phase != RUN || pool == null) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            var last = SystemClock.elapsedRealtime()
+            var last = Time.elapsed()
             while (phase == RUN) {
                 delay(50)
-                val now = SystemClock.elapsedRealtime()
+                val now = Time.elapsed()
                 if (phase == RUN) time += now - last
                 last = now
             }

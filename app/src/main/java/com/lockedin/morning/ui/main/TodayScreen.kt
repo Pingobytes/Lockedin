@@ -34,7 +34,7 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -101,8 +101,8 @@ import java.time.format.DateTimeFormatter
 /** "Now" that ticks every second, for timers and status that isn't stored in a flow. */
 @Composable
 fun rememberNow(periodMs: Long = 1000): Long {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(periodMs); now = System.currentTimeMillis() } }
+    var now by remember { mutableLongStateOf(Time.now()) }
+    LaunchedEffect(Unit) { while (true) { delay(periodMs); now = Time.now() } }
     return now
 }
 
@@ -188,12 +188,14 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
             part(4) { NowStep(plan, min, today, onReview, onGrow) }
             if (yearNew) part { com.lockedin.morning.ui.theme.Group { YearRow { onGrow("year") } } }
             mine.forEach { p -> when (p.key) {
+                "add" -> part { AddBar { onGrow("add") } }
                 "day" -> part { DayList(plan, sessions.filter { it.day == Time.today() }.sumOf { it.sec } / 60, today, onReview, onLearn, onGrow) }
                 "life" -> part { LifeGroup(onGrow) }
                 "score" -> part { Score(today) }
                 "idea" -> part { IdeaCard() }
                 "focus" -> part { FocusCard(focusUntil, now) }
                 "quests" -> part { Quests(today) }
+                "video" -> part { com.lockedin.morning.ui.video.VideoOfDay { onGrow("videos") } }
             } }
             part { YoursFoot(Yours.Page.Today, onGrow) }
         }
@@ -274,7 +276,7 @@ private fun NowStep(plan: Timetable.Plan, min: Int, today: DayStat?, onReview: (
     val lockOn = watch { s.lessonLock }
     val minM = watch { s.minMinutes }; val maxM = watch { s.maxMinutes }
     val queue by App.db.videos().queue().collectAsState(emptyList())
-    val t0 = remember(min) { System.currentTimeMillis() }
+    val t0 = remember(min) { Time.now() }
     val due by remember(t0) { App.db.cards().dueCount(t0) }.collectAsState(0)
     val fresh by App.db.cards().newCount().collectAsState(0)
     val daily = watch { s.studyDaily }
@@ -339,7 +341,7 @@ private fun DayList(plan: Timetable.Plan, studied: Int, today: DayStat?, onRevie
     val lesson = (today?.lessons ?: 0) > 0
     val videos by App.db.videos().done().collectAsState(emptyList())
     val latest = videos.firstOrNull { !Recall.isStudy(it.id) }?.takeIf { Time.dayOf(it.completedAt) == day }
-    val t0 = remember(today?.reviews) { System.currentTimeMillis() }
+    val t0 = remember(today?.reviews) { Time.now() }
     val due by remember(t0) { App.db.cards().dueCount(t0) }.collectAsState(0)
     val reviews = today?.reviews ?: 0
     val tasks = watch { Homework.all() }.filter { it.open && it.daysLeft(date) <= 2 || it.done == day }.sortedBy { it.due }

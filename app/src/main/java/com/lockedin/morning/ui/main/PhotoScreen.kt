@@ -1,8 +1,8 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -132,7 +132,7 @@ fun PhotoScreen(exam: String?, onBack: () -> Unit) = GrowPage("Cards from a book
             val row = StudySession(day = Time.today(), t = now, subject = if (e != null) "${Exams.EMOJI} ${e.title}: $name" else "📷 $name", kind = "photo", sec = 0, stops = 0, reached = false)
             // The save also finishes when a lock closes this screen.
             App.scope.launch { Recall.save(row, text, good, xp = 0) }
-            Toast.makeText(ctx, "Saved. Your cards are in Review.", Toast.LENGTH_LONG).show()
+            toast(ctx, "Saved. Your cards are in Review.", true)
             onBack()
         }
         Spacer(Modifier.height(32.dp))

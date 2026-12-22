@@ -1,7 +1,6 @@
 package com.lockedin.morning.ui.toolbox
 
 import android.media.AudioTrack
-import android.os.SystemClock
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -11,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
@@ -85,7 +85,7 @@ internal fun ColumnScope.PlankTool() {
     var stage by rememberSaveable { mutableIntStateOf(0) } // 0 waiting, 1 get ready, 2 holding
     var count by rememberSaveable { mutableIntStateOf(Plank.GET_READY) }
     var startedAt by rememberSaveable { mutableLongStateOf(0L) }
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
     var last by rememberSaveable { mutableIntStateOf(-1) }
     var fresh by rememberSaveable { mutableStateOf(false) }
     val best = watch { App.settings.toolPlankBest }
@@ -93,11 +93,11 @@ internal fun ColumnScope.PlankTool() {
     LaunchedEffect(stage) {
         if (stage == 1) {
             for (i in Plank.GET_READY downTo 1) { count = i; Haptics.tick(ctx); delay(1000) }
-            startedAt = SystemClock.elapsedRealtime(); now = startedAt
+            startedAt = Time.elapsed(); now = startedAt
             Haptics.tick(ctx)
             stage = 2
         } else if (stage == 2) {
-            while (true) { now = SystemClock.elapsedRealtime(); delay(100) }
+            while (true) { now = Time.elapsed(); delay(100) }
         }
     }
     KeepAwake(stage > 0)
@@ -119,7 +119,7 @@ internal fun ColumnScope.PlankTool() {
         0 -> BigButton("Start", color = tone.Mint) { fresh = false; count = Plank.GET_READY; stage = 1 }
         1 -> GhostButton("Cancel") { stage = 0 }
         else -> BigButton("Stop", color = tone.Rose) {
-            val secs = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
+            val secs = ((Time.elapsed() - startedAt) / 1000).toInt()
             last = secs
             if (Plank.isBest(secs, best)) { App.settings.toolPlankBest = secs; fresh = true }
             Haptics.tick(ctx)
@@ -237,10 +237,10 @@ internal fun ColumnScope.CircuitTool() {
 
     LaunchedEffect(running) {
         if (!running) return@LaunchedEffect
-        var before = SystemClock.elapsedRealtime()
+        var before = Time.elapsed()
         while (true) {
             delay(100)
-            val n = SystemClock.elapsedRealtime()
+            val n = Time.elapsed()
             elapsed += n - before
             before = n
         }

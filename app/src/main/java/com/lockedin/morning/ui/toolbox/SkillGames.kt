@@ -1,8 +1,8 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
@@ -71,10 +71,10 @@ internal fun ColumnScope.TypingTool() {
         // A big jump is a paste, not typing.
         if (done || v.length - typed.length > 8) return
         val t = v.take(target.length)
-        if (started == 0L && t.isNotEmpty()) started = SystemClock.elapsedRealtime()
+        if (started == 0L && t.isNotEmpty()) started = Time.elapsed()
         typed = t
         if (t.length >= target.length) {
-            ended = SystemClock.elapsedRealtime()
+            ended = Time.elapsed()
             val w = Typing.wpm(Typing.correct(target, t), ended - started)
             if (w > App.settings.toolTypingBest) { fresh = App.settings.toolTypingBest > 0; App.settings.toolTypingBest = w }
         }
@@ -134,7 +134,7 @@ internal fun ColumnScope.ReadingTool() {
         0 -> {
             GameHint("Tap Start. Read the text once at your normal pace. Tap Done. Then answer 2 questions.")
             GameFacts("Best" to shownBest(best))
-            BigButton("Start") { started = SystemClock.elapsedRealtime(); answers = ""; fresh = false; phase = 1 }
+            BigButton("Start") { started = Time.elapsed(); answers = ""; fresh = false; phase = 1 }
         }
         1 -> {
             GameFacts("Time" to seconds((now - started).toInt()), "Words" to "$words")
@@ -142,7 +142,7 @@ internal fun ColumnScope.ReadingTool() {
                 Text(passage.title, style = MaterialTheme.typography.titleMedium, color = tone.Gold)
                 Text(passage.text, style = MaterialTheme.typography.bodyLarge)
             }
-            BigButton("Done") { ended = SystemClock.elapsedRealtime(); phase = 2 }
+            BigButton("Done") { ended = Time.elapsed(); phase = 2 }
         }
         2 -> {
             val i = answers.length.coerceAtMost(passage.questions.size - 1)

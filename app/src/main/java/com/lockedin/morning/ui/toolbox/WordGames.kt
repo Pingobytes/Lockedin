@@ -1,6 +1,5 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -9,6 +8,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -84,12 +84,12 @@ internal fun ColumnScope.MathsSprintTool() {
     val parts = sum.split(",")
 
     fun ask() { val s = Sums.make(level, Random()); sum = "${s.a},${s.sign},${s.b},${s.answer}"; typed = "" }
-    fun start() { right = 0; wrong = ""; over = false; ask(); endAt = SystemClock.elapsedRealtime() + SPRINT }
+    fun start() { right = 0; wrong = ""; over = false; ask(); endAt = Time.elapsed() + SPRINT }
     fun finish() { over = true; saveBest("sums.$level", right) }
-    LaunchedEffect(running, left == 0L) { if (running && SystemClock.elapsedRealtime() >= endAt) finish() }
+    LaunchedEffect(running, left == 0L) { if (running && Time.elapsed() >= endAt) finish() }
     fun answer(mustBeRight: Boolean) {
         if (!running || typed.isEmpty()) return
-        if (SystemClock.elapsedRealtime() >= endAt) { finish(); return }
+        if (Time.elapsed() >= endAt) { finish(); return }
         if (typed == parts[3]) { right++; wrong = ""; ask() }
         else if (!mustBeRight) { wrong = "${parts[0]} ${parts[1]} ${parts[2]} = ${parts[3]}"; ask() }
     }
@@ -202,12 +202,12 @@ internal fun ColumnScope.ColourTrapTool() {
     val best = savedScores()["colours"]
 
     fun deal(before: ColourTrap.Card?) { val c = ColourTrap.next(Random(), before); word = c.word; ink = c.ink; count++ }
-    fun start() { points = 0; last = ""; over = false; deal(null); endAt = SystemClock.elapsedRealtime() + TRAP }
+    fun start() { points = 0; last = ""; over = false; deal(null); endAt = Time.elapsed() + TRAP }
     fun finish() { over = true; saveBest("colours", points) }
-    LaunchedEffect(running, left == 0L) { if (running && SystemClock.elapsedRealtime() >= endAt) finish() }
+    LaunchedEffect(running, left == 0L) { if (running && Time.elapsed() >= endAt) finish() }
     fun tap(i: Int) {
         if (!running) return
-        if (SystemClock.elapsedRealtime() >= endAt) { finish(); return }
+        if (Time.elapsed() >= endAt) { finish(); return }
         val ok = i == ink
         points = ColourTrap.score(points, ok)
         last = if (ok) "Right" else "Wrong. The ink was ${ColourTrap.NAMES[ink]}."

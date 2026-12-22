@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
@@ -146,8 +147,8 @@ internal fun ColumnScope.ParkedTool() {
     val car = pad.all.firstOrNull()
     val minutes = car?.get("meter")?.toDoubleOrNull()?.toInt()?.coerceIn(0, 10_000) ?: 0
     val at = car?.get("at")?.toLongOrNull() ?: 0L
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(at, minutes) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
+    var now by remember { mutableLongStateOf(Time.now()) }
+    LaunchedEffect(at, minutes) { while (true) { now = Time.now(); delay(1000) } }
     val left = Meter.left(at, minutes, now)
     val paint = tone.Sky; val line = extra.stroke; val glass = extra.card
     val meter = if (left == null) line else if (left <= 0) tone.Rose else if (left < 10 * 60_000) tone.Flame else tone.Mint
@@ -168,7 +169,7 @@ internal fun ColumnScope.ParkedTool() {
     }
     if (car == null) {
         Nothing("Note the level, zone or row when you park. No map and no location: you type it.")
-        BigButton("I parked here") { pad.edit(Keep.Rec().with("name" to "your car", "at" to System.currentTimeMillis().toString())) }
+        BigButton("I parked here") { pad.edit(Keep.Rec().with("name" to "your car", "at" to Time.now().toString())) }
     } else {
         Text(join(car["level"].let { if (it.isEmpty()) "" else "Level $it" }, car["zone"].let { if (it.isEmpty()) "" else "Zone $it" },
             car["row"].let { if (it.isEmpty()) "" else "Row $it" }).ifEmpty { "Parked" }, style = MaterialTheme.typography.headlineMedium)

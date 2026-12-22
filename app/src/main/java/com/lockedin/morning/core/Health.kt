@@ -29,7 +29,7 @@ object Health {
     const val STEPS = "android.permission.health.READ_STEPS"
     val PERMISSIONS = arrayOf(SLEEP, STEPS)
 
-    fun has(ctx: Context) = Build.VERSION.SDK_INT >= 34 && manager(ctx) != null
+    fun has(ctx: Context) = Practice.on || Build.VERSION.SDK_INT >= 34 && manager(ctx) != null
     @RequiresApi(34) private fun manager(ctx: Context): HealthConnectManager? = try { ctx.getSystemService(HealthConnectManager::class.java) } catch (_: Throwable) { null }
     fun allowed(ctx: Context, p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     fun any(ctx: Context) = PERMISSIONS.any { allowed(ctx, it) }
@@ -40,6 +40,7 @@ object Health {
     /** Reads the last 30 days. Returns an error, or null. */
     suspend fun refresh(ctx: Context): String? {
         val s = App.settings
+        if (Practice.on) { if (s.healthOn) com.lockedin.morning.ui.video.Seeds.nights().let { (a, b) -> s.health = HealthDays.merge(s.health, a, b) }; return null }
         if (!s.healthOn || Build.VERSION.SDK_INT < 34) return null
         return try {
             val sleep = if (allowed(ctx, SLEEP)) sleep(ctx) else emptyMap()

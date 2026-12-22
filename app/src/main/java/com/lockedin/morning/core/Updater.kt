@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
-import android.widget.Toast
 import org.json.JSONObject
 
 /**
@@ -59,17 +58,17 @@ object Updater {
             .setMimeType("application/vnd.android.package-archive")
             .setDestinationInExternalFilesDir(app, Environment.DIRECTORY_DOWNLOADS, "LockedIn-build-${r.build}.apk")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE))
-        Toast.makeText(app, "Downloading update…", Toast.LENGTH_SHORT).show()
+        toast(app, "Downloading update…")
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, i: Intent?) {
                 if (i?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != id) return
                 try { app.unregisterReceiver(this) } catch (_: Exception) {}
-                val uri = dm.getUriForDownloadedFile(id) ?: run { Toast.makeText(app, "Update download failed", Toast.LENGTH_LONG).show(); return }
+                val uri = dm.getUriForDownloadedFile(id) ?: run { toast(app, "Update download failed", true); return }
                 try {
                     app.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (e: Exception) {
-                    Toast.makeText(app, "Couldn't open the installer: ${e.message}", Toast.LENGTH_LONG).show()
+                    toast(app, "Couldn't open the installer: ${e.message}", true)
                 }
             }
         }

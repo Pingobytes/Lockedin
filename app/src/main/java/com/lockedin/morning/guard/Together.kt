@@ -2,7 +2,6 @@ package com.lockedin.morning.guard
 
 import android.app.NotificationManager
 import android.content.Context
-import android.os.SystemClock
 import com.lockedin.morning.App
 import com.lockedin.morning.core.ReminderWorker
 import com.lockedin.morning.core.Social
@@ -126,7 +125,7 @@ object Together {
         if (!open() || asking) return
         val mine = rooms.value.any { waiting(it) }
         if (!screenOn && !mine) return
-        val now = SystemClock.elapsedRealtime()
+        val now = Time.elapsed()
         if (lastAsk != 0L && now - lastAsk < if (mine) EVERY else 60_000L) return
         lastAsk = now
         asking = true

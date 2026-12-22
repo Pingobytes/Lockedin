@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
@@ -201,10 +201,10 @@ private fun Sheet(n: Int, sec: Int, last: Int?) {
 private fun Run(q: List<Practice.Q>, picks: List<Int>, limit: Int, modifier: Modifier, onPick: (Int, Int) -> Unit, onEnd: () -> Unit) {
     var i by remember { mutableIntStateOf(0) }
     var over by remember { mutableStateOf(false) }
-    val start = remember { android.os.SystemClock.elapsedRealtime() }
+    val start = remember { Time.elapsed() }
     fun end() { if (!over) { over = true; onEnd() } }
     val left by produceState(limit) {
-        while (limit > 0 && value > 0) { value = (limit - ((android.os.SystemClock.elapsedRealtime() - start) / 1000).toInt()).coerceAtLeast(0); delay(250) }
+        while (limit > 0 && value > 0) { value = (limit - ((Time.elapsed() - start) / 1000).toInt()).coerceAtLeast(0); delay(250) }
         if (limit > 0) end()
     }
     val c = q[i]

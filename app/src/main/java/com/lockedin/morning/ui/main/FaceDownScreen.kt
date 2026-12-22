@@ -8,7 +8,6 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -48,7 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.lockedin.morning.ui.theme.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -142,14 +141,14 @@ private fun Session(sensors: SensorManager, sensor: Sensor, onDown: (Boolean) ->
         val listener = object : SensorEventListener {
             override fun onSensorChanged(e: SensorEvent) {
                 val was = state.down
-                state = FaceDown.step(state, e.values[2], SystemClock.elapsedRealtime())
+                state = FaceDown.step(state, e.values[2], Time.elapsed())
                 if (state.down && !was) { Haptics.tick(ctx); onDown(true) }
                 else if (state.runMs >= 0) onEnd((state.runMs / 1000).toInt())
             }
             override fun onAccuracyChanged(s: Sensor?, accuracy: Int) {}
         }
         fun finish() {
-            if (state.down) { val sec = ((SystemClock.elapsedRealtime() - state.since) / 1000).toInt(); state = FaceDown.State(); onEnd(sec) }
+            if (state.down) { val sec = ((Time.elapsed() - state.since) / 1000).toInt(); state = FaceDown.State(); onEnd(sec) }
         }
         // Screen off or another app: the run ends there.
         val life = LifecycleEventObserver { _, event ->

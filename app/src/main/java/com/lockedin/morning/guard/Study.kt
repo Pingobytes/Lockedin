@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import android.os.SystemClock
 import android.provider.Settings.Global
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Haptics
@@ -97,7 +96,7 @@ object Study {
     /** The clock is running now. After a restart of the phone or of the service, it is not. */
     fun running() = l.studyOn && l.studySince > 0 && l.studyBoot == boot() && (!silent() || StudyService.running)
 
-    fun elapsedMs(): Long = l.studyAccMs + if (running()) (SystemClock.elapsedRealtime() - l.studySince).coerceAtLeast(0) else 0L
+    fun elapsedMs(): Long = l.studyAccMs + if (running()) (Time.elapsed() - l.studySince).coerceAtLeast(0) else 0L
     fun leftSec(): Int = ((l.studyGoalSec * 1000L - elapsedMs() + 999) / 1000).toInt().coerceAtLeast(0)
 
     /** Silent study must start from an open screen, or Android does not give the microphone. */
@@ -145,7 +144,7 @@ object Study {
         if (!l.studyOn || running() || onBreak()) return
         l.studyBreakEnd = 0L
         l.studyBoot = boot()
-        l.studySince = SystemClock.elapsedRealtime()
+        l.studySince = Time.elapsed()
         if (!silent()) awake(true)
         arm()
         Together.poke()
@@ -188,7 +187,7 @@ object Study {
     /** Saves the time so far, so that a crash loses only seconds. */
     @Synchronized fun save() {
         if (!running()) return
-        val now = SystemClock.elapsedRealtime()
+        val now = Time.elapsed()
         l.studyAccMs = l.studyAccMs + (now - l.studySince).coerceAtLeast(0)
         l.studySince = now
     }
@@ -224,8 +223,8 @@ object Study {
     /** Your own break. It takes the place of the next automatic one. */
     @Synchronized fun breakNow() { if (canBreak()) startBreak() }
 
-    fun onBreak() = l.studyOn && l.studyBreakEnd > 0 && l.studyBoot == boot() && SystemClock.elapsedRealtime() < l.studyBreakEnd
-    fun breakLeftSec() = ((l.studyBreakEnd - SystemClock.elapsedRealtime() + 999) / 1000).toInt().coerceAtLeast(0)
+    fun onBreak() = l.studyOn && l.studyBreakEnd > 0 && l.studyBoot == boot() && Time.elapsed() < l.studyBreakEnd
+    fun breakLeftSec() = ((l.studyBreakEnd - Time.elapsed() + 999) / 1000).toInt().coerceAtLeast(0)
 
     @Synchronized private fun startBreak() {
         hold()
@@ -233,7 +232,7 @@ object Study {
         l.studyBreaks = l.studyBreaks + 1
         l.studyBreakAt = l.studyAccMs
         l.studyRestSec = min * 60
-        l.studyBreakEnd = SystemClock.elapsedRealtime() + min * MIN
+        l.studyBreakEnd = Time.elapsed() + min * MIN
         if (!silent()) awake(true, min * MIN)
         ui.postDelayed(alarm, min * MIN + 200)
         PcLink.poke()
@@ -290,7 +289,7 @@ object Study {
             Dates.studied(l.studyDaySec)
             Haptics.tick(App.ctx)
             ReminderWorker.notify(App.ctx, "✅ Study done: $mins min", "${l.studySubject}, +$xp XP", open = "study", id = 22)
-            LockActivity.current?.onStudyDone(row, xp)
+            if (com.lockedin.morning.core.Practice.on) com.lockedin.morning.core.Practice.onStudied(row, xp) else LockActivity.current?.onStudyDone(row, xp)
         }
     }
 

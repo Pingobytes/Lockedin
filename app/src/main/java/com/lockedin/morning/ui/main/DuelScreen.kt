@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.main
 
-import android.os.SystemClock
-import android.widget.Toast
+import com.lockedin.morning.core.Time
+import com.lockedin.morning.core.toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -179,12 +179,12 @@ private fun ColumnScope.DuelPlay(clockKey: String, cards: List<Duel.Q>, onDone: 
     LaunchedEffect(owner) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             ms = DuelClock.resume(ms, clocks().getLong(clockKey, 0L))
-            var last = SystemClock.elapsedRealtime()
+            var last = Time.elapsed()
             var saved = last
             try {
                 while (true) {
                     delay(50)
-                    val now = SystemClock.elapsedRealtime()
+                    val now = Time.elapsed()
                     ms += now - last
                     last = now
                     if (now - saved >= 500) { saved = now; keepClock() }
@@ -434,7 +434,7 @@ fun DuelScreen(id: Long, onBack: () -> Unit) {
                                     kept = true
                                     if (n == 0) "You have these cards already" else if (n == 1) "1 card added to My cards" else "$n cards added to My cards"
                                 } catch (e: Exception) { e.message ?: "Could not add the cards" }
-                                Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                                toast(ctx, msg)
                                 busy = false
                             }
                         }

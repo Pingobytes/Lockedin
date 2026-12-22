@@ -2,7 +2,6 @@ package com.lockedin.morning.ui.main
 
 import android.media.AudioManager
 import android.media.ToneGenerator
-import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -229,7 +228,7 @@ fun TidyScreen(onBack: () -> Unit) = LifePage("Ten minute tidy", onBack) {
     val ctx = LocalContext.current
     val view = LocalView.current
     val all = watch { Chores.all() }
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
     val started = tidyEnd != 0L
     val left = if (started) (tidyEnd - now).coerceAtLeast(0) else Chores.TIDY_MS
     val going = started && left > 0
@@ -238,10 +237,10 @@ fun TidyScreen(onBack: () -> Unit) = LifePage("Ten minute tidy", onBack) {
 
     DisposableEffect(going) { view.keepScreenOn = going; onDispose { view.keepScreenOn = false } }
     LaunchedEffect(tidyEnd) {
-        now = SystemClock.elapsedRealtime()
+        now = Time.elapsed()
         if (tidyEnd <= now) return@LaunchedEffect
-        while (now < tidyEnd) { delay(200); now = SystemClock.elapsedRealtime() }
-        val beeper = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 90) }.getOrNull()
+        while (now < tidyEnd) { delay(200); now = Time.elapsed() }
+        val beeper = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, if (com.lockedin.morning.core.Practice.on) 0 else 90) }.getOrNull()
         Haptics.notice(ctx)
         runCatching { beeper?.startTone(ToneGenerator.TONE_PROP_ACK, 500); delay(700) }
         beeper?.release()
@@ -267,7 +266,7 @@ fun TidyScreen(onBack: () -> Unit) = LifePage("Ten minute tidy", onBack) {
                     Text(c.name, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 }
             }
-            if (!started) BigButton("Start 10 minutes") { skipped = emptyList(); tidyEnd = SystemClock.elapsedRealtime() + Chores.TIDY_MS }
+            if (!started) BigButton("Start 10 minutes") { skipped = emptyList(); tidyEnd = Time.elapsed() + Chores.TIDY_MS }
             else {
                 BigButton("Done") { Chores.done(c.id) }
                 GhostButton("Skip") { skipped = skipped - c.id + c.id }

@@ -238,6 +238,18 @@ fun MainScaffold() {
             composable("money") { MoneyScreen(0, onBack = { nav.popBackStack() }) }
             composable("savings") { MoneyScreen(1, onBack = { nav.popBackStack() }) }
             composable("bills") { MoneyScreen(2, onBack = { nav.popBackStack() }) }
+            composable("add") { QuickAddScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable("order") { InOrderScreen(onBack = { nav.popBackStack() }) }
+            composable("compare") { CompareScreen(onBack = { nav.popBackStack() }) }
+            composable("filltable") { FillTableScreen(onBack = { nav.popBackStack() }) }
+            composable("drawit") { DrawItScreen(onBack = { nav.popBackStack() }) }
+            composable("verbs") { VerbsScreen(onBack = { nav.popBackStack() }) }
+            composable("capsule") { CapsuleScreen(onBack = { nav.popBackStack() }) }
+            composable("guesstime") { GuessTimeScreen(onBack = { nav.popBackStack() }) }
+            composable("studybingo") { StudyBingoScreen(onBack = { nav.popBackStack() }) }
+            composable("videos") { com.lockedin.morning.ui.video.VideosScreen(onBack = { nav.popBackStack() }) }
+            // A video from a search result: it plays, and the page before it stays open.
+            composable("play/{id}") { e -> LaunchedEffect(Unit) { com.lockedin.morning.ui.video.VideoActivity.open(ctx, listOf(e.arguments?.getString("id").orEmpty())); nav.popBackStack() } }
             composable("toolbox") { ToolboxScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
             composable("tool/{id}") { e -> ToolScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
             composable("trips") { TripsScreen(onBack = { nav.popBackStack() }) }

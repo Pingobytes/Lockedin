@@ -1,5 +1,7 @@
 package com.lockedin.morning.ui.theme
 
+import com.lockedin.morning.core.Time
+import com.lockedin.morning.core.toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -37,7 +39,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -288,6 +290,7 @@ fun Thumb(videoId: String, modifier: Modifier = Modifier, corner: Dp = 14.dp) {
     Box(modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
         if (com.lockedin.morning.learn.Notes.isNote(videoId))
             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Description, null, Modifier.align(Alignment.Center).size(30.dp), tint = extra.muted)
+        else if (com.lockedin.morning.core.Practice.on) com.lockedin.morning.ui.video.HeartPicture(Modifier.fillMaxSize())
         else if (videoId.isNotEmpty()) {
             val pic by androidx.compose.runtime.produceState(com.lockedin.morning.learn.Thumbs.ready(videoId), videoId) { value = com.lockedin.morning.learn.Thumbs.get(videoId) }
             pic?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
@@ -360,7 +363,7 @@ fun HoldToExit(modifier: Modifier = Modifier, onHeld: () -> Unit) {
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown()
-                    val start = System.currentTimeMillis()
+                    val start = Time.now()
                     job = scope.launch {
                         progress.snapTo(0f)
                         progress.animateTo(1f, tween(2000, easing = LinearEasing))
@@ -372,8 +375,8 @@ fun HoldToExit(modifier: Modifier = Modifier, onHeld: () -> Unit) {
                     if (progress.value < 1f) {
                         job?.cancel()
                         scope.launch { progress.animateTo(0f, tween(200)) }
-                        if (System.currentTimeMillis() - start < 400) {
-                            android.widget.Toast.makeText(ctx, "Press and hold for 2 seconds to exit", android.widget.Toast.LENGTH_SHORT).show()
+                        if (Time.now() - start < 400) {
+                            toast(ctx, "Press and hold for 2 seconds to exit")
                         }
                     }
                 }
@@ -406,8 +409,8 @@ fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, n
     var chosen by remember { mutableIntStateOf(-1) }
     var pause by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
-    var now by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(mode) { while (mode == "wait") { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
+    var now by remember { mutableStateOf(Time.now()) }
+    LaunchedEffect(mode) { while (mode == "wait") { now = Time.now(); kotlinx.coroutines.delay(1000) } }
     // A wait older than 30 minutes past its end has expired: start again.
     val waitUntil = l.exitWaitUntil.takeIf { it > 0 && now - it < 30 * 60_000L } ?: 0L
     val waitLeft = ((waitUntil - now) / 1000).coerceAtLeast(0)
@@ -446,7 +449,7 @@ fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, n
                         Spacer(Modifier.height(10.dp))
                         if (waitUntil == 0L) {
                             Text("Strict mode: wait ${s.exitWaitMin} minutes before you can leave.", style = MaterialTheme.typography.labelLarge)
-                            TextButton(onClick = { l.exitWaitUntil = System.currentTimeMillis() + s.exitWaitMin * 60_000L; now = System.currentTimeMillis() }) {
+                            TextButton(onClick = { l.exitWaitUntil = Time.now() + s.exitWaitMin * 60_000L; now = Time.now() }) {
                                 Text("Start the ${s.exitWaitMin}-minute wait")
                             }
                         } else if (waitLeft > 0) {

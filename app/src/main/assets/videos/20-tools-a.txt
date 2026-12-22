@@ -1,0 +1,814 @@
+# coin
+Tap Flip the coin when you cannot choose.
+> tap Flip the coin
+> wait 2
+Need numbers? Tap Dice, then tap Roll.
+> tap Dice
+> tap Roll
+> wait 1.5
+The app adds up the dice and keeps a list of your last results.
+> point Total
+
+# wheel
+Type an option and tap Add. Add at least two.
+> type Add at least 2 options = Pizza
+> tap Add
+> type Add at least 2 options = Sushi
+> tap Add
+Add as many more as you like.
+> type Add an option = Tacos
+> tap Add
+Tap Spin and let the wheel pick.
+> tap Spin
+> scroll top
+> wait 4.5
+Do not want that one again? Tap Remove the winner.
+> point Remove the winner
+
+# decide
+Type what you need to decide, then tap Add.
+> type What do you need to decide? = Bike or bus pass?
+> tap Add
+Give each option a name.
+> type Option 1 = Bike
+> type Option 2 = Bus pass
+Write a reason, choose its size and tap Add as a pro.
+> type A reason = Free after I buy it
+> tap Big
+> tap Add as a pro
+The top line shows which option is ahead.
+> scroll top
+> point So far
+
+# units
+Choose a kind of unit, like Weight.
+> tap Weight
+Type a number. The app converts it at once.
+> type #1 = 70
+> point 70 kg =
+You can also type in the second box.
+> type #2 = 200
+> point = 200 lb
+
+# bill
+Type the total of the bill.
+> type Bill total = 84
+Pick a tip and add the people.
+> tap 15%
+> tap More: People
+> tap More: People
+If one person had more, give that person more shares.
+> tap More: Shares
+Each person sees exactly what to pay.
+> scroll Person 4
+> point Person 1
+
+# price
+Type the price and size of the first item.
+> type Price = 3.50
+> type Size or number = 500
+Then type the second item.
+> type Price #2 = 5.60
+> type Size or number #2 = 1000
+The app says which one is cheaper for each 100 g.
+> scroll top
+> point Buy B
+
+# percent
+Choose a question, like Discount.
+> tap Discount
+Type the price and the percent off.
+> type Price = 80
+> type Percent off = 25
+See what you pay and how much you save.
+> scroll top
+> point You pay this
+
+# teams
+Type each name and tap Add.
+> type Add at least 2 names = Mia
+> tap Add
+> type Add at least 2 names = Leo
+> tap Add
+> type Add a name = Ava
+> tap Add
+> type Add a name = Noah
+> tap Add
+Tap Make teams. The app mixes the names at random.
+> tap Make teams
+> wait 1.5
+Not happy? Tap Shuffle again.
+> tap Shuffle again
+> wait 1.5
+
+# tally
+Name the thing that you count, then tap Add.
+> type New counter = Glasses of water
+> tap Add
+Tap +1 each time it happens.
+> tap +1
+> tap +1
+> tap +1
+The app draws tally marks and keeps the count.
+> point 3 tally marks
+
+# stopwatch
+Tap Start.
+> tap Start
+> wait 2
+Tap Lap to save a split time.
+> tap Lap
+> wait 1.5
+> tap Lap
+Tap Stop. The app marks your fastest and slowest lap.
+> tap Stop
+> scroll fastest
+> point fastest
+
+# loan
+Type the amount, the yearly rate and the years.
+> type Amount you borrow = 12000
+> type Yearly rate % = 6
+> type Years = 4
+See the monthly payment and the total interest.
+> scroll Total interest
+> point to pay each month
+Tap Savings to see how your money can grow.
+> scroll top
+> tap Savings
+
+# tripcost
+Type the distance, the fuel use and the fuel price.
+> type Distance (km) = 320
+> type Fuel use = 7.5
+> type Fuel price = 1.85
+Add the people in the car. Tap Return trip for both ways.
+> tap More: People
+> tap More: People
+> tap Return trip
+The app shows what each person pays.
+> scroll Fuel needed
+> point for each of 3 people
+
+# ruler
+Use your screen as a ruler for small things.
+> point A ruler of 16 centimetres
+The left edge shows centimetres. The right edge shows inches.
+> wait 2
+To check the size, put a real bank card on the outline.
+> scroll Outline of a bank card
+> point Outline of a bank card
+
+# numsys
+Type a number to see it in other number systems.
+> type #1 = 2026
+It shows binary, hex and even Roman numerals.
+> scroll Roman numerals
+> point MMXXVI
+To start from hex, tap Hex (16) and type your number.
+> scroll top
+> tap Hex (16)
+> type #1 = FF
+> point 255
+
+# text
+Type or paste your text.
+> type Paste or type your text = our trip to the lake
+The app counts the words and the reading time.
+> point Reading time
+Tap a style to change the whole text.
+> tap Title Case
+> scroll top
+Wrong style? Tap Undo the last change.
+> tap Undo the last change
+
+# password
+Drag the slider to set the length. Add symbols if you like.
+> slide #1 = 0.5
+> tap Symbols
+Tap Make a password.
+> tap Make a password
+See how strong it is, then copy it. The app never saves it.
+> scroll Strength
+> point Strength
+
+# secret
+Type the names, one on each line.
+> type Names, one on each line = Ana\nBen\nCara\nDev
+> tap Make the draw
+Pass the phone. Only the named person taps Show me.
+> tap Show me
+> wait 1.5
+Hide the name and pass the phone to the next person.
+> tap Hide and pass on
+
+# stash
+Put something in a safe place? Tap Add a thing.
+> tap Add a thing
+Write the thing and where it is, then tap Save.
+> type Thing = Passport
+> type Where is it? = Top desk drawer
+> tap Save
+Later, type a word to find it in a moment.
+> type Find a thing or a place = pass
+> point In: Top desk drawer
+
+# lent
+Lent something? Tap Add an item.
+> tap Add an item
+Write the item and the person, then tap Save.
+> type Item = Camping tent
+> type Person = Sam
+> tap Save
+The app counts the days that it is out.
+> point Lent to Sam
+When it comes home, tap Returned.
+> tap Returned
+> scroll Camping tent
+
+# parked
+When you park, tap I parked here.
+> tap I parked here
+Type the level and zone. Add the meter minutes if you want.
+> type Level = 3
+> type Zone = B
+> type Meter minutes = 60
+> tap Save
+Your spot and the meter time stay here until you come back.
+> scroll I'm back at the car
+> point Level 3
+
+# sizes
+Tap Add my sizes.
+> tap Add my sizes
+Write your sizes, then tap Save.
+> type Shoes = 43
+> type Tops = Medium
+> type Pants = 32 x 32
+> tap Save
+Now you have them with you in the shop.
+> scroll Shoes: 43
+> point Shoes: 43
+
+# watch
+Someone told you about a good film? Tap Add a show or film.
+> tap Add a show or film
+Write the title, choose Film and tap Save.
+> type Title = Spirited Away
+> tap Film
+> tap Save
+On a free evening, tap Pick one for me.
+> tap Pick one for me
+> point Watch this
+When you start to watch it, tap Start.
+> tap Start
+> tap Watching
+
+# places
+Tap Add a place to save a spot that you want to try.
+> tap Add a place
+Write the name and choose a type, then tap Save.
+> type Name = Harbour Bakery
+> tap Café
+> tap Save
+No plan today? Tap Pick one for me.
+> tap Pick one for me
+> point Go here
+After you go there, tap Visited and give it stars.
+> tap Visited
+> tap 5 stars
+> tap Save
+
+# recipes
+Tap Add a recipe and write it one line at a time.
+> tap Add a recipe
+> type Name = Tomato pasta
+> type Ingredients = 200 g pasta\n2 tomatoes
+> type Steps = Boil the pasta\nAdd sauce
+> tap Save
+Tap Cook when you are ready to make it.
+> tap Cook
+Cooking for more people? The amounts change with the servings.
+> tap More: Servings
+> tap More: Servings
+> point 400 g pasta
+Tick off each line while you cook.
+> tap 400 g pasta
+> scroll Boil the pasta
+> tap Boil the pasta
+
+# wishes
+Tap Add a wish.
+> tap Add a wish
+Write the item and its price, then tap Save.
+> type Item = Headphones
+> type Price = 120
+> tap High
+> tap Save
+The app adds up what all your wishes cost.
+> point Still to get
+When you have it, tap Got it.
+> tap Got it
+
+# bucket
+Tap Add a goal to write something that you want to do.
+> tap Add a goal
+> type Goal = See the northern lights
+> tap Save
+Add more goals and choose a category for each.
+> tap Add a goal
+> type Goal = Bake real bread
+> tap Learn
+> tap Save
+When you do one, tap Done. The bucket fills up.
+> tap Done
+> scroll top
+> point 1 of 2 done
+
+# oneline
+Tap Write today's line.
+> tap Write today's line
+Write one short line, choose a mood and tap Save.
+> type Your line = Saw a seal at the pier
+> tap Great
+> tap Save
+Your day gets a colored dot on the month.
+> scroll top
+> wait 2
+In a year, you can read what you did on this day.
+> scroll Change today's line
+> point Saw a seal
+
+# wins
+Write a small win and tap Add. A ball drops into your jar.
+> type A small win today = Cooked a real dinner
+> tap Add
+> scroll top
+> wait 1
+Each small win counts.
+> type A small win today = Went for a walk
+> tap Add
+> scroll top
+> point 2 wins in your jar
+On a hard day, tap Read a random old win.
+> tap Read a random old win
+> wait 1.5
+
+# kind
+Tap Draw today's card.
+> tap Draw today's card
+> wait 1.5
+Read the kind act. Try to do it today.
+> point Today's kind act
+When you did it, tap I did it.
+> tap I did it
+The app counts your kind acts.
+> scroll Kind acts done
+> point Kind acts done: 1
+
+# question
+Each day has one new question.
+> point Today's question
+Write your answer, then tap Save.
+> type Your answer = The quiet morning walk
+> tap Save
+Come back tomorrow. Your old answers stay on this page.
+> scroll top
+> point Today's question
+
+# talk
+Choose who you are with, like Family.
+> tap Family
+> wait 1
+Read the card out loud, then tap Next question.
+> tap Next question
+> wait 2
+You can also swipe the card, or tap Back one.
+> tap Back one
+
+# word
+Learn a new word each day, with its meaning and an example.
+> wait 3
+Like it? Tap Save to favourites.
+> tap Save to favourites
+Your saved words stay under Your favourites.
+> scroll Your favourites
+> point Your favourites
+
+# riddle
+Read the riddle and think about it.
+> point Today's riddle
+> wait 2
+Tap Show the answer to check.
+> tap Show the answer
+> wait 1.5
+If you had it right, tap I got it. This builds your streak.
+> tap I got it
+> scroll Got-it streak
+> point Got-it streak: 1
+
+# bored
+Choose your free time and a place.
+> tap 15 minutes
+> tap Outdoors
+Press the big button for an idea.
+> tap Boredom button
+> scroll Another one
+Not for you? Tap Another one.
+> tap Another one
+> wait 2
+
+# eyes
+Tap Start. Every 20 minutes the timer tells you to rest your eyes.
+> tap Start
+> wait 2.5
+> tap Stop
+Are your eyes tired now? Tap Rest my eyes now.
+> tap Rest my eyes now
+> wait 2.5
+Look far away for 20 seconds and blink slowly.
+> point Look far away
+
+# nospend
+Open last month to fill in the days that you remember.
+> tap Month before
+Tap each day when you spent no money on extras.
+> tap 1
+> tap 2
+> tap 3
+The app counts your streaks. Tap a day again to clear it.
+> scroll top
+> point Best streak
+
+# declutter
+Tap plus for each thing that you give away or bin.
+> tap More: Given away
+> tap More: Given away
+> tap More: Binned or recycled
+See how much you let go.
+> scroll top
+> point 3 let go in total
+Want a goal? Tap Start the challenge. Day 1 needs one thing.
+> tap Start the challenge
+> scroll Stop the challenge
+> point Day 1: aim for
+
+# wyr
+Read the two choices and tap the one you like better.
+> wait 2.5
+> poke 0.5 0.32
+> wait 1
+Talk about why you chose it.
+> wait 2
+Tap Next for a new question.
+> tap Next
+> wait 2
+
+# reaction
+Tap the pad to start. Then wait for green.
+> tap Tap to start
+> until TAP!
+When it turns green, tap as fast as you can.
+> tap TAP!
+> point Tap for the next round
+Play 5 rounds. The app saves your best average.
+> point Best average
+
+# numbers
+Tap Start and remember the digits.
+> tap Start
+> wait 3
+When they hide, type them back on the pad and tap OK.
+> tap 4
+> tap 7
+> tap 2
+> tap Done
+Each right answer adds one more digit.
+> wait 2
+
+# pattern
+Tap Start and watch which pad lights up.
+> tap Start
+> wait 2
+Tap the pads in the same order. The order grows each round.
+> tap Top left pad
+> wait 2
+One wrong pad ends the run. The app keeps your best length.
+> point Best
+
+# slide
+Tap a tile to slide it into the gap.
+> tap column 2
+> tap column 2 #2
+> tap row 3
+Put the tiles in order, with 1 first.
+> point Moves
+For a harder puzzle, tap 4 × 4.
+> tap 4 × 4
+> wait 1.5
+
+# sums
+Tap Start. You have 60 seconds.
+> tap Start
+> wait 1
+Type the answer on the pad. A right answer goes on by itself.
+> tap 7
+If your answer is wrong, tap OK to see the right one.
+> tap Done
+> wait 2
+
+# scramble
+Tap the letters in order to make a word.
+> tap Letter
+> wait 1.5
+Stuck? Tap Hint to place the next right letter.
+> tap Hint
+> tap Hint
+> point Hint: it starts with
+Tap Clear to take all the letters back.
+> tap Clear
+
+# noughts
+To play with a friend, tap Two players.
+> tap Two players
+Take turns to tap a square.
+> tap Row 1, column 1
+> tap Row 2, column 1
+> tap Row 1, column 2
+> tap Row 2, column 2
+Three in a row wins.
+> tap Row 1, column 3
+> point X wins.
+
+# mines
+Tap a square to open it. Your first tap is always safe.
+> tap Row 4, column 4
+> wait 1.5
+A number counts the mines next to that square.
+> point Mines left
+To mark a mine, tap Flag or press and hold a square.
+> tap Flag
+> wait 1.5
+
+# colours
+Tap Start. A colour word shows in a colored ink.
+> tap Start
+> wait 2
+Tap the colour of the ink, not the word.
+> tap Red
+> wait 1.5
+You have 30 seconds. A wrong tap costs a point.
+> point Score
+
+# hunt
+Tap Start to mix the numbers.
+> tap Start
+Find them in order, from 1 to 25.
+> tap 1 #2
+> tap 2 #2
+> tap 3 #2
+The clock runs until you find 25. Beat your best time.
+> point Time
+
+# tables
+Choose a times table, like 7. Then tap Start.
+> tap 7
+> tap Start
+Type the answer on the pad and tap OK.
+> tap 1
+> tap Done
+A wrong answer adds 3 seconds, so take care.
+> point Not right
+> wait 1
+
+# capitals
+Tap Start for 10 questions.
+> tap Start
+> wait 2
+Tap the city that you think is the capital.
+> poke 0.5 0.46
+The app shows the right answer at once.
+> wait 2
+> tap Next question
+
+# pairs
+Tap two cards to turn them over.
+> tap Card 1,
+> tap Card 2,
+If the symbols match, they stay open.
+> wait 1.5
+> tap Card 6,
+> tap Card 11,
+Remember where each symbol is. Use as few moves as you can.
+> point Moves
+
+# simon
+Tap Start and watch the colours light up.
+> tap Start
+> wait 2
+Tap them in the same order.
+> tap Red pad
+> wait 2
+Each level adds one colour. The app keeps your best level.
+> point Best level
+
+# lights
+A tap flips that light and the 4 lights next to it.
+> tap Row 3, column 3
+> wait 1
+> tap Row 2, column 2
+Turn all the lights off to win.
+> point Lights on
+For a new puzzle, tap New game.
+> tap New game
+> wait 1.5
+
+# g2048
+Swipe on the board to slide all the tiles.
+> drag 0.75 0.5 0.25 0.5 0.4
+> wait 1
+You can also use the arrow buttons.
+> tap Move down
+> tap Move right
+> tap Move up
+Equal tiles join and add to your score.
+> scroll top
+> point Score
+
+# hangman
+Guess the hidden word one letter at a time.
+> tap Letter E
+> tap Letter A
+> tap Letter O
+Green letters are in the word. Red letters are not.
+> wait 2
+After 7 wrong guesses the game ends.
+> scroll top
+> point Wrong guesses
+
+# trivia
+Tap Start for 10 quick questions.
+> tap Start
+> wait 2
+Tap your answer. The right one turns green.
+> poke 0.5 0.46
+> wait 2
+Tap Next question to go on.
+> tap Next question
+> wait 1.5
+
+# oddone
+Tap Start. One tile has a different shade.
+> tap Start
+> wait 2
+Tap the odd tile to reach the next level.
+> tap Tile, row 1, column 1
+> wait 1.5
+You have 30 seconds. A wrong tap costs 2 seconds.
+> point Time left
+
+# mini4
+Tap an empty square, then tap a number.
+> tap , empty
+> tap Put 1
+Use 1 to 4 once in each row, column and small box.
+> wait 2
+Tap Check to see if you are right so far.
+> tap Check
+> wait 2
+
+# typing
+Read the sentence. The clock starts when you type.
+> point Time
+> wait 1
+Type the sentence in the box.
+> type Type here = The
+> wait 1.5
+Right letters turn green. Wrong letters turn red.
+> scroll top
+> point Time
+
+# reading
+Tap Start and read the text at your normal pace.
+> tap Start
+> wait 3
+Tap Done, then answer true or false 2 times.
+> tap Done
+> tap True
+> tap True
+The app shows your speed. It only counts if both are right.
+> point Words a minute
+
+# metronome
+Set your speed with the plus and minus buttons.
+> tap +5
+> tap +5
+> tap +5
+Tap Start to hear a steady click.
+> tap Start
+> wait 3
+> tap Stop
+Or tap Tap the speed in time with a song, and it copies the beat.
+> tap Tap the speed
+> tap Tap the speed
+> tap Tap the speed
+
+# level
+Lay your phone flat on a shelf or a table.
+> wait 2
+The bubble and the numbers show which way it tilts.
+> point Left to right
+If you know the surface is level, tap Set this as level.
+> tap Set this as level
+> scroll top
+> wait 1.5
+
+# compass
+Hold your phone flat to find the way.
+> point Compass rose
+> wait 2
+Turn around and the dial turns with you.
+> wait 2.5
+It shows magnetic north, so keep away from metal and magnets.
+> point This is magnetic north
+
+# lamp
+Choose a soft colour and set the brightness.
+> tap Candle
+> slide Brightness = 0.3
+Pick when it turns off, then tap Turn on the lamp.
+> tap 30 min
+> tap Turn on the lamp
+> wait 2.5
+Tap Turn off the lamp when you are done.
+> tap Turn off the lamp
+
+# hourglass
+Choose a time, like 3 minutes, then tap Start.
+> tap 3 min
+> tap Start
+> scroll top
+The sand falls while the time counts down.
+> wait 3
+A soft chime plays at the end if this page is open.
+> point Hourglass,
+
+# score
+Tap a name to change it.
+> tap Player 1
+> type #1 = Emma
+> tap Save
+Tap plus each time a player scores.
+> tap +1
+> tap +1
+> tap +1 #2
+A crown shows who is in front. The scores are saved.
+> point Leads
+
+# clock
+Choose the minutes and the seconds added after each move.
+> tap 3
+> tap 2
+Tap New game and put the phone between you.
+> tap New game
+> wait 1
+After your move, tap your half. The other clock starts.
+> tap Tap to start the other clock #2
+> wait 2.5
+> tap Your move. Tap when done.
+> wait 2
+
+# world
+Type a city and tap it to add it.
+> type Add a city = Tokyo
+> tap Tokyo (Asia)
+> type Add a city = London
+> tap London (Europe)
+Drag the slider to plan a call at another time.
+> scroll top
+> slide Choose a time of today = 0.75
+See the time and the day in each city.
+> scroll London
+> point Tokyo
+
+# dates
+Choose what you need, like Add or take away.
+> tap Add or take away
+Type how many days from today.
+> type How many = 100
+The app shows the date that you get.
+> scroll 100 days from the start date
+> point 100 days from the start date
+You can also count days between two dates or find an age.
+> scroll top
+> tap Age
+
+# morse
+Type your words to see them in Morse code.
+> type Your words = HELLO
+Tap Learn the chart to see each letter.
+> tap Learn the chart
+> wait 2
+Flash the screen sends it as light. Do not use it near people with epilepsy.
+> scroll Flash the screen
+> point Flash the screen

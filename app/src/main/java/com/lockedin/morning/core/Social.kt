@@ -109,6 +109,8 @@ object Social {
     val on get() = App.settings.socialOn && App.settings.socialSecret.isNotEmpty()
 
     fun call(fn: String, args: JsonObject): String {
+        // The mini videos have their own friends.
+        if (Practice.on) return com.lockedin.morning.ui.video.Server.call(fn, args)
         try {
             return Http.post(URL + fn, args.toString(), mapOf("apikey" to KEY, "Content-Type" to "application/json"), timeoutSec = 20)
         } catch (e: Http.HttpError) {

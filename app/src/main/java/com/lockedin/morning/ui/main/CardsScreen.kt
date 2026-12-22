@@ -1,6 +1,6 @@
 package com.lockedin.morning.ui.main
 
-import android.widget.Toast
+import com.lockedin.morning.core.toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,7 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -150,7 +150,7 @@ fun CardsScreen(onBack: () -> Unit, onOpen: (String) -> Unit, /** A card to open
         CardSheet(c, onClose = { open = null },
             onSave = { f, b -> scope.launch { Mine.edit(c, f, b) }; open = null },
             onPause = { scope.launch { Hard.pause(c, !c.suspended) }; open = null },
-            onDelete = { scope.launch { Mine.delete(c); Toast.makeText(ctx, "Card deleted", Toast.LENGTH_SHORT).show() }; open = null })
+            onDelete = { scope.launch { Mine.delete(c); toast(ctx, "Card deleted") }; open = null })
     }
 }
 
@@ -296,7 +296,7 @@ fun NewCardScreen(onBack: () -> Unit) = GrowPage("New card", onBack) { pad ->
         val exam = exams.firstOrNull { it.id == examId }
         scope.launch {
             val n = Mine.add(exam, made)
-            Toast.makeText(ctx, if (n == 1) "Card saved. It comes in your next review." else "$n cards saved. They come in your next review.", Toast.LENGTH_SHORT).show()
+            toast(ctx, if (n == 1) "Card saved. It comes in your next review." else "$n cards saved. They come in your next review.")
             front = ""; back = ""; sentence = ""; hidden = emptySet(); list = ""
         }
     }

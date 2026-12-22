@@ -1,6 +1,7 @@
 package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,7 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,7 +66,7 @@ internal class Pad(
     private val draft: MutableState<String>, private val removing: MutableState<Long>,
 ) {
     val full get() = all.size >= max
-    fun put(rec: Keep.Rec) = store.set(Keep.write(Keep.put(Keep.read(store.get()), rec, System.currentTimeMillis(), max)))
+    fun put(rec: Keep.Rec) = store.set(Keep.write(Keep.put(Keep.read(store.get()), rec, Time.now(), max)))
     fun edit(rec: Keep.Rec) { draft.value = Keep.write(listOf(rec.with("name" to rec.name.ifBlank { NEW }))) }
     fun askRemove(rec: Keep.Rec) { removing.value = rec.id }
 

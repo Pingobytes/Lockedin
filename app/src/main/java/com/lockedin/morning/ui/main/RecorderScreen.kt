@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.Manifest
 import android.content.ClipData
 import android.content.ComponentName
@@ -11,7 +12,6 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaMetadataRetriever
 import android.media.MediaPlayer
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,7 +40,7 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -347,7 +347,7 @@ private suspend fun share(ctx: Context, id: Long, title: String) {
         i.clipData = ClipData.newRawUri("", uri)
         ctx.startActivity(Intent.createChooser(i, "Share the recording").putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, MainActivity::class.java))))
     } catch (x: Exception) {
-        Toast.makeText(ctx, "Could not share: ${x.message}", Toast.LENGTH_SHORT).show()
+        toast(ctx, "Could not share: ${x.message}")
     }
 }
 
@@ -535,7 +535,7 @@ private fun MakeCards(e: Recordings.Entry, done: () -> Unit) = GrowPage("Cards f
                 val text = cards.joinToString("\n") { "${it.front}: ${it.back}" }
                 // The save also finishes when a lock closes this screen.
                 App.scope.launch { Recall.remake(row, text, cards) }
-                Toast.makeText(ctx, "Saved. Your cards are in Review.", Toast.LENGTH_LONG).show()
+                toast(ctx, "Saved. Your cards are in Review.", true)
                 done()
             }
         }

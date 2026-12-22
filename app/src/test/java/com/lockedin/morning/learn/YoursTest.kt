@@ -11,9 +11,9 @@ class YoursTest {
     private fun keys(p: List<Yours.Part>) = p.map { it.key }
 
     @Test fun orderKeepsYoursAndAddsWhatIsNew() {
-        assertEquals(listOf("day", "life", "score", "idea", "focus", "quests"), keys(Yours.order(Page.Today, "")))
+        assertEquals(listOf("add", "day", "life", "score", "idea", "focus", "quests", "video"), keys(Yours.order(Page.Today, "")))
         // "score" and "quests" are missing: each goes after the part it follows by default. Unknown ids are ignored.
-        assertEquals(listOf("focus", "quests", "day", "life", "score", "idea"), keys(Yours.order(Page.Today, "today/focus,today/gone,today/day,today/life,today/idea")))
+        assertEquals(listOf("add", "focus", "quests", "video", "day", "life", "score", "idea"), keys(Yours.order(Page.Today, "today/focus,today/gone,today/day,today/life,today/idea")))
         assertEquals("coming", Yours.order(Page.Study, "study/memory,study/plan").first().key)
         // Each page always has all of its parts, one time.
         for (p in Yours.PRESETS) for (page in Page.entries)
@@ -23,7 +23,7 @@ class YoursTest {
     @Test fun savingOnePageLeavesTheOthers() {
         val a = Yours.save(Yours.order(Page.Today, "").reversed(), "")
         val b = Yours.save(Yours.order(Page.Life, a).reversed(), a)
-        assertEquals("quests", Yours.order(Page.Today, b).first().key)
+        assertEquals("video", Yours.order(Page.Today, b).first().key)
         assertEquals("look", Yours.order(Page.Life, b).first().key)
         assertEquals("coming", Yours.order(Page.Study, b).first().key)
     }

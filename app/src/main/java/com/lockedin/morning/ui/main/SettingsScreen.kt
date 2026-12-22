@@ -1,10 +1,10 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -71,7 +71,7 @@ import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Work
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -185,6 +185,7 @@ fun SettingsScreen(onBack: () -> Unit, start: String? = null, onLetter: () -> Un
                 navigationIcon = {
                     IconButton(onClick = { if (open != null && start == null) openName = null else onBack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
                 },
+                actions = { com.lockedin.morning.ui.video.PageVideo(if (open == null) "settings" else "settings/${open.name}") },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
@@ -622,7 +623,7 @@ private fun ProofCard() {
         (ctx as? android.app.Activity)?.let { a ->
             com.lockedin.morning.guard.Scan.start(a) { code, msg ->
                 if (code != null) { App.settings.morningCode = code; App.settings.morningProof = "code" }
-                (if (code != null) "Barcode saved" else msg)?.let { Toast.makeText(ctx, it, Toast.LENGTH_LONG).show() }
+                (if (code != null) "Barcode saved" else msg)?.let { toast(ctx, it, true) }
             }
         }
     }
@@ -674,7 +675,7 @@ private fun NightPage() {
             val u = if (w == "from") s.nightUntilMin else it
             // At most 12 hours, so that a wrong time cannot lock the phone for a whole day.
             if ((u - f + 1440) % 1440 in 30..720) com.lockedin.morning.guard.Night.setTimes(f, u)
-            else Toast.makeText(App.ctx, "The night must be 30 minutes to 12 hours long", Toast.LENGTH_LONG).show()
+            else toast(App.ctx, "The night must be 30 minutes to 12 hours long", true)
             time = null
         }
     }
@@ -863,7 +864,7 @@ private fun PausePage() {
             Spacer(Modifier.height(6.dp))
             FlowRow(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1 to "1 hour", 4 to "4 hours", 24 to "1 day", 72 to "3 days", 168 to "1 week").forEach { (h, label) ->
-                    SelectChip(label, false) { Guard.pause(h); Toast.makeText(ctx, "Paused for $label", Toast.LENGTH_SHORT).show() }
+                    SelectChip(label, false) { Guard.pause(h); toast(ctx, "Paused for $label") }
                 }
             }
         }
@@ -882,6 +883,8 @@ private fun AboutPage() {
             GhostButton("What's new", Modifier.weight(1f)) { show = false }
             GhostButton("All features", Modifier.weight(1f)) { show = true }
         }
+        Spacer(Modifier.height(8.dp))
+        GhostButton("Mini videos: how each feature works") { MainActivity.openRoute.value = "videos" }
         show?.let { tour ->
             WhatsNewDialog(if (tour) emptyList() else WhatsNew.NOTES.filter { it.build <= Updater.currentBuild(ctx) }.take(3), tour) { show = null }
         }
@@ -969,7 +972,7 @@ private fun Updates() {
         if (f != null) {
             GhostButton("Download build ${f.build}", color = tone.Mint) {
                 if (!Updater.canInstall(ctx)) {
-                    Toast.makeText(ctx, "Allow installs from Locked In, then tap again", Toast.LENGTH_LONG).show()
+                    toast(ctx, "Allow installs from Locked In, then tap again", true)
                     Updater.openInstallPermission(ctx)
                 } else Updater.download(ctx, f)
             }
@@ -1141,7 +1144,7 @@ private fun NotifsPage() {
             if (it) com.lockedin.morning.App.scope.launch {
                 val sent = com.lockedin.morning.core.Pocket.first(pctx.applicationContext)
                 if (!sent) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                    android.widget.Toast.makeText(pctx, "No card is due now. The first one comes when a card is due.", android.widget.Toast.LENGTH_LONG).show()
+                    toast(pctx, "No card is due now. The first one comes when a card is due.", true)
                 }
             }
         }
@@ -1220,7 +1223,7 @@ private fun FriendsPage() {
         GhostButton("Save profile") {
             scope.launch {
                 val msg = try { com.lockedin.morning.core.Social.setProfile(name.trim(), emoji); "Saved" } catch (e: Exception) { e.message }
-                Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                toast(ctx, msg)
             }
         }
     }
@@ -1237,7 +1240,7 @@ private fun FriendsPage() {
         title = { Text("Turn off friends?") },
         text = { Text("This deletes your friends data from the server and removes you from your friends' lists and your league." + if (s.homeSaved.isNotEmpty()) " You also leave your shared home." else "") },
         confirmButton = { TextButton(onClick = { leave = false; scope.launch {
-            try { com.lockedin.morning.core.Social.leave() } catch (e: Exception) { Toast.makeText(ctx, "Friends is still on: ${e.message}", Toast.LENGTH_LONG).show() }
+            try { com.lockedin.morning.core.Social.leave() } catch (e: Exception) { toast(ctx, "Friends is still on: ${e.message}", true) }
         } }) { Text("Turn off", color = tone.Rose) } },
         dismissButton = { TextButton(onClick = { leave = false }) { Text("Cancel") } },
     )
@@ -1329,7 +1332,7 @@ private fun WidgetCard() {
     val ctx = LocalContext.current
     fun pin(cls: Class<out com.lockedin.morning.ui.widget.HomeWidget>) {
         val ok = try { android.appwidget.AppWidgetManager.getInstance(ctx).requestPinAppWidget(android.content.ComponentName(ctx, cls), null, null) } catch (_: Exception) { false }
-        if (!ok) Toast.makeText(ctx, "Long-press your home screen, tap Widgets, then find Locked In.", Toast.LENGTH_LONG).show()
+        if (!ok) toast(ctx, "Long-press your home screen, tap Widgets, then find Locked In.", true)
     }
     Card("Home-screen widgets") {
         Hint("Three widgets: your streak and XP, your study minutes, and the sky of today with your plan on it.")

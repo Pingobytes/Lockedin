@@ -53,6 +53,7 @@ object Pro {
 
     /** The licence in the saved token, or null if there is none or its signature is wrong. */
     fun licence(): Licence? {
+        if (Practice.on) return if (s.proKind.isEmpty()) null else Licence(s.proKind, "", deviceId(), if (s.proKind == "trial") Time.now() + 7 * 86_400_000L else null, Long.MAX_VALUE)
         val t = s.proToken
         cache?.let { if (it.first == t) return it.second }
         val l = parse(t)
@@ -147,11 +148,12 @@ object Pro {
 
     /** Use a key. Throws with a message for the user. */
     suspend fun redeem(raw: String) = withContext(Dispatchers.IO) {
+        if (Practice.on) { s.proKind = "lifetime"; s.proKey = raw.trim().uppercase(); return@withContext }
         val key = raw.trim().uppercase()
         save(http("/validate", buildJsonObject { put("key", key); put("device", deviceId()) }))
     }
 
-    suspend fun startTrial() = withContext(Dispatchers.IO) { save(http("/trial", dev())) }
+    suspend fun startTrial() = withContext(Dispatchers.IO) { if (Practice.on) s.proKind = "trial" else save(http("/trial", dev())) }
 
     /** Did this phone buy Pro? True if Pro is now on. */
     suspend fun checkPurchase(): Boolean = withContext(Dispatchers.IO) {

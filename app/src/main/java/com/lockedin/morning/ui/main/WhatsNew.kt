@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.lockedin.morning.ui.theme.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.lockedin.morning.App
 import com.lockedin.morning.ui.theme.BigButton
@@ -63,6 +63,19 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(126, listOf(
+            Item("📺", "Mini videos", "Each feature now has its own short video: more than 400. A hand shows you where to tap on the real app, with made-up data. Find them in Settings → Backup & about → Mini videos, or tap the play button at the top of a page.", "videos"),
+            Item("📺", "Video of the day", "Today shows one mini video that you have not seen. Turn it off in Make it yours.", "today"),
+            Item("✏️", "Quick add", "Type \"biology test on Friday\", \"spent 4.50 on lunch\" or \"buy milk\". The app puts each line on the right page. It works without internet.", "add"),
+            Item("📊", "Put in order", "Study → Put in order. Type the steps of a process. The app mixes them, and you tap them in the right order.", "order"),
+            Item("👀", "Compare two things", "Study → Compare two things. Put points in two circles: only the first, both, only the second. Then test yourself.", "compare"),
+            Item("🟦", "Fill the table", "Study → Fill the table. Paste a table, choose how many cells are empty, and fill them from memory.", "filltable"),
+            Item("✏️", "Draw it", "Study → Draw it. Draw a diagram from memory before the sand runs out. Then tick the parts that you remembered.", "drawit"),
+            Item("🗣️", "Verb drills", "Study → Verb drills. The present tense of 12 common verbs in Spanish, French, German and Italian.", "verbs"),
+            Item("🎯", "Study bingo", "Study → Study bingo. Nine small study tasks each day. Three in a row is a bingo.", "studybingo"),
+            Item("⏱️", "Guess the time", "Study → Guess the time. Guess how long a task takes, then see how long it really took.", "guesstime"),
+            Item("⏳", "Time capsule", "Life → Time capsule. Write to yourself and choose the day when it opens.", "capsule"),
+        )),
         Note(125, listOf(
             Item("🖥", "LockedIn on the PC", "A page on your Kubuntu PC with your timer and your day. Type a question, Enter, the answer, Enter: the card is on your phone. Run the install line again on the PC to get it.", "pc"),
             Item("🏠", "Shared home", "One shopping list and one chore list for the people you live with. When one person ticks the milk, it is ticked for all.", "household"),
@@ -441,12 +454,15 @@ object WhatsNew {
             Item("🔔", "Notifications", "Allow them for reminders and timers."),
             Item("🔋", "Run in the background", "Allow it, so that Android does not stop the app to save battery. Check all three in Settings → Permissions."),
             Item("🧭", "The tabs", "Today: the next thing to do, and your whole day. Study: cards, the timer, exams, homework and the timetable. Learn: videos and paths. Friends: friends and leagues. You: your level and your numbers. The gear on Today opens Settings."),
+            Item("✏️", "Quick add", "Today → Quick add. Type things as you think them, one on each line. Exams, homework, dates, money, shopping, habits and thoughts go to the right page.", "add"),
+            Item("📺", "Mini videos", "Settings → Backup & about → Mini videos. Each feature has its own video of a few seconds. Many pages have a play button at the top.", "videos"),
+            Item("📺", "Video of the day", "Today → Video of the day. One mini video that you have not seen yet."),
         )),
         Section("The daily lesson", listOf(
             Item("🔒", "Morning lesson", "In the morning, your phone locks to a short video and a quiz. Watch to the end. Get 70% right to unlock the phone."),
             Item("🔁", "If you fail", "The app shows what you missed. Then try again."),
             Item("✍️", "No quiz?", "If the app cannot write a quiz, write a summary of 40 words or more instead."),
-            Item("☕", "Breaks", "You get 15 minutes of breaks per lesson. The lesson comes back when the timer ends."),
+            Item("☕", "Lesson breaks", "You get 15 minutes of breaks per lesson. The lesson comes back when the timer ends."),
             Item("🆘", "Emergency exit", "Hold the exit button for 2 seconds. Calls and alarms always work. After a safety time limit, the phone unlocks by itself."),
             Item("⏭️", "Skipped today", "If you leave without a pass, Today says so. Tap Do it now. It still counts."),
             Item("🔎", "Pick your video", "In Learn, search a topic or paste a YouTube link. You can also share a video from the YouTube app to Locked In. Queued videos come first."),
@@ -481,6 +497,13 @@ object WhatsNew {
             Item("🃏", "Match", "Study → Match. Tap a question and its answer. It needs 6 cards with short text. It keeps your best time and does not change when cards come back.", "match"),
             Item("🏛", "Memory palace", "Study → Memory palace. Put up to 12 items at places in a house and picture something silly at each one. Walk it forwards or backwards.", "palaces"),
             Item("💡", "Mnemonic maker", "Study → Mnemonic maker. Type a list, one item on each line. Get a sentence for the first letters, save it or make a card. It works offline.", "mnemonic"),
+            Item("📊", "Put in order", "Study → Put in order. Make a list of steps, then tap them in the right order. It keeps your best time.", "order"),
+            Item("👀", "Compare two things", "Study → Compare two things. Two circles for what is different and what is the same. It can make cards.", "compare"),
+            Item("🟦", "Fill the table", "Study → Fill the table. Empty cells that you fill from memory: easy, medium or hard.", "filltable"),
+            Item("✏️", "Draw it", "Study → Draw it. Draw a diagram from memory, then tick the parts that you remembered.", "drawit"),
+            Item("🗣️", "Verb drills", "Study → Verb drills. 12 common verbs in four languages. Verbs that you miss come back more often.", "verbs"),
+            Item("🎯", "Study bingo", "Study → Study bingo. Nine small tasks each day. You can swap one.", "studybingo"),
+            Item("⏱️", "Guess the time", "Study → Guess the time. Compare your guess with the real time of a task.", "guesstime"),
             Item("↩️", "Undo", "Tapped the wrong rating? Tap Undo."),
             Item("🔥", "Streak", "Do a lesson or 10 reviews each day. Each 7 days in a row earns a freeze. A freeze saves your streak on a missed day."),
             Item("☀️", "The week", "The last 7 days, on Today and on the widget. A sun is a good day."),
@@ -514,6 +537,7 @@ object WhatsNew {
             Item("📅", "Dates to remember", "Today → Life → Dates to remember. Add birthdays, anniversaries or expiry dates. Tap Renewed to move a date on. Notices are optional.", "dates"),
             Item("🛠", "Car and home", "Today → Life → Car and home. Add a ready job or your own. Tap Done today. A notice when it is due is optional.", "upkeep"),
             Item("⏳", "Wait to buy", "Today → Life → Wait to buy. Add a thing, a price if you want, and a wait of 24 hours to 30 days. Then tap Buy it or Skip it.", "waitbuy"),
+            Item("⏳", "Time capsule", "Today → Life → Time capsule. A message to yourself that opens on a day that you choose. A notice is optional.", "capsule"),
             Item("👋", "Keep in touch", "Today → Life → Keep in touch. Type a name and how often. Tap Done after you were in touch. Message opens the share sheet and never sends by itself. The app does not read your contacts.", "touch"),
             Item("🎒", "Tomorrow's bag", "Today → Life → Tomorrow's bag. Make a list for each weekday and tick it off. An evening notice is optional.", "bag"),
             Item("🍽", "Meals", "Today → Life → Meals. Tap a day, type a dinner or pick a saved meal. Save meals with their ingredients in My meals.", "meals"),
@@ -628,7 +652,7 @@ object WhatsNew {
             Item("📅", "Plans", "Trips, Dates to remember, and Car and home. Packing lists, birthdays and renewals, and jobs that repeat. Each one can send a notice.", "trips"),
             Item("💰", "Money", "Spending, Savings, Bills and Wait to buy. Log what you spend, fill savings jars, and see your bills and their monthly total. You type it all. There is no bank connection.", "money"),
             Item("💧", "Health", "Move and Water. Interval timer, outside time, a sitting break and a daily glass count.", "move"),
-            Item("🌙", "Calm", "Wind down and Calm. Sleep sounds, a place for worries, three good things, an evening routine, breathing and a check-in.", "winddown"),
+            Item("🌙", "Calm and wind down", "Wind down and Calm. Sleep sounds, a place for worries, three good things, an evening routine, breathing and a check-in.", "winddown"),
             Item("🤝", "Fun and people", "Keep in touch, Hobbies, Books and Challenges. Who to say hello to, practice timers, a book shelf, and goals for 7, 14 or 30 days.", "life"),
             Item("📷", "Photo a day", "Take one photo each day and write one line. Tap a day in the calendar to see it big. Play shows a film. An evening notice is optional.", "photoday"),
             Item("🌙", "Night sky", "Pick your city. Move the slider to see the next 12 hours. Tap a star for its name. Point your phone turns the map with you.", "nightsky"),
@@ -730,6 +754,7 @@ fun WhatsNewDialog(notes: List<WhatsNew.Note>, tour: Boolean, onClose: () -> Uni
                     }
                 }
                 Column(Modifier.padding(horizontal = 20.dp)) {
+                    WatchAll(notes.flatMap { it.items }, go)
                     notes.flatMap { it.items }.forEach { Entry(it, go) }
                     if (tour) {
                         if (notes.isNotEmpty()) SectionTitle("All features", Modifier.padding(top = 14.dp))
@@ -744,6 +769,17 @@ fun WhatsNewDialog(notes: List<WhatsNew.Note>, tour: Boolean, onClose: () -> Uni
             BigButton("Got it", Modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 20.dp, vertical = 12.dp), onClick = onClose)
         }
     }
+}
+
+/** Plays the videos of the new things, one after the other. The list of all features opens the page with all videos. */
+@Composable
+private fun WatchAll(items: List<WhatsNew.Item>, go: (String) -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val all = com.lockedin.morning.ui.video.allVideos()
+    if (all.isEmpty()) return
+    val ids = androidx.compose.runtime.remember(all, items) { items.mapNotNull { com.lockedin.morning.ui.video.Videos.forItem(all, it.title, it.route)?.id }.distinct() }
+    if (ids.size > 1) BigButton("Watch the ${ids.size} new videos", Modifier.padding(top = 14.dp, bottom = 4.dp)) { com.lockedin.morning.ui.video.VideoActivity.open(ctx, ids) }
+    else GhostButton("See all ${all.size} mini videos", Modifier.padding(top = 14.dp, bottom = 4.dp)) { go("videos") }
 }
 
 /** One part of the list of features. It opens with a tap. */
@@ -762,7 +798,12 @@ private fun Entry(i: WhatsNew.Item, go: (String) -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(i.title, style = MaterialTheme.typography.titleMedium)
             Text(i.text, style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-            i.route?.let { r -> GhostButton("Try it", Modifier.padding(top = 4.dp)) { go(r) } }
+            val all = com.lockedin.morning.ui.video.allVideos()
+            val v = androidx.compose.runtime.remember(all, i) { com.lockedin.morning.ui.video.Videos.forItem(all, i.title, i.route) }
+            if (v != null || i.route != null) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                v?.let { com.lockedin.morning.ui.video.WatchChip(it) }
+                i.route?.let { r -> androidx.compose.material3.TextButton({ go(r) }) { Text("Try it") } }
+            }
         }
     }
 }

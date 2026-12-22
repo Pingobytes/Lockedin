@@ -1,0 +1,573 @@
+## Life
+# f-toolbox | Toolbox | toolbox | 🛠️
+@in Today → Life → Show all → Toolbox
+The Toolbox has 200 small tools for each day.
+> scroll down
+> scroll top
+Type a word to find a tool.
+> type Search the tools = egg
+> wait 1
+Tap it to open it. Each tool has its own video.
+> tap Egg timer
+> wait 1.5
+
+# f-yours | Make it yours | yours/today | 🎚️
+@in the last row of Today, Study and Life
+Choose a set that fits you, for example Student.
+> tap Student
+> wait 1
+Turn off a part that you do not use.
+> scroll Quests
+> tap Quests
+Drag the dots to change the order. Hidden pages stay in Find anything.
+> wait 1.5
+
+# f-dayuse | Where my day went | dayuse | 📵
+@in Today → Life → Where my day went
+@set allow=USAGE
+@set clock=21:30
+Each hour of your day has a bar. Its height is your time on the phone.
+> wait 2
+Tap an hour to see its apps.
+> tap 9pm
+> wait 1.5
+Tap an app to give it a limit for each day.
+> scroll down
+> wait 1.5
+
+# f-tags | Tap to start | tags | 👆
+@in Today → Life → Tap to start
+Buy a small NFC sticker and put it on your desk.
+> wait 1.5
+Choose what it does, for example start a study session.
+> open scene/sticker
+> wait 2.5
+Touch it with your phone, and the session begins.
+> wait 2
+
+# f-places | Places | places | 🗺️
+@in Today → Life → Places
+@set allow=ACCESS_FINE_LOCATION ACCESS_BACKGROUND_LOCATION
+Focus can start by itself when you arrive in the library.
+> tap I am here now
+> wait 1
+Give the place a name and save it.
+> type Name = Library
+> tap Save
+> wait 1
+Focus stops when you leave. The app does not keep where you go.
+> wait 1.5
+
+# f-health | Sleep and steps | health | 😴
+@in Today → Life → Sleep and steps
+@set allow=health.READ_SLEEP health.READ_STEPS
+The app can read your sleep and your steps from Health Connect.
+> wait 2
+Each bar is one night.
+> scroll down
+> wait 1.5
+What helps you in Grow then uses real numbers.
+> wait 1.5
+
+# f-pccards | Type cards on the PC | pc | 🖥️
+@in Today → Life → LockedIn on the PC
+It is faster to type cards on a keyboard.
+> scroll Type the code here
+Connect your Linux PC one time with a code.
+> wait 1.5
+Open LockedIn on the PC. Type the question, Enter, the answer, Enter.
+> open scene/pc
+> wait 3.5
+The cards are on your phone a moment later.
+> wait 1
+
+# f-household | Shared home | household | 🏠
+@in Today → Life → Shared home
+@set friends=on
+@set home=on
+The whole house sees the same shopping list and chores.
+> wait 1.5
+Add what you need.
+> type Add to the shared list = Eggs
+> tap Add
+> wait 1
+When one person ticks the milk, it is ticked for all.
+> tap Milk
+> wait 1.5
+
+# f-calmhome | Calm home screen | calmhome | 🌅
+@in Today → Life → Calm home screen
+A home screen with your day and only six apps.
+> wait 1.5
+Choose your six apps.
+> scroll The six apps
+> point The six apps
+Tap Use it as my home screen. You can go back at any time.
+> point Use it as my home screen
+
+# f-pcblock | Block the PC too | scene/pc | 🔌
+@in Today → Life → LockedIn on the PC
+Run one line on your Linux PC. It shows a code.
+> wait 3
+Type the code on your phone. One timer works for both screens now.
+> open pc
+> scroll Type the code here
+> wait 1
+A blocked site gives a warning of 5 seconds. Then it goes away.
+> open scene/pc/site
+> wait 6
+
+# f-lifeall | All of Life | life | 🟦
+@in Today → Life → Show all
+All pages for daily life are here, in groups.
+> wait 1.5
+Each tile shows what is new, for example 2 chores that are due.
+> point Chores
+Scroll for plans, health, calm, money and fun.
+> scroll Wait to buy
+> wait 1.5
+
+# f-money | Spending and budgets | money | 💰
+@in Today → Life → Spending
+Tap Add spending and type the amount.
+> tap Add spending
+> type Amount = 6.50
+> type Note (optional) = Lunch
+> tap Food
+> tap Save
+> wait 1
+The envelope shows how much is left this month.
+> point Food
+Tap an envelope to set its budget.
+> tap Shopping
+> wait 1.5
+
+# f-savings | Savings jars | savings | 🏦
+@in Today → Life → Savings
+Each goal has its own jar.
+> tap New goal
+> type What do you save for? = Concert
+> type Goal amount = 80
+> tap Start saving
+Add money when you save it.
+> tap Add or take out
+> wait 1
+The jar fills until you reach the goal.
+> back
+> wait 1
+
+# f-bills | Bills | bills | 💳
+@in Today → Life → Bills
+The app shows what your bills cost each month.
+> tap Add a bill
+Type the name, the amount and the day.
+> type Bill or subscription = Gym
+> type Amount each month = 20
+> type Due day of the month (1 to 31) = 12
+> tap Save bill
+Turn on a notice for the day before.
+> scroll Tell me the day before
+> point Tell me the day before
+
+# f-care | Pets and plants | care | 🌱
+@in Today → Life → Pets and plants
+Each pet and plant has its own small jobs.
+> tap Done
+> wait 1
+Add another one.
+> scroll Add a pet or plant
+> tap Add a pet or plant
+> type Its name = Coco
+> wait 1
+> tap Save
+It looks happy when all jobs of the day are done.
+> wait 1.5
+
+# f-hobbies | Hobbies | hobbies | ⏱️
+@in Today → Life → Hobbies
+Give a hobby some minutes each week.
+> tap Start practice
+> wait 1.5
+The timer counts while you play. Then tap Stop and save.
+> skip 20m
+> wait 1
+> tap Stop and save
+Two rest days in a row do not break your streak.
+> wait 1.5
+
+# f-trips | Trips | trips | 🎒
+@in Today → Life → Trips
+The app writes a packing list for your kind of trip.
+> wait 1
+Tick each thing when it is in your bag.
+> tap Tent
+> tap Torch
+> tap Sleeping bag
+The bag shows how much is packed.
+> scroll top
+> wait 1.5
+
+# f-dates | Dates to remember | dates | 📅
+@in Today → Life → Dates to remember
+Birthdays and papers that expire are all on one list.
+> wait 1
+Write down a gift idea when you think of it.
+> tap Gift ideas
+> type Gift idea = Red scarf
+> tap Add #2
+A notice comes 7 days and 1 day before a birthday.
+> scroll Date notices
+> point Date notices
+
+# f-upkeep | Car and home | upkeep | 🛠️
+@in Today → Life → Car and home
+Jobs that come back, such as a smoke alarm test.
+> wait 1
+Tap Done today, and the time starts again.
+> tap Done today
+> wait 1
+Add a ready job, or type your own.
+> scroll Change car oil
+> tap Change car oil
+> wait 1.5
+
+# f-waitbuy | Wait to buy | waitbuy | ⏳
+@in Today → Life → Wait to buy
+Do you want to buy something? Let it wait first.
+> tap Add a thing
+> type What do you want? = Game
+> type Price (optional) = 60
+> tap Start the wait
+When the time is up, choose Buy it or Skip it.
+> scroll Skip it
+> tap Skip it
+The page adds up the money that you did not spend.
+> scroll top
+> point Money not spent
+
+# f-touch | Keep in touch | touch | 👋
+@in Today → Life → Keep in touch
+Add the people that you do not want to lose.
+> tap Add a person
+> type Name = Uncle Joe
+> tap Add
+The page shows who is due.
+> scroll Grandma
+> point Grandma
+Tap Done after you called or wrote.
+> tap Done
+> wait 1.5
+
+# f-bag | Tomorrow's bag | bag | 🎒
+@in Today → Life → Tomorrow's bag
+Tick each thing when it is in your bag.
+> tap Maths book
+> tap Lunch
+Each weekday has its own list.
+> tap + Water bottle
+> wait 1
+Tick the last things, and you are ready for the morning.
+> scroll top
+> tap Charger
+> wait 1.5
+
+# f-meals | Meals | meals | 🍽️
+@in Today → Life → Meals
+Tap a day to plan its dinner.
+> tap Friday
+Type a dinner, or pick one that you saved.
+> type Dinner = Pizza
+> tap Save
+> wait 1
+You see the whole week. Nobody asks what is for dinner.
+> wait 1.5
+
+# f-shopping | Shopping list | shopping | 🛒
+@in Today → Life → Meals → Shopping list
+Type an item and tap Add.
+> type Add an item = Apples
+> tap Add
+This button adds all that your dinners of the week need.
+> tap Add this week's ingredients
+> wait 1
+Tick items in the shop.
+> scroll Milk
+> tap Milk
+> wait 1
+
+# f-cook | Cook timers | cooktimers | ⏲️
+@in Today → Life → Meals → Cook timers
+Give a timer a name.
+> type Name, for example Rice = Rice
+> tap Start 10 min
+Start another one at the same time.
+> type Name, for example Rice = Eggs
+> tap 5 min
+> tap Start 5 min
+Both run, also when the app is closed.
+> wait 2
+
+# f-chores | Chores | chores | 🧹
+@in Today → Life → Chores
+The house shows how tidy it is.
+> wait 1
+Tap Done, and the chore comes back at the right time.
+> tap Done
+> wait 1
+Add a chore of your own.
+> tap Add a chore
+> type Chore = Water the garden
+> tap Save chore
+> wait 1.5
+
+# f-tidy | Ten minute tidy | tidy | 🏠
+@in Today → Life → Chores → Ten minute tidy
+Ten minutes are enough for a big change.
+> tap Start 10 minutes
+> wait 2
+The app says what to do now. Tap Done for the next one.
+> tap Done
+> wait 1.5
+Stop when the time is up, even if it is not perfect.
+> wait 1.5
+
+# f-books | Books | books | 📚
+@in Today → Life → Books
+Your books stand on three shelves.
+> wait 1
+Tap a book and type the page that you are on.
+> tap The Hobbit
+> type Page you are on = 120
+> tap Save page
+The app shows your pace and the day you will finish.
+> wait 2
+
+# f-quotes | Quotes | book/21 | 💬
+@in Today → Life → Books → a book
+Did you read a line that you like? Keep it.
+> scroll A line you like
+> type A line you like = Not all those who wander are lost.
+> tap Save quote
+The quote stays with its book.
+> wait 1.5
+Quote of the day shows one of your lines each day.
+> wait 1.5
+
+# f-challenges | Challenges | challenges | 🎯
+@in Today → Life → Challenges
+Do one thing for 7, 14 or 30 days.
+> tap I did it today
+> wait 1
+Start another one from an idea.
+> scroll New challenge
+> tap New challenge
+> tap Walk 20 minutes
+> tap Start
+Each day has its own dot. You can still tick yesterday.
+> wait 1.5
+
+# f-chalfriend | Challenge a friend | challenges | 🤝
+@in Today → Life → Challenges
+Challenges are easier with two people.
+> scroll Challenge a friend
+> point Challenge a friend
+The app makes a picture of your days and a short text.
+> wait 1.5
+You choose who gets it. Your name is not on it.
+> wait 1.5
+
+# f-water | Water | water | 💧
+@in Today → Life → Move → Water
+Tap one time for each glass.
+> tap Add a glass
+> tap Add a glass
+> tap Add a glass
+Choose how many glasses are right for you.
+> tap More Glasses a day
+> wait 0.5
+Water notices come 3 times a day at most.
+> scroll Water notices
+> point Water notices
+
+# f-interval | Interval timer | interval | ⏱️
+@in Today → Life → Move → Interval timer
+Choose work, rest and rounds, or tap a ready set.
+> tap 20 / 10 × 8
+Tap Start. The colour shows if you work or rest.
+> tap Start
+> wait 3
+It beeps before each change, so you need not look.
+> wait 1.5
+
+# f-outside | Outside time | outside | ☀️
+@in Today → Life → Move → Outside time
+Go outside, then tap I'm outside.
+> tap I'm outside
+> wait 1.5
+Tap Stop when you are back.
+> skip 35m
+> wait 1
+> tap Stop
+The bars show your week. The app does not use your location.
+> wait 1.5
+
+# f-sitting | Sitting break | sitting | 🚶
+@in Today → Life → Move → Sitting break
+After a long time on the phone, a notice asks you to stand up.
+> wait 1.5
+Turn it on and choose the minutes.
+> scroll Sitting break
+> point Sitting break
+The figure shows you easy moves.
+> scroll Break moves
+> tap Break moves
+> wait 1.5
+
+# f-capsuletile | Life on Today | today | 🌱
+@in Today → Life
+Today shows only the life things that need you now.
+> scroll Life
+> wait 1.5
+Tap one to do it.
+> wait 1.5
+Show all opens the page with everything.
+> wait 1
+
+# capsule | Time capsule | capsule | ⏳
+@in Today → Life → Time capsule
+Tap New capsule and write a message to your future self.
+> tap New capsule
+> type Title = Before my exams
+> type Message to yourself = You can do this.
+Choose when it opens. Then tap Bury it.
+> tap 1 month
+> tap Bury it
+The message stays closed. The sprout grows while you wait.
+> tap Before my exams
+> wait 2
+> back
+On the day, tap Open it and read your message.
+> skip 32d
+> wait 1.5
+> tap Before my exams
+> tap Open it
+> wait 2.5
+
+## Life pages
+# f-lifepage | The Life page | life | 🟦
+@in Today → Life → Show all
+This page has a tile with a picture for each part of your life.
+> wait 1.5
+The Toolbox is at the top, with 200 small tools.
+> point Toolbox
+Below it are home, plans, phone, health, calm, money and people.
+> scroll Keep in touch
+> wait 1
+
+# f-homegroup | Home | life | 🏠
+@in Today → Life → Show all → Home
+Meals, chores, your bag and your pets are in the group Home.
+> scroll Meals
+> wait 1
+Tap Chores to see what is due today.
+> tap Chores
+> wait 1
+> tap Done
+Go back, and the tile shows the new number.
+> back
+> wait 1.5
+
+# f-plansgroup | Plans | life | 📅
+@in Today → Life → Show all → Plans
+The group Plans has trips, dates, and jobs for car and home.
+> scroll Trips
+> wait 1
+A tile shows how many days are left.
+> point Trips
+Tap it for the packing list.
+> tap Trips
+> wait 1.5
+
+# f-moneygroup | Money | life | 💰
+@in Today → Life → Show all → Money
+The group Money has four pages.
+> scroll Wait to buy
+> wait 1
+Log what you spend, and fill a jar for what you want.
+> point Savings
+You type it all. The app has no bank connection.
+> tap Spending
+> wait 1.5
+
+# f-healthgroup | Health | move | 💧
+@in Today → Life → Show all → Move
+The page Move has four small things for your body.
+> wait 1.5
+Count your water.
+> tap Water
+> tap Add a glass
+> back
+Time your sport, your minutes outside and your breaks.
+> point Interval timer
+
+# f-calmgroup | Calm and wind down | winddown | 🌙
+@in Today → Life → Show all → Wind down
+Four quiet things for the evening.
+> wait 1
+Write your worries down, so that you can sleep.
+> tap Empty your head
+> wait 1.5
+> back
+None of this locks your phone.
+> wait 1
+
+# f-fungroup | Fun and people | life | 🤝
+@in Today → Life → Show all → Fun and people
+This group is for the people and the things that you love.
+> scroll Keep in touch
+> wait 1
+See who is due for a call.
+> tap Keep in touch
+> wait 1.5
+> back
+Hobbies, books and challenges are here too.
+> wait 1
+
+# f-photoday | Photo a day | photoday | 📷
+@in Today → Life → Photo a day
+Take one photo each day.
+> point Take today's photo
+Write one line about the day.
+> wait 1.5
+The month fills with your pictures. Tap Play to see them as a film.
+> scroll down
+> wait 1.5
+
+# f-nightsky | Night sky | nightsky | 🌙
+@in Today → Life → Night sky
+@set clock=20:40
+The map shows the stars above your city now.
+> wait 1.5
+Move the slider to see the sky later tonight.
+> slide #1 = 0.4
+> wait 1
+Tap Point your phone, and the map turns with you.
+> point Point your phone
+The list says which planets you can see.
+> scroll Planets you can see
+> wait 1
+
+# f-qr | QR codes | qr | 🟦
+@in Today → Life → QR codes
+Type a link, and the code is ready.
+> type Text or link = https://en.wikipedia.org
+> wait 1.5
+Make one for your Wi-Fi, so that guests do not type the password.
+> scroll top
+> tap Wi-Fi
+> type Network name = Home
+> type Password = blue-river-42
+> wait 1
+Tap Scan to read a code. You see the address before you open it.
+> scroll top
+> point Scan

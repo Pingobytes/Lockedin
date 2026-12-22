@@ -1,5 +1,6 @@
 package com.lockedin.morning.guard
 
+import com.lockedin.morning.core.toast
 import android.accessibilityservice.AccessibilityService
 import android.app.AlarmManager
 import android.app.KeyguardManager
@@ -20,7 +21,6 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
 import android.telecom.TelecomManager
-import android.widget.Toast
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.Sitting
 import com.lockedin.morning.core.Time
@@ -545,7 +545,7 @@ class GuardService : AccessibilityService() {
 
     // ------------------------------------------------------------------ helpers
 
-    private fun toast(s: String) = ui.post { Toast.makeText(this, s, Toast.LENGTH_SHORT).show() }
+    private fun toast(s: String) = ui.post { toast(this, s) }
 
     private fun ignorable(pkg: String) =
         pkg == "com.android.systemui" || pkg == "android" || pkg in imePkgs || pkg.contains("inputmethod") ||

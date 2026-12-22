@@ -148,6 +148,16 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var musicMood by str("")
     var musicMinutes by int(25)
 
+    // ---------- Build 126: new pages (JSON; see the file in learn/ with the same name)
+    var orderLists by str("")
+    var compares by str("")
+    var fillTables by str("")
+    var drawIts by str("")
+    var verbDrills by str("")
+    var capsules by str("")
+    var guessTimes by str("")
+    var studyBingo by str("")
+
     // ---------- Daily lesson (the lock)
     var lessonLock by bool(true)
     var windowStartHour by int(5)

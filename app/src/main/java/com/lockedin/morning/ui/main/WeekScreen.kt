@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -112,7 +113,7 @@ fun WeekScreen(onBack: () -> Unit, onShare: () -> Unit = {}) = GrowPage("Week pl
         if (blocks > 0) {
             Spacer(Modifier.height(20.dp))
             BigButton("Add to your calendar", Modifier.fillMaxWidth()) {
-                try { Week.share(ctx, days) } catch (x: Exception) { android.widget.Toast.makeText(ctx, "Could not share the plan: ${x.message}", android.widget.Toast.LENGTH_LONG).show() }
+                try { Week.share(ctx, days) } catch (x: Exception) { toast(ctx, "Could not share the plan: ${x.message}", true) }
             }
         }
         Spacer(Modifier.height(10.dp))

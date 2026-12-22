@@ -67,6 +67,7 @@ object Sounds {
     }
 
     private fun play(k: String) {
+        if (com.lockedin.morning.core.Practice.on) { playing.value = k; return }
         if (focus == null) {
             focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attrs).setOnAudioFocusChangeListener { c ->
                 when (c) {

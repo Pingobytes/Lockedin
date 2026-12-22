@@ -69,6 +69,7 @@ fun ReportScreen(onBack: () -> Unit) {
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
                 actions = {
                     val ctx = androidx.compose.ui.platform.LocalContext.current
+                    com.lockedin.morning.ui.video.PageVideo()
                     week?.let { w ->
                         IconButton(onClick = {
                             ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND)

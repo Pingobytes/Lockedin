@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -247,7 +247,7 @@ private fun Marked(r: MarkWork.Result, onEdit: () -> Unit, onNew: () -> Unit, on
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GhostButton(if (carded) "Card made" else "Make a card", Modifier.weight(1f)) {
-                if (!carded) MarkWork.card(r)?.let { c -> carded = true; App.scope.launch { Mine.add(null, listOf(c)) }; Toast.makeText(ctx, "Saved. The card is in Review.", Toast.LENGTH_SHORT).show() }
+                if (!carded) MarkWork.card(r)?.let { c -> carded = true; App.scope.launch { Mine.add(null, listOf(c)) }; toast(ctx, "Saved. The card is in Review.") }
             }
             val exams = remember { Exams.coming() }
             if (exams.isNotEmpty()) GhostButton(if (noted) "Noted" else "Add to my mistakes", Modifier.weight(1f)) { if (!noted) pick = true }

@@ -10,6 +10,7 @@ import android.os.VibratorManager
 object Haptics {
     /** A clear, short buzz for an announcement in the exam hall. It counts as an alarm, so it also comes with the screen off. */
     fun notice(ctx: Context) {
+        if (Practice.on) return
         try {
             val v = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator
                 else @Suppress("DEPRECATION") ctx.getSystemService(Vibrator::class.java)
@@ -21,6 +22,7 @@ object Haptics {
     }
 
     fun tick(ctx: Context) {
+        if (Practice.on) return
         try {
             val v = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator
                 else @Suppress("DEPRECATION") ctx.getSystemService(Vibrator::class.java)

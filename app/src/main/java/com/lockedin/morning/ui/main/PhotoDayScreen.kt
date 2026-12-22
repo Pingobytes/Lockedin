@@ -24,7 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -318,9 +318,9 @@ private fun FilmPage(all: List<LocalDate>, today: LocalDate, onClose: () -> Unit
             // The last photo ends the film. Play starts it again from the front.
             while (!paused) {
                 if (now >= list.size - 1) { delay(1000); paused = true; break }
-                val start = android.os.SystemClock.elapsedRealtime()
+                val start = Time.elapsed()
                 val next = load(list[now + 1])
-                delay((250 - (android.os.SystemClock.elapsedRealtime() - start)).coerceAtLeast(0))
+                delay((250 - (Time.elapsed() - start)).coerceAtLeast(0))
                 now++; at = now; frame = next
             }
         }

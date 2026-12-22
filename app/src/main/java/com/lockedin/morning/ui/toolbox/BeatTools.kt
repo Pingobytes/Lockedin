@@ -2,13 +2,13 @@ package com.lockedin.morning.ui.toolbox
 
 import android.media.AudioTrack
 import android.os.Process
-import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -166,7 +166,7 @@ internal fun ColumnScope.MetronomeTool() {
     }
     BigButton(if (running) "Stop" else "Start", color = if (running) tone.Rose else tone.Mint) { running = !running }
     GhostButton("Tap the speed") {
-        taps = Metro.tap(taps, SystemClock.elapsedRealtime())
+        taps = Metro.tap(taps, Time.elapsed())
         Metro.tapBpm(taps)?.let(::set)
     }
     Text("Beats in a bar", color = extra.muted)
@@ -240,7 +240,7 @@ internal fun ColumnScope.HourglassTool() {
     var startedAt by rememberSaveable { mutableLongStateOf(0L) }
     var total by rememberSaveable { mutableLongStateOf(0L) }
     var rung by rememberSaveable { mutableStateOf(false) }
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
     var sound by remember { mutableStateOf<AudioTrack?>(null) }
     val turn = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -252,22 +252,22 @@ internal fun ColumnScope.HourglassTool() {
     fun flip() {
         quiet()
         total = pick * 60_000L
-        now = SystemClock.elapsedRealtime()
+        now = Time.elapsed()
         startedAt = now
         rung = false
         App.settings.toolHourglass = pick
         scope.launch { turn.snapTo(180f); turn.animateTo(360f, tween(500)); turn.snapTo(0f) }
     }
     LifecycleResumeEffect(Unit) {
-        now = SystemClock.elapsedRealtime()
+        now = Time.elapsed()
         onPauseOrDispose { quiet() }
     }
-    LaunchedEffect(running) { while (running) { delay(50); now = SystemClock.elapsedRealtime() } }
+    LaunchedEffect(running) { while (running) { delay(50); now = Time.elapsed() } }
     LaunchedEffect(on && left == 0L) {
         if (on && left == 0L && !rung) {
             rung = true
             // Not if you come back long after the end.
-            if (SystemClock.elapsedRealtime() - startedAt - total < 5000) runCatching {
+            if (Time.elapsed() - startedAt - total < 5000) runCatching {
                 val pcm = chime()
                 val t = monoTrack(32_000, pcm.size * 2, AudioTrack.MODE_STATIC)
                 t.write(pcm, 0, pcm.size)

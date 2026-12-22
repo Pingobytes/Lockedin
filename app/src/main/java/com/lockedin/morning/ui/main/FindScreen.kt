@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Luggage
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.PlayCircleOutline
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Favorite
@@ -165,6 +166,7 @@ private fun icon(k: Find.Kind): ImageVector = when (k) {
     Find.Kind.Upkeep -> Icons.Rounded.Build
     Find.Kind.Map -> Icons.Rounded.Psychology
     Find.Kind.Recording -> Icons.Rounded.Mic
+    Find.Kind.Video -> Icons.Rounded.PlayCircleOutline
 }
 
 /** All your own things as one list. Each route is the screen that shows that thing. */
@@ -175,6 +177,8 @@ private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
         // All pages of Study and Life, also the ones that you hid on the page "Make it yours".
         com.lockedin.morning.learn.Yours.PARTS.forEach { p -> p.items.forEach { put(Find.Kind.Tool, it.name, "${p.page.title}, ${p.name}", it.key) } }
         put(Find.Kind.Tool, "Make it yours", "Choose and order what the pages show. Hide", "yours/today")
+        put(Find.Kind.Tool, "Mini videos", "How each feature works. Tutorials, help", "videos")
+        com.lockedin.morning.ui.video.Videos.all(App.ctx).forEach { put(Find.Kind.Video, it.title, it.place, "play/${it.id}") }
         com.lockedin.morning.ui.toolbox.Toolbox.ALL.forEach { put(Find.Kind.Tool, it.title, it.line, "tool/${it.id}") }
         App.db.cards().all().forEach { put(Find.Kind.Card, it.front, Hard.answer(it), "card/${it.id}") }
         Exams.all().forEach { e ->

@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
@@ -15,7 +16,6 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Column
@@ -170,7 +170,7 @@ fun TimelineScreen(onBack: () -> Unit) = GrowPage("Share timeline", onBack) { pa
             val txt = Timeline.plainText(summary, showDetails)
             val cm = ctx.getSystemService(ClipboardManager::class.java)
             cm?.setPrimaryClip(ClipData.newPlainText("Study timeline", txt))
-            Toast.makeText(ctx, "Timeline copied as text", Toast.LENGTH_SHORT).show()
+            toast(ctx, "Timeline copied as text")
         }) { Text("Copy as text") }
         Text(
             "Your phone makes the picture. It leaves your phone only if you share it.",
@@ -197,7 +197,7 @@ private suspend fun shareTimeline(ctx: Context, b: Bitmap) {
             .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, MainActivity::class.java)))
         ctx.startActivity(chooser)
     } catch (x: Exception) {
-        Toast.makeText(ctx, "Could not share: ${x.message}", Toast.LENGTH_SHORT).show()
+        toast(ctx, "Could not share: ${x.message}")
     }
 }
 

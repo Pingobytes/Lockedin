@@ -1,10 +1,10 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,7 +32,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -124,7 +124,7 @@ private fun JoinPane(pad: PaddingValues) {
                 busy = true
                 scope.launch {
                     try { Social.join(name.trim(), emoji) }
-                    catch (e: Exception) { Toast.makeText(ctx, e.message ?: "Could not join", Toast.LENGTH_LONG).show() }
+                    catch (e: Exception) { toast(ctx, e.message ?: "Could not join", true) }
                     busy = false
                 }
             }
@@ -292,7 +292,7 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
                         if (!isPartner && !com.lockedin.morning.core.Pro.active) { picked = null; openPro() }
                         else scope.launch {
                             val msg = try { Social.setPartner(if (isPartner) null else p.id); if (isPartner) "Partner removed" else "${p.name} is your partner now" } catch (x: Exception) { x.message }
-                            Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                            toast(ctx, msg)
                             picked = null
                         }
                     }) {
@@ -309,7 +309,7 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
                             picked = null
                             scope.launch {
                                 val msg = try { Social.askChallenge(p.id); "Challenge sent to ${p.name}" } catch (x: Exception) { x.message }
-                                Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                                toast(ctx, msg)
                             }
                         }) { com.lockedin.morning.ui.theme.PicText("☀️ Start a 7-day morning challenge") }
                     }
@@ -321,7 +321,7 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
                             Box(Modifier.size(42.dp).clip(CircleShape).background(extra.cardHigh).clickable {
                                 scope.launch {
                                     val msg = try { Social.cheer(p.id, e); "Sent $e to ${p.name}" } catch (x: Exception) { x.message }
-                                    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                                    toast(ctx, msg)
                                 }
                                 picked = null
                             }, contentAlignment = Alignment.Center) { Text(e, fontSize = 22.sp) }
@@ -332,7 +332,7 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
             confirmButton = { TextButton(onClick = { picked = null }) { Text("Close") } },
             dismissButton = {
                 TextButton(onClick = {
-                    scope.launch { try { Social.removeFriend(p.id) } catch (x: Exception) { Toast.makeText(ctx, x.message, Toast.LENGTH_SHORT).show() } }
+                    scope.launch { try { Social.removeFriend(p.id) } catch (x: Exception) { toast(ctx, x.message) } }
                     picked = null
                 }) { Text("Remove friend", color = tone.Rose) }
             },
@@ -355,7 +355,7 @@ private fun ChallengeCard(c: Social.Challenge) {
             try {
                 Social.answerChallenge(c.id, yes)
                 if (yes && !App.settings.morningLock) com.lockedin.morning.guard.Morning.setOn(true)
-            } catch (e: Exception) { Toast.makeText(ctx, e.message, Toast.LENGTH_SHORT).show() }
+            } catch (e: Exception) { toast(ctx, e.message) }
             busy = false
         }
     }
@@ -429,7 +429,7 @@ private fun CodeCard(code: String, onAdded: () -> Unit) {
         busy = true
         scope.launch {
             val msg = try { val p = Social.addFriend(add); add = ""; onAdded(); "${p.emoji} ${p.name} is now your friend" } catch (e: Exception) { e.message }
-            Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+            toast(ctx, msg)
             busy = false
         }
     }
@@ -440,7 +440,7 @@ private fun CodeCard(code: String, onAdded: () -> Unit) {
                 androidx.compose.material3.Text(code, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, letterSpacing = 4.sp,
                     modifier = Modifier.clickable {
                         ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Friend code", code))
-                        Toast.makeText(ctx, "Code copied", Toast.LENGTH_SHORT).show()
+                        toast(ctx, "Code copied")
                     })
             }
             Pill("Share", filled = true, modifier = Modifier.clickable {
@@ -508,7 +508,7 @@ private fun GroupForms() {
         busy = true
         scope.launch {
             val msg = try { block() } catch (e: Exception) { e.message }
-            Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+            toast(ctx, msg)
             busy = false
         }
     }
@@ -558,7 +558,7 @@ private fun GroupHeader(g: Social.Group) {
         text = { Text("You can join again later with the code ${g.code}.") },
         confirmButton = { TextButton(onClick = {
             leaving = false
-            scope.launch { try { Social.leaveGroup(g.id) } catch (e: Exception) { Toast.makeText(ctx, e.message, Toast.LENGTH_SHORT).show() } }
+            scope.launch { try { Social.leaveGroup(g.id) } catch (e: Exception) { toast(ctx, e.message) } }
         }) { Text("Leave", color = tone.Rose) } },
         dismissButton = { TextButton(onClick = { leaving = false }) { Text("Cancel") } },
     )

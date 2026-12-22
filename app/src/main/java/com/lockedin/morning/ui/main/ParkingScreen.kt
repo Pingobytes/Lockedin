@@ -1,6 +1,6 @@
 package com.lockedin.morning.ui.main
 
-import android.widget.Toast
+import com.lockedin.morning.core.toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Column
@@ -114,12 +114,12 @@ fun ParkingScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Park
                 Row(Modifier.padding(start = 40.dp)) {
                 TextButton(onClick = {
                     Parking.toHomework(t)
-                    Toast.makeText(ctx, "Added to homework, due tomorrow.", Toast.LENGTH_SHORT).show()
+                    toast(ctx, "Added to homework, due tomorrow.")
                 }) { Text("Make it homework") }
                 TextButton(onClick = {
                     com.lockedin.morning.learn.Ask.add("", t.text)
                     Parking.setDone(t.id)
-                    Toast.makeText(ctx, "Added to Ask the teacher.", Toast.LENGTH_SHORT).show()
+                    toast(ctx, "Added to Ask the teacher.")
                 }) { Text("Ask the teacher") }
                 }
             }

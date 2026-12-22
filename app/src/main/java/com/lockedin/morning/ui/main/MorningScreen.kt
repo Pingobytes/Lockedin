@@ -1,9 +1,9 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.AlarmClock
-import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -120,7 +120,7 @@ fun MorningScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = Gr
                 .putExtra(AlarmClock.EXTRA_MESSAGE, "Exam: ${e.title}")
                 .putExtra(AlarmClock.EXTRA_SKIP_UI, false)
             try { ctx.startActivity(alarm) }
-            catch (_: ActivityNotFoundException) { Toast.makeText(ctx, "No clock app found", Toast.LENGTH_SHORT).show() }
+            catch (_: ActivityNotFoundException) { toast(ctx, "No clock app found") }
         }
         Text("Your clock app sets the alarm. You can check it there.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
     }

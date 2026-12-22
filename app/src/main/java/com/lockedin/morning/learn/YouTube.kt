@@ -252,6 +252,8 @@ object YouTube {
 
     /** Any videos for a topic search (learning paths). Known educational channels come first. */
     fun searchTopic(query: String, minSec: Int, maxSec: Int): List<Candidate> {
+        if (com.lockedin.morning.core.Practice.on) { val q = query.replaceFirstChar { it.uppercase() }
+            return listOf(Candidate("practice1", "$q for beginners", "Short lessons", 840), Candidate("practice2", "$q in ten minutes", "Clear science", 610), Candidate("practice3", "The history of ${query.lowercase()}", "World stories", 1260)) }
         val filters = buildList {
             if (minSec < 20 * 60) add("EgQQARgD") // 4–20 minutes
             if (maxSec > 20 * 60) add("EgQQARgC") // over 20 minutes

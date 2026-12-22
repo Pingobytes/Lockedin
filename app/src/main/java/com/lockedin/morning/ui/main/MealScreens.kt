@@ -162,7 +162,7 @@ fun MealsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Meals"
         GroupLine()
         LineRow(Icons.Rounded.MenuBook, "My meals", "${state.meals.size} saved", tint = tone.Gold, onClick = { onOpen("mymeals") }, end = { More() })
         GroupLine()
-        val running = timers.count { !it.done(System.currentTimeMillis()) }
+        val running = timers.count { !it.done(Time.now()) }
         LineRow(Icons.Rounded.Timer, "Cook timers", if (running > 0) "$running running" else "Several at once", tint = tone.Rose, onClick = { onOpen("cooktimers") }, end = { More() })
     }
 }
@@ -309,7 +309,7 @@ fun CookTimersScreen(onBack: () -> Unit) = LifePage("Cook timers", onBack) {
     val ask = rememberAskNotices()
     OutlinedTextField(name, { name = it.replace("\n", "").take(CookTimers.MAX_NAME) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name, for example Rice") }, keyboardOptions = words)
     BigButton("Start $min min", enabled = timers.size < CookTimers.MAX) {
-        CookTimers.add(CookTimers.all(), name, min, System.currentTimeMillis())?.let { list ->
+        CookTimers.add(CookTimers.all(), name, min, Time.now())?.let { list ->
             CookTimers.save(list); CookAlarms.set(ctx, list.last()); name = ""; ask()
         }
     }

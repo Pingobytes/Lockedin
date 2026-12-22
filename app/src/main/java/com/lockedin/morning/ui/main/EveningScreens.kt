@@ -1,6 +1,5 @@
 package com.lockedin.morning.ui.main
 
-import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -214,7 +213,7 @@ fun RoutineScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Even
     var draft by rememberSaveable { mutableStateOf("") }
     var min by rememberSaveable { mutableStateOf(0) }
     var pickTime by remember { mutableStateOf(false) }
-    fun go(n: Int) { i = n; since = SystemClock.elapsedRealtime() }
+    fun go(n: Int) { i = n; since = Time.elapsed() }
 
     if (i >= 0 && steps.isNotEmpty()) {
         val step = steps.getOrNull(i)
@@ -228,7 +227,7 @@ fun RoutineScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Even
             if (step.min > 0) {
                 rememberNow(500)
                 val total = step.min * 60_000L
-                StepRing((since + total - SystemClock.elapsedRealtime()).coerceIn(0, total), total)
+                StepRing((since + total - Time.elapsed()).coerceIn(0, total), total)
             }
             BigButton("Done") { go(i + 1) }
             if (step.open.isNotEmpty()) GhostButton("Open this page") { onOpen(step.open) }

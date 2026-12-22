@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
-import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Description
@@ -114,7 +114,7 @@ private fun UpNext(content: PaddingValues, onNote: () -> Unit, onPhoto: () -> Un
             if (isLink) {
                 val n = Lessons.enqueue(link)
                 if (n > 0) link = ""
-                Toast.makeText(ctx, if (n > 0) "Added $n to your queue" else "No new YouTube video in that link", Toast.LENGTH_SHORT).show()
+                toast(ctx, if (n > 0) "Added $n to your queue" else "No new YouTube video in that link")
             } else {
                 val s = App.settings
                 results = try {
@@ -189,7 +189,7 @@ private fun Library(content: PaddingValues, onNote: () -> Unit, onPhoto: () -> U
     val scope = rememberCoroutineScope()
     val done by App.db.videos().done().collectAsState(emptyList())
     var q by rememberSaveable { mutableStateOf("") }
-    fun say(s: String) = Toast.makeText(ctx, s, Toast.LENGTH_LONG).show()
+    fun say(s: String) = toast(ctx, s, true)
     val md = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/markdown")) { uri ->
         if (uri != null) scope.launch {
             try { say("Saved ${kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.lockedin.morning.core.Export.markdown(ctx, uri) }} lessons") }
@@ -353,7 +353,7 @@ private fun PathPane(content: PaddingValues) {
         item { UnitMap(path.units.map { it.title }, unit) { jumpTo = it } }
     }
     jumpTo?.let { i ->
-        androidx.compose.material3.AlertDialog(
+        com.lockedin.morning.ui.theme.AlertDialog(
             onDismissRequest = { jumpTo = null },
             title = { Text("Go to unit ${i + 1}?") },
             text = { Text("\"${path.units[i].title}\" becomes your next lesson.") },

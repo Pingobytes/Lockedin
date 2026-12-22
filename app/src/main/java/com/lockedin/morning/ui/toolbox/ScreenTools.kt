@@ -1,10 +1,10 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -105,7 +105,7 @@ internal fun ColumnScope.LampTool() {
 
     LampDrawing(color, bright)
     BigButton("Turn on the lamp", color = tone.Gold) {
-        offAt = if (off == 0) 0 else SystemClock.elapsedRealtime() + off * 60_000L
+        offAt = if (off == 0) 0 else Time.elapsed() + off * 60_000L
         App.settings.toolLamp = "$colorAt,$bright"
         open = true
     }
@@ -120,10 +120,10 @@ internal fun ColumnScope.LampTool() {
 
     if (open) FullScreen(::close, brightness = bright) {
         var controls by remember { mutableStateOf(true) }
-        var left by remember { mutableLongStateOf(if (offAt == 0L) 0L else offAt - SystemClock.elapsedRealtime()) }
+        var left by remember { mutableLongStateOf(if (offAt == 0L) 0L else offAt - Time.elapsed()) }
         LaunchedEffect(offAt) {
             if (offAt != 0L) while (true) {
-                left = offAt - SystemClock.elapsedRealtime()
+                left = offAt - Time.elapsed()
                 if (left <= 0) { close(); break }
                 delay(500)
             }
@@ -234,7 +234,7 @@ internal fun ColumnScope.GameClockTool() {
     var add by rememberSaveable { mutableIntStateOf(saved.getOrNull(1)?.toIntOrNull()?.takeIf { it in EXTRA_SECONDS } ?: 0) }
     var game by rememberSaveable { mutableStateOf<Chess.Game?>(null) }
     var open by rememberSaveable { mutableStateOf(false) }
-    fun now() = SystemClock.elapsedRealtime()
+    fun now() = Time.elapsed()
     fun pause() { game = game?.let { Chess.pause(it, now()) } }
     LifecycleResumeEffect(Unit) { onPauseOrDispose { pause() } }
 

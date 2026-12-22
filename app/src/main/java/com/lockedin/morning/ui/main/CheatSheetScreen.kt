@@ -1,6 +1,6 @@
 package com.lockedin.morning.ui.main
 
-import android.widget.Toast
+import com.lockedin.morning.core.toast
 import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -149,7 +149,7 @@ fun CheatSheetScreen(id: String, onBack: () -> Unit) = GrowPage("Cheat sheet", o
                 try {
                     CheatSheet.sharePdf(ctx, e, all)
                 } catch (x: Exception) {
-                    Toast.makeText(ctx, "Could not make PDF: ${x.message}", Toast.LENGTH_LONG).show()
+                    toast(ctx, "Could not make PDF: ${x.message}", true)
                 }
             }
         }

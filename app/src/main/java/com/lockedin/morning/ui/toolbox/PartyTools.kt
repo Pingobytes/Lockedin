@@ -1,7 +1,6 @@
 package com.lockedin.morning.ui.toolbox
 
 import android.media.AudioTrack
-import android.os.SystemClock
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -10,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -139,7 +139,7 @@ internal fun ColumnScope.CharadesTool() {
     var used by rememberSaveable { mutableStateOf("") }
     var endAt by rememberSaveable { mutableLongStateOf(0L) }
     var rung by rememberSaveable { mutableStateOf(false) }
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
     var sound by remember { mutableStateOf<AudioTrack?>(null) }
     fun quiet() { sound?.let { runCatching { it.release() } }; sound = null }
     DisposableEffect(Unit) { onDispose { quiet() } }
@@ -153,11 +153,11 @@ internal fun ColumnScope.CharadesTool() {
     val on = endAt != 0L
     val left = if (on) (endAt - now).coerceAtLeast(0L) else Charades.SECONDS * 1000L
     val running = on && left > 0
-    LaunchedEffect(running) { while (running) { delay(100); now = SystemClock.elapsedRealtime() } }
+    LaunchedEffect(running) { while (running) { delay(100); now = Time.elapsed() } }
     LaunchedEffect(on && left == 0L) {
         if (on && left == 0L && !rung) {
             rung = true
-            if (SystemClock.elapsedRealtime() - endAt < 5000) runCatching {
+            if (Time.elapsed() - endAt < 5000) runCatching {
                 val pcm = chime()
                 val t = monoTrack(32_000, pcm.size * 2, AudioTrack.MODE_STATIC)
                 t.write(pcm, 0, pcm.size)
@@ -185,7 +185,7 @@ internal fun ColumnScope.CharadesTool() {
         Modifier.fillMaxWidth(), style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), textAlign = TextAlign.Center)
     if (running) GhostButton("Stop the timer") { endAt = 0L; quiet() }
     else BigButton("Start ${Charades.SECONDS} s timer", color = tone.Gold) {
-        quiet(); now = SystemClock.elapsedRealtime(); endAt = now + Charades.SECONDS * 1000L; rung = false
+        quiet(); now = Time.elapsed(); endAt = now + Charades.SECONDS * 1000L; rung = false
     }
     Note("Act it out with no words for charades. Or draw it on paper for Pictionary. A soft chime plays when the time is up.")
 }
@@ -444,7 +444,7 @@ internal fun ColumnScope.HotColdTool() {
     val run = phase == 1
     LaunchedEffect(run, startAt) {
         while (run) {
-            val gone = SystemClock.elapsedRealtime() - startAt
+            val gone = Time.elapsed() - startAt
             if (gone >= fuse) {
                 phase = 2
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -468,7 +468,7 @@ internal fun ColumnScope.HotColdTool() {
         }
     }
     when (phase) {
-        0 -> BigButton("Start", color = tone.Flame) { fuse = HotPotato.fuse(Random); startAt = SystemClock.elapsedRealtime(); phase = 1 }
+        0 -> BigButton("Start", color = tone.Flame) { fuse = HotPotato.fuse(Random); startAt = Time.elapsed(); phase = 1 }
         1 -> GhostButton("Stop") { phase = 0 }
         else -> BigButton("Play again", color = tone.Flame) { phase = 0 }
     }

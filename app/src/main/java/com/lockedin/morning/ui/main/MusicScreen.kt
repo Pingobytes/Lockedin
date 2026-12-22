@@ -1,10 +1,10 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.Time
+import com.lockedin.morning.core.toast
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
-import android.os.SystemClock
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -60,7 +60,7 @@ internal fun rememberSoundStart(): (String, Int) -> Unit {
     val ctx = LocalContext.current
     var next by remember { mutableStateOf("" to 0) }
     fun start(kind: String, min: Int) {
-        if (!SleepSoundService.start(ctx, kind, min)) Toast.makeText(ctx, "The sound could not start.", Toast.LENGTH_SHORT).show()
+        if (!SleepSoundService.start(ctx, kind, min)) toast(ctx, "The sound could not start.")
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { start(next.first, next.second) }
     return { kind, min ->
@@ -81,8 +81,8 @@ private const val HIGH = 92
 @Composable
 private fun NoteRoll(on: Boolean, tint: Color) {
     val bars by Music.bars.collectAsState()
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(on) { while (on) withFrameMillis { now = SystemClock.elapsedRealtime() } }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
+    LaunchedEffect(on) { while (on) withFrameMillis { now = Time.elapsed() } }
     Canvas(Modifier.fillMaxWidth().height(210.dp).semantics { contentDescription = if (on) "The notes that play now" else "An empty music sheet" }) {
         val w = size.width
         val h = size.height
@@ -122,7 +122,7 @@ fun MusicScreen(onBack: () -> Unit) = LifePage("Focus music", onBack) {
     val minutes = watch { App.settings.musicMinutes }
     val start = rememberSoundStart()
     rememberNow(1000)
-    val left = playing?.let { (it.end - SystemClock.elapsedRealtime()).coerceAtLeast(0) } ?: 0L
+    val left = playing?.let { (it.end - Time.elapsed()).coerceAtLeast(0) } ?: 0L
 
     NoteRoll(playing != null, tintOf(id))
     Text(if (playing == null) "A new piece each time" else "%d:%02d left".format(left / 60_000, left / 1000 % 60), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)

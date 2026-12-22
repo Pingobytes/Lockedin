@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.lock
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
 import android.app.Activity
 import android.content.Context
@@ -11,7 +12,6 @@ import android.hardware.SensorManager
 import android.net.Uri
 import android.provider.AlarmClock
 import android.telephony.TelephonyManager
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
@@ -139,7 +139,7 @@ private fun WalkProof() {
             }
             override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         }
-        if (sensor == null) { Toast.makeText(ctx, "This phone has no motion sensor", Toast.LENGTH_LONG).show(); on = false }
+        if (sensor == null) { toast(ctx, "This phone has no motion sensor", true); on = false }
         else sm.registerListener(l, sensor, SensorManager.SENSOR_DELAY_GAME)
         onDispose { sm?.unregisterListener(l) }
     }
@@ -160,8 +160,8 @@ private fun ScanProof(ctx: Context) {
             Scan.start(a) { code, msg ->
                 when {
                     code == saved -> { Haptics.tick(ctx); Morning.proved() }
-                    code != null -> Toast.makeText(ctx, "That is a different barcode", Toast.LENGTH_LONG).show()
-                    msg != null -> Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                    code != null -> toast(ctx, "That is a different barcode", true)
+                    msg != null -> toast(ctx, msg, true)
                 }
             }
         }

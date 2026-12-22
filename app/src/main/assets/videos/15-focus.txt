@@ -1,0 +1,967 @@
+## Less scrolling
+# f-morninglock | Morning lock | settings/MORNING | ☀️
+@in Settings → Morning lock
+Do not start your day on the phone. Turn on the morning lock.
+> tap Morning lock
+> wait 1
+Choose how long it stays closed.
+> point Locked for
+In the morning, the phone shows only calls, alarms and your routine.
+> open scene/lock/morning
+> wait 2.5
+
+# f-prove | Prove you are up | settings/MORNING | 🚶
+@in Settings → Morning lock
+@set morningLock=true
+Do you want the lock to end early? Show that you are up.
+> scroll Prove you are up
+> wait 0.5
+Tap Walk. The phone opens after 30 steps.
+> tap Walk
+> wait 1.5
+Or tap Barcode, and scan something in your bathroom.
+> point Barcode
+
+# f-morningroutine | Morning routine | scene/lock/morning | 🌅
+@in Settings → Morning lock
+@set clock=07:10
+@set morningLock=true
+Your habits are on the morning lock.
+> wait 1.5
+Tick each one when it is done.
+> tap Drink water
+> tap Read 10 pages
+> tap Walk
+With all of them done, the phone opens 5 minutes early.
+> wait 2
+
+# f-nightlock | Night lock | settings/NIGHT | 🌙
+@in Settings → Night lock
+Turn it on, and choose your bedtime.
+> tap Night lock
+> wait 1
+> point Bedtime
+The phone stays closed until your last alarm rings.
+> point Opens by
+Calls and alarms work all night.
+> open scene/lock/night
+> wait 2
+
+# f-nightcards | Cards before sleep | scene/lock/night | 🧠
+@set nightLock=true
+@set clock=22:20
+In the first hour of the night lock, you can do 5 cards.
+> wait 2
+What you learn last stays best while you sleep.
+> wait 2
+Then put the phone away from the bed.
+> wait 1.5
+
+# f-studymode | Study mode | study | 📖
+@in Study → Set the timer
+Choose what you study, and tap Start.
+> scroll What
+> wait 1
+> scroll top
+> tap Start 20 min
+Put the phone away. It is locked until the time is done.
+> open scene/lock/study
+> wait 3
+Calls and alarms still come in.
+> wait 1.5
+
+# f-garden | Focus garden | garden | 🌱
+@in Study → Focus garden
+Each study session grows a plant.
+> wait 2
+A longer session grows a bigger plant. Each subject has its own kind.
+> wait 1.5
+See the garden of an older week.
+> tap Previous week
+> wait 1.5
+
+# f-jar | Reward jar | jar | 🏆
+@in Study → Reward jar
+Promise yourself something nice.
+> type Your reward = Cinema with Sam
+> tap 5 hours
+> tap Start the jar
+> wait 1
+Each study session drops marbles in the jar.
+> wait 1.5
+When it is full, claim your reward.
+> wait 1.5
+
+# f-ritual | Start ritual | ritual | ✅
+@in Study → Start ritual
+The same small steps each time make it easy to begin.
+> type New step = Headphones on
+> tap Add step
+Turn it on.
+> scroll top
+> tap Show it before I study
+This is what you see before a session.
+> scroll Try the list
+> tap Try the list
+> wait 2
+
+# f-facedown | Face down | facedown | 📱
+@in Study → Face down
+Tap Start, then lay the phone on its screen.
+> tap Start
+> wait 2
+It counts while it lies there. Pick it up to stop.
+> wait 1.5
+The page keeps your best run.
+> wait 1.5
+
+# f-wallpaper | Countdown wallpaper | wallpaper | 🖼️
+@in Study → Countdown wallpaper
+See the days to your exam each time you look at your phone.
+> tap Night
+> wait 1
+> tap Dawn
+Choose the home screen, the lock screen or both.
+> tap Both
+> point Set as wallpaper
+It can show a new number each day.
+> open scene/home/countdown
+> wait 2
+
+# f-parking | Parking lot | parking | 📝
+@in Study → Set the timer → Parking lot
+@set parking=
+A thought comes while you study. Tap Park a thought.
+> open scene/thought
+> type For example: send the form = Call the dentist
+> tap Save
+Your head is free, and the timer keeps running.
+> wait 1.5
+Later, tick it off or make it homework.
+> open parking
+> wait 2
+
+# f-letter | Letter to yourself | letter | ❤️
+@in You → Letter to yourself
+Write why you want this. Be kind to yourself.
+> type Your letter = I want to be a nurse. Ten quiet minutes now help me more than ten videos.
+> tap Save
+You see it when you try to open a blocked app.
+> open scene/lock/limit/com.instagram.android
+> wait 2.5
+
+# f-studyfriend | Study with a friend | study | 👥
+@in Study → Set the timer
+@set friends=on
+Ask a friend to study at the same time.
+> scroll Study with a friend now
+> tap Study with a friend now
+> wait 1
+Pick who and tap Ask.
+> tap Mia
+> tap Ask
+You see the timer of your friend, and if they stop early.
+> wait 2
+
+# f-rooms | Study rooms | study | 👥
+@in Study → Set the timer
+@set friends=on
+A group can study together. Up to 8 people fit in a room.
+> scroll Study with a group now
+> tap Study with a group now
+> wait 1
+Your timer starts. The others join when they want.
+> tap Start
+> wait 2
+The room stays open while somebody studies.
+> wait 1
+
+# f-fixed | Fixed times | study | 📅
+@in Study → Set the timer
+@set friends=on
+A fixed time each week is easier to keep.
+> scroll Study with a friend each week
+> tap Study with a friend each week
+> wait 1
+Pick a friend, the days and the time.
+> tap Mia
+> tap Ask
+When your friend says yes, both phones ask you at that time.
+> wait 1.5
+
+# f-plans | Reading plans | plan | 🗓️
+@in Study → Reading plans
+Read a long book in small parts. Tap Another book.
+> tap Another book
+> type Book, for example Biology = Biology
+> type First page = 1
+> type Last page = 240
+Tap Start the plan. Each session has its pages.
+> scroll Start the plan
+> tap Start the plan
+> wait 1.5
+If you miss a day, the plan waits for you.
+> wait 1
+
+## Exams
+# f-exams | Exams | exam | 🎓
+@in Study → Coming up → Add
+Type the name of the exam.
+> type Exam, for example Biology = Physics
+Write the chapters, one on each line.
+> type Chapters = Forces\nWaves\nLight
+Choose the day, then tap Start the plan.
+> point Choose the day of the exam
+The app divides the chapters over the days before the exam.
+> open exam/bio
+> wait 2
+
+# f-photocards | Cards from a book page | photo | 📷
+@in Study → Cards from a book page
+Hold the phone straight above the page, with good light.
+> point Take a photo
+Your phone reads the words. Correct them if you need to.
+> wait 1.5
+Then you get flashcards. The photo stays on your phone.
+> wait 1.5
+
+# f-studywidget | Study widget | scene/home | 📱
+Hold a finger on your home screen.
+> hold Home screen
+Tap Widgets and choose Locked In.
+> tap Widgets
+> tap Study minutes
+> wait 1
+Start begins a session at once.
+> tap Start
+> open scene/lock/study
+> wait 2
+
+# f-skywidget | Sky widget | scene/home | 🌅
+@in Settings → Appearance → Add sky widget
+Hold a finger on your home screen, then tap Widgets.
+> hold Home screen
+> tap Widgets
+Choose Sky.
+> tap Sky
+> wait 1.5
+It shows your classes and study blocks on the way of the sun.
+> point The widget
+
+# f-hard | Hard cards | hard | 🧠
+@in Study → Hard cards
+These are the cards that you forget again and again.
+> wait 1.5
+Make a card shorter. Tap Change.
+> tap Change
+> type Answer = Mitochondria (energy)
+> tap Save
+A changed card starts again as new.
+> wait 1.5
+
+# f-coming | Coming back | review | 📊
+@in Study → Memory
+Do you want to know how many cards wait for you?
+> scroll Coming back
+> wait 1.5
+Each bar is one day of the next two weeks.
+> wait 1.5
+Do a few cards a day, and the bars stay low.
+> wait 1
+
+# f-inbox | Quiet inbox | inbox | 📥
+@in Today → Life → Quiet inbox
+Messages can wait while you study. Turn it on.
+> tap Hold notifications while I study
+> wait 1
+Add the names of people who always come through.
+> type Name of a person, as in the message = Mum
+> tap Add
+> wait 1
+In your break, you see who wrote.
+> wait 1.5
+
+# f-live | Live timer | livetimer | ⏱️
+@in Study → Live timer
+See the study timer without opening the app.
+> scroll Show the live timer
+> tap Show the live timer
+The timer is in your notifications and on the lock screen.
+> open scene/home/study
+> tap Start
+> open scene/shade/live
+> wait 2
+You can pause it there.
+> tap Pause
+> wait 1.5
+
+# f-film | Study film | studyfilm | 🎥
+@in Study → Study film
+Put the phone on a stand. Then tap Point the camera.
+> point Point the camera
+Start the study timer and work as normal.
+> wait 1.5
+At the end, you get a film of about 20 seconds.
+> wait 2
+
+# f-ttphoto | Photo to timetable | timetablephoto | 📷
+@in Study → Timetable → Read a photo of my timetable
+You do not have to type your timetable.
+> point Take a photo
+Take a photo of the paper, or choose a screenshot.
+> wait 1.5
+The app finds the days, times and subjects. Check them, then save.
+> open timetable
+> scroll Your week
+> wait 1.5
+
+# f-calplan | Plan until the exam | calendarplan | 📅
+@in Study → Plan until the exam
+@set allow=READ_CALENDAR WRITE_CALENDAR
+The app reads your phone calendar and finds the free hours.
+> wait 2
+Each day shows what to study and when.
+> scroll Day by day
+> wait 1.5
+Tap this button to put the blocks in your calendar.
+> scroll Put the new plan in my calendar
+> point Put the new plan in my calendar
+
+# f-season | Exam season | review | 📅
+@in Study → Coming up
+Do you have more than one exam? See them on one line.
+> scroll Exam season
+> wait 1.5
+Green is the part that you finished. The line is today.
+> wait 1.5
+Tap an exam to see its page.
+> tap Biology
+> wait 1.5
+
+# f-studydays | Your study days | exam/bio | 📅
+@in Study → an exam
+Each square is one day until the exam.
+> wait 2
+Green means that you studied for it. Gold is the exam.
+> wait 2
+Try to add one more green square today.
+> point Study The heart
+
+# f-sheet | Revision sheet | exam/bio | 📄
+@in Study → an exam
+All cards of an exam fit on paper.
+> scroll Revision sheet
+> point Revision sheet
+Tap it, and you get a PDF to print or send.
+> wait 1.5
+Fold the page on the line, and test yourself.
+> wait 1.5
+
+# f-exammorning | Exam morning | morning/bio | 🌅
+@in Study → an exam → Exam morning
+Set when the exam starts and how long your way is.
+> scroll More: Travel
+> tap More: Travel
+The app works back to the time when you must get up.
+> scroll top
+> wait 1.5
+Tap the button to set the alarm.
+> scroll Set alarm for
+> point Set alarm for
+
+# f-reread | Re-read plan | reread/bio | 🔁
+@in Study → an exam → Re-read plan
+You forget a chapter if you read it only one time.
+> wait 1.5
+Read it again when it is due, then tap Done.
+> tap Done
+> wait 1.5
+It comes back after 1, 3, 7, 14 and 30 days.
+> wait 1.5
+
+# f-grades | Grade goal | grades/bio | 🎯
+@in Study → an exam → Grade goal
+Choose the grade that you want in the course.
+> tap 75%
+Add the marks that you have already.
+> scroll Name, for example Midterm
+> type Name, for example Midterm = Midterm
+> type Weight = 40
+> type Mark = 82
+> tap Add mark
+The top shows the mark that you need on the final exam.
+> scroll top
+> wait 1.5
+
+# f-ready | Exam readiness | ready/bio | ✅
+@in Study → an exam → Exam readiness
+One number shows how ready you are.
+> wait 1.5
+The parts below show where the points come from.
+> scroll Recall check
+> wait 1
+This button opens the weakest part.
+> scroll top
+> point Next: Recall check
+
+# f-cheat | Cheat sheet | cheatsheet/bio | 📌
+@in Study → an exam → Cheat sheet
+Keep the formulas and facts of an exam on one page.
+> tap Key fact
+> type Label (optional) = Heart
+> type Formula or note = Four chambers, two on each side
+> tap Pin to sheet
+> wait 1
+Read it on the way to the exam.
+> wait 1
+Export it as a small PDF.
+> scroll Export PDF
+> point Export PDF
+
+# f-timeline | Share timeline | timeline | 📤
+@in Study → Coming up → Share
+Show a friend what you have to learn.
+> wait 2
+Choose if your name and your progress are on the picture.
+> scroll My name
+> tap My name
+> wait 1
+It stays on your phone until you share it.
+> scroll Share the timeline
+> point Share the timeline
+
+# f-mistakes | Mistake notebook | mistakes/bio | 📝
+@in Study → an exam → Mistake notebook
+Write down what went wrong in a past paper.
+> scroll Topic
+> type Topic = Photosynthesis
+> tap Misread
+> type Note (optional) = Read the question two times
+> tap Add to notebook
+The top shows why you lose most marks.
+> scroll top
+> wait 1.5
+Tap Make a card, and you do not forget it.
+> wait 1
+
+# f-redo | Redo days | mistakes/bio | 🔁
+@in Study → an exam → Mistake notebook
+A mistake comes back after 3 days. Try it again first.
+> scroll Redo today
+> wait 1.5
+Can you do it now? Tap the button.
+> tap I can do it now
+> wait 1
+It comes back one more time after 7 days.
+> wait 1.5
+
+# f-lights | Traffic lights | lights/bio | 🟢
+@in Study → an exam → Traffic lights
+Tap a chapter until its light is right for you.
+> tap Cells
+> wait 0.4
+> tap Cells
+> wait 0.4
+> tap Cells
+Red is hard, amber is so-so, green is good.
+> tap Genes
+> wait 1
+The page picks what to study next.
+> scroll top
+> point Study next
+
+# f-ask | Ask the teacher | ask | 💬
+@in Study → Ask the teacher
+Write a question down when you have it.
+> tap Add a question
+> type #1 = Why is blood red?
+> tap Save
+In class, open this page and ask.
+> wait 1.5
+Write the answer. Then make a card from it.
+> tap The answer
+> wait 1.5
+
+# f-calm | Calm | calm | 🧘
+@in You → Calm
+Tell the app how you feel about your exams.
+> tap A bit tense
+> wait 1
+Then breathe with the circle.
+> scroll Start
+> tap 1 min
+> tap Start
+> wait 4
+The answers stay on your phone.
+> wait 1
+
+# f-paper | Past paper | paper/bio | ⏱️
+@in Study → an exam → Past paper
+Type how long the paper is and how many marks it has.
+> type Minutes = 90
+> type Marks = 80
+> tap Start the clock
+> wait 1.5
+The phone shows the mark that you should be at now.
+> skip 20m
+> wait 2
+Type your score at the end, and see it grow.
+> wait 1.5
+
+# f-hall | Exam hall | hall | 🤫
+@in Study → Exam hall
+Practise with the phone locked and quiet, as in the real exam.
+> tap Biology
+> tap 60 min
+There is no pause and no break.
+> scroll Enter the exam hall
+> point Enter the exam hall
+The big clock shows how much time is left.
+> wait 1.5
+
+# f-confidence | Guess and result | confidence/bio | 📊
+@in Study → an exam → Guess and result
+Guess your score before a test.
+> tap Add a guess and result
+> wait 1.5
+> back
+After the test, add the real score.
+> wait 1
+The chart shows if you think too high or too low.
+> wait 1.5
+
+# f-sleep | Sleep check | sleep | 😴
+@in Study → an exam → Sleep check
+How did you sleep last night?
+> scroll Last night: Good
+> tap Last night: Good
+> wait 1
+The page shows your nights before the exam.
+> scroll top
+> wait 1
+It gives you a bedtime for tonight.
+> scroll Bedtime tonight
+> tap 9 hours
+> wait 1
+
+# f-weekplan | Week plan | week | 🗓️
+@in Study → Coming up → Week
+Your next 7 days on one page.
+> wait 1.5
+Full blocks are study. Soft blocks are your classes.
+> scroll down
+> wait 1.5
+Send the blocks to your calendar app.
+> scroll Add to your calendar
+> point Add to your calendar
+
+# f-kit | Exam-day kit | kit/bio | 🎒
+@in Study → an exam → Exam-day kit
+Pack the evening before. Tick what is in your bag.
+> tap Pens (2 or more)
+> tap Pencil and eraser
+> tap Calculator
+Add your own things.
+> scroll Add an item
+> type Add an item = Tissues
+> tap Add an item #2
+On the day before, Today tells you what is left.
+> scroll top
+> wait 1.5
+
+# f-blurt | Blurt | blurt/bio | ✏️
+@in Study → an exam → Blurt
+Write all that you remember, with no notes.
+> type #1 = heart four chambers, mitochondria energy, DNA double helix, skin largest organ, skull protects brain
+> wait 1
+Tap Check my text.
+> tap Check my text
+> wait 2.5
+The ring shows how much you had. Review the rest.
+> wait 1.5
+
+# f-cram | Cram | cram/bio | ⚡
+@in Study → an exam → Cram
+The day before the exam, do the weakest cards first.
+> tap Show answer
+> tap Forgot
+> wait 0.6
+A card that you miss comes back until you know it.
+> tap Show answer
+> tap Good
+> wait 1
+Then sleep. That helps more than one more hour.
+> wait 1
+
+# f-countdown | Exam countdown | scene/home/sky | 🎓
+@in Settings → Appearance → Add sky widget
+The sky widget counts the days to your next exam.
+> wait 2
+It starts 2 weeks before the exam.
+> wait 1.5
+Tap it to open your day.
+> tap The widget
+> wait 1.5
+
+# f-warmup | Exam warm-up | warmup/bio | 🎓
+@in Today, on the day of the exam
+On the day of the exam, warm up with up to 10 cards.
+> tap Show answer
+> tap Good
+> wait 0.6
+> tap Show answer
+> tap Good
+> wait 0.6
+They are the hardest ones, and it takes a few minutes.
+> wait 1.5
+Then put the phone away. You are ready.
+> wait 1.5
+
+# f-results | Exam results | results | 📈
+@in You → Exam results
+Each dot is an exam. Higher means a better mark.
+> wait 2
+Tap an exam to type your mark.
+> tap Chemistry
+> wait 1.5
+> back
+The line shows if more hours helped you.
+> wait 1.5
+
+# f-after | After an exam | today | 💡
+@in Today, one day after an exam
+One day after an exam, Today asks how it went.
+> wait 2
+Write one thing that you will do differently.
+> wait 1.5
+You see it again when you plan the next exam.
+> open exam
+> wait 2
+
+## Cards
+# f-sharecards | Share your cards | cards | 🤝
+@in Study → All cards
+Do you have good cards? Give them to a friend.
+> scroll Share these
+> point Share these
+The app sends them as a simple list of text.
+> wait 1.5
+Your friend pastes the text into Write a new card, then A list.
+> wait 1.5
+
+# f-pastelist | Paste a list | newcard | 📝
+@in Study → All cards → Write a new card
+Do you have a word list? Tap A list.
+> tap A list
+Write one card on each line. Put a dash after the question.
+> type One card on each line = perro - dog\ngato - cat\npez - fish
+> wait 1
+Tap Save, and all of them are in Review.
+> tap Save 3 cards
+> wait 1.5
+
+# f-allcards | All cards | cards | 🃏
+@in Study → All cards
+All your cards are here, the weak ones first.
+> wait 1.5
+Search for a word.
+> type Search the cards = heart
+Tap a card to change it, pause it or delete it.
+> tap The number of chambers in the heart
+> wait 1.5
+
+# f-newcard | Write your own cards | newcard | ✏️
+@in Study → All cards → Write a new card
+Ask for one thing only. Short answers are easier.
+> type Question = The smallest bone in the body
+> type Answer = The stirrup bone
+Pick the exam, so that the card comes back before it.
+> scroll Biology
+> tap Biology
+> scroll Save the card
+> tap Save the card
+The card comes in your next review.
+> wait 1.5
+
+# f-typeanswer | Type the answer | settings/REVIEW | ✏️
+@in Settings → Review
+You remember better when you type the answer.
+> scroll Type the answer
+> tap Type the answer
+> wait 1
+Short cards ask you to type now. The app checks your answer.
+> open review
+> tap Review
+> wait 2
+You can also say it with the microphone.
+> wait 1
+
+# f-pocket | Pocket cards | scene/shade/card | 🃏
+@in Settings → Reminders → Pocket cards
+A card comes to you in a notification.
+> wait 1.5
+Think first. Then tap Show answer.
+> tap Show answer
+> wait 1
+Tap how well you knew it. You did a review in five seconds.
+> tap Knew it
+> wait 1.5
+
+# f-studycards | Study flashcards | newcard | 🃏
+@in after a study session → Write what you learned
+After a session, write what you learned in your own words.
+> tap Gaps in a sentence
+> type A sentence from your notes = The heart has four chambers.
+> wait 1
+Tap the words to hide. Each one makes a card.
+> wait 1.5
+With an AI key or Pro, the AI writes the cards for you.
+> wait 1.5
+
+## Plan your study
+# f-homework | Homework | homework | 📝
+@in Study → Coming up → Add → Homework
+Tap Add homework and type what you have to do.
+> tap Add homework
+> type What, for example page 42 = Essay about Rome
+> tap In a week
+> tap Save
+The app divides the work over the days before.
+> wait 1.5
+Tick it when it is finished.
+> tap Read chapter 3 is finished
+> wait 1
+
+# f-besthours | Best hours | hours | 🌅
+@in Study → Best hours
+At which hour does your brain work best?
+> wait 2
+A long ray is an hour in which you work a lot.
+> wait 1.5
+Turn this on, and hard work goes to your best hour.
+> scroll Plan hard work at your best hour
+> tap Plan hard work at your best hour
+> wait 1
+
+# f-timetable | Timetable | timetable | 🗓️
+@in Study → Timetable
+Add your classes one time.
+> scroll + Add a class
+> tap + Add a class
+> type Subject, for example Maths = Art
+> tap Fri
+> tap Save
+The plan for today puts study in the free hours.
+> scroll top
+> wait 1.5
+Tap a block to start it.
+> wait 1
+
+# f-studybreaks | Breaks | study | ☕
+@in Study → Set the timer → Breaks
+A short rest helps you study longer.
+> scroll Breaks
+> wait 1
+Choose after how many minutes you rest.
+> tap 25 min
+> wait 1.5
+The phone stays locked in the break. You can skip it.
+> wait 1.5
+
+# f-moves | Break moves | moves | 🧘
+@in Study → Break moves
+Do what the figure does.
+> wait 2
+> tap Next stretch
+> wait 1.5
+Rest your eyes too. Look far away for 20 seconds.
+> scroll Rest your eyes for 20 seconds
+> tap Rest your eyes for 20 seconds
+> wait 2
+
+# f-park | Park a thought | scene/shade | 📝
+@in Quick Settings, or hold the app icon
+A thought comes, and you do not want to forget it.
+> tap Park a thought
+Write it down.
+> type For example: send the form = Buy a birthday card
+> tap Save
+> wait 1
+Find it later on the study timer page.
+> open parking
+> wait 1.5
+
+# f-sounds | Study sounds | study | 🌧️
+@in Study → Set the timer → Sound
+Rain or noise can hide the sounds around you.
+> scroll Sound
+> wait 1
+> tap Rain
+It plays while the timer runs. Your phone makes the sound itself.
+> wait 1.5
+In silent study, use headphones.
+> wait 1
+
+# f-music | Focus music | music | 🌊
+@in Study → Focus music
+Your phone writes a new piece of music each time.
+> tap Soft beats
+> tap 25 min
+> scroll top
+> tap Play
+> wait 2.5
+The dots are the notes that you hear.
+> wait 1.5
+It goes on when the screen is off.
+> wait 1
+
+# f-deskclock | Desk clock | deskclock | ⏰
+@in Study → Desk clock
+Choose a clock for your desk.
+> tap Words style
+> wait 0.8
+> tap Round style
+> wait 0.8
+Tap Start the clock and put the phone on a stand.
+> tap Start the clock
+> wait 2.5
+
+# f-subjectgoals | Subject goals | study | 🎯
+@in Study → Set the timer → This week by subject
+Give each subject some minutes a week.
+> scroll This week by subject
+> wait 1.5
+The bars show how far you are.
+> wait 1.5
+Tap a subject to see its last 6 weeks.
+> wait 1.5
+
+# f-silent | Silent study | study | 🤫
+@in Study → Set the timer → How
+The timer runs only while the room is quiet.
+> scroll Silent study
+> tap Silent study
+> wait 1
+Does somebody talk? It stops, and it runs again when it is quiet.
+> wait 1.5
+Your phone checks the sound itself and saves none of it.
+> wait 1.5
+
+## Blocking
+# f-gate | Mindful gate | scene/home | 🌬️
+@in Settings → Mindful gate
+You open an app without a reason. It happens to all of us.
+> tap Instagram
+> wait 1
+The gate asks you to breathe first. The pause grows each time.
+> wait 2.5
+Tap Back out. You get 2 XP, and your time back.
+> tap Back out
+> wait 1.5
+
+# f-bank | Screen-time bank | settings/BANK | 🏦
+@in Settings → Screen-time bank
+Earn your time in apps with learning.
+> tap Screen-time bank
+> wait 1
+Each day has some free minutes.
+> point Free minutes each day
+A lesson and each right card add more.
+> point Earned per lesson
+
+# f-limits | Daily limits | settings/LIMITS | ⌛
+@in Settings → Daily limits
+Give an app a limit for each day.
+> wait 1.5
+> slide #1 = 0.3
+> wait 1
+At the limit, it stays closed until tomorrow.
+> open scene/lock/limit/com.instagram.android
+> wait 2.5
+
+# f-instead | Instead of that | settings/INSTEAD | 🚶
+@in Settings → Instead of that
+What can you do in place of scrolling?
+> type Your own idea = Play one song on the guitar
+> tap Add to my list
+> wait 1
+A blocked app then shows one of your ideas.
+> open scene/lock/limit/com.instagram.android
+> wait 2.5
+
+# f-shorts | Shorts & Reels | settings/BLOCK | 🚫
+@in Settings → Shorts & Reels
+Keep the app, but lose the endless videos.
+> tap Block YouTube Shorts
+> wait 1
+Now the Shorts page closes as soon as it opens.
+> wait 1.5
+You can do the same for Reels.
+> tap Block Instagram Reels
+> wait 1
+
+# f-focus | Focus | today | 🎯
+@in Today → Focus
+Type what you work on.
+> scroll Focus
+> type What do you work on? = Biology notes
+Choose a time and tap Start.
+> tap Start #1
+> wait 1.5
+Distracting apps are closed until the time is over.
+> open scene/home
+> tap Instagram
+> wait 2
+
+# f-silence | Silence during focus | settings/NOTIFS | 🔕
+@in Settings → Reminders
+Your phone can be quiet while you focus.
+> scroll Silence during focus
+> tap Silence during focus
+> wait 1
+It turns on Do Not Disturb, and turns it off after.
+> wait 1.5
+Android asks for permission one time.
+> wait 1
+
+# f-schedules | Schedules | settings/SCHED | 📅
+@in Settings → Schedules
+Focus can start by itself, for example each evening.
+> tap + Custom
+> wait 1
+Set the name, the days and the hours, then tap Save.
+> type Name = Homework time
+> tap Save
+> wait 1
+A notice comes 15 minutes before it starts.
+> wait 1.5
+
+# f-quiet | Quiet hours | settings/SCHED | 🌙
+@in Settings → Schedules
+You need your phone at school or at work.
+> scroll Quiet during work or school
+> tap Quiet during work or school
+> wait 1
+In these hours: no lesson, no gate and no reminders.
+> wait 1.5
+Set the hours and the days.
+> scroll Starts
+> wait 1
+
+# f-strict | Strict mode | settings/STRICT | 🛡️
+@in Settings → Strict mode
+Is it too easy to leave a lock? Make it harder.
+> wait 1
+Hold to exit is free. You hold the button and give a reason.
+> point Hold to exit
+With Pro, you type a sentence or wait some minutes.
+> point Wait to exit
+
+# f-pause | Pause | settings/PAUSE | ⏸️
+@in Settings → Pause
+Are you ill, or on holiday? Take a pause.
+> wait 1.5
+Choose how long. The lesson, the gate and focus stop.
+> wait 2
+They start again by themselves.
+> wait 1.5

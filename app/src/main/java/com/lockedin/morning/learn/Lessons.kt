@@ -32,6 +32,7 @@ object Lessons {
 
     /** Next video: your queue first (shared links), else a fresh one from your channels. */
     suspend fun pickNext(): YouTube.Picked = withContext(Dispatchers.IO) {
+        if (com.lockedin.morning.core.Practice.on) return@withContext com.lockedin.morning.ui.video.Seeds.LESSON
         val minSec = s.minMinutes * 60
         val maxSec = s.maxMinutes * 60
         db.videos().nextQueued()?.let { q ->
@@ -210,7 +211,7 @@ object Lessons {
     fun saveTranscript(id: String, t: String) { if (t.isNotBlank()) File(dir("transcripts"), "$id.txt").writeText(t) }
     fun readTranscript(id: String): String = File(dir("transcripts"), "$id.txt").let { if (it.exists()) it.readText() else "" }
 
-    private fun savePack(id: String, p: Ai.Pack) {
+    internal fun savePack(id: String, p: Ai.Pack) {
         val j = JSONObject().put("summary", p.summary).put("takeaways", JSONArray(p.takeaways)).put("explain", p.explainPrompt).put("by", p.by)
             .put("questions", JSONArray().apply {
                 p.questions.forEach { put(JSONObject().put("q", it.q).put("options", JSONArray(it.options)).put("answer", it.answer).put("explain", it.explain).put("at", it.at)) }

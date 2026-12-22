@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.GroupLine
 import com.lockedin.morning.ui.theme.LineRow
@@ -45,7 +46,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
+import com.lockedin.morning.ui.theme.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -310,7 +311,7 @@ fun ExamScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                             onClick = {
                                 if (!making) { making = true; scope.launch {
                                     try { com.lockedin.morning.core.Sheet.share(ctx, com.lockedin.morning.core.Sheet.make(ctx, e), e.title) }
-                                    catch (x: Exception) { android.widget.Toast.makeText(ctx, "Could not make the sheet: ${x.message}", android.widget.Toast.LENGTH_LONG).show() }
+                                    catch (x: Exception) { toast(ctx, "Could not make the sheet: ${x.message}", true) }
                                     making = false
                                 } }
                             }, end = { More() })

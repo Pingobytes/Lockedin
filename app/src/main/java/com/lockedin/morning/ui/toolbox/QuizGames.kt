@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -67,13 +68,13 @@ internal fun ColumnScope.TimesTablesTool() {
     val ms = when (phase) { Q_PLAY -> (now - startAt).toInt().coerceAtLeast(0); Q_DONE -> took; else -> 0 }
     val best = savedScores()[Tables.key(table)]
 
-    fun start() { seed = System.nanoTime(); at = 0; typed = ""; wrong = 0; said = ""; startAt = android.os.SystemClock.elapsedRealtime(); phase = Q_PLAY }
+    fun start() { seed = System.nanoTime(); at = 0; typed = ""; wrong = 0; said = ""; startAt = Time.elapsed(); phase = Q_PLAY }
     fun answer() {
         val n = typed.toIntOrNull() ?: return
         if (n == qs[at].answer) {
             typed = ""; said = ""
             if (at == qs.size - 1) {
-                took = Tables.total((android.os.SystemClock.elapsedRealtime() - startAt).toInt(), wrong)
+                took = Tables.total((Time.elapsed() - startAt).toInt(), wrong)
                 saveBest(Tables.key(table), took, lowerWins = true)
                 phase = Q_DONE
             } else at++

@@ -57,7 +57,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
+import com.lockedin.morning.ui.theme.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -99,8 +99,8 @@ private fun Finder(front: Boolean, onError: (String) -> Unit) {
     val open = life.isAtLeast(Lifecycle.State.RESUMED)
     DisposableEffect(front, turn, open) {
         var last = 0L
-        val cam = if (open) SlowCamera(ctx.applicationContext, front, onError, { System.currentTimeMillis() - last > 160 }) { jpeg, t ->
-            last = System.currentTimeMillis()
+        val cam = if (open) SlowCamera(ctx.applicationContext, front, onError, { Time.now() - last > 160 }) { jpeg, t ->
+            last = Time.now()
             val b = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, BitmapFactory.Options().apply { inSampleSize = 2 })
             if (b != null) pic = Bitmap.createBitmap(b, 0, 0, b.width, b.height, Matrix().apply { postRotate(t.toFloat()) }, true).asImageBitmap()
         }.apply { held = turn; open() } else null

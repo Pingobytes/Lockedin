@@ -1,6 +1,5 @@
 package com.lockedin.morning.ui.main
 
-import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -17,6 +16,7 @@ import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
@@ -136,7 +136,7 @@ fun SleepSoundScreen(onBack: () -> Unit) = LifePage("Sleep sounds", onBack) {
     val kind = watch { App.settings.sleepSound }.ifEmpty { Noise.RAIN }
     val minutes = watch { App.settings.sleepMin }
     rememberNow(1000)
-    val left = playing?.let { (it.end - SystemClock.elapsedRealtime()).coerceAtLeast(0) } ?: 0L
+    val left = playing?.let { (it.end - Time.elapsed()).coerceAtLeast(0) } ?: 0L
     val start = rememberSoundStart()
 
     SoundArt(playing?.let { WindDown.volume(left, it.total) } ?: 1f)

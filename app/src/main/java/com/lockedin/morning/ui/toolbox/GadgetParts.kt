@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.Dialog
+import com.lockedin.morning.ui.theme.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -52,4 +52,4 @@ internal fun FullScreen(onClose: () -> Unit, brightness: Float? = null, content:
 internal fun monoTrack(rate: Int, bytes: Int, mode: Int): AudioTrack = AudioTrack.Builder()
     .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
     .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-    .setTransferMode(mode).setBufferSizeInBytes(bytes).build()
+    .setTransferMode(mode).setBufferSizeInBytes(bytes).build().apply { if (com.lockedin.morning.core.Practice.on) setVolume(0f) }

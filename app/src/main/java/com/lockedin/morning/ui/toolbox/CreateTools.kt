@@ -1,9 +1,9 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
@@ -242,14 +242,14 @@ internal fun ColumnScope.DrawTool() {
     val ctx = LocalContext.current
     var at by rememberSaveable { mutableIntStateOf(Random.nextInt(DrawKit.COUNT)) }
     var endsAt by rememberSaveable { mutableLongStateOf(0L) }
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
     var done by rememberSaveable { mutableStateOf(false) }
     val running = endsAt > 0L
     val left = if (running) ((endsAt - now + 999) / 1000).toInt().coerceAtLeast(0) else DrawKit.TIMER_SECONDS
 
     LaunchedEffect(running) {
         while (endsAt > 0L) {
-            now = SystemClock.elapsedRealtime()
+            now = Time.elapsed()
             if (now >= endsAt) { endsAt = 0L; done = true; Haptics.tick(ctx) }
             delay(250)
         }
@@ -264,7 +264,7 @@ internal fun ColumnScope.DrawTool() {
     }
     if (running) GhostButton("Stop the timer") { endsAt = 0L; done = false }
     else BigButton(if (done) "Start the timer again" else "Start the 5-minute timer") {
-        now = SystemClock.elapsedRealtime(); endsAt = now + DrawKit.TIMER_SECONDS * 1000L; done = false
+        now = Time.elapsed(); endsAt = now + DrawKit.TIMER_SECONDS * 1000L; done = false
     }
     Hint("Draw until the timer ends. A rough drawing is fine.")
 }

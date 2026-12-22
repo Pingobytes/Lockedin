@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.tone
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -131,6 +132,7 @@ fun ProScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text("Locked In Pro", style = MaterialTheme.typography.headlineMedium) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                actions = { com.lockedin.morning.ui.video.PageVideo() },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
@@ -207,7 +209,7 @@ fun ProScreen(onBack: () -> Unit) {
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GhostButton("Back up now", Modifier.weight(1f)) {
-                            run { val kb = Pro.cloudBackup(); lastCloud = System.currentTimeMillis(); "Backed up ($kb KB)." }
+                            run { val kb = Pro.cloudBackup(); lastCloud = Time.now(); "Backed up ($kb KB)." }
                         }
                         GhostButton("Restore", Modifier.weight(1f)) { confirmRestore = true }
                     }

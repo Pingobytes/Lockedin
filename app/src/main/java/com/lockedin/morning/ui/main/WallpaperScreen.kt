@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -7,7 +8,6 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -98,7 +98,7 @@ fun WallpaperScreen(onBack: () -> Unit, onExam: () -> Unit) = GrowPage("Countdow
         busy = true
         scope.launch {
             val ok = withContext(Dispatchers.Default) { try { Wallpaper.apply(ctx) } catch (_: Exception) { false } }
-            Toast.makeText(ctx, if (ok) after else "The phone did not allow the wallpaper.", Toast.LENGTH_SHORT).show()
+            toast(ctx, if (ok) after else "The phone did not allow the wallpaper.")
             busy = false
         }
     }

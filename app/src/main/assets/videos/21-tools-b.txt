@@ -1,0 +1,724 @@
+# breathe
+Pick a breathing pattern. Calm 5-5 is an easy one to start with.
+> tap Calm 5-5
+Tap Start, then breathe with the circle.
+> tap Start
+> wait 6
+The circle and the word tell you when to breathe in and out.
+> point Rounds:
+> wait 2
+> tap Stop
+
+# ground
+Name 5 things that you can see. Tap the circle for each one.
+> tap left to find
+> tap left to find
+> tap left to find
+Two more. The dots show what you found.
+> tap left to find
+> tap left to find
+Then the next sense starts, with 4 things to find.
+> point Step 2 of 5
+> wait 1.5
+
+# relax
+Tap Start and make a fist. The timer counts down for you.
+> tap Start
+> wait 3
+Tap Next to go on to Release. Let your hands get soft.
+> tap Next
+> wait 2.5
+The guide moves through 8 parts of your body by itself.
+> point Part 1 of 8
+> wait 1
+
+# worry
+Tap Start 10 minutes to open your worry box.
+> tap Start 10 minutes
+Write down what is on your mind.
+> type Write your worries here = The bill is due Friday
+> wait 1.5
+When you are done, close the box.
+> tap Close the box early
+The words are cleared. The app does not save what you write.
+> point The box is closed.
+> wait 1.5
+
+# mood
+Tap the face that fits how you feel today.
+> tap Good
+> wait 1
+The app logs it. Tap another face if your day changes.
+> tap Great
+> point Today: Great
+The last 14 days and How often show your pattern.
+> scroll How often
+> wait 2
+
+# sleepcalc
+With a 07:00 wake time, the app gives two good bedtimes.
+> point 6 cycles
+> wait 2
+If you know your bedtime, tap I go to bed at.
+> tap I go to bed at
+Now you see when to wake up, at the end of a sleep cycle.
+> point 5 cycles
+> wait 2
+
+# tapbpm
+The app finds the speed of a song from your taps.
+Tap the button in time with the beat. You see the beats a minute.
+> tap Tap
+> tap Tap
+> tap Tap
+> tap Tap
+> tap Tap
+> point beats a minute
+Wait 3 seconds with no tap to start a new song.
+> wait 3.5
+
+# caffeine
+The app starts with a 23:00 bedtime and 8 hours before bed.
+> point Last caffeine at
+> wait 1.5
+If coffee keeps you awake, add more hours.
+> tap More: Hours before bed
+> tap More: Hours before bed
+Now your last coffee is at 13:00.
+> point 13:00
+> wait 1
+The list shows about how much caffeine each drink has.
+> scroll About how much caffeine
+> wait 2
+
+# waterneed
+Type your weight to get a daily water guide.
+> type Weight in kg = 70
+> point litres a day
+Tap how active you are.
+> tap High
+The app gives the litres and cups for your day.
+> point cups of 250 ml
+> wait 2
+
+# affirm
+Read the kind sentence for today.
+> wait 2.5
+Tap Another one if you want a new sentence.
+> tap Another one
+> wait 1.5
+If a sentence helps you, tap the star to keep it.
+> tap Save to favourites
+Your favourites stay in a list under the card.
+> scroll Your favourites
+> wait 2
+
+# scaler
+The recipe serves 4. Type how many people you cook for.
+> type Servings you want = 10
+Type one ingredient with its amount and unit.
+> type Amount = 200
+> type Unit = g
+> type Ingredient = flour
+The app gives the new amount. You do not need to do the sum.
+> point 500 g flour
+> wait 2
+
+# oven
+Type the temperature from your recipe.
+> type Type the temperature in = 180
+You see Fahrenheit, the fan oven heat and the gas mark.
+> point 4, moderate
+> wait 2
+You can also tap a row in the gas mark table.
+> tap Gas 6
+> point 6, hot
+> wait 1.5
+
+# eggs
+Pick how you like your yolk. Jammy takes 7 minutes.
+> tap Jammy
+> wait 1.5
+Put the egg into boiling water and tap Start.
+> tap Start
+> wait 3.5
+A soft chime plays at the end if this page is open.
+> point Stop
+> wait 1.5
+
+# swap
+Ran out of something? Type it in the search box.
+> type Search, for example egg or sugar = buttermilk
+The app shows what you can use in its place.
+> point 1 cup milk and 1 tbsp
+> wait 2.5
+Try one word, like honey or cream.
+> type Search, for example egg or sugar = honey
+> wait 2
+
+# dinner
+No idea what to cook? Pick a kind of meal.
+> tap Veggie
+> wait 1.5
+Tap Another one until you like the idea.
+> tap Another one
+> wait 1
+Tap the star to keep the dinner for later.
+> tap Save this dinner
+It stays in your Saved dinners list.
+> scroll Saved dinners
+> wait 2
+
+# fridge
+Type a food that you opened today.
+> type Food, for example milk = Greek yogurt
+> tap This is the day I opened it
+Set how many days it keeps.
+> tap More: Keeps for
+> tap More: Keeps for
+Add it. The app shows how many days are left.
+> tap Add to the fridge
+> point 5 days left
+> wait 2
+
+# coffee
+Type how many cups of water you want to use.
+> type Cups (1 cup is 240 ml) = 3
+The app gives the coffee in grams and in spoons.
+> point level tablespoons
+> wait 2
+Pick your way to brew. The amount of coffee changes to match.
+> tap French press
+> point 48.0 g of coffee
+> wait 2
+
+# pans
+The recipe uses an 8 inch round pan. Tap it in the first list.
+> tap Round 8 in
+You only have a square pan. Tap its size in the second list.
+> tap Square 9 in #2
+The app says how much to multiply the recipe.
+> point Multiply the recipe by
+> wait 2.5
+
+# paint
+Type the size of your room.
+> type Room length (m) = 4
+> type Room width (m) = 3.5
+The app shows the wall area and how much paint to buy.
+> point Buy about
+> wait 2
+Tap Floor and tiles to count tiles for the same room.
+> tap Floor and tiles
+> point tiles to buy
+> wait 2
+
+# laundry
+Not sure what a care label means? Search for a word.
+> type Search, for example iron or bleach = iron
+Each symbol has a picture and a simple meaning.
+> scroll Ironing
+> wait 2.5
+A cross over a symbol means do not.
+> scroll Do not iron
+> point Do not iron this.
+> wait 1.5
+
+# salary
+Tap Yearly and type your pay for one year.
+> tap Yearly
+> type Pay for one year = 80000
+The app shows the same pay per hour, week and month.
+> point Per hour
+> wait 2
+Check your hours per week. They change the pay per hour.
+> type Hours per week = 38
+> point Per hour
+> wait 1.5
+
+# overtime
+Type your base pay and your overtime hours.
+> type Base pay per hour = 28
+> type Overtime hours = 5
+The app starts with 40 regular hours and pays overtime at 1.5 times.
+> point Total
+> wait 2
+If your overtime pays double, tap ×2.
+> tap ×2
+> point 1,400.00
+> wait 1.5
+
+# timesheet
+Type your pay per hour and pick your unpaid break.
+> type Pay per hour (optional) = 30
+> tap 30 min
+Add your hours. Tap OK for a 09:00 start.
+> tap Add hours on Monday
+> tap OK
+Tap PM for a 21:00 finish, then tap OK.
+> tap PM
+> tap OK
+The app adds up your hours and pay for the week.
+> point 11 h 30 min
+> wait 2
+
+# discounts
+Type the price and both discounts.
+> type Price = 80
+> type First discount % = 25
+> type Second discount % = 10
+You see what you pay and what you save.
+> point You pay
+> wait 2
+Two discounts give less than their sum.
+> point 32.5% off
+> wait 2
+
+# fx
+Type the two money codes, then the rate of today.
+> type From, e.g. USD = AUD
+> type To, e.g. EUR = JPY
+> type Rate: 1 = 98
+Type an amount. The app converts it both ways.
+> type Amount = 50
+> point 4,900.00 JPY
+> wait 1.5
+Save the pair to use it again.
+> tap Save this pair
+> scroll Saved pairs
+> wait 1.5
+
+# subs
+Add something that you pay for each month.
+> type Name = Music app
+> type Price = 12
+> tap Add subscription
+Add one that you pay once a year.
+> type Name = Cloud storage
+> type Price = 30
+> tap Each year #2
+> tap Add subscription
+The app shows the true cost per month and per year.
+> scroll top
+> point 14.50
+> wait 2
+
+# rent
+Type the total rent. Then split it by room size.
+> type Total rent = 2400
+> tap By room size
+Type the size of each room.
+> type Room size = 15
+> type Room size #2 = 10
+The bigger room pays a bigger share.
+> point 1,440.00
+> wait 2
+
+# networth
+Add something that you own.
+> type Name, e.g. Savings = Savings
+> type Amount = 8000
+> tap Add asset
+Then add something that you owe.
+> tap Debt: I owe it
+> type Name, e.g. Card = Car loan
+> type Amount = 3000
+> tap Add debt
+The top card shows your net worth.
+> scroll top
+> point 5,000.00
+> wait 2
+
+# payoff
+Type the balance, the rate and the minimum of one debt.
+> type Balance = 2000
+> type Yearly rate % = 18
+> type Minimum each month = 60
+The app shows when you are free of debt.
+> point Debt-free in
+> wait 2
+Add extra money each month to finish much sooner.
+> type Extra each month = 100
+> point Debt-free in
+> wait 2
+
+# goaldate
+Type your goal, your savings and what you add each month.
+> type Goal amount = 3000
+> type Already saved = 500
+> type You add each month = 250
+The app shows the month when you reach the goal.
+> point You reach your goal in
+> wait 2
+Do you have a date in mind? Tap Choose a date, then OK.
+> tap Choose a date
+> tap OK
+You see how much to add each month to make it.
+> point 208.34
+> wait 2
+
+# grade
+Type the weight and the mark of the work you got back.
+> type Weight % = 60
+> type Mark % = 75
+You see your grade now.
+> point Your grade now
+> wait 1.5
+Type the weight of the last exam and your goal.
+> type Weight of the last one % = 40
+> type Goal for the final grade % = 80
+The app shows the mark that you need.
+> point You need
+> wait 2
+
+# gpa
+Type each course and its credits.
+> type Course 1 = Biology
+> type Credits = 4
+> type Course 2 = History
+> type Credits #2 = 3
+Every course starts at A. Change the grade for History.
+> tap Grade for course 2
+> tap B+
+The app shows your GPA on the 4.0 scale.
+> point Your GPA
+> wait 2
+
+# quad
+Type a, b and c from your equation.
+> type a = 1
+> type b = -5
+> type c = 6
+The app shows the discriminant and both roots.
+> point Two real roots
+> wait 2.5
+The vertex of the curve is at the bottom of the card.
+> point Vertex
+> wait 2
+
+# fraction
+Type the top and bottom of both fractions.
+> type Top = 1
+> type Bottom = 2
+> type Top #2 = 1
+> type Bottom #2 = 3
+You get the answer in simple form and as a decimal.
+> point 5/6
+> wait 2
+Tap Multiply to use the same numbers again.
+> tap Multiply
+> point 1/6
+> wait 1.5
+
+# primes
+Type a whole number to break it into primes.
+> type A number from = 360
+> point 2^3
+> wait 2
+Type two numbers below to get the GCD and the LCM.
+> type First number = 24
+> type Second number = 36
+The app shows both answers.
+> point LCM (smallest shared multiple)
+> wait 2
+
+# geometry
+Type the radius of a circle.
+> type Radius = 5
+Each result comes with its formula.
+> point A = π × r²
+> wait 2
+Pick another shape. Then type the sizes it needs.
+> tap Cylinder
+> type Height = 10
+> point V = π × r² × h
+> wait 2
+
+# cite
+Type the author, the year and the title of your source.
+> type Author = Jane Smith
+> type Year = 2025
+> type Title of the page = How Bees Dance
+Add the site name too.
+> type Site or publisher = Nature Notes
+The app writes it in APA 7 and in MLA 9.
+> scroll Copy MLA 9
+> wait 2
+Use a Copy button, then paste it into your essay.
+> point Copy APA 7
+> wait 1.5
+
+# wordgoal
+Type your target, the days left and what you have now.
+> type Target words = 2000
+> type Days left = 5
+> type Words written so far = 500
+The app shows the words to write each day.
+> point Words each day
+> wait 1.5
+Save the goal. Then type your count at the end of the day.
+> tap Save this goal
+> type Words written today = 300
+> point You wrote enough today.
+> wait 2
+
+# vocab
+Learn one study word each day, with an example.
+> point Study word of the day
+> wait 2.5
+Tap Another word to see more.
+> tap Another word
+> wait 2
+Tap the star to keep a word that you want to learn.
+> tap Star
+> scroll Your stars
+> wait 2
+
+# periodic
+Search for an element by name, symbol or number.
+> type Search by name = gold
+> tap Gold
+The card shows its number, group, period and mass.
+> point Atomic number 79
+> wait 2.5
+A number works too. Try 26.
+> type Search by name = 26
+> tap Iron
+> point Atomic number 26
+> wait 1.5
+
+# reps
+Tap the big box once for each rep that you do.
+> tap Tap here for each rep
+> tap Tap here for each rep
+> tap Tap here for each rep
+Rest, then tap New set and go again.
+> tap New set
+> tap Tap here for each rep
+> tap Tap here for each rep
+The app counts your total reps and sets.
+> point Total reps
+> wait 2
+
+# onerm
+Type the weight and the reps of one hard set.
+> type Weight lifted = 80
+> type Reps done = 5
+The app estimates the most that you can lift one time.
+> point Estimated 1RM
+> wait 2.5
+Below are training weights for each percent.
+> scroll Training weights
+> wait 2
+
+# pace
+Pick a race distance, then type your time.
+> tap 5K
+> type Time (m:ss = 25:00
+You see your pace for each km and mile.
+> point Pace per km
+> wait 2.5
+The app also predicts longer races at this pace.
+> scroll Race times at this pace
+> wait 2.5
+
+# splits
+The app starts at 10 km. Type your target time.
+> type Target time = 50:00
+You see the pace that you need for each km.
+> point Average pace
+> wait 1.5
+Tap Negative split to run the second half faster.
+> tap Negative split
+> point First half
+> wait 2
+
+# hrzones
+Type your age to see five heart rate zones.
+> type Your age = 30
+> point 190 beats a minute
+> wait 1.5
+If you know your resting rate, add it for closer zones.
+> type Resting heart rate = 60
+Each zone shows its beats a minute and how it feels.
+> scroll Zone 2: Light
+> wait 2.5
+
+# plank
+Tap Start and get into position during the countdown.
+> tap Start
+> until Hold it
+Hold as long as you can. Then tap Stop.
+> wait 4
+> tap Stop
+The app keeps your best time to beat.
+> point Best time
+> wait 2
+
+# workout
+Type the exercise that you did.
+> type Exercise name = Squats
+Set the reps and add the weight.
+> tap Less: Reps in each set
+> tap Less: Reps in each set
+> type Weight (leave = 60
+Tap Add to today. It goes into your log.
+> tap Add to today
+> point 3 sets × 8 reps
+> wait 2
+
+# circuit
+Set the rounds. The app has 8 exercises ready for you.
+> tap Less: Rounds
+> tap Less: Rounds
+> point Total time
+Tap Start and get ready.
+> tap Start
+> wait 3
+Then work hard. The screen shows the move and what comes next.
+> wait 4
+> point Next:
+
+# stretch
+Tap Start and copy the stick figure.
+> tap Start
+> wait 3
+Tap Next to go on. Two-sided stretches switch sides.
+> tap Next
+> point other side
+> wait 1.5
+Each stretch lasts 20 seconds, then the next one starts.
+> wait 2.5
+> tap Pause
+
+# steps
+Type your height so the app knows your step length.
+> type Your height in cm = 170
+Then type your steps to get the distance.
+> type Number of steps = 8000
+> point 5.64 km
+> wait 2
+The goal helper shows the steps for each hour awake.
+> scroll Step goal helper
+> point Steps each hour awake
+> wait 2
+
+# palette
+Pick Analogous and type the hex of your main colour.
+> tap Analogous
+> type Base colour in hex = E63946
+Tap New palette to get 5 colours that match it.
+> tap New palette
+> wait 2
+Like one of them? Lock it, and it stays.
+> tap Lock colour 2
+> tap New palette
+> wait 2
+
+# colour
+Type a hex code to see it in RGB and HSL.
+> type HEX = E63946
+> point rgb(230, 57, 70)
+> wait 1.5
+Drag a slider to change the colour.
+> slide Blue = 0.8
+> wait 1.5
+The app shows if black or white text is easy to read.
+> scroll Contrast (WCAG)
+> wait 2.5
+
+# story
+Read the first line and start to write your story.
+> wait 2.5
+For a new idea, tap Who, where, trouble.
+> tap Who, where, trouble
+> wait 1.5
+> tap Another one
+Tap the star to keep a starter that you like.
+> tap Keep this starter
+> scroll Kept starters
+> wait 2
+
+# draw
+The app gives you something to draw.
+> wait 2
+Tap Another one until you like the prompt.
+> tap Another one
+> wait 1.5
+Then start the timer and draw for 5 minutes.
+> tap Start the 5-minute timer
+> wait 3.5
+
+# syllables
+Type a line to count its syllables.
+> type Type or paste = An old silent pond
+> point syllables
+> wait 2
+Tap Haiku 5-7-5 to check a haiku line by line.
+> tap Haiku 5-7-5
+> point Right
+> wait 1.5
+The first line fits. Write 7 and 5 syllables on the next lines.
+> wait 2
+
+# rhyme
+Type a word that you want to rhyme.
+> type Type a word = light
+The app shows words that end the same way.
+> point Ends like
+> wait 2.5
+Tap a word to see its rhymes too.
+> tap bright
+> wait 1.5
+You can also tap an ending in the list below.
+> tap -ake
+> scroll top
+> wait 2
+
+# chords
+Pick a root note and a type. Here it is A minor.
+> tap A
+> tap Minor
+You see the notes of the chord and its symbol.
+> point Chord symbol: Am
+> wait 2
+The picture shows where to put your fingers on a guitar.
+> scroll Guitar shape
+> wait 2
+> scroll Major scale of A
+
+# character
+Need a hero for your game? The app makes one for you.
+> wait 2.5
+Tap Reroll until you like the character.
+> tap Reroll
+> wait 2
+Six ability scores come with it, each with its bonus.
+> scroll Ability scores
+> wait 2
+Tap Copy as text to use it somewhere else.
+> point Copy as text
+
+# nameit
+Pick what you want to name.
+> tap Band
+> wait 2
+Tap New names for a fresh list.
+> tap New names
+> wait 1.5
+Tap a star to keep the best one.
+> tap Keep
+> scroll Kept names
+> wait 2
+
+# invent
+The app makes a new word with a meaning of its own.
+> wait 2.5
+Tap Another one for a new word.
+> tap Another one
+> wait 2
+The parts show how the word was built.
+> point Parts:
+> wait 2
+Tap Copy, then paste the word where you like.
+> point Copy

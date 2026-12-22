@@ -293,13 +293,13 @@ fun EssayWriteScreen(id: Long, onBack: () -> Unit) {
     val ctx = LocalContext.current
     var text by rememberSaveable { mutableStateOf(first.draft) }
     var minutes by rememberSaveable { mutableIntStateOf(0) }
-    var start by rememberSaveable { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
-    val opened by rememberSaveable { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
-    var now by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
+    var start by rememberSaveable { mutableLongStateOf(Time.elapsed()) }
+    val opened by rememberSaveable { mutableLongStateOf(Time.elapsed()) }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
     var help by rememberSaveable { mutableStateOf(true) }
     val last by rememberUpdatedState(text)
-    fun save(end: Boolean = false) { Essays.all(s.essays).firstOrNull { it.id == id }?.let { put(it.copy(draft = last, minutes = it.minutes + if (end) ((android.os.SystemClock.elapsedRealtime() - opened) / 60_000).toInt() else 0)) } }
-    LaunchedEffect(Unit) { while (true) { now = android.os.SystemClock.elapsedRealtime(); delay(1000) } }
+    fun save(end: Boolean = false) { Essays.all(s.essays).firstOrNull { it.id == id }?.let { put(it.copy(draft = last, minutes = it.minutes + if (end) ((Time.elapsed() - opened) / 60_000).toInt() else 0)) } }
+    LaunchedEffect(Unit) { while (true) { now = Time.elapsed(); delay(1000) } }
     LaunchedEffect(text) { delay(1200); if (text != first.draft) save() }
     DisposableEffect(Unit) { onDispose { if ((ctx as? android.app.Activity)?.isChangingConfigurations != true) save(end = true) } }
     BackHandler { onBack() }
@@ -330,7 +330,7 @@ fun EssayWriteScreen(id: Long, onBack: () -> Unit) {
             })
             if (minutes == 0) Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Timed?", style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-                listOf(30, 45, 60).forEach { m -> SelectChip("$m min", false) { minutes = m; start = android.os.SystemClock.elapsedRealtime() } }
+                listOf(30, 45, 60).forEach { m -> SelectChip("$m min", false) { minutes = m; start = Time.elapsed() } }
             } else {
                 val left = minutes * 60 - sec
                 Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {

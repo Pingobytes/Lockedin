@@ -111,6 +111,14 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- The mini videos: the real app in a small phone, in a process of its own with practice files (core/Practice.kt). -->
+        <activity
+            android:name=".ui.video.VideoActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density|fontScale"
+            android:exported="false"
+            android:process=":video"
+            android:screenOrientation="portrait" />
+
         <!-- The calm home screen. It is off until you choose it in the app (ui/main/HomeActivity.kt). -->
         <activity
             android:name=".ui.main.HomeActivity"

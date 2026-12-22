@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -163,7 +163,7 @@ private fun Door() {
         scope.launch {
             try { Household.open(me.trim(), emoji, name.trim(), if (join == 1) code else ""); ask() }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { Toast.makeText(ctx, e.message ?: "This did not work. Try again.", Toast.LENGTH_LONG).show() }
+            catch (e: Exception) { toast(ctx, e.message ?: "This did not work. Try again.", true) }
             finally { busy = false }
         }
     }
@@ -198,7 +198,7 @@ private fun Inside(h: Household.Home) {
     if (h.members.size > 1) GhostButton("Ask someone in: ${h.code}") { share() }
     GhostButton("Leave this home", color = tone.Rose) { leave = true }
     if (leave) Confirm("Leave ${h.name}?", if (h.members.size == 1) "You are the last person, so its lists go away. This cannot be undone." else "The others keep the lists. You can come back with the code ${h.code}.", "Leave", onClose = { leave = false }) {
-        App.scope.launch { try { Household.leave() } catch (e: Exception) { launch(kotlinx.coroutines.Dispatchers.Main) { Toast.makeText(ctx, e.message ?: "Try again.", Toast.LENGTH_LONG).show() } } }
+        App.scope.launch { try { Household.leave() } catch (e: Exception) { launch(kotlinx.coroutines.Dispatchers.Main) { toast(ctx, e.message ?: "Try again.", true) } } }
     }
 }
 

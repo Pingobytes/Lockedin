@@ -1,8 +1,5 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
-import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +57,9 @@ import com.lockedin.morning.learn.Timesheet
 import com.lockedin.morning.learn.cash
 import com.lockedin.morning.learn.shortNumber
 import com.lockedin.morning.learn.typedNumber
+import com.lockedin.morning.ui.main.PlanDay
 import com.lockedin.morning.ui.theme.AppCard
+import com.lockedin.morning.ui.theme.askTime
 import com.lockedin.morning.ui.theme.Bar
 import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.GhostButton
@@ -170,14 +169,11 @@ internal fun ColumnScope.TimesheetTool() {
     var brk by rememberSaveable { mutableIntStateOf(0) }
     val week = Timesheet.weekMinutes(sheet)
     val pay = Timesheet.pay(week, typedNumber(rate))
-    val is24 = DateFormat.is24HourFormat(ctx)
 
     fun pick(day: Int) {
-        TimePickerDialog(ctx, { _, h, m ->
-            val start = h * 60 + m
-            TimePickerDialog(ctx, { _, h2, m2 -> save(Timesheet.add(current(), day, Timesheet.Entry(start, h2 * 60 + m2, Timesheet.BREAKS[brk]))) }, h, m, is24)
-                .apply { setTitle("End time") }.show()
-        }, 9, 0, is24).apply { setTitle("Start time") }.show()
+        askTime(ctx, 9 * 60, "Start time") { start ->
+            askTime(ctx, start, "End time") { end -> save(Timesheet.add(current(), day, Timesheet.Entry(start, end, Timesheet.BREAKS[brk]))) }
+        }
     }
 
     AppCard(Modifier.fillMaxWidth()) {
@@ -541,15 +537,16 @@ internal fun ColumnScope.GoalDateTool() {
             }
         }
     }
+    var pickDay by remember { mutableStateOf(false) }
     if (g != null) {
         SectionTitle("Reach it by a date")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             GhostButton(if (target == 0L) "Choose a date" else LocalDate.ofEpochDay(target).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)), Modifier.weight(1f)) {
-                val d = if (target == 0L) today.plusYears(1) else LocalDate.ofEpochDay(target)
-                DatePickerDialog(ctx, { _, y, m, day -> target = LocalDate.of(y, m + 1, day).toEpochDay() }, d.year, d.monthValue - 1, d.dayOfMonth).show()
+                pickDay = true
             }
             if (target != 0L) TextButton({ target = 0L }) { Text("Clear") }
         }
+        if (pickDay) PlanDay(if (target == 0L) today.plusYears(1) else LocalDate.ofEpochDay(target), today, today.plusYears(40), { pickDay = false }) { target = it.toEpochDay() }
         if (target != 0L) {
             val n = GoalDate.monthsBetween(today, LocalDate.ofEpochDay(target))
             val need = GoalDate.monthlyNeeded(g, s, pct, n)

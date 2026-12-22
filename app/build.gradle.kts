@@ -152,3 +152,6 @@ dependencies {
     // Android's own JSON classes are empty in unit tests.
     testImplementation("org.json:json:20240303")
 }
+
+// On GitHub the unit tests run before the APK is ready. If a test fails, there is no release.
+if (System.getenv("CI") != null) tasks.matching { it.name == "assembleDebug" }.configureEach { dependsOn("testDebugUnitTest") }

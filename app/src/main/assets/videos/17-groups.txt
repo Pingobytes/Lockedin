@@ -1,0 +1,276 @@
+## Toolbox groups
+# f-g-everyday | Everyday tools | toolbox | 🛠️
+@in Today → Life → Show all → Toolbox
+Small helpers for things that come up each day.
+> scroll Coin and dice
+> wait 0.8
+Tap a tool to open it.
+> tap Coin and dice
+> wait 1.8
+Flip a coin, share a bill, compare two prices.
+> back
+> wait 1.2
+
+# f-g-remember | Remember it tools | toolbox | 🔎
+@in Today → Life → Show all → Toolbox
+Where is it? Who has it? These tools remember it for you.
+> scroll Where I parked
+> wait 0.8
+Tap a tool to open it.
+> tap Where I parked
+> wait 1.8
+Note your car, your keys and what you lent.
+> back
+> wait 1.2
+
+# f-g-rememberit | Remember it | toolbox | 🔎
+@in Today → Life → Show all → Toolbox
+Ten tools that hold the small facts of your life.
+> scroll Clothing sizes
+> wait 0.8
+Tap a tool to open it.
+> tap Clothing sizes
+> wait 1.8
+Sizes, lent things, recipes and places are safe here.
+> back
+> wait 1.2
+
+# f-g-lists | Lists and one line a day | toolbox | 📝
+@in Today → Life → Show all → Toolbox
+Your lists have a place: films, places, recipes and wishes.
+> scroll Watch list
+> wait 0.8
+Tap a tool to open it.
+> tap Watch list
+> wait 1.8
+One line a day keeps a short diary with a mood dot.
+> back
+> wait 1.2
+
+# f-g-betterday | A better day | toolbox | ⭐
+@in Today → Life → Show all → Toolbox
+Tools that make a normal day a bit nicer.
+> scroll Kindness cards
+> wait 0.8
+Tap a tool to open it.
+> tap Kindness cards
+> wait 1.8
+Log a small win, answer a question, learn a word.
+> back
+> wait 1.2
+
+# f-g-goodthings | Good things each day | toolbox | ⭐
+@in Today → Life → Show all → Toolbox
+A good day has small good things in it.
+> scroll Wins log
+> wait 0.8
+Tap a tool to open it.
+> tap Wins log
+> wait 1.8
+Write a win, draw a kindness card, try a riddle.
+> back
+> wait 1.2
+
+# f-g-lessstuff | Breaks and less stuff | toolbox | 👀
+@in Today → Life → Show all → Toolbox
+Are you bored? Do not reach for the videos.
+> scroll Boredom button
+> wait 0.8
+Tap a tool to open it.
+> tap Boredom button
+> wait 1.8
+Rest your eyes, clear a shelf, or have a day with no spending.
+> back
+> wait 1.2
+
+# f-g-brain | Brain games | toolbox | 🧠
+@in Today → Life → Show all → Toolbox
+Short games that need your brain and not your thumb.
+> scroll Memory pairs
+> wait 0.8
+Tap a tool to open it.
+> tap Memory pairs
+> wait 1.8
+The app keeps your best score of each game.
+> back
+> wait 1.2
+
+# f-g-gadgets | Gadgets | toolbox | 🧭
+@in Today → Life → Show all → Toolbox
+Your phone can be a small machine.
+> scroll Metronome
+> wait 0.8
+Tap a tool to open it.
+> tap Metronome
+> wait 1.8
+A level, a compass, a lamp and a sand timer are here too.
+> back
+> wait 1.2
+
+# f-g-clocks | Clocks and scores | toolbox | ⏱️
+@in Today → Life → Show all → Toolbox
+For games and friends far away.
+> scroll Scoreboard
+> wait 0.8
+Tap a tool to open it.
+> tap Scoreboard
+> wait 1.8
+See the time in other cities, or count the days between two dates.
+> back
+> wait 1.2
+
+# f-g-calmbody | Calm and body | toolbox | 🫧
+@in Today → Life → Show all → Toolbox
+Tools for a tense day or a short night.
+> scroll Sleep calculator
+> wait 0.8
+Tap a tool to open it.
+> tap Sleep calculator
+> wait 1.8
+Breathe slowly, relax your muscles, or plan your coffee.
+> back
+> wait 1.2
+
+# f-g-kitchen | Kitchen and home | toolbox | 🍳
+@in Today → Life → Show all → Toolbox
+Cooking is easier with the right numbers.
+> scroll Recipe scaler
+> wait 0.8
+Tap a tool to open it.
+> tap Recipe scaler
+> wait 1.8
+Oven heat, eggs, swaps and what is in the fridge.
+> back
+> wait 1.2
+
+# f-g-moneywork | Money and work | toolbox | 💶
+@in Today → Life → Show all → Toolbox
+See what your work and your things really cost.
+> scroll Pay converter
+> wait 0.8
+Tap a tool to open it.
+> tap Pay converter
+> wait 1.8
+They are guides and not financial advice.
+> back
+> wait 1.2
+
+# f-g-studyhelp | Study helpers | toolbox | 🎓
+@in Today → Life → Show all → Toolbox
+Fast help with homework.
+> scroll Fraction calculator
+> wait 0.8
+Tap a tool to open it.
+> tap Fraction calculator
+> wait 1.8
+Grades, formulas and the periodic table are here too.
+> back
+> wait 1.2
+
+# f-g-fitness | Fitness | toolbox | 🏃
+@in Today → Life → Show all → Toolbox
+Count, time and log your sport.
+> scroll Rep counter
+> wait 0.8
+Tap a tool to open it.
+> tap Rep counter
+> wait 1.8
+Find your pace, your heart zones and a stretch routine.
+> back
+> wait 1.2
+
+# f-g-create | Create | toolbox | 🎨
+@in Today → Life → Show all → Toolbox
+Do you need an idea? Start here.
+> scroll Story starters
+> wait 0.8
+Tap a tool to open it.
+> tap Story starters
+> wait 1.8
+Colours, rhymes, chords and names for your next project.
+> back
+> wait 1.2
+
+# f-g-party | Party and games | toolbox | 🎉
+@in Today → Life → Show all → Toolbox
+Games for a table with friends, with one phone.
+> scroll Charades and Pictionary
+> wait 0.8
+Tap a tool to open it.
+> tap Charades and Pictionary
+> wait 1.8
+Truth or dare, bingo, 20 questions and more.
+> back
+> wait 1.2
+
+# f-g-family | Family and kids | toolbox | 👨‍👩‍👧
+@in Today → Life → Show all → Toolbox
+For small people and their big days.
+> scroll Star chart
+> wait 0.8
+Tap a tool to open it.
+> tap Star chart
+> wait 1.8
+A star chart, a bedtime story and a scavenger hunt.
+> back
+> wait 1.2
+
+# f-g-travel | Travel | toolbox | ✈️
+@in Today → Life → Show all → Toolbox
+For the days before and during a trip.
+> scroll Plug types
+> wait 0.8
+Tap a tool to open it.
+> tap Plug types
+> wait 1.8
+Phrases, tips, jet lag and emergency numbers.
+> back
+> wait 1.2
+
+# f-g-knowit | Know it | toolbox | 📚
+@in Today → Life → Show all → Toolbox
+Short facts that do not change.
+> scroll Planets
+> wait 0.8
+Tap a tool to open it.
+> tap Planets
+> wait 1.8
+Animals, the human body, idioms and the alphabet of pilots.
+> back
+> wait 1.2
+
+# f-g-planit | Plan it | toolbox | 🗓️
+@in Today → Life → Show all → Toolbox
+Too much to do? Put it in order.
+> scroll Priority matrix
+> wait 0.8
+Tap a tool to open it.
+> tap Priority matrix
+> wait 1.8
+Pick three things for today, or sort a full head.
+> back
+> wait 1.2
+
+# f-g-phonetools | Phone tools | toolbox | 📱
+@in Today → Life → Show all → Toolbox
+Test your phone, or use it as a tool.
+> scroll Graph paper
+> wait 0.8
+Tap a tool to open it.
+> tap Graph paper
+> wait 1.8
+Test the screen and the touch, or measure an angle.
+> back
+> wait 1.2
+
+# f-g-mind | Mind and habits | toolbox | 🧭
+@in Today → Life → Show all → Toolbox
+Quiet tools to think about your days.
+> scroll Values picker
+> wait 0.8
+Tap a tool to open it.
+> tap Values picker
+> wait 1.8
+They are for self-help and not a treatment.
+> back
+> wait 1.2

@@ -1,6 +1,6 @@
 package com.lockedin.morning.ui.main
 
-import android.widget.Toast
+import com.lockedin.morning.core.toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
@@ -370,7 +370,7 @@ private fun Editor(map: MindMap.Map, modifier: Modifier, onBack: () -> Unit) {
                             n == 1 -> "1 card saved. It is in Review."
                             else -> "$n cards saved. They are in Review."
                         }
-                        withContext(Dispatchers.Main) { Toast.makeText(ctx, say, Toast.LENGTH_LONG).show() }
+                        withContext(Dispatchers.Main) { toast(ctx, say, true) }
                     }
                 }
                 GhostButton("Share picture", Modifier.weight(1f)) {
@@ -390,7 +390,7 @@ private fun Editor(map: MindMap.Map, modifier: Modifier, onBack: () -> Unit) {
                                 image.asAndroidBitmap()
                             }
                         } catch (_: OutOfMemoryError) { null }
-                        if (picture == null) Toast.makeText(ctx, "The phone has too little memory for the picture.", Toast.LENGTH_SHORT).show()
+                        if (picture == null) toast(ctx, "The phone has too little memory for the picture.")
                         else sharePng(ctx, picture, "mindmap", "Share mind map")
                     }
                 }

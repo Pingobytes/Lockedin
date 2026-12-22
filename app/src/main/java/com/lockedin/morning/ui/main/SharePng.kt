@@ -1,10 +1,10 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,6 +21,6 @@ internal suspend fun sharePng(ctx: Context, b: Bitmap, name: String, title: Stri
         i.clipData = android.content.ClipData.newRawUri("", uri)
         ctx.startActivity(Intent.createChooser(i, title).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, MainActivity::class.java))))
     } catch (x: Exception) {
-        Toast.makeText(ctx, "Could not share: ${x.message}", Toast.LENGTH_SHORT).show()
+        toast(ctx, "Could not share: ${x.message}")
     }
 }

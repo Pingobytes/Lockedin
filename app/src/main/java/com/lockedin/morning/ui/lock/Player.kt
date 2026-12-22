@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -23,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.lockedin.morning.App
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Progress
 import java.io.ByteArrayInputStream
 
@@ -51,10 +51,15 @@ class PlayerState(startWatched: Int, startPos: Int) {
     fun rewind(sec: Int) = seek(current - sec)
     fun jumpToFurthest() = seek(furthest - 2)
 
-    private fun js(code: String) { web?.evaluateJavascript(code, null) }
+    /** In a mini video there is no internet: a drawn lesson plays instead. */
+    private fun practice(code: String) {
+        when { code == "doPlay()" -> playing = true; code == "doPause()" -> playing = false; else -> code.filter { it.isDigit() }.toDoubleOrNull()?.let { current = it } }
+    }
+
+    private fun js(code: String) { if (com.lockedin.morning.core.Practice.on) practice(code) else web?.evaluateJavascript(code, null) }
 
     internal fun onTick(cur: Double, dur: Double, state: Int) {
-        val now = SystemClock.elapsedRealtime()
+        val now = Time.elapsed()
         playing = state == 1
         if (state == 1) {
             if (lastTickWall > 0) {
@@ -74,6 +79,12 @@ class PlayerState(startWatched: Int, startPos: Int) {
         App.lock.watchedSec = furthest.toInt()
     }
 
+    /** The drawn lesson of a mini video is at [at] seconds. */
+    internal fun practice(at: Double, long: Double) {
+        onTick(at, long, if (playing) 1 else 2)
+        if (at >= long && !ended) { furthest = long; ended = true; playing = false }
+    }
+
     fun flush() {
         val s = watchAcc.toInt()
         if (s > 0) { watchAcc -= s; Progress.bump { it.copy(watchSec = it.watchSec + s) } }
@@ -85,6 +96,7 @@ private const val HOST = "player.lockedin.local"
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun YouTubePlayer(videoId: String, state: PlayerState, modifier: Modifier = Modifier) {
+    if (com.lockedin.morning.core.Practice.on) { com.lockedin.morning.ui.video.PracticeLesson(state, modifier); return }
     val ui = remember { Handler(Looper.getMainLooper()) }
     val start = remember(videoId) { (minOf(App.lock.positionSec, App.lock.watchedSec) - 3).coerceAtLeast(0) }
     AndroidView(

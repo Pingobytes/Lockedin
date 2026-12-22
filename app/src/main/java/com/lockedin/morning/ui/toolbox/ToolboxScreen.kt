@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -132,7 +133,13 @@ private fun HowTo(tool: Tool) {
     androidx.compose.runtime.LaunchedEffect(tool.id) { if (tool.id !in App.settings.toolSeen) App.settings.toolSeen = App.settings.toolSeen + tool.id }
     com.lockedin.morning.ui.theme.Group {
         com.lockedin.morning.ui.theme.LineRow(null, "How to use", if (open) null else "${steps.size} steps", onClick = { open = !open },
-            end = { Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, if (open) "Close" else "Open", tint = extra.muted) })
+            end = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    com.lockedin.morning.ui.video.pageVideos().firstOrNull()?.let { com.lockedin.morning.ui.video.WatchChip(it) }
+                    Spacer(Modifier.width(10.dp))
+                    Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, if (open) "Close" else "Open", tint = extra.muted)
+                }
+            })
         androidx.compose.animation.AnimatedVisibility(open) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 steps.forEachIndexed { i, t -> Text("${i + 1}. $t", style = MaterialTheme.typography.bodyMedium) }

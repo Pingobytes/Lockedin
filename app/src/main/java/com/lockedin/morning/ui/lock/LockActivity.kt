@@ -1,11 +1,11 @@
 package com.lockedin.morning.ui.lock
 
+import com.lockedin.morning.core.toast
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowInsets
 import android.view.WindowInsetsController
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -55,6 +55,13 @@ class LockActivity : ComponentActivity() {
         const val EXTRA_PKG = "pkg"
         const val EXTRA_MSG = "msg"
         @Volatile var current: LockActivity? = null
+
+        internal fun studyInfo(row: com.lockedin.morning.data.StudySession, xp: Int): DoneInfo {
+            val n = App.lock.studyStops
+            val quiet = if (!Study.silent()) "" else when (n) { 0 -> " The room was quiet all the time."; 1 -> " Voices stopped the timer once."; else -> " Voices stopped the timer $n times." }
+            return if (row.kind == Study.HALL) DoneInfo("🎓", "Time is up", "Put the pen down. ${row.sec / 60} min in the exam hall.", xp, study = row)
+                else DoneInfo("📖", "Study done", "${row.sec / 60} min of ${com.lockedin.morning.ui.theme.splitPic(row.subject).second}.$quiet", xp, study = row)
+        }
     }
 
     private data class Route(val screen: String, val pkg: String)
@@ -81,59 +88,7 @@ class LockActivity : ComponentActivity() {
             }
         })
         setContent {
-            LockTheme {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    com.lockedin.morning.ui.main.LockSky(com.lockedin.morning.core.Time.minuteOfDay())
-                    val d = done
-                    if (d != null) {
-                        var recall by remember(d) { mutableStateOf(false) }
-                        if (recall && d.study != null) com.lockedin.morning.ui.main.RecallForm(d.study, Modifier.windowInsetsPadding(lockSafeInsets).imePadding()) { close() }
-                        else DoneScreen(d, onRecall = { recall = true }) { close() }
-                        return@Surface
-                    }
-                    var exitAsk by remember { mutableStateOf(false) }
-                    val r = route
-                    val onExit = {
-                        // An extra lesson (or one with the lock off) doesn't hold the phone,
-                        // so leaving it needs no reason and doesn't count as an emergency exit.
-                        if (r.screen == Guard.SCREEN_LESSON && !Guard.lessonHolding()) {
-                            Guard.finishLesson("Left", "Left a lesson that wasn't locking the phone")
-                            close()
-                        } else exitAsk = true
-                    }
-                    when (r.screen) {
-                        Guard.SCREEN_LESSON -> LessonFlow(onExit = onExit, onDone = { done = it })
-                        Guard.SCREEN_GATE -> GateScreen(r.pkg, timesUp = false, onClose = { close() }, onExit = onExit)
-                        Guard.SCREEN_TIMES_UP -> GateScreen(r.pkg, timesUp = true, onClose = { close() }, onExit = onExit)
-                        Guard.SCREEN_FOCUS -> FocusBlock(r.pkg, onClose = { close() }, onExit = onExit)
-                        Guard.SCREEN_MORNING -> MorningBlock(onClose = { close() }, onExit = onExit)
-                        Guard.SCREEN_NIGHT -> NightBlock(onClose = { close() }, onExit = onExit)
-                        Guard.SCREEN_STUDY -> StudyBlock(onClose = { close() }, onExit = onExit)
-                        Guard.SCREEN_LIMIT -> LimitBlock(r.pkg, onClose = { close() }, onExit = onExit)
-                    }
-                    if (exitAsk) {
-                        val what = when (r.screen) {
-                            Guard.SCREEN_LESSON -> "today's lesson"
-                            Guard.SCREEN_FOCUS -> "focus mode"
-                            Guard.SCREEN_MORNING -> "the morning lock"
-                            Guard.SCREEN_NIGHT -> "the night lock"
-                            Guard.SCREEN_STUDY -> if (Study.hall()) "the exam hall" else "study mode"
-                            Guard.SCREEN_LIMIT -> "your daily limit"
-                            else -> "the gate"
-                        }
-                        ExitDialog(what, lesson = r.screen == Guard.SCREEN_LESSON,
-                            note = if (r.screen == Guard.SCREEN_STUDY && Study.on() && App.lock.studyWith.isNotEmpty()) " ${com.lockedin.morning.guard.Together.with.value?.let { if (it.hall) "Your group" else it.name } ?: "Your friend"} sees that you stopped early." else "",
-                            strict = r.screen == Guard.SCREEN_LESSON || r.screen == Guard.SCREEN_MORNING || r.screen == Guard.SCREEN_NIGHT || r.screen == Guard.SCREEN_STUDY || r.screen == Guard.SCREEN_FOCUS || r.screen == Guard.SCREEN_LIMIT, onDismiss = { exitAsk = false }) { c ->
-                            exitAsk = false
-                            Guard.emergencyExit(c.reason, c.pauseHours)
-                            // On the gate, the exit also lets you into the app for 15 minutes.
-                            if (r.screen == Guard.SCREEN_LIMIT) { App.lock.limitPass = r.pkg; App.lock.limitPassUntil = Time.now() + 15 * 60_000L }
-                            if (r.screen == Guard.SCREEN_GATE || r.screen == Guard.SCREEN_TIMES_UP || r.screen == Guard.SCREEN_LIMIT) { Guard.grantPass(r.pkg, 15); close() }
-                            else done = DoneInfo("🛟", "You're out", "Saved in your history. Look after yourself — see you next time.")
-                        }
-                    }
-                }
-            }
+            LockTheme { LockPage(route.screen, route.pkg, done, { done = it }) { close() } }
         }
     }
 
@@ -186,12 +141,7 @@ class LockActivity : ComponentActivity() {
 
     /** Called when the study time is complete. */
     fun onStudyDone(row: com.lockedin.morning.data.StudySession, xp: Int) {
-        runOnUiThread {
-            val n = App.lock.studyStops
-            val quiet = if (!Study.silent()) "" else when (n) { 0 -> " The room was quiet all the time."; 1 -> " Voices stopped the timer once."; else -> " Voices stopped the timer $n times." }
-            if (route.screen == Guard.SCREEN_STUDY) done = if (row.kind == Study.HALL) DoneInfo("🎓", "Time is up", "Put the pen down. ${row.sec / 60} min in the exam hall.", xp, study = row)
-            else DoneInfo("📖", "Study done", "${row.sec / 60} min of ${com.lockedin.morning.ui.theme.splitPic(row.subject).second}.$quiet", xp, study = row)
-        }
+        runOnUiThread { if (route.screen == Guard.SCREEN_STUDY) done = studyInfo(row, xp) }
     }
 
     private fun read(i: Intent?) {
@@ -207,7 +157,7 @@ class LockActivity : ComponentActivity() {
         finishAndRemoveTask()
     }
 
-    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
+    private fun toast(s: String) = toast(this, s)
 
     @Suppress("DEPRECATION")
     private fun hideBars() {
@@ -229,6 +179,61 @@ class LockActivity : ComponentActivity() {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 val lockSafeInsets: ComposeInsets
     @Composable get() = ComposeInsets.systemBarsIgnoringVisibility.union(ComposeInsets.displayCutout)
+
+/** What a lock screen shows. The mini videos use it too (ui/video/Scenes.kt). */
+@Composable
+internal fun LockPage(screen: String, pkg: String, done: DoneInfo?, onDone: (DoneInfo) -> Unit, close: () -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        com.lockedin.morning.ui.main.LockSky(com.lockedin.morning.core.Time.minuteOfDay())
+        val d = done
+        if (d != null) {
+            var recall by remember(d) { mutableStateOf(false) }
+            if (recall && d.study != null) com.lockedin.morning.ui.main.RecallForm(d.study, Modifier.windowInsetsPadding(lockSafeInsets).imePadding()) { close() }
+            else DoneScreen(d, onRecall = { recall = true }) { close() }
+            return@Surface
+        }
+        var exitAsk by remember { mutableStateOf(false) }
+        val onExit = {
+            // An extra lesson (or one with the lock off) doesn't hold the phone,
+            // so leaving it needs no reason and doesn't count as an emergency exit.
+            if (screen == Guard.SCREEN_LESSON && !Guard.lessonHolding()) {
+                Guard.finishLesson("Left", "Left a lesson that wasn't locking the phone")
+                close()
+            } else exitAsk = true
+        }
+        when (screen) {
+            Guard.SCREEN_LESSON -> LessonFlow(onExit = onExit, onDone = onDone)
+            Guard.SCREEN_GATE -> GateScreen(pkg, timesUp = false, onClose = { close() }, onExit = onExit)
+            Guard.SCREEN_TIMES_UP -> GateScreen(pkg, timesUp = true, onClose = { close() }, onExit = onExit)
+            Guard.SCREEN_FOCUS -> FocusBlock(pkg, onClose = { close() }, onExit = onExit)
+            Guard.SCREEN_MORNING -> MorningBlock(onClose = { close() }, onExit = onExit)
+            Guard.SCREEN_NIGHT -> NightBlock(onClose = { close() }, onExit = onExit)
+            Guard.SCREEN_STUDY -> StudyBlock(onClose = { close() }, onExit = onExit)
+            Guard.SCREEN_LIMIT -> LimitBlock(pkg, onClose = { close() }, onExit = onExit)
+        }
+        if (exitAsk) {
+            val what = when (screen) {
+                Guard.SCREEN_LESSON -> "today's lesson"
+                Guard.SCREEN_FOCUS -> "focus mode"
+                Guard.SCREEN_MORNING -> "the morning lock"
+                Guard.SCREEN_NIGHT -> "the night lock"
+                Guard.SCREEN_STUDY -> if (Study.hall()) "the exam hall" else "study mode"
+                Guard.SCREEN_LIMIT -> "your daily limit"
+                else -> "the gate"
+            }
+            ExitDialog(what, lesson = screen == Guard.SCREEN_LESSON,
+                note = if (screen == Guard.SCREEN_STUDY && Study.on() && App.lock.studyWith.isNotEmpty()) " ${com.lockedin.morning.guard.Together.with.value?.let { if (it.hall) "Your group" else it.name } ?: "Your friend"} sees that you stopped early." else "",
+                strict = screen == Guard.SCREEN_LESSON || screen == Guard.SCREEN_MORNING || screen == Guard.SCREEN_NIGHT || screen == Guard.SCREEN_STUDY || screen == Guard.SCREEN_FOCUS || screen == Guard.SCREEN_LIMIT, onDismiss = { exitAsk = false }) { c ->
+                exitAsk = false
+                Guard.emergencyExit(c.reason, c.pauseHours)
+                // On the gate, the exit also lets you into the app for 15 minutes.
+                if (screen == Guard.SCREEN_LIMIT) { App.lock.limitPass = pkg; App.lock.limitPassUntil = Time.now() + 15 * 60_000L }
+                if (screen == Guard.SCREEN_GATE || screen == Guard.SCREEN_TIMES_UP || screen == Guard.SCREEN_LIMIT) { Guard.grantPass(pkg, 15); close() }
+                else onDone(DoneInfo("🛟", "You're out", "Saved in your history. Look after yourself — see you next time."))
+            }
+        }
+    }
+}
 
 fun Modifier.lockSafeTop(): Modifier = composed {
     windowInsetsPadding(lockSafeInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))

@@ -1,9 +1,8 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
 import android.content.Intent
-import android.os.SystemClock
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
@@ -126,13 +125,13 @@ private fun RoomCard(r: Social.Room) {
         busy = true
         scope.launch {
             try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { Toast.makeText(ctx, (e as? Social.SocialError)?.message ?: "The server did not answer. Try again.", Toast.LENGTH_SHORT).show() }
+            catch (e: Exception) { toast(ctx, (e as? Social.SocialError)?.message ?: "The server did not answer. Try again.") }
             try { if (!Study.on()) Together.load() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) {}
             busy = false
         }
     }
     fun yes(kind: String) {
-        if (Study.on()) { Toast.makeText(ctx, "Finish your study first.", Toast.LENGTH_SHORT).show(); return }
+        if (Study.on()) { toast(ctx, "Finish your study first."); return }
         start.mic(kind) { go { Social.answerRoom(r.id, true)?.let { start(kind, chosenSubject(), it.sec, it) } } }
     }
     fun no() = go { Social.answerRoom(r.id, false) }
@@ -261,8 +260,8 @@ internal fun Chips(modifier: Modifier = Modifier, content: @Composable () -> Uni
 fun FriendTimer(modifier: Modifier = Modifier) {
     val r = Together.with.collectAsState().value ?: return
     if (r.hall) return HallTimers(r, modifier)
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(Unit) { while (true) { now = SystemClock.elapsedRealtime(); delay(1000) } }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
+    LaunchedEffect(Unit) { while (true) { now = Time.elapsed(); delay(1000) } }
     val f = Together.friend(r, now)
     val color = when (f.state) {
         Together.Is.RUNS, Together.Is.DONE -> tone.Mint

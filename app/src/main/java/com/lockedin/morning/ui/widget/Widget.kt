@@ -102,9 +102,13 @@ abstract class HomeWidget(private val sizes: List<SizeF>) : AppWidgetProvider() 
 
     /** Draws each widget of this kind again. */
     suspend fun redraw(ctx: Context) {
+        if (com.lockedin.morning.core.Practice.on) return
         val ids = AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, javaClass))
         if (ids.isNotEmpty()) { load(); show(ctx, ids) }
     }
+
+    /** For the mini videos: the widget as it is now, in one size. */
+    internal suspend fun show(ctx: Context, size: SizeF): RemoteViews { load(); return draw(ctx, size) }
 
     private fun show(ctx: Context, ids: IntArray) {
         val mgr = AppWidgetManager.getInstance(ctx)

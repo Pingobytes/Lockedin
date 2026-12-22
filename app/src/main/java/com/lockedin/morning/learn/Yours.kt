@@ -18,21 +18,23 @@ object Yours {
 
     /** All parts in their first order. When you add a row to a page, add it here too. */
     val PARTS: List<Part> = listOf(
+        Part(Page.Today, "add", "Quick add", "Type it, and it goes in the right list"),
         Part(Page.Today, "day", "Your day", "The list of today"),
         Part(Page.Today, "life", "Life", "What needs you now"),
         Part(Page.Today, "score", "Day score", "Points and your level"),
         Part(Page.Today, "idea", "Idea of the day", "One small thing to try"),
         Part(Page.Today, "focus", "Focus", "Block apps for a while"),
         Part(Page.Today, "quests", "Quests", "Three small goals"),
+        Part(Page.Today, "video", "Video of the day", "A mini video about one feature"),
 
         Part(Page.Study, "coming", "Coming up", "Exams and homework"),
         Part(Page.Study, "plan", "Plan", "Timetable, reading, breaks", items(
             "ask=Ask the teacher", "timetable=Timetable", "calendarplan=Plan until the exam", "hours=Best hours", "plan=Reading plans", "moves=Break moves",
-            "facedown=Face down", "livetimer=Live timer", "ritual=Start ritual", "wallpaper=Countdown wallpaper")),
+            "guesstime=Guess the time", "facedown=Face down", "livetimer=Live timer", "ritual=Start ritual", "wallpaper=Countdown wallpaper")),
         Part(Page.Study, "ways", "Ways to learn", "Games, tests and practice", items(
             "markwork=Mark my work", "maths=Maths practice", "speak=Speaking practice", "sprint=Sprint", "match=Match", "crossword=Crossword", "palaces=Memory palace",
-            "mnemonic=Mnemonic maker", "pictures=Label the picture", "explain=Explain it back", "teach=Teach it back",
-            "test=Practice test", "listen=Read aloud", "texts=Learn by heart", "photo=Cards from a book page")),
+            "mnemonic=Mnemonic maker", "order=Put in order", "compare=Compare two things", "filltable=Fill the table", "drawit=Draw it", "verbs=Verb drills", "pictures=Label the picture", "explain=Explain it back", "teach=Teach it back",
+            "test=Practice test", "listen=Read aloud", "texts=Learn by heart", "photo=Cards from a book page", "studybingo=Study bingo")),
         Part(Page.Study, "tools", "Study tools", "Essays, maps, recorder", items(
             "anki=Anki decks", "essays=Essay planner", "mindmaps=Mind maps", "recorder=Class recorder", "fastread=Fast reader", "graph=Graph calculator",
             "music=Focus music", "deskclock=Desk clock", "studyfilm=Study film")),
@@ -47,7 +49,7 @@ object Yours {
         Part(Page.Life, "money", "Money", "Spending and savings", items("money=Spending", "savings=Savings", "bills=Bills", "waitbuy=Wait to buy")),
         Part(Page.Life, "people", "Fun and people", "Friends, hobbies, books", items(
             "touch=Keep in touch", "hobbies=Hobbies", "books=Books", "challenges=Challenges")),
-        Part(Page.Life, "look", "Look and listen", "Photos, sky, music", items("photoday=Photo a day", "nightsky=Night sky", "music=Focus music")),
+        Part(Page.Life, "look", "Look and listen", "Photos, sky, music", items("photoday=Photo a day", "capsule=Time capsule", "nightsky=Night sky", "music=Focus music")),
     )
 
     private val IDS: Set<String> = PARTS.flatMap { p -> listOf(p.id) + p.items.map { p.id(it) } }.toSet()

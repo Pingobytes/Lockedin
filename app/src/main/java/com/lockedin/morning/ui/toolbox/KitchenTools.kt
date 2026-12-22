@@ -1,11 +1,11 @@
 package com.lockedin.morning.ui.toolbox
 
 import android.media.AudioTrack
-import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -186,7 +186,7 @@ internal fun ColumnScope.EggTool() {
     var startedAt by rememberSaveable { mutableLongStateOf(0L) }
     var total by rememberSaveable { mutableLongStateOf(0L) }
     var rung by rememberSaveable { mutableStateOf(false) }
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
     var sound by remember { mutableStateOf<AudioTrack?>(null) }
     val level = Eggs.LEVELS[pick]
 
@@ -197,20 +197,20 @@ internal fun ColumnScope.EggTool() {
     fun start() {
         quiet()
         total = level.minutes * 60_000L
-        now = SystemClock.elapsedRealtime()
+        now = Time.elapsed()
         startedAt = now
         rung = false
     }
     LifecycleResumeEffect(Unit) {
-        now = SystemClock.elapsedRealtime()
+        now = Time.elapsed()
         onPauseOrDispose { quiet() }
     }
-    LaunchedEffect(running) { while (running) { delay(200); now = SystemClock.elapsedRealtime() } }
+    LaunchedEffect(running) { while (running) { delay(200); now = Time.elapsed() } }
     LaunchedEffect(on && left == 0L) {
         if (on && left == 0L && !rung) {
             rung = true
             // Not if you come back long after the end.
-            if (SystemClock.elapsedRealtime() - startedAt - total < 5000) runCatching {
+            if (Time.elapsed() - startedAt - total < 5000) runCatching {
                 val pcm = chime()
                 val t = monoTrack(32_000, pcm.size * 2, AudioTrack.MODE_STATIC)
                 t.write(pcm, 0, pcm.size)

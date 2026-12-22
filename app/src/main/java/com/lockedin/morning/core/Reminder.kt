@@ -89,6 +89,7 @@ class ReminderWorker(private val applicationContext: Context) {
         send(s.tripNotify, "tripDay", "trips", 63) { com.lockedin.morning.learn.Trips.takeNotice(Time.todayDate()) }
         send(s.dateNotify, "dateDay", "dates", 64) { com.lockedin.morning.learn.KeyDates.takeNotice(Time.todayDate()) }
         send(s.upkeepNotify, "upkeepDay", "upkeep", 65) { com.lockedin.morning.learn.Upkeep.takeNotice(Time.todayDate()) }
+        send(true, "capsuleDay", "capsule", 68) { com.lockedin.morning.learn.Capsule.run { notice(s.capsules, Time.todayDate())?.also { s.capsules = told(s.capsules, Time.todayDate()) } } }
         send(s.photoNotice, "photoDay", "photoday", 66, from = 19 * 60) {
             com.lockedin.morning.learn.DayPhotos.run { if (needsNotice(file(applicationContext, Time.todayDate()).exists(), Time.minuteOfDay())) "📷 Your photo of today" to "One picture, one line. It takes a moment." else null }
         }

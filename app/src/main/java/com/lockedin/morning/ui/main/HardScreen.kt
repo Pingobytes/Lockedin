@@ -1,6 +1,6 @@
 package com.lockedin.morning.ui.main
 
-import android.widget.Toast
+import com.lockedin.morning.core.toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Box
@@ -20,7 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -70,9 +70,9 @@ fun HardScreen(onBack: () -> Unit) = GrowPage("Hard cards", onBack) { pad ->
     fun run(c: Card, done: String, job: suspend () -> Unit) {
         busy = c.id
         scope.launch {
-            try { job(); Toast.makeText(ctx, done, Toast.LENGTH_SHORT).show() }
+            try { job(); toast(ctx, done) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { Toast.makeText(ctx, "That did not work: ${e.message?.lineSequence()?.firstOrNull()?.take(80)}", Toast.LENGTH_LONG).show() }
+            catch (e: Exception) { toast(ctx, "That did not work: ${e.message?.lineSequence()?.firstOrNull()?.take(80)}", true) }
             busy = null
         }
     }

@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
@@ -56,14 +57,13 @@ import com.lockedin.morning.ui.theme.tone
 import com.lockedin.morning.ui.theme.watch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.Manifest
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
@@ -114,7 +114,7 @@ fun CalendarPlanScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage(
     LaunchedEffect(on, off, round) { withContext(Dispatchers.IO) { PhoneCalendar.load(ctx) } }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = PhoneCalendar.allowed(ctx); round++ }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        allowed = ok; if (ok) s.calOn = true else Toast.makeText(ctx, "The calendar is not allowed. You can allow it in the phone settings of LockedIn.", Toast.LENGTH_LONG).show()
+        allowed = ok; if (ok) s.calOn = true else toast(ctx, "The calendar is not allowed. You can allow it in the phone settings of LockedIn.", true)
     }
 
     val today = Time.todayDate()
@@ -189,14 +189,14 @@ fun CalendarPlanScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage(
     val cals = remember(on, round) { if (on) PhoneCalendar.calendars(ctx) else emptyList() }
     var pick by remember { mutableStateOf(false) }
     val written = watch { s.calMine }.split(",").count { it.isNotEmpty() }
-    fun put(cal: Long) { scope.launch { val n = PhoneCalendar.put(ctx, cal, out.blocks); Toast.makeText(ctx, if (n == 0) "This calendar did not take the blocks. Choose another one." else if (n == 1) "1 block is in your calendar." else "$n blocks are in your calendar.", Toast.LENGTH_LONG).show() } }
-    fun choose() { val w = cals.filter { it.write }; if (w.size == 1) put(w[0].id) else if (w.isEmpty()) Toast.makeText(ctx, "There is no calendar on this phone that the app can write in.", Toast.LENGTH_LONG).show() else pick = true }
+    fun put(cal: Long) { scope.launch { val n = PhoneCalendar.put(ctx, cal, out.blocks); toast(ctx, if (n == 0) "This calendar did not take the blocks. Choose another one." else if (n == 1) "1 block is in your calendar." else "$n blocks are in your calendar.", true) } }
+    fun choose() { val w = cals.filter { it.write }; if (w.size == 1) put(w[0].id) else if (w.isEmpty()) toast(ctx, "There is no calendar on this phone that the app can write in.", true) else pick = true }
     val askWrite = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) choose() }
     if (on && out.blocks.isNotEmpty()) {
         BigButton(if (written > 0) "Put the new plan in my calendar" else "Put them in my calendar") { if (PhoneCalendar.mayWrite(ctx)) choose() else askWrite.launch(Manifest.permission.WRITE_CALENDAR) }
         Text("Each block becomes an event, so your calendar app reminds you. The app changes only its own events.", style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center)
     }
-    if (written > 0 && PhoneCalendar.mayWrite(ctx)) GhostButton("Remove the study blocks") { scope.launch { val n = PhoneCalendar.clear(ctx); Toast.makeText(ctx, if (n == 1) "1 block removed." else "$n blocks removed.", Toast.LENGTH_SHORT).show() } }
+    if (written > 0 && PhoneCalendar.mayWrite(ctx)) GhostButton("Remove the study blocks") { scope.launch { val n = PhoneCalendar.clear(ctx); toast(ctx, if (n == 1) "1 block removed." else "$n blocks removed.") } }
     if (pick) AlertDialog(onDismissRequest = { pick = false }, title = { Text("In which calendar?") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { cals.filter { it.write }.take(12).forEach { c -> SelectChip(c.name, false, Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)) { pick = false; put(c.id) } } }
     }, confirmButton = {}, dismissButton = { TextButton(onClick = { pick = false }) { Text("Cancel") } })

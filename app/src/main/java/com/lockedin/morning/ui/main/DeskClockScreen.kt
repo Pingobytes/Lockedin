@@ -1,10 +1,10 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -99,7 +99,7 @@ fun DeskClockScreen(onBack: () -> Unit) {
         BigButton("Start the clock") { full = true }
         GhostButton("Use as screen saver") {
             try { ctx.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }
-            catch (_: Exception) { Toast.makeText(ctx, "This phone has no screen saver settings.", Toast.LENGTH_LONG).show() }
+            catch (_: Exception) { toast(ctx, "This phone has no screen saver settings.", true) }
         }
         Text("Android shows it when the phone charges. Choose Locked In desk clock in the list.", style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center)
     }

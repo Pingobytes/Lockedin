@@ -74,7 +74,7 @@ fun PaperScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit = {}) =
     var score by rememberSaveable { mutableStateOf("") }
     var savedScore by rememberSaveable { mutableStateOf(0) }
     var guess by rememberSaveable { mutableStateOf(-1) }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(Time.now()) }
 
     val totalMin = minutes.toIntOrNull() ?: 0
     val total = marks.toIntOrNull() ?: 0
@@ -83,7 +83,7 @@ fun PaperScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit = {}) =
     if (phase == 1) {
         val view = LocalView.current
         DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
-        LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(250) } }
+        LaunchedEffect(Unit) { while (true) { now = Time.now(); delay(250) } }
     }
     fun elapsedSec(): Int = (((if (pausedAt > 0) pausedAt else now) - startMs - pausedTotal) / 1000).toInt().coerceAtLeast(0)
 
@@ -93,15 +93,15 @@ fun PaperScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit = {}) =
             when (phase) {
                 0 -> Setup(e.title, e.id, minutes, marks, reading, { minutes = it }, { marks = it }, { reading = it }) { phase = 4 }
                 4 -> GuessStep { g ->
-                    guess = g; startMs = System.currentTimeMillis(); now = startMs; pausedTotal = 0; pausedAt = 0; phase = 1
+                    guess = g; startMs = Time.now(); now = startMs; pausedTotal = 0; pausedAt = 0; phase = 1
                 }
                 1 -> Running(
                     elapsed = elapsedSec(), totalMin = totalMin, marks = total, readingMin = read, paused = pausedAt > 0,
                     onPause = {
-                        if (pausedAt > 0) { pausedTotal += System.currentTimeMillis() - pausedAt; pausedAt = 0 }
-                        else pausedAt = System.currentTimeMillis()
+                        if (pausedAt > 0) { pausedTotal += Time.now() - pausedAt; pausedAt = 0 }
+                        else pausedAt = Time.now()
                     },
-                    onFinish = { usedSec = elapsedSec(); pausedAt = if (pausedAt > 0) pausedAt else System.currentTimeMillis(); phase = 2 },
+                    onFinish = { usedSec = elapsedSec(); pausedAt = if (pausedAt > 0) pausedAt else Time.now(); phase = 2 },
                 )
                 2 -> {
                     val n = score.toIntOrNull()
@@ -231,7 +231,7 @@ private fun Running(elapsed: Int, totalMin: Int, marks: Int, readingMin: Int, pa
         // A wrong tap must not end a two-hour paper: before the time is up, ask first.
         var ask by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
         BigButton("Finish", Modifier.weight(1f), onClick = { if (over) onFinish() else ask = true })
-        if (ask) androidx.compose.material3.AlertDialog(
+        if (ask) com.lockedin.morning.ui.theme.AlertDialog(
             onDismissRequest = { ask = false },
             title = { Text("Finish the paper now?") },
             text = { Text("You still have ${Paper.clock(left)}. The clock stops.") },

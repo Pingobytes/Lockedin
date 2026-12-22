@@ -1,0 +1,819 @@
+# truth
+Pick Truth, Dare or Random for your group.
+> tap Truth
+Tap Get one. A kind and silly question shows.
+> tap Get one
+> wait 1.5
+Tap Another one for the next player. You can always skip one.
+> tap Another one
+> wait 1.5
+
+# charades
+Pick a group of words, for example Actions.
+> tap Actions
+Only the actor looks. Tap Show word, then hide it again.
+> tap Show word
+> wait 1.5
+> tap Hide word
+Start the 60 second timer and act the word out with no words.
+> tap Start 60 s timer
+> wait 2.5
+A soft chime plays when the time is up.
+> point Stop the timer
+
+# twenty
+The thinker keeps one thing in mind. Tap for an idea if you need one.
+> tap Give me an idea
+> wait 1
+Tap Yes or No after each question.
+> tap Yes
+> tap No
+> tap Yes
+The app counts the questions that are left.
+> scroll top
+> point Questions left
+When the guesser is right, tap Guessed it.
+> tap Guessed it
+
+# bingo
+Tap Call next for each new number.
+> tap Call next
+> wait 1
+> tap Call next
+> wait 1
+> tap Call next
+The list keeps all called numbers, newest first.
+> point Called
+If you make a mistake, tap Undo.
+> tap Undo
+> wait 1
+
+# bottle
+Seat the players round the phone. Set how many play.
+> tap More: Players
+Tap Spin and watch the bottle.
+> scroll top
+> tap Spin
+> wait 4.5
+The app tells you which player the bottle picks.
+> point That is player
+
+# icebreak
+Tap Light for an easy question to start the talk.
+> tap Light
+> wait 2
+Tap Another one for a new question.
+> tap Another one
+> wait 2
+Tap Deep when your friends want a real talk.
+> tap Deep
+> wait 2
+
+# never
+Tap First one and read it to the group.
+> tap First one
+> wait 1.5
+If you have done it, tap your name to put a finger down.
+> tap Player 1
+> tap Player 3
+Tap Another one for the next round.
+> scroll top
+> tap Another one
+> wait 1.5
+
+# teamname
+Tap New names until you see names that you like.
+> tap New names
+> wait 1
+Tap the star to keep a name.
+> tap Keep #1
+> wait 1
+The app saves your kept names at the bottom.
+> scroll Kept team names
+> wait 1.5
+
+# hotcold
+Tap Start. A hidden fuse of 15 to 60 seconds begins.
+> tap Start
+Pass the phone round while it ticks and buzzes faster.
+> wait 3
+Do not hold the phone when it shows BANG.
+> wait 1.5
+To end a round early, tap Stop.
+> tap Stop
+
+# ranker
+Type the things that you want to rank, one on each line.
+> type Your things, one per line = Pizza\nSushi\nTacos
+Tap Start ranking.
+> tap Start ranking
+Pick the one that you like more in each pair.
+> tap Sushi
+> tap Pizza
+The app puts your list in order. Number 1 is your favourite.
+> point Your ranking
+> wait 1.5
+
+# stars
+Type a goal for your child and tap Add.
+> type Goal, for example Tidy my room = Feed the cat
+> tap Add
+Tap Add today's star when the job is done.
+> tap Add today's star
+> wait 1
+The chart shows how many stars are left until the reward.
+> point 1 of 7 stars
+> wait 1
+
+# rewards
+Add points for a good job.
+> type Points = 8
+> type What for? = Set the table
+> tap Add points
+Make a reward and give it a price.
+> type Price in points = 5
+> type New reward, for example Ice cream = Movie night
+> tap Add
+When there are enough points, tap Get it.
+> tap Get it
+The jar shows the points that are left.
+> scroll top
+> point points in the jar
+
+# bedtale
+Pick a hero and a place for tonight.
+> tap Curious rabbit
+> tap The silver lake
+Pick a helper and a gentle problem.
+> tap Calm deer
+> tap Lost a button
+Read your story out loud.
+> scroll Your story
+> wait 3
+For new words, tap Another story.
+> tap Another story
+> wait 1.5
+
+# readlog
+Type the book that your child read.
+> type Book title = The Little Bear
+Pick the minutes and tap Add to my log.
+> tap 20 min
+> tap Add to my log
+The top shows the minutes this week and the streak.
+> scroll top
+> point This week
+> wait 1
+
+# kidtimer
+Pick a time, for example 5 minutes.
+> tap 5 min
+Tap Start. The red disc gets smaller as time goes.
+> tap Start
+> wait 3
+Tap Pause if you need a break. A chime rings at the end.
+> tap Pause
+> wait 1
+
+# allowance
+Type the name and what your child saves for.
+> type Child name = Mia
+> type Saving for = Skateboard
+> type Savings goal amount = 40
+Type an amount and tap Add earnings.
+> type Amount = 5
+> tap Add earnings
+The balance and the way to the goal show at the top.
+> scroll top
+> point Mia's balance
+> wait 1.5
+
+# ispy
+Tap Another one to get something to spy.
+> tap Another one
+> wait 2
+Say it out loud. The other player guesses.
+> wait 1.5
+Give a point for a right guess with +1.
+> tap +1 #1
+> wait 1
+Tap Another one for the next round.
+> tap Another one
+> wait 1.5
+
+# scavenger
+Pick where you are, for example Car trip.
+> tap Car trip
+Tap each thing when you find it.
+> tap A #1
+> tap A #2
+The bar shows how many you found.
+> scroll top
+> point found
+Tap New hunt for a new list.
+> tap New hunt
+> wait 1
+
+# chorewheel
+Type the names of the helpers.
+> type Name = Ava
+> tap Add #1
+> type Name = Leo
+> tap Add #1
+Add the chores.
+> type Chore, for example Set the table = Feed the dog
+> tap Add #2
+> type Chore, for example Set the table = Water plants
+> tap Add #2
+The app shares the chores in a fair way. Tap Reshuffle for a new mix.
+> tap Reshuffle
+> wait 2
+
+# feelings
+Ask your child to tap a face.
+> tap Worried
+The app says that the feeling is okay.
+> scroll Things to try
+> wait 2
+Pick one thing to try together.
+> point Things to try
+> wait 1.5
+
+# phrases
+Pick the language of your trip.
+> tap French
+Search for the phrase that you need.
+> type Search the phrases = toilet
+Tap the phrase to show it in big letters.
+> tap Where is the toilet?
+> wait 2.5
+Show the screen to a local, then tap to close.
+> tap tap to close
+
+# timediff
+Tap the Away card and search for a city.
+> tap Away
+> type Search a city = New York
+> tap New York (
+See the time at home and away side by side.
+> point Away now
+> wait 1
+The bar shows when both cities are awake. Call in that time.
+> scroll When to call
+> wait 2.5
+
+# jetlag
+Set the UTC offset of the place that you leave.
+> tap More: Leaving from
+> tap More: Leaving from
+The app shows the time difference.
+> scroll Arriving in
+> point difference
+Follow the plan and move your sleep 1 hour a day.
+> scroll Flight day
+> wait 2.5
+
+# plugs
+Tap a letter to see the pins of that plug.
+> tap I
+> wait 2
+Search a country to see its plug and power.
+> type Search a country or a letter = Japan
+> scroll Japan
+> point Japan
+Check this before you pack your charger.
+> wait 1.5
+
+# luggage
+Pick the weight limit of your airline.
+> tap 20 kg
+Add each item with its weight.
+> type Item = Shoes
+> type Weight in kg = 1.5
+> tap Add to the list
+> type Item = Jacket
+> type Weight in kg = 2
+> tap Add to the list
+The app shows how much weight is left.
+> scroll top
+> point kg left
+
+# tipguide
+Type your bill and pick a tip.
+> type Bill = 60
+> tap 10%
+The app shows the tip and the total.
+> point Total
+> wait 1
+Search a country to learn how people tip there.
+> type Search a country = Japan
+> scroll Tipping is not expected
+> wait 1.5
+
+# roadtrip
+Add the first part of your drive.
+> type Leg name = Leeds to York
+> type Distance (km) = 40
+> tap Add the leg
+Add the next part.
+> type Leg name = York to Edinburgh
+> type Distance (km) = 300
+> tap Add the leg
+The app plans your stops and shows when you arrive.
+> scroll Arrive
+> point Arrive
+> wait 1.5
+
+# triplog
+Type the place and one line about your day.
+> type Place = Kyoto
+> type One line about the day = Walked under red gates
+Tap Add to my journal.
+> tap Add to my journal
+The newest entry is at the top. It stays on your phone.
+> scroll Walked under red gates
+> point Walked under red gates
+> wait 1.5
+
+# daysaway
+Tap Departure to pick the day you leave.
+> tap Departure
+> wait 1.5
+> tap OK
+Set the day you come back with Return.
+> point Return
+> wait 1
+The app counts the days to go, the nights and the days.
+> scroll Your trip in numbers
+> point days to go
+
+# emergency
+112 works on most mobile phones in many countries.
+> point 112
+> wait 1.5
+Search the country where you are.
+> type Search a country = Japan
+You see the numbers for police, fire and ambulance.
+> point 110 police
+> wait 2
+Check before you go. Numbers can change.
+> wait 1
+
+# planets
+Pick a planet, for example Jupiter.
+> tap Jupiter
+Read the fact and the size of the planet.
+> scroll Moons
+> wait 2.5
+See how long one day and one year are there.
+> point One year
+> wait 1.5
+
+# animals
+Pick a group, for example Sea.
+> tap Sea
+Search for your animal.
+> type Search the animals = octopus
+Read a surprising fact about it.
+> point It has three hearts
+> wait 2.5
+
+# body
+Read one fact about your body.
+> point Did you know?
+> wait 2
+Tap Another fact for a new one.
+> tap Another fact
+> wait 2
+Search all the facts, for example about the heart.
+> type Search the facts = heart
+> scroll down
+> wait 1.5
+
+# nato
+Type a word or a code that you need to spell.
+> type Type a word or a code = K7M
+The code word for each letter and digit shows.
+> point Say it
+> wait 2.5
+Say these words on the phone so that nobody gets it wrong.
+> wait 1.5
+
+# braille
+Type some text.
+> type Type some text = cab
+Each letter shows as a braille cell.
+> wait 2.5
+Dots 1 to 3 are on the left. Dots 4 to 6 are on the right.
+> point Braille cell for c
+> wait 1.5
+
+# prefixes
+Type a number. It is in kilo at the start.
+> type A number = 5
+You see the same value with every other prefix.
+> scroll mega (M)
+> point mega (M)
+> wait 1.5
+Lower down, see how long a million seconds is.
+> scroll Try your own number of seconds
+> wait 2
+
+# elements2
+Search for a question that you wonder about.
+> type Search the questions = sky
+Read a short answer in plain words.
+> point Why is the sky blue?
+> wait 3
+Tap Random for a surprise question.
+> scroll top
+> tap Random
+> wait 2.5
+
+# history
+See what happened on this day in other years.
+> wait 2.5
+Tap the date card to pick another day.
+> tap Tap to pick another day
+> wait 1.5
+> tap OK
+It is a short list of well-known events.
+> scroll down
+> wait 2
+
+# idioms
+Each day shows one idiom with its meaning and an example.
+> wait 2.5
+Search for a word, for example cake.
+> type Search the = cake
+Tap the star to keep an idiom.
+> tap Save to favourites: A piece of cake
+Your favourite stays in your list.
+> scroll Your favourites
+> wait 1.5
+
+# flags
+Search a country to see its flag and colours.
+> type Search a country or a colour = Japan
+> point white, red
+> wait 1.5
+Tap Quiz to test yourself.
+> tap Quiz
+> wait 1
+Pick the country for the flag. The app tells you if you are right.
+> point Which country is this flag?
+> wait 2
+
+# matrix
+Type a task, then tap the box where it belongs.
+> type New task = Pay the rent
+> tap Do now
+Add one that is important but can wait.
+> type New task = Book the dentist
+> tap Plan it
+Your tasks now sit in four boxes. Tap a task to remove it.
+> scroll Book the dentist
+> wait 2.5
+
+# top3
+Type the three things that matter most today.
+> type Thing 1 = Send the report
+> type Thing 2 = Walk the dog
+> type Thing 3 = Call Grandma
+Tick a thing when you finish it.
+> tap Done: Thing 1
+The count goes up. Tick all 3 to start a streak.
+> scroll top
+> point 1 of 3 done
+
+# onethree5
+Write 1 big thing for today.
+> type Big thing = Finish the essay
+Then add medium things and small things.
+> type Medium thing 1 = Clean the car
+> type Small thing 1 = Buy stamps
+Tick each one when it is done.
+> tap Done: Small thing 1
+The top shows how many of the 9 are done.
+> scroll top
+> point 1 of 9 done
+
+# timeblock
+Tap the first slot and then the last slot of a block.
+> tap 9:00
+> tap 10:30
+Give the block a name and add it.
+> type Name = Study maths
+> tap Add block
+The app counts your planned hours.
+> scroll top
+> point hours planned
+> wait 1
+
+# weekly
+Answer the questions about your week.
+> type What went well this week? = Ran 3 times
+> type What will I do next week? = Sleep earlier
+Tap Save review.
+> tap Save review
+Read it again next week. Only the latest review is kept.
+> scroll top
+> wait 2.5
+
+# decisionlog
+Write what you decided and what you expect.
+> type What did you decide? = Join the choir
+> type What do you expect? = New friends
+Pick when to check back and tap Add decision.
+> tap 1 month
+> tap Add decision
+Later, tap the decision and write what happened.
+> scroll Join the choir
+> tap Join the choir
+> wait 1.5
+
+# ladder
+Write your big goal.
+> type My goal = Run 5 km
+Add a first milestone.
+> type Add a milestone = Run 2 km
+> tap Add
+Break it into small steps.
+> type Add a step to Run 2 km = Walk 20 min
+> tap Add #1
+Tick a step when you finish it. The percent goes up.
+> tap Walk 20 min
+> scroll top
+> point of all steps done
+
+# meetcost
+Set the people and the average pay for one hour.
+> tap More: People
+> type Average pay for one hour = 30
+The app shows the cost of a planned meeting.
+> scroll Each person
+> point Each person
+Tap Start to watch the cost go up live.
+> tap Start
+> wait 3
+Tap Stop when the meeting ends.
+> tap Stop
+
+# multicount
+Type the name of an event.
+> type Event name = Summer camp
+Tap the Date card to pick the day. It starts a week from today.
+> point Date
+> wait 1
+Tap Add countdown.
+> tap Add countdown
+The days that are left show at a glance.
+> scroll top
+> point Summer camp
+
+# dump
+Write all your thoughts, one on each line.
+> type One thought on each line = Call mum\nBuy milk\nOld TV
+> tap Start sorting
+Choose what to do with each thought.
+> tap Do
+> tap Schedule
+> tap Let go
+Your thoughts are now sorted. You can copy them as text.
+> scroll Copy as text
+> point Copy as text
+
+# tone
+Pick a note, for example C5.
+> tap C5
+Tap Play to hear it. Keep the volume low.
+> tap Play
+> wait 2.5
+Drag the slider to change the pitch while it plays.
+> slide Frequency = 0.6
+> wait 1.5
+Tap Stop when you are done.
+> tap Stop
+
+# screentest
+Look for dead pixels on 6 plain colours.
+> tap Start the screen test
+> wait 1.5
+Tap the screen for the next colour.
+> poke 0.5 0.5
+> wait 1
+> poke 0.5 0.5
+> wait 1
+To leave, tap the X at the top left.
+> tap Exit the screen test
+
+# touchtest
+Draw on the box with your finger.
+> drag 0.25 0.35 0.75 0.4 0.3 0.5 0.7 0.55 1.5
+The line shows where the screen feels your touch.
+> wait 1
+The app counts the touch points. Try more fingers.
+> point Most at one time
+> wait 1.5
+Tap Clear to start again.
+> tap Clear
+
+# sketch
+Draw with your finger.
+> drag 0.25 0.45 0.4 0.3 0.55 0.45 1.2
+Pick a new colour.
+> tap Gold
+Draw some more.
+> scroll top
+> drag 0.45 0.45 0.6 0.3 0.75 0.45 1.2
+Use Undo or Eraser to fix a mistake. The drawing is not saved.
+> tap Undo
+> wait 1.5
+
+# protractor
+Drag the end of an arm to set an angle.
+> drag 0.68 0.34 0.5 0.32 0.32 0.36 1.5
+The angle shows in degrees and radians.
+> scroll top
+> point radians
+Tap Snap to 15° steps for a round number.
+> tap Snap to 15° steps
+> scroll top
+> wait 1.5
+
+# grid
+Tap the paper to add a point.
+> poke 0.35 0.45
+> wait 1
+Tap again for a second point.
+> poke 0.65 0.32
+> wait 1
+The app shows the distance and the midpoint.
+> scroll Midpoint
+> point Distance
+> wait 1.5
+
+# weeknum
+See the week number of today at once.
+> point ISO week
+> wait 1.5
+Tap Date to check the week of another day.
+> tap Date
+> wait 1.5
+> tap OK
+Lower down, see the week at the start of each month.
+> scroll Weeks at the start of each month
+> wait 2
+
+# calendar
+See a whole year on one page.
+> wait 1.5
+Tap a date to see its weekday and day of the year.
+> tap 1 January
+> point Day 1 of
+Use the arrows to change the year.
+> tap Next year
+> wait 2
+
+# random
+Set the highest number and how many numbers you want.
+> type Max = 20
+> type Count = 3
+Tap Make numbers.
+> tap Make numbers
+> wait 1.5
+With No repeats on, each number comes only once.
+> point No repeats
+> wait 1.5
+
+# keyboard
+Tap keys to check that each one works.
+> tap 5
+> tap 7
+Then test your speed. The 10 second timer starts at the first tap.
+> tap Tap pad
+> tap Tap pad
+> tap Tap pad
+> tap Tap pad
+The app shows your taps and saves your best score.
+> wait 8
+> point taps a second
+
+# habit
+Type a habit that you want to build and tap Add.
+> type New habit = Drink water
+> tap Add
+Tap Tick today when you have done it.
+> tap Tick today
+> wait 1
+Your streak grows each day that you tick.
+> point Streak 1
+> wait 1.5
+
+# thought
+Write what happened. Write only the facts.
+> type Situation = Missed my bus
+> tap Next
+Name the feeling and set how strong it is.
+> type The feeling = Stressed
+> slide #1 = 0.7
+> tap Next
+Write the thought that went through your mind.
+> type Thought = I always run late
+> tap Next
+Weigh the facts, write a fair thought, then rate the feeling again.
+> tap Next
+> tap Next
+> tap Next
+See it all on one page. The app does not save it.
+> tap See the summary
+> point Your summary
+
+# values
+Tap five or more values that matter to you.
+> tap Family
+> tap Honesty
+> tap Curiosity
+> tap Health
+> tap Kindness
+Tap Show my values.
+> tap Show my values
+Each value comes with a question to think about.
+> scroll top
+> wait 2.5
+
+# strengths
+Tap each strength that sounds like you.
+> tap Curiosity
+> tap Creativity
+> tap Perspective
+Your picks collect at the top. You can pick up to 8.
+> scroll top
+> point Your top picks
+> wait 1.5
+To remove a pick, tap it again.
+> tap Perspective
+> wait 1.5
+
+# selfcare
+Tap Pick one for me when you need a small boost.
+> tap Pick one for me
+> wait 2
+Do it, then tap I did it.
+> tap I did it
+The count goes up. Your ticks reset each day.
+> point Done today
+> wait 1.5
+
+# cooldown
+If you feel strong anger or stress, tap Start.
+> tap Start
+Follow the first step. Count slowly to 10.
+> wait 3
+Tap Next when you are ready.
+> tap Next
+> wait 2
+Take your time. You can pause at any step.
+> point Pause
+> wait 1
+
+# twomin
+Type the task that you keep avoiding.
+> type The task I am avoiding = Do the dishes
+Tap Start 2 minutes and do only the first part.
+> tap Start 2 minutes
+> wait 3
+After 2 minutes, a chime plays. Then you keep going or stop.
+> wait 2
+
+# regret
+Think of a choice. Answer the questions with Yes or No.
+> tap Yes #1
+> tap Yes #2
+> tap No #3
+The app shows which way your answers lean.
+> scroll What your answers show
+> wait 2.5
+It does not decide for you. It helps you to think.
+> point Leaning toward going ahead
+> wait 1
+
+# journal
+Pick a theme for your prompt.
+> tap Gratitude
+> wait 1
+Write your answer and tap Save entry.
+> type Write here = My friend made me soup
+> tap Save entry
+Your entries stay private on this phone.
+> scroll Your entries
+> wait 2
+
+# lettergo
+Type what bothers you.
+> type What bothers you? = I was late again
+Tap Let it go and watch it fade away.
+> tap Let it go #2
+> wait 3.5
+A kind line shows. The app keeps nothing that you typed.
+> wait 2.5

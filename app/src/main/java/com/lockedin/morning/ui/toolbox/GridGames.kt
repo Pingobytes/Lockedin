@@ -1,6 +1,5 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -8,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -351,11 +351,11 @@ internal fun ColumnScope.OddOneTool() {
 
     LaunchedEffect(phase) {
         while (phase == E_SHOW) {
-            val rem = endAt - SystemClock.elapsedRealtime()
+            val rem = endAt - Time.elapsed()
             if (rem <= 0) { saveBest("oddone", level - 1); phase = E_OVER } else delay(minOf(rem, 100L))
         }
     }
-    fun start() { level = 1; seed = System.nanoTime(); endAt = SystemClock.elapsedRealtime() + OddOne.SECONDS * 1000L; phase = E_SHOW }
+    fun start() { level = 1; seed = System.nanoTime(); endAt = Time.elapsed() + OddOne.SECONDS * 1000L; phase = E_SHOW }
     fun tap(i: Int) {
         if (phase != E_SHOW) return
         if (i == round.odd) { level++; seed = System.nanoTime() } else endAt -= OddOne.PENALTY_MS

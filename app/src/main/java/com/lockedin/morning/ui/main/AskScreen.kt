@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Column
@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
@@ -97,7 +97,7 @@ fun AskScreen(start: String, onBack: () -> Unit) = GrowPage("Ask the teacher", o
                         else {
                             TextButton(onClick = { show("answer", q.id, q.answer) }) { Text("Edit answer") }
                             if (q.answer.isNotEmpty()) TextButton(onClick = {
-                                scope.launch { val made = Ask.makeCard(q); Toast.makeText(ctx, if (made) "Card made" else "You have this card already", Toast.LENGTH_SHORT).show() }
+                                scope.launch { val made = Ask.makeCard(q); toast(ctx, if (made) "Card made" else "You have this card already") }
                             }) { Text("Make a card") }
                             TextButton(onClick = { Ask.answer(q.id, false) }) { Text("Open again") }
                         }

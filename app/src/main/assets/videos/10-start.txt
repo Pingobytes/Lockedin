@@ -1,0 +1,219 @@
+## Start here
+# f-access | Accessibility service | scene/android/access | 🛡️
+@in Settings → Permissions
+This service tells the app which app is open. It never reads your messages.
+> point Locked In
+Tap Locked In in the list of Android.
+> tap Locked In
+Turn the switch on. Then tap Allow.
+> tap Use Locked In
+> tap Allow
+The lesson, the gate and focus work now.
+> wait 1.5
+
+# f-notify | Notifications | settings/PERMS | 🔔
+@in Settings → Permissions
+Open Settings, then Permissions. Find Notifications.
+> scroll Notifications
+Android asks you one time. Tap Allow.
+> ask Allow Locked In to send you notifications? = Allow
+Timers and reminders reach you now. Each one has its own switch.
+> note Homework for tomorrow = Maths page 42, 40 min
+
+# f-battery | Run in the background | settings/PERMS | 🔋
+@in Settings → Permissions
+Android can close an app to save battery. Then its timers stop.
+> scroll Run in the background
+Allow this one time, and the locks and timers keep going.
+> ask Let the app always run in the background? = Allow
+All rows on this page must show a tick.
+> point Run in the background
+
+# f-tabs | The tabs | today | 🧭
+Today shows the next thing to do and your whole day.
+> point Your day
+Study has your cards, the timer, exams and homework.
+> tap Study
+Learn has videos and paths. Friends has your friends and leagues.
+> tap Learn
+> wait 1
+> tap Friends
+You shows your level and your numbers. The gear opens Settings.
+> tap You
+> point Settings
+
+# f-quickadd | Quick add | add | ✏️
+@in Today → Quick add
+Type what you must remember, in your own words. One thing on each line.
+> type One thing on each line = Biology test on Friday\nSpent 4.50 on lunch\nBuy milk
+The app finds the exam, the money and the shopping by itself.
+> wait 1.5
+Tap Add, and each thing goes to its own page.
+> tap Add 3 things
+> wait 1.5
+
+# f-videos | Mini videos | videos | 📺
+@in Settings → Backup & about → Mini videos
+Each feature has its own mini video. It plays in a few seconds.
+> wait 1
+Search for a feature by name.
+> type #1 = timer
+The sun on its path shows how many you have watched.
+> scroll top
+Pages have a play button at the top too. It opens the video of that page.
+> wait 1
+
+# f-videoday | Video of the day | today | 📺
+@in Today → Video of the day
+Each day, Today shows one mini video that you have not seen.
+> scroll Video of the day
+Tap it to watch it. It plays with practice data, not with your own.
+> point Video of the day
+Turn this part off in Make it yours, if you do not want it.
+> wait 1
+
+## The daily lesson
+# f-lesson | Morning lesson | scene/lock/lesson | 🔒
+@set clock=07:10
+In the morning, your phone opens a short video first.
+> tap Start watching
+Watch it to the end. Your place is saved.
+> wait 2.5
+> skip 6m
+Then answer the quiz. You need 70 percent right.
+> tap Four
+> tap Next
+> tap To the lungs
+> tap Next
+The phone is open after the quiz, and you have new flashcards.
+> tap They stop blood from going back
+> tap See result
+> wait 2
+
+# f-fail | If you fail | scene/lock/lesson | 🔁
+@set clock=07:10
+Did you miss too many questions? That is fine.
+> tap Start watching
+> wait 1
+> skip 6m
+> tap Two
+> tap Next
+> tap To the feet
+> tap Next
+The result page shows each right answer.
+> tap They make blood
+> tap See result
+> wait 2
+Read them, then tap Try again. The quiz starts from the first question.
+> tap Try again
+> wait 1.5
+
+# f-noquiz | No quiz? | scene/lock/lesson | ✍️
+@set clock=07:10
+Sometimes the app cannot write a quiz for a video.
+> tap Start watching
+> wait 1
+Then you see the button Write a summary instead.
+> wait 1.5
+Write 40 words or more about the video, and the phone opens.
+> wait 2
+
+# f-lessonbreak | Lesson breaks | scene/lock/lesson | ☕
+@set clock=07:10
+You get 15 minutes of breaks for each lesson.
+> tap Start watching
+> wait 1
+Tap Break and choose how long.
+> tap Break
+> wait 1
+The phone is open in the break. The lesson comes back after it.
+> tap 5 min
+> wait 2
+
+# f-exit | Emergency exit | scene/lock/lesson | 🆘
+@set clock=07:10
+Calls and alarms always work during a lesson.
+> wait 1.5
+If you must go, hold the exit button for 2 seconds.
+> point Hold to exit
+After a safety time limit, the phone opens by itself.
+> wait 1.5
+
+# f-skipped | Skipped today | today | ⏭️
+@set lessonLock=true
+@set clock=10:30
+Did you leave the lesson early? Today keeps it for you.
+> wait 1.5
+The first card on Today shows what is next, and it still counts.
+> point Your day
+Tap it when you have ten quiet minutes.
+> wait 1.5
+
+# f-pickvideo | Pick your video | learn | 🔎
+@in Learn → Queue
+Do you want to choose the next lesson? Search a topic.
+> tap Queue
+> type Search a topic or paste a link = black holes
+> tap Search #1
+> wait 1.5
+Tap Add to queue on a video that you like.
+> tap Add to queue
+Videos in the queue come before the videos that the app picks.
+> wait 1.5
+
+# f-sharevideo | Share a video to the app | scene/page/video | 📤
+@in YouTube → Share → Locked In
+Did you find a good video in another app? Tap Share.
+> tap Share
+Choose Locked In.
+> tap Locked In
+The video is your next lesson. It comes with a quiz.
+> wait 2
+
+# f-paths | Paths | learn | 🗺️
+@in Learn → Path
+A path is a course. Each daily lesson is the next unit.
+> tap How your brain learns
+Read the units, then start it.
+> wait 1.5
+You can change the path at any time, or type any topic of your own.
+> wait 1.5
+
+# f-phoneai | AI on this phone | settings/DAILY | 🤖
+@in Settings → Daily lesson
+Many new phones have a small AI inside.
+> scroll AI on this phone
+Turn it on. It writes notes, quizzes and cards.
+> point Use the phone AI
+It needs no key and no internet. Your text does not leave the phone.
+> wait 1.5
+
+# f-aikeys | AI keys (optional) | settings/DAILY | 🤖
+@in Settings → Daily lesson
+A free Gemini key gives you better quizzes and cards.
+> scroll Gemini key (recommended, free)
+Get the key on the page below the box, then paste it here.
+> point Get one: aistudio.google.com/apikey
+Do you have no key? The app works without one, with a simple quiz.
+> wait 1.5
+
+# f-fromnotes | From your notes | note | 📄
+@in Learn → Notes → Make a lesson from your notes
+Your own notes can be a lesson. Give it a title.
+> type Title (optional) = Volcanoes
+Paste your text or a link, or pick a PDF.
+> type Text or a link = A volcano is an opening in the crust of the Earth. Hot rock under the ground is called magma. When magma comes out, it is called lava. Lava cools and makes new rock.
+Tap Make my lesson. You get key points, a quiz and flashcards.
+> tap Make my lesson
+> wait 2.5
+
+# f-lessonset | Lesson settings | settings/DAILY | 🎚️
+@in Settings → Daily lesson
+Choose how long the videos are.
+> tap Quick, 5–15m
+Set how many questions you get and the score that you need.
+> scroll Score needed to pass
+> point Score needed to pass
+The lock opens by itself after the safety time.
+> scroll Safety: unlock by itself after
+> wait 1

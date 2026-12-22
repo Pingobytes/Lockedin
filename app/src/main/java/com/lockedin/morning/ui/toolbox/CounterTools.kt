@@ -1,6 +1,5 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import android.provider.Settings.Global
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -150,24 +149,24 @@ internal fun ColumnScope.StopwatchTool() {
     var tick by remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) {
         val s = Stopwatch.read(App.settings.stopwatch)
-        if (Stopwatch.restarted(s, SystemClock.elapsedRealtime(), boot)) {
-            save(Stopwatch.rebase(s, SystemClock.elapsedRealtime(), System.currentTimeMillis(), boot))
+        if (Stopwatch.restarted(s, Time.elapsed(), boot)) {
+            save(Stopwatch.rebase(s, Time.elapsed(), Time.now(), boot))
             restarted = true
         }
     }
-    LaunchedEffect(state.running) { while (state.running) { tick = SystemClock.elapsedRealtime(); delay(31) } }
+    LaunchedEffect(state.running) { while (state.running) { tick = Time.elapsed(); delay(31) } }
     // Reading the tick redraws the time.
-    val ms = tick.let { Stopwatch.elapsed(state, SystemClock.elapsedRealtime(), System.currentTimeMillis(), boot) }
+    val ms = tick.let { Stopwatch.elapsed(state, Time.elapsed(), Time.now(), boot) }
 
     Dial(ms)
     Text(Stopwatch.text(ms), style = MaterialTheme.typography.displayMedium.copy(fontSize = fixedSp(68.dp), lineHeight = fixedSp(72.dp), fontFeatureSettings = "tnum"), maxLines = 1)
     if (restarted) Text("The phone restarted. The time came from the clock.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
     BigButton(if (state.running) "Stop" else if (ms > 0) "Go on" else "Start", color = if (state.running) tone.Rose else tone.Mint) {
-        val now = SystemClock.elapsedRealtime()
-        val wall = System.currentTimeMillis()
+        val now = Time.elapsed()
+        val wall = Time.now()
         save(if (state.running) Stopwatch.stop(state, now, wall, boot) else Stopwatch.start(state, now, wall, boot))
     }
-    if (state.running) GhostButton("Lap") { save(Stopwatch.lap(state, SystemClock.elapsedRealtime(), System.currentTimeMillis(), boot)) }
+    if (state.running) GhostButton("Lap") { save(Stopwatch.lap(state, Time.elapsed(), Time.now(), boot)) }
     else if (ms > 0) GhostButton("Clear") { save(Stopwatch.State()); restarted = false }
 
     val lengths = Stopwatch.lengths(state)

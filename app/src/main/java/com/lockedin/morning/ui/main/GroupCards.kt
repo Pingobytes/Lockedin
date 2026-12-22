@@ -1,8 +1,7 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
-import android.os.SystemClock
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
@@ -64,7 +63,7 @@ private fun rememberGo(): Pair<Boolean, (suspend () -> Unit) -> Unit> {
             busy = true
             scope.launch {
                 try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (e: Exception) { Toast.makeText(ctx, words(e), Toast.LENGTH_SHORT).show() }
+                catch (e: Exception) { toast(ctx, words(e)) }
                 try { if (!Study.on()) Together.load() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) {}
                 busy = false
             }
@@ -79,7 +78,7 @@ fun HallCard(r: Social.Room) {
     val ctx = LocalContext.current
     val (busy, go) = rememberGo()
     fun join(kind: String) {
-        if (Study.on()) { Toast.makeText(ctx, "Finish your study first.", Toast.LENGTH_SHORT).show(); return }
+        if (Study.on()) { toast(ctx, "Finish your study first."); return }
         start.mic(kind) { go { start(kind, chosenSubject(), r.sec, Social.joinHall(r.id)) } }
     }
     AppCard(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)) {
@@ -117,7 +116,7 @@ fun DateNowCard(d: Social.StudyDate) {
         Spacer(Modifier.height(12.dp))
         if (d.accepted) {
             fun begin(kind: String) {
-                if (Study.on()) { Toast.makeText(ctx, "Finish your study first.", Toast.LENGTH_SHORT).show(); return }
+                if (Study.on()) { toast(ctx, "Finish your study first."); return }
                 start.mic(kind) { go { start(kind, chosenSubject(), d.sec, Social.joinDate(d.id)) } }
             }
             BigButton("Start ${d.sec / 60} min", enabled = !busy, height = 50.dp) { begin(if (d.silent) Study.SILENT else Study.TIMER) }
@@ -289,8 +288,8 @@ fun HallDialog(minutes: Int, kind0: String, group: Long?, onFriends: () -> Unit,
 /** All timers of a group room, on the study screen and on the "done" screen. */
 @Composable
 fun HallTimers(r: Social.Room, modifier: Modifier = Modifier) {
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(Unit) { while (true) { now = SystemClock.elapsedRealtime(); delay(1000) } }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
+    LaunchedEffect(Unit) { while (true) { now = Time.elapsed(); delay(1000) } }
     AppCard(modifier.fillMaxWidth(), padding = PaddingValues(14.dp)) {
         com.lockedin.morning.ui.theme.PicText("👥 ${r.name}", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (r.people.isEmpty()) Text("Nobody else is here yet. Your group sees that you study, and they can join.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))

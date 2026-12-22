@@ -1,10 +1,10 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -24,7 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
+import com.lockedin.morning.ui.theme.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -431,8 +431,8 @@ internal fun ColumnScope.MeetCostTool() {
     var running by rememberSaveable { mutableStateOf(false) }
     var base by rememberSaveable { mutableLongStateOf(0L) }
     var startedAt by rememberSaveable { mutableLongStateOf(0L) }
-    var now by androidx.compose.runtime.remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(running) { while (running) { now = SystemClock.elapsedRealtime(); delay(200) } }
+    var now by androidx.compose.runtime.remember { mutableLongStateOf(Time.elapsed()) }
+    LaunchedEffect(running) { while (running) { now = Time.elapsed(); delay(200) } }
 
     val rate = MeetCost.parse(pay)
     val mins = MeetCost.parse(minutes)
@@ -463,7 +463,7 @@ internal fun ColumnScope.MeetCostTool() {
             style = MaterialTheme.typography.headlineMedium, color = tone.Gold)
     }
     if (running) BigButton("Stop", color = tone.Rose) { base = elapsed; running = false }
-    else BigButton(if (elapsed > 0) "Start again" else "Start", color = tone.Mint, enabled = rate != null) { startedAt = SystemClock.elapsedRealtime(); now = startedAt; running = true }
+    else BigButton(if (elapsed > 0) "Start again" else "Start", color = tone.Mint, enabled = rate != null) { startedAt = Time.elapsed(); now = startedAt; running = true }
     if (!running && elapsed > 0) GhostButton("Reset") { base = 0L }
     Note("The cost counts up each second. It is a guide, not an exact figure. Nothing is saved.")
 }

@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.Spacer
@@ -118,7 +119,7 @@ fun LetterScreen(onBack: () -> Unit) = GrowPage("Letter to yourself", onBack) { 
         BigButton("Save", enabled = Letter.clean(text).isNotEmpty() && Letter.clean(text) != saved) {
             App.settings.letter = Letter.clean(text)
             text = App.settings.letter
-            android.widget.Toast.makeText(ctx, "Saved.", android.widget.Toast.LENGTH_SHORT).show()
+            toast(ctx, "Saved.")
         }
         if (saved.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))

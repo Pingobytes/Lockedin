@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.review
 
+import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -126,7 +127,7 @@ fun ReviewSession(limit: Int, modifier: Modifier = Modifier, repeatMissed: Boole
                     val updated = Lessons.rate(card, rating)
                     if (rating > Fsrs.AGAIN) right++
                     if (card.lapses < com.lockedin.morning.learn.Hard.LAPSES && updated.lapses >= com.lockedin.morning.learn.Hard.LAPSES)
-                        android.widget.Toast.makeText(ctx, "You forgot this card ${updated.lapses} times. Make it easier later: Study, then Hard cards.", android.widget.Toast.LENGTH_LONG).show()
+                        toast(ctx, "You forgot this card ${updated.lapses} times. Make it easier later: Study, then Hard cards.", true)
                     // A missed card comes back once more at the end of this session (in cram mode: until you know it).
                     val again = rating == Fsrs.AGAIN && (repeatMissed || card.id !in requeued)
                     if (again) {

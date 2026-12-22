@@ -46,6 +46,7 @@ object PlaceWatch {
     /** Tells Play services which places to watch. It forgets them at a restart, so the app does this at each start. Returns an error, or null. */
     @SuppressLint("MissingPermission")
     suspend fun sync(ctx: Context): String? {
+        if (Practice.on) return null
         val list = Places.all(App.settings.places).filter { it.on }
         if (list.isEmpty() && App.settings.places.isEmpty()) return null
         val c = LocationServices.getGeofencingClient(ctx)
@@ -62,12 +63,13 @@ object PlaceWatch {
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun here(ctx: Context): Location? = try {
+    suspend fun here(ctx: Context): Location? = if (Practice.on) (if (canSee(ctx)) Location("practice").apply { latitude = -27.4705; longitude = 153.0260 } else null) else try {
         if (!canSee(ctx)) null else LocationServices.getFusedLocationProviderClient(ctx).let { it.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await() ?: it.lastLocation.await() }
     } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; null }
 
     /** Finds an address. The text goes to the map service of the phone. */
     suspend fun find(ctx: Context, text: String): List<Triple<String, Double, Double>> = withContext(Dispatchers.IO) {
+        if (Practice.on) return@withContext listOf(Triple("City library, 1 River Street", -27.4730, 153.0310), Triple("Library cafe, Hill Road", -27.4660, 153.0190))
         @Suppress("DEPRECATION")
         Geocoder(ctx).getFromLocationName(text, 5).orEmpty().map { Triple(it.getAddressLine(0) ?: text, it.latitude, it.longitude) }
     }

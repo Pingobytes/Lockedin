@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipDescription
@@ -11,7 +12,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.PersistableBundle
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
@@ -267,7 +267,7 @@ private fun copy(ctx: Context, text: String, secret: Boolean = false) {
     val clip = ClipData.newPlainText("QR code", text)
     if (secret) clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
     ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
-    if (Build.VERSION.SDK_INT < 33) Toast.makeText(ctx, "Copied", Toast.LENGTH_SHORT).show()
+    if (Build.VERSION.SDK_INT < 33) toast(ctx, "Copied")
 }
 
 @Composable
@@ -304,7 +304,7 @@ private fun ScanTab(onOpen: (String) -> Unit) {
             Text("Read the address before you open it.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
             BigButton("Open the link") {
                 try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(r.url).normalizeScheme())) }
-                catch (_: Exception) { Toast.makeText(ctx, "No app can open this link.", Toast.LENGTH_SHORT).show() }
+                catch (_: Exception) { toast(ctx, "No app can open this link.") }
             }
             GhostButton("Copy link") { copy(ctx, r.url) }
         }

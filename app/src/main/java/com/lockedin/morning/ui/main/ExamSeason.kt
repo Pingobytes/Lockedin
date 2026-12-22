@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
@@ -102,6 +103,6 @@ fun addToCalendar(ctx: Context, e: Exams.Exam) {
         .putExtra(CalendarContract.Events.DESCRIPTION, "Chapters: " + e.chapters.joinToString(", ") { it.name })
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try { ctx.startActivity(i) } catch (_: Exception) {
-        android.widget.Toast.makeText(ctx, "No calendar app found.", android.widget.Toast.LENGTH_SHORT).show()
+        toast(ctx, "No calendar app found.")
     }
 }

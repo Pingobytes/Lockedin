@@ -1,12 +1,12 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -180,7 +180,7 @@ internal fun ColumnScope.BoredTool() {
 @Composable
 internal fun ColumnScope.EyeRestTool() {
     var start by remember { mutableLongStateOf(0L) }
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
     val running = start != 0L
     val view = LocalView.current
     val owner = LocalLifecycleOwner.current
@@ -190,7 +190,7 @@ internal fun ColumnScope.EyeRestTool() {
         onDispose { owner.lifecycle.removeObserver(watch) }
     }
     DisposableEffect(running) { view.keepScreenOn = running; onDispose { view.keepScreenOn = false } }
-    LaunchedEffect(start) { while (start != 0L) { now = SystemClock.elapsedRealtime(); delay(50) } }
+    LaunchedEffect(start) { while (start != 0L) { now = Time.elapsed(); delay(50) } }
     val at = if (running) Eyes.at(now - start) else null
     val resting = at?.resting == true
     val gaze = remember { Animatable(0f) }
@@ -218,8 +218,8 @@ internal fun ColumnScope.EyeRestTool() {
     }
     if (at == null) {
         Text("Every 20 minutes, look at something 6 metres (20 feet) away for 20 seconds.", textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
-        BigButton("Start") { now = SystemClock.elapsedRealtime(); start = now }
-        GhostButton("Rest my eyes now") { now = SystemClock.elapsedRealtime(); start = now - Eyes.WORK }
+        BigButton("Start") { now = Time.elapsed(); start = now }
+        GhostButton("Rest my eyes now") { now = Time.elapsed(); start = now - Eyes.WORK }
     } else {
         Text(Meter.text(at.left), style = MaterialTheme.typography.displayMedium)
         Text(if (at.resting) "Look far away. Blink slowly." else "Carry on. The next rest comes soon.", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -301,7 +301,7 @@ internal fun ColumnScope.DeclutterTool() {
     val pop = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     fun bump(key: String, by: Int) {
-        App.settings.toolDeclutter = Keep.write(Declutter.bump(Keep.read(App.settings.toolDeclutter), today, key, by, System.currentTimeMillis()))
+        App.settings.toolDeclutter = Keep.write(Declutter.bump(Keep.read(App.settings.toolDeclutter), today, key, by, Time.now()))
         if (by > 0 && key != "keep") scope.launch { pop.snapTo(0f); pop.animateTo(1f, tween(600)) }
     }
     val box = tone.Gold; val thing = toolColors(); val gone = Declutter.total(list, "bin") + Declutter.total(list, "give")

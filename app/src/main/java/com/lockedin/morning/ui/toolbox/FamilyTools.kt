@@ -1,10 +1,10 @@
 package com.lockedin.morning.ui.toolbox
 
 import android.media.AudioTrack
-import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
@@ -357,7 +357,7 @@ internal fun ColumnScope.KidTimerTool() {
     val idle = !running && paused == 0L
     if (running) GhostButton("Pause") { paused = left; endAt = 0L }
     else if (!over) BigButton(if (paused > 0) "Continue" else "Start", color = tone.Mint) {
-        endAt = SystemClock.elapsedRealtime() + left; paused = 0L
+        endAt = Time.elapsed() + left; paused = 0L
     }
     if (!idle || over) GhostButton("Reset") { reset() }
     if (idle) {

@@ -1,9 +1,9 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
@@ -75,9 +75,9 @@ internal fun Board(max: Dp = 420.dp, content: @Composable () -> Unit) =
 /** The time now (elapsedRealtime), fresh while [running]. */
 @Composable
 internal fun ticking(running: Boolean): Long {
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
     LaunchedEffect(running) {
-        while (running) { now = SystemClock.elapsedRealtime(); delay(100) }
+        while (running) { now = Time.elapsed(); delay(100) }
     }
     return now
 }

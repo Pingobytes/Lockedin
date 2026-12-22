@@ -62,7 +62,7 @@ import java.time.YearMonth
 import java.util.Locale
 
 /** The drawn picture of one Life tile. */
-internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, Toolbox, Photo, Sky, Music, Code, DayTape, Sticker, Pin, Pc, Steps, Tray, Hut, Family, All }
+internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, Toolbox, Photo, Sky, Music, Code, DayTape, Sticker, Pin, Pc, Steps, Tray, Capsule, Hut, Family, All }
 
 @Composable
 internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
@@ -123,6 +123,8 @@ internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
             Glyph.Steps -> { shape { m(12f, 25f); c(5f, 18f, 9f, 6f, 15f, 6f); c(22f, 6f, 21f, 17f, 19f, 25f) }; stroke(12f, 31f, 18f, 31f); shape { m(30f, 35f); c(27f, 27f, 26f, 16f, 33f, 16f); c(39f, 16f, 43f, 28f, 36f, 35f) }; stroke(30f, 41f, 36f, 41f) }
             // Letters that wait in a tray.
             Glyph.Tray -> { box(14f, 6f, 20f, 18f, 3f); shape(false, false) { m(15f, 9f); l(24f, 16f); l(33f, 9f) }; shape { m(5f, 25f); l(16f, 25f); c(17f, 33f, 31f, 33f, 32f, 25f); l(43f, 25f); l(43f, 42f); l(5f, 42f) } }
+            // A closed box in the ground, with a sprout on it.
+            Glyph.Capsule -> { box(12f, 26f, 24f, 16f, 7f); stroke(24f, 27f, 24f, 15f); shape { m(24f, 18f); c(15f, 18f, 12f, 12f, 13f, 7f); c(20f, 7f, 24f, 11f, 24f, 18f) }; shape { m(24f, 21f); c(31f, 21f, 35f, 17f, 35f, 12f); c(28f, 12f, 24f, 15f, 24f, 21f) }; stroke(5f, 26f, 11f, 26f); stroke(37f, 26f, 43f, 26f) }
             // A phone with a sun and six dots.
             Glyph.Family -> { shape { m(8f, 22f); l(24f, 7f); l(40f, 22f); l(40f, 42f); l(8f, 42f) }; drawCircle(color, 3.4f * u, at(18.5f, 26f)); drawCircle(color, 3.4f * u, at(29.5f, 26f)); shape(false, false) { m(13f, 36f); c(14f, 30f, 23f, 30f, 24f, 36f); c(25f, 30f, 34f, 30f, 35f, 36f) } }
             Glyph.Hut -> { box(12f, 5f, 24f, 38f, 6f); drawCircle(color, 4f * u, at(24f, 15f)); for (x in listOf(19f, 24f, 29f)) for (y in listOf(29f, 35f)) drawCircle(color, 1.8f * u, at(x, y)) }
@@ -147,6 +149,9 @@ private fun sections(): List<Pair<String, List<Tile>>> {
     val pc = watch { App.settings.pcName }
     val waiting = com.lockedin.morning.guard.Inbox.held.collectAsState().value.size
     val today = Time.todayDate()
+    val capsules = watch { com.lockedin.morning.learn.Capsule.all() }
+    val capsuleDue = capsules.any { !it.opened && it.ready(today) }
+    val capsuleLine = if (capsuleDue) "One can open now" else capsules.count { !it.opened }.let { if (it == 0) "A letter to your future self" else "$it closed" }
     val locale = Locale.getDefault()
     val wait = watch { WaitBuy.state().items }
     val people = watch { Touch.all() }
@@ -231,6 +236,7 @@ private fun sections(): List<Pair<String, List<Tile>>> {
         ),
         "look" to listOf(
             Tile(Glyph.Photo, "Photo a day", "One picture, then a film", "photoday", rose),
+            Tile(Glyph.Capsule, "Time capsule", capsuleLine, "capsule", mint, capsuleDue),
             Tile(Glyph.Sky, "Night sky", "Stars, Moon and planets", "nightsky", iris),
             Tile(Glyph.Music, "Focus music", "New music each time", "music", mint),
         ),

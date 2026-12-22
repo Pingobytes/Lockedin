@@ -186,7 +186,7 @@ fun WaterScreen(onBack: () -> Unit) = LifePage("Water", onBack) {
 
 /** [start] is on the [SystemClock.elapsedRealtime] clock. [paused] is when you paused, or 0. */
 private data class Run(val plan: Intervals.Plan, val start: Long, val paused: Long = 0) {
-    fun elapsed() = (if (paused > 0) paused else SystemClock.elapsedRealtime()) - start
+    fun elapsed() = (if (paused > 0) paused else Time.elapsed()) - start
 }
 
 /** Kept while the app lives, so that a look at another page does not lose the timer. */
@@ -204,7 +204,7 @@ fun IntervalScreen(onBack: () -> Unit) = LifePage("Interval timer", onBack) {
     val at = r?.let { tick.let { _ -> Intervals.at(it.plan, r.elapsed()) } }
     val going = r != null && r.paused == 0L && at?.kind != Intervals.Kind.Done
 
-    val beeper = remember { runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 90) }.getOrNull() }
+    val beeper = remember { runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, if (com.lockedin.morning.core.Practice.on) 0 else 90) }.getOrNull() }
     DisposableEffect(Unit) { onDispose { beeper?.release() } }
     DisposableEffect(going) { view.keepScreenOn = going; onDispose { view.keepScreenOn = false } }
     LaunchedEffect(r) {
@@ -219,7 +219,7 @@ fun IntervalScreen(onBack: () -> Unit) = LifePage("Interval timer", onBack) {
                 }
                 Haptics.notice(ctx)
             }
-            tick = SystemClock.elapsedRealtime()
+            tick = Time.elapsed()
             if (a.kind == Intervals.Kind.Done) break
             delay(100)
         }
@@ -237,7 +237,7 @@ fun IntervalScreen(onBack: () -> Unit) = LifePage("Interval timer", onBack) {
         }
     }
     if (r == null) {
-        BigButton("Start") { run = Run(plan, SystemClock.elapsedRealtime()) }
+        BigButton("Start") { run = Run(plan, Time.elapsed()) }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Intervals.PRESETS.forEach { (name, p) -> SelectChip("$name × ${p.rounds}", plan == p) { s.intervalWork = p.work; s.intervalRest = p.rest; s.intervalRounds = p.rounds } }
         }
@@ -249,7 +249,7 @@ fun IntervalScreen(onBack: () -> Unit) = LifePage("Interval timer", onBack) {
         BigButton("Finish") { run = null }
     } else {
         BigButton(if (r.paused > 0) "Resume" else "Pause") {
-            val now = SystemClock.elapsedRealtime()
+            val now = Time.elapsed()
             run = if (r.paused > 0) r.copy(start = r.start + now - r.paused, paused = 0) else r.copy(paused = now)
         }
         GhostButton("Stop") { run = null }

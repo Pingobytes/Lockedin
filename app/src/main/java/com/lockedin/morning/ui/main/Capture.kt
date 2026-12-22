@@ -1,10 +1,10 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -63,7 +63,7 @@ private fun blocked(ctx: Context): Boolean {
             "Not now. A Locked In lock is on."
         else -> return false
     }
-    Toast.makeText(ctx, why, Toast.LENGTH_SHORT).show()
+    toast(ctx, why)
     return true
 }
 
@@ -97,7 +97,7 @@ class ThoughtActivity : ComponentActivity() {
                 fun save() {
                     if (text.isBlank()) return
                     Parking.park(text, 0L)
-                    Toast.makeText(this, "Parked. Find it on the Study timer page.", Toast.LENGTH_SHORT).show()
+                    toast(this, "Parked. Find it on the Study timer page.")
                     finish()
                 }
                 LaunchedEffect(Unit) { focus.requestFocus() }

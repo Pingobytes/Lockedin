@@ -25,7 +25,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.core.Time
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.TextButton
@@ -300,7 +301,7 @@ private fun rememberPointing(on: Boolean, city: NightSky.City, sm: SensorManager
     val view = LocalView.current
     LifecycleResumeEffect(on, city) {
         // The sensor gives magnetic north. The map uses true north.
-        val off = GeomagneticField(city.lat.toFloat(), city.lon.toFloat(), 0f, System.currentTimeMillis()).declination * PI / 180
+        val off = GeomagneticField(city.lat.toFloat(), city.lon.toFloat(), 0f, Time.now()).declination * PI / 180
         val m = FloatArray(9)
         val smooth = FloatArray(9)
         var seen = false
@@ -338,11 +339,11 @@ fun NightSkyScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val saved = watch { App.settings.skyCity }
     val city = remember(saved) { NightSky.city(saved, ZoneId.systemDefault()) }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(Time.now()) }
     val owner = LocalLifecycleOwner.current
     LaunchedEffect(owner) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            while (true) { now = System.currentTimeMillis(); delay(60_000 - now % 60_000) }
+            while (true) { now = Time.now(); delay(60_000 - now % 60_000) }
         }
     }
     var ahead by rememberSaveable { mutableFloatStateOf(0f) }

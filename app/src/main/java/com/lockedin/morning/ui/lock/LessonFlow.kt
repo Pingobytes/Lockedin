@@ -30,7 +30,7 @@ import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -375,7 +375,7 @@ private fun QuizRunner(pack: Ai.Pack, onExit: () -> Unit, onPassed: (Int, Int) -
     val s = App.settings
     val l = App.lock
     var round by remember { mutableIntStateOf(l.quizRound) }
-    val qs = remember(round) { pack.questions.shuffled().map { q -> val idx = q.options.indices.shuffled(); q.copy(options = idx.map { q.options[it] }, answer = idx.indexOf(q.answer)) } }
+    val qs = remember(round) { (if (com.lockedin.morning.core.Practice.on) pack.questions else pack.questions.shuffled()).map { q -> val idx = q.options.indices.shuffled(); q.copy(options = idx.map { q.options[it] }, answer = idx.indexOf(q.answer)) } }
     var index by remember(round) { mutableIntStateOf(0) }
     var picked by remember(round, index) { mutableIntStateOf(-1) }
     var correct by remember(round) { mutableIntStateOf(0) }

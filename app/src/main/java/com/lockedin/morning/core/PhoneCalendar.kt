@@ -46,6 +46,7 @@ object PhoneCalendar {
 
     fun calendars(ctx: Context): List<Cal> {
         if (!allowed(ctx)) return emptyList()
+        if (Practice.on) return listOf(Cal(1, "School", "Alex", 0xFF3F7DD6.toInt(), true), Cal(2, "Football", "Alex", 0xFF2E9E6B.toInt(), false))
         val c = CalendarContract.Calendars.CONTENT_URI
         val out = mutableListOf<Cal>()
         try {
@@ -64,6 +65,7 @@ object PhoneCalendar {
         if (!s.calOn || !allowed(ctx)) { events.value = emptyMap(); return }
         val zone = Time.zone()
         val today = Time.todayDate()
+        if (Practice.on) { loaded = Time.now(); events.value = com.lockedin.morning.ui.video.Seeds.events(today, "2" !in s.calOff); return }
         val from = today.atStartOfDay(zone).toInstant().toEpochMilli()
         val to = today.plusDays(AHEAD).atStartOfDay(zone).toInstant().toEpochMilli()
         val off = s.calOff

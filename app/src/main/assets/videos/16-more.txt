@@ -1,0 +1,389 @@
+## Wind down
+# f-sleepsound | Sleep sounds | sleepsound | 🌙
+@in Today → Life → Wind down → Sleep sounds
+Choose a sound and how long it plays.
+> tap Waves
+> tap 45 min
+> scroll top
+> tap Play
+> wait 2
+It gets quiet at the end and stops by itself.
+> wait 1.5
+Your alarms are not changed.
+> wait 1
+
+# f-head | Empty your head | head | 📝
+@in Today → Life → Wind down → Empty your head
+Do you lie awake and think? Write it down.
+> type One on each line = Pack the sports kit\nAsk about the trip
+Close the box.
+> tap Close the box
+> wait 2
+It waits in the parking lot until the morning.
+> wait 1.5
+
+# f-good | Three good things | good | ⭐
+@in Today → Life → Wind down → Three good things
+What was good today? Small things count.
+> type Good thing 1 = Sun on the way home
+> type Good thing 2 = A good talk with Mum
+> scroll Save
+> tap Save
+> wait 1
+The day is gold in the calendar.
+> scroll Your days
+> wait 1
+Tap a gold day on a bad evening, and read it again.
+> wait 1.5
+
+# f-routine | Evening routine | routine | ✅
+@in Today → Life → Wind down → Evening routine
+Choose the steps that you do before bed.
+> tap + Charge the phone away from the bed
+> tap + Wash and brush teeth
+Tap Start. The app shows one step at a time.
+> scroll Start
+> tap Start
+> wait 1
+> tap Done
+> wait 1
+The same steps each evening tell your body to sleep.
+> wait 1.5
+
+## Progress and friends
+# f-you | You tab | you | 📈
+Your level is a mountain. The light shows how far you are.
+> wait 2
+Below it are your numbers.
+> scroll cards reviewed
+> wait 1
+Then come your weeks and your screen time.
+> scroll Last 16 weeks
+> wait 1.5
+
+# f-report | Weekly report | report | 📊
+@in You → Weekly report
+The report shows learning and distracting apps of the last 7 days.
+> wait 2
+See what went up and what went down.
+> scroll Reviews
+> wait 1.5
+It comes each Sunday. You can share a short text.
+> wait 1.5
+
+# f-friends | Friends | friends | 👋
+@set friends=on
+See who is up and who studies.
+> wait 1.5
+Type the code of a friend and tap Add.
+> scroll Friend's code
+> type Friend's code = LEO777
+> tap Add
+> wait 1.5
+Tap a friend and send a cheer.
+> scroll Mia
+> tap Mia
+> wait 1.5
+
+# f-duel | Card duel | duels | 🃏
+@in Friends → Duels
+@set friends=on
+A friend sent you 5 cards. Play the same cards.
+> wait 1
+> tap Start
+Say the answer, tap to see it, then be honest.
+> tap Show answer
+> tap Got it
+> wait 0.6
+> tap Show answer
+> tap Missed
+At the end, you see who knew more.
+> wait 1.5
+
+# f-leagues | Leagues | friends | 🏆
+@in Friends → League
+@set friends=on
+Each week you are in a league of up to 20 people.
+> tap League
+> wait 1.5
+Your XP moves you up.
+> scroll down
+> wait 1.5
+Finish in the green zone, and you go up on Monday.
+> wait 1.5
+
+# f-challenge7 | Morning challenge | friends | ☀️
+@in Friends → a friend
+@set friends=on
+Seven mornings are easier with a friend.
+> scroll Mia
+> tap Mia
+Tap Start a 7-day morning challenge.
+> tap Start a 7-day morning challenge
+> wait 1.5
+Each of you sees the finished days of the other.
+> wait 1.5
+
+# f-year | Your year | year | ☀️
+@in You → Your year in one picture
+Each ray is one day. A long ray is a day of much learning.
+> wait 2
+Choose the colours.
+> tap Sunrise
+> wait 1
+> tap Paper
+> wait 1
+The picture leaves your phone only if you share it.
+> scroll Share the picture
+> point Share the picture
+
+# f-privacy | Privacy | settings/PRIVACY | 🔐
+@in Settings → Privacy
+This page says in short words what leaves your phone.
+> wait 2
+Your cards, notes and check-ins stay on your phone.
+> scroll down
+> wait 1.5
+Friends see only your name, emoji, XP, streak and level.
+> scroll down
+> wait 1.5
+
+## Reminders
+# f-risk | Streak at risk | scene/home | 🔥
+@in Settings → Reminders
+@set clock=19:20
+Did you forget your lesson today?
+> wait 1
+After 7 pm, one notice tells you.
+> note Your streak is at risk = 10 reviews keep it. It takes 3 minutes.
+> wait 1.5
+It comes only on days when you need it.
+> wait 1
+
+# f-recap | Daily recap | settings/NOTIFS | 🌙
+@in Settings → Reminders
+At 9 pm, a notice shows your day in one line.
+> scroll Daily recap
+> point Daily recap
+It has your minutes of learning and of distracting apps.
+> note Your day = Learned 24 min. Distracted 21 min.
+Turn it off here if you do not want it.
+> wait 1
+
+# f-cheers | Cheers and league | scene/shade/other | 👏
+@in Settings → Friends
+A friend can cheer you on. It arrives at once.
+> point Sam cheers you on
+You also hear it when somebody passes you in your league.
+> wait 1.5
+Both have a switch in Settings, then Friends.
+> wait 1.5
+
+# f-turnoff | Turn them off | settings/NOTIFS | ⚙️
+@in Settings → Reminders
+Each reminder has its own switch.
+> tap Evening reminder
+> wait 1
+> tap Daily recap
+> wait 1
+No reminder comes in quiet hours or during a pause.
+> wait 1.5
+
+## Locked In Pro
+# f-trial | Free trial | pro | ⭐
+@in Settings → Locked In Pro
+Try all Pro features for 7 days. You need no card.
+> point Start the free trial
+The list shows what you get.
+> scroll Study groups
+> wait 1.5
+The trial ends by itself. You pay nothing.
+> wait 1.5
+
+# f-buypro | Buy Pro | pro | 💳
+@in Settings → Locked In Pro
+Pro pays for the server and the AI.
+> scroll What you get
+> wait 1
+Pick a plan. You pay on a page of Stripe.
+> wait 1.5
+Pro turns on by itself on your phone.
+> wait 1.5
+
+# f-key | Your key | pro | 🔑
+@in Settings → Locked In Pro
+You get a key by email when you buy Pro.
+> scroll Have a key?
+> wait 1
+Do you have a new phone? Type the key there.
+> type LI-XXXX-XXXX-XXXX = LI-AB12-CD34-EF56
+> point Use this key
+One key works on up to 3 phones.
+> wait 1.5
+
+# f-lostkey | Lost key | pro | 📧
+@in Settings → Locked In Pro
+Did you lose your key? Tap this line.
+> scroll Lost your key? Email it to me
+> tap Lost your key? Email it to me
+> wait 1
+Type the email address that you paid with.
+> wait 1.5
+The key arrives in a few minutes.
+> wait 1
+
+# f-proai | AI with no key | pro | 🤖
+@in Settings → Locked In Pro
+@set proKind=trial
+With Pro, the AI works at once. You need no key.
+> wait 1.5
+It writes notes, quizzes and cards from your lessons.
+> wait 1.5
+Do you have your own key? Then the app uses that one first.
+> wait 1.5
+
+# f-cloud | Cloud backup | pro | ☁️
+@in Settings → Locked In Pro
+@set proKind=paid
+Once a day, Pro saves a copy of your data.
+> scroll Back up now
+> wait 1
+It is locked with your key, so nobody else can read it.
+> wait 1.5
+On a new phone, type your key and tap Restore.
+> point Restore
+
+# f-partner | Accountability partner | friends | 🤝
+@in Friends → a friend
+@set friends=on
+@set proKind=trial
+A partner gets a notice when you give up early.
+> scroll Mia
+> tap Mia
+Tap Make accountability partner.
+> scroll Make accountability partner
+> tap Make accountability partner
+> wait 1.5
+You think twice before you leave a lock.
+> wait 1.5
+
+# f-groups | Study groups | friends | 👥
+@in Friends → Groups
+@set friends=on
+@set proKind=trial
+A group has its own board each week.
+> tap Groups
+> wait 1.5
+Make one with Pro, and send its code to your friends.
+> scroll New group name
+> type New group name = Maths team
+> tap Make
+> wait 1.5
+Anyone can join with the code, also without Pro.
+> wait 1.5
+
+# f-insights | Insights | you | 📈
+@in You
+@set proKind=trial
+See 6 months of learning next to your screen time.
+> scroll The last 6 months
+> wait 2
+You also see your best day of the week.
+> wait 1.5
+Free shows the last weeks. Pro shows more.
+> wait 1
+
+# f-freelimits | Limits on free | settings/STRICT | 📅
+@in Settings
+Free gives you all lessons, cards, tools and games.
+> wait 1.5
+It has 2 schedules and the exit Hold to exit.
+> point Hold to exit
+Pro has no limit on schedules and adds harder exits.
+> wait 1.5
+
+## Home screen and backup
+# f-widget | Widget | scene/home | 📱
+Hold a finger on an empty place of your home screen.
+> hold Home screen
+Tap Widgets and look for Locked In.
+> tap Widgets
+> tap Streak and XP
+> wait 1
+Drag a corner to make it bigger. The large size shows the most.
+> wait 1.5
+
+# f-shortcuts | Shortcuts | scene/home | 👆
+Hold the app icon.
+> hold Locked In
+You see Lesson, Focus and Review.
+> wait 1.5
+Tap one, and you are there at once.
+> tap Review
+> wait 1.5
+
+# f-tile | Quick Settings tile | scene/shade | 🟦
+@in Quick Settings → Edit → Focus
+Swipe down from the top. Add the Focus tile one time.
+> wait 1
+Tap it, and focus starts at once.
+> tap Focus
+> wait 1.5
+Your distracting apps are closed for 25 minutes.
+> open scene/home
+> tap TikTok
+> wait 2
+
+# f-backup | Backup | settings/ABOUT | 💾
+@in Settings → Backup & about
+One file holds all your cards, notes and numbers.
+> scroll Save a backup
+> point Save a backup
+Save it, and send it to your new phone.
+> wait 1
+On the new phone, tap Restore from a backup.
+> point Restore from a backup
+Your AI keys are in the file, so keep it private.
+> wait 1
+
+# f-crash | Crash reports | today | 🛠️
+Did the app close by itself? We are sorry.
+> wait 1.5
+The next time, it shows the error and asks if it may send it.
+> wait 1.5
+The report has no name and no ID. You decide.
+> wait 1.5
+
+# f-updates | Updates | settings/ABOUT | ⬇️
+@in Settings → Backup & about
+Tap Check for updates.
+> scroll Check for updates
+> point Check for updates
+Download the new build, then tap Install.
+> wait 1.5
+After each update, a page shows what is new, with a video for each part.
+> scroll What's new
+> tap What's new
+> wait 2
+
+# f-find200 | Search and stars | toolbox | ⭐
+@in Today → Life → Show all → Toolbox
+Tap the star of a tool that you use a lot.
+> tap Add Spin the wheel to favourites
+> wait 1
+It is at the top now, under Favourites.
+> scroll top
+> wait 1.5
+Type a word to find the other tools.
+> type Search the tools = sleep
+> wait 1.5
+
+# f-howto | How to use | tool/coin | 💡
+@in each tool
+Each tool has a card with the name How to use.
+> point How to use
+Tap it to read the steps.
+> tap How to use
+> wait 2
+Tap Watch to see the video of the tool.
+> wait 1.5

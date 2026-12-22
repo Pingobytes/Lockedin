@@ -15,7 +15,7 @@ import java.time.LocalDate
 
 /** Reads which app was open, from the usage records of Android. They stay on the phone. */
 object Usage {
-    fun allowed(ctx: Context): Boolean = try {
+    fun allowed(ctx: Context): Boolean = if (Practice.on) "USAGE" in Practice.allowed else try {
         @Suppress("DEPRECATION")
         ctx.getSystemService(AppOpsManager::class.java)?.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName) == AppOpsManager.MODE_ALLOWED
     } catch (_: Exception) { false }
@@ -34,6 +34,7 @@ object Usage {
 
     /** Blocking. The phone keeps the records for about a week. */
     fun spans(ctx: Context, day: LocalDate): List<DayUse.Span> {
+        if (Practice.on) return com.lockedin.morning.ui.video.Seeds.spans(day)
         val from = start(day); val to = minOf(start(day.plusDays(1)), Time.now())
         val m = ctx.getSystemService(UsageStatsManager::class.java) ?: return emptyList()
         // From two hours before, for an app that was already open at midnight.

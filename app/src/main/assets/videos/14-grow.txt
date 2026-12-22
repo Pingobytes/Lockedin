@@ -1,0 +1,92 @@
+## Grow
+# f-goal | Goal | grow | 🎯
+@in Today → Grow → Goal
+Tap Set a goal. Type what you want to get better at.
+> tap Set a goal
+> type I want to… = Run 5 kilometres
+> type Because… (optional) = I want more energy
+Tap Make my plan.
+> scroll Make my plan
+> tap Make my plan
+> wait 2
+You get one small step a day. Is it too hard? The app makes it easier.
+> wait 2
+
+# f-habits | Habits | grow | ✅
+@in Today → Grow → Habits
+Small things that you do most days. Start with one.
+> scroll Add a habit
+> tap Add a habit
+> type Habit = Stretch
+A cue helps you: after something that you always do.
+> type After… (optional) = I brush my teeth
+> tap Save
+Tap the habit when it is done. Each day has its dot.
+> scroll Drink water
+> tap Drink water
+> wait 1
+
+# f-checkin | Check-in | grow | 🌙
+@in Today → Grow → Check-in
+@set clock=20:15
+How was your day? It takes ten seconds.
+> scroll How was your day?
+> tap Good
+> wait 1
+You can add one good thing.
+> wait 1.5
+Your notes stay on your phone. No AI gets them.
+> wait 1.5
+
+# f-experiments | Experiments | grow | 🧪
+@in Today → Grow → Experiments
+Change one thing for a week. Then see if it helped you.
+> scroll Pick an experiment
+> tap Pick an experiment
+> wait 1.5
+Pick one and tap Start today.
+> tap No phone for 30 minutes after I wake up
+> wait 1
+At the end, you see before and after.
+> wait 1.5
+
+# f-helps | What helps you | grow | 🔍
+@in Today → Grow → What helps you
+After 8 check-ins, the app looks for a pattern.
+> scroll What helps you
+> wait 1
+It shows what goes with your better days.
+> wait 2
+It is a hint and not proof.
+> wait 1
+
+# f-coach | Coach | coach | 💬
+@in Today → Grow → Coach
+The coach looks at your last 7 days.
+> wait 1.5
+It gives you tips from your own numbers.
+> wait 1.5
+With an AI key or Pro, you can also ask it questions.
+> scroll Chat with the coach
+> wait 1
+
+# f-breathe | Breathe | grow | 🌬️
+@in Today → Grow → Breathe
+Are you tense? Tap Breathe.
+> tap Breathe
+> wait 1
+Follow the circle. Breathe in while it grows.
+> tap Start
+> wait 4
+One minute is enough to feel the change.
+> wait 1.5
+
+# f-useit | Use it today | today | 💡
+@in Today
+Today shows one idea from your lessons.
+> scroll Idea of the day
+> wait 1.5
+Use it in real life one time today.
+> wait 1.5
+Then tick it. It gives you 10 XP.
+> wait 1.5

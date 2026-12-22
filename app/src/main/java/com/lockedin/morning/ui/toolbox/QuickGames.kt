@@ -1,6 +1,5 @@
 package com.lockedin.morning.ui.toolbox
 
-import android.os.SystemClock
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -8,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -79,7 +79,7 @@ internal fun ColumnScope.ReactionTool() {
             phase = GO
         }
         // The clock starts on the first frame that shows green.
-        if (phase == GO && greenAt == Long.MAX_VALUE) { withFrameMillis { }; greenAt = SystemClock.elapsedRealtime() }
+        if (phase == GO && greenAt == Long.MAX_VALUE) { withFrameMillis { }; greenAt = Time.elapsed() }
     }
 
     fun tap(at: Long) {
@@ -121,8 +121,8 @@ internal fun ColumnScope.ReactionTool() {
         Column(
             // The time of the touch counts, but only if the touch was a tap and not the start of a scroll.
             Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.large).background(shown)
-                .pointerInput(Unit) { detectTapGestures(onPress = { val at = SystemClock.elapsedRealtime(); if (tryAwaitRelease()) tapNow(at) }) }
-                .semantics(mergeDescendants = true) { onClick { tapNow(SystemClock.elapsedRealtime()); true } }.padding(16.dp),
+                .pointerInput(Unit) { detectTapGestures(onPress = { val at = Time.elapsed(); if (tryAwaitRelease()) tapNow(at) }) }
+                .semantics(mergeDescendants = true) { onClick { tapNow(Time.elapsed()); true } }.padding(16.dp),
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(big, color = ink, fontSize = fixedSp(44.dp), lineHeight = fixedSp(50.dp), fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)

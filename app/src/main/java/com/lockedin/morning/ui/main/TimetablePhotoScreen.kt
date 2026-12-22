@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import com.lockedin.morning.core.toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
@@ -56,7 +57,6 @@ import com.lockedin.morning.ui.theme.tone
 import com.lockedin.morning.ui.theme.watch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -153,7 +153,7 @@ fun TimetablePhotoScreen(onBack: () -> Unit) = LifePage("Photo of my timetable",
             BigButton(if (list.size == 1) "Save 1 class" else "Save ${list.size} classes", enabled = list.isNotEmpty()) {
                 if (replace) old.forEach { Timetable.remove(it.id) }
                 list.forEachIndexed { i, c -> Timetable.save(c.copy(id = java.lang.Long.toString(Time.now() + i, 36))) }
-                Toast.makeText(ctx, "Your week is filled in.", Toast.LENGTH_SHORT).show()
+                toast(ctx, "Your week is filled in.")
                 onBack()
             }
             GhostButton("+ Add a class") { edit = Timetable.Lesson("", "", 0, list.lastOrNull()?.start ?: 540, list.lastOrNull()?.end ?: 600) }

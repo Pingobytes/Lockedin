@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.PcLine
 import com.lockedin.morning.core.PcLink
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.guard.Study
 import com.lockedin.morning.ui.text.*
@@ -81,7 +82,7 @@ fun PcScreen(onBack: () -> Unit) = LifePage("LockedIn on the PC", onBack) {
     val paired = watch { s.pcKey.isNotEmpty() }
     val name = watch { s.pcName }
     val tell by PcLink.tell.collectAsState()
-    val on = watch(App.lock) { App.lock.studyOn || App.lock.focusUntil > System.currentTimeMillis() }
+    val on = watch(App.lock) { App.lock.studyOn || App.lock.focusUntil > Time.now() }
     val scope = rememberCoroutineScope()
     Desk(paired && tell != PcLink.Tell.NO, on && paired)
     if (!paired) Connect(tell) else {

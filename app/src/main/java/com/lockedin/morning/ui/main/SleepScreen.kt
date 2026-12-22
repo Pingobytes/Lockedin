@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.main
 
 import android.app.AlarmManager
-import android.app.TimePickerDialog
+import com.lockedin.morning.ui.theme.askTime
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -179,7 +179,7 @@ fun SleepScreen(onBack: () -> Unit) = GrowPage("Sleep check", onBack) { pad ->
             Spacer(Modifier.height(10.dp))
             GhostButton("Set my wake time") {
                 val start = if (own >= 0) own else wake
-                TimePickerDialog(ctx, { _, h, m -> s.wakeAt = h * 60 + m }, start / 60, start % 60, android.text.format.DateFormat.is24HourFormat(ctx)).show()
+                askTime(ctx, start) { s.wakeAt = it }
             }
             if (own >= 0) GhostButton("Clear my wake time", Modifier.padding(top = 8.dp), color = extra.muted) { s.wakeAt = -1 }
         }

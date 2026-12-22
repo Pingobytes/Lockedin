@@ -31,6 +31,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.TableChart
+import androidx.compose.material.icons.rounded.JoinInner
+import androidx.compose.material.icons.rounded.FormatListNumbered
+import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Calculate
@@ -56,7 +62,7 @@ import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.WbTwilight
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
@@ -120,7 +126,7 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
         return
     }
 
-    val now = remember(session) { System.currentTimeMillis() }
+    val now = remember(session) { Time.now() }
     val due by App.db.cards().dueCount(now).collectAsState(0)
     val fresh by App.db.cards().newCount().collectAsState(0)
     val total by App.db.cards().total().collectAsState(0)
@@ -206,6 +212,9 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 Entry("moves") {
                     LineRow(Icons.Rounded.AccessibilityNew, "Break moves", "Stretches and a 20-second eye rest", onClick = { onOpen("moves") }, end = { More() })
                 },
+                Entry("guesstime") {
+                    LineRow(Icons.Rounded.HourglassTop, "Guess the time", "Guess how long a task takes, then check", onClick = { onOpen("guesstime") }, end = { More() })
+                },
                 Entry("facedown") {
                     LineRow(Icons.Rounded.Smartphone, "Face down", "Lay the phone on its screen and count the time", onClick = { onOpen("facedown") }, end = { More() })
                 },
@@ -253,6 +262,21 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 Entry("mnemonic") {
                     LineRow(Icons.Rounded.AutoAwesome, "Mnemonic maker", "A silly sentence for the first letters of a list", onClick = { onOpen("mnemonic") }, end = { More() })
                 },
+                Entry("order") {
+                    LineRow(Icons.Rounded.FormatListNumbered, "Put in order", "The steps of a thing, mixed up", onClick = { onOpen("order") }, end = { More() })
+                },
+                Entry("compare") {
+                    LineRow(Icons.Rounded.JoinInner, "Compare two things", "What is the same, and what is different", onClick = { onOpen("compare") }, end = { More() })
+                },
+                Entry("filltable") {
+                    LineRow(Icons.Rounded.TableChart, "Fill the table", "Verb forms, dates or formulas from memory", onClick = { onOpen("filltable") }, end = { More() })
+                },
+                Entry("drawit") {
+                    LineRow(Icons.Rounded.Draw, "Draw it", "Draw a diagram from memory, then check its parts", onClick = { onOpen("drawit") }, end = { More() })
+                },
+                Entry("verbs") {
+                    LineRow(Icons.Rounded.Translate, "Verb drills", "Spanish, French, German and Italian verbs", onClick = { onOpen("verbs") }, end = { More() })
+                },
                 Entry("pictures") {
                     val pictures = watch { com.lockedin.morning.learn.Pictures.all().size }
                     LineRow(Icons.Rounded.Image, "Label the picture", if (pictures == 0) "Hide the labels of a diagram, then name them" else if (pictures == 1) "1 picture" else "$pictures pictures",
@@ -277,6 +301,9 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 },
                 Entry("photo") {
                     LineRow(Icons.Rounded.PhotoCamera, "Cards from a book page", "Photograph it, and your phone reads the text", onClick = { onOpen("photo") }, end = { More() })
+                },
+                Entry("studybingo") {
+                    LineRow(Icons.Rounded.Apps, "Study bingo", "Nine small study tasks. Three in a row is bingo", onClick = { onOpen("studybingo") }, end = { More() })
                 },
             ))
         }

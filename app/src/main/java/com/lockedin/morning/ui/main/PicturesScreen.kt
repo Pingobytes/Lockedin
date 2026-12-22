@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,7 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -187,7 +188,7 @@ fun PicturesScreen(exam: String, onBack: () -> Unit, onOpen: (String) -> Unit) =
     fun add(uri: Uri) {
         busy = true; error = null
         scope.launch {
-            val deck = Pictures.Deck(System.currentTimeMillis(), "", exam)
+            val deck = Pictures.Deck(Time.now(), "", exam)
             // Saved in the same step: if the screen turns now, the picture is not lost.
             val ok = withContext(Dispatchers.IO) { PictureFiles.import(ctx, uri, deck.file).also { Photo.clear(ctx); if (it) Pictures.save(deck) } }
             busy = false

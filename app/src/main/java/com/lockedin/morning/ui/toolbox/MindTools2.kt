@@ -1,11 +1,11 @@
 package com.lockedin.morning.ui.toolbox
 
 import android.media.AudioTrack
-import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -115,7 +115,7 @@ internal fun ColumnScope.TwoMinTool() {
     // 0 = type a task, 1 = two minutes, 2 = keep going or stop, 3 = ten minutes, 4 = finished, 5 = stopped
     var stage by rememberSaveable { mutableIntStateOf(0) }
     var endAt by rememberSaveable { mutableLongStateOf(0L) }
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var now by remember { mutableLongStateOf(Time.elapsed()) }
     var sound by remember { mutableStateOf<AudioTrack?>(null) }
     fun quiet() { sound?.let { runCatching { it.release() } }; sound = null }
     fun ring() {
@@ -134,14 +134,14 @@ internal fun ColumnScope.TwoMinTool() {
     LaunchedEffect(stage) {
         if (!running) return@LaunchedEffect
         while (true) {
-            now = SystemClock.elapsedRealtime()
+            now = Time.elapsed()
             if (endAt - now <= 0L) break
             delay(200)
         }
         ring()
         stage = if (stage == 1) 2 else 4
     }
-    fun begin(seconds: Int, to: Int) { quiet(); now = SystemClock.elapsedRealtime(); endAt = now + seconds * 1000L; stage = to }
+    fun begin(seconds: Int, to: Int) { quiet(); now = Time.elapsed(); endAt = now + seconds * 1000L; stage = to }
     val left = TwoMin.left(endAt, now)
     when (stage) {
         0 -> {
