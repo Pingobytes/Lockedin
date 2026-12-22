@@ -291,6 +291,7 @@ Add the names of people who always come through.
 In your break, you see who wrote.
 > open today
 > open inbox
+> scroll top
 > wait 2
 
 # f-live | Live timer | livetimer | ⏱️
@@ -331,7 +332,8 @@ The app finds the days, times and subjects. Check them, then save.
 @in Study → Plan until the exam
 @set allow=READ_CALENDAR WRITE_CALENDAR
 The app reads your phone calendar and finds the free hours.
-> wait 2
+> tap Read my calendar
+> wait 1.5
 Each day shows what to study and when.
 > scroll Day by day
 > wait 1.5
@@ -537,11 +539,12 @@ The big clock shows how much time is left.
 @in Study → an exam → Guess and result
 Guess your score before a test.
 > tap Add a guess and result
-> wait 1.5
-> back
+> slide #1 = 0.6
 After the test, add the real score.
-> wait 1
+> slide #2 = 0.72
+> tap Save
 The chart shows if you think too high or too low.
+> scroll top
 > wait 1.5
 
 # f-sleep | Sleep check | sleep | 😴
@@ -766,7 +769,7 @@ Add your classes one time.
 > scroll + Add a class
 > tap + Add a class
 > type Subject, for example Maths = Art
-> tap Fri
+> tap F
 > tap Save
 The plan for today puts study in the free hours.
 > scroll top
@@ -921,7 +924,7 @@ You can do the same for Reels.
 # f-focus | Focus | today | 🎯
 @in Today → Focus
 Type what you work on.
-> scroll Focus
+> scroll Block distracting apps
 > type What do you work on? = Biology notes
 Tap how long: 25, 50 or 90 minutes.
 > tap 25 min #1

@@ -138,6 +138,9 @@ internal object Seeds {
                 distractSec = 1500 + (n * 311 % 2400).toInt(), focusMin = (n * 5 % 50).toInt(), earnedSec = 1800, spentSec = 900))
             if (n % 7 != 6L) App.db.study().insert(StudySession(day = ago(n), t = now - n * DAY + (n % 5) * 1_800_000L, subject = listOf("🎓 Biology: Cells", "✏️ Maths", "🎓 History: The Romans", "🧪 Chemistry")[(n % 4).toInt()], kind = "silent", sec = 1200 + (n * 97 % 1500).toInt(), stops = 0, reached = true))
         }
+        // The hours for the exams that are over: more hours, better marks.
+        for ((what, min, on) in listOf(Triple("🎓 Chemistry: Atoms", 90, listOf(33L, 37L, 41L, 46L, 52L)), Triple("🎓 French: Verbs", 70, listOf(55L, 60L, 66L, 72L)), Triple("🎓 Maths: Algebra", 50, listOf(78L, 84L, 92L))))
+            on.forEach { n -> App.db.study().insert(StudySession(day = ago(n), t = now - n * DAY, subject = what, kind = "silent", sec = min * 60, stops = 0, reached = true)) }
         App.db.days().upsert(DayStat(ago(0), xp = 35, watchSec = 900, lessons = 1, reviews = 6, reviewsRight = 5, gateOpens = 2, backOuts = 1, distractSec = 1260, earnedSec = 1800))
         repeat(80) { i -> val t = now - (i / 6) * DAY - (i % 6) * 1_500_000L; App.db.reviews().insert(ReviewLog(cardId = 1L + i % 20, day = Time.dayOf(t), t = t, rating = if (i % 7 == 0) 1 else 3, elapsedDays = 2.0, stabilityAfter = 5.0)) }
 

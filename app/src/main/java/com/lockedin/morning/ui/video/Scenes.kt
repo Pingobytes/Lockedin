@@ -257,7 +257,7 @@ private fun CountdownWall() {
     pic?.let { b -> Canvas(Modifier.fillMaxSize()) { drawContext.canvas.nativeCanvas.drawBitmap(b, null, android.graphics.RectF(0f, 0f, size.width, size.height), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)) } }
 }
 
-private val WIDGETS = mapOf("sky" to (SkyWidgetReceiver() to SizeF(330f, 190f)), "study" to (StudyWidgetReceiver() to SizeF(230f, 100f)), "streak" to (LockedInWidgetReceiver() to SizeF(250f, 110f)))
+private val WIDGETS = mapOf("sky" to (SkyWidgetReceiver() to SizeF(330f, 190f)), "study" to (StudyWidgetReceiver() to SizeF(230f, 100f)), "streak" to (LockedInWidgetReceiver() to SizeF(250f, 140f)))
 
 /** The real widget, drawn by the same code as on your home screen. */
 @Composable

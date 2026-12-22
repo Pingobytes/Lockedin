@@ -122,7 +122,8 @@ Then you see the button Write a summary instead.
 Write 40 words or more about the video, and the phone opens.
 > type #1 = The heart is a muscle with four rooms. The right side sends the blood to the lungs, where it takes in oxygen. The left side sends it to the whole body. Four valves stop the blood from going back, and they make the sound that we hear.
 > tap Submit
-> wait 1.5
+> until Lesson complete
+> wait 2.5
 
 # f-lessonbreak | Lesson breaks | scene/lock/lesson | ☕
 @set clock=07:10

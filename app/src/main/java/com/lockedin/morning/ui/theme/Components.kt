@@ -168,8 +168,9 @@ fun Tabs(names: List<String>, at: Int, modifier: Modifier = Modifier, onPick: (I
 @Composable
 fun More() = androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.ChevronRight, null, Modifier.size(20.dp), tint = extra.muted)
 
+/** The title of a part of a page. [onAction] must stay the last parameter: the pages write it as SectionTitle("Habits", action = "Add") { … }. */
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null, second: String? = null, onSecond: (() -> Unit)? = null) {
+fun SectionTitle(text: String, modifier: Modifier = Modifier, second: String? = null, onSecond: (() -> Unit)? = null, action: String? = null, onAction: (() -> Unit)? = null) {
     Row(modifier.fillMaxWidth().padding(top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
         if (second != null && onSecond != null) {

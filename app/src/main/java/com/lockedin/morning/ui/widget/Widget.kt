@@ -143,7 +143,7 @@ internal fun RemoteViews.tint(ctx: Context, id: Int, color: Int) {
 internal fun RemoteViews.box(clear: Boolean) = setInt(android.R.id.background, "setBackgroundResource", if (clear) R.drawable.w_box_clear else R.drawable.w_box)
 
 /** Streak, XP, lesson and bank. */
-class LockedInWidgetReceiver : HomeWidget(listOf(SizeF(110f, 48f), SizeF(250f, 110f))) {
+class LockedInWidgetReceiver : HomeWidget(listOf(SizeF(110f, 48f), SizeF(250f, 110f), SizeF(250f, 130f))) {
     override suspend fun load() { Widget.load() }
 
     override fun draw(ctx: Context, size: SizeF) = RemoteViews(ctx.packageName, R.layout.w_streak).apply {
@@ -165,7 +165,8 @@ class LockedInWidgetReceiver : HomeWidget(listOf(SizeF(110f, 48f), SizeF(250f, 1
         tint(ctx, R.id.w_lesson, if (d.lessonDone) R.color.w_mint else R.color.w_fg)
         show(R.id.w_bankbox, d.bankOn)
         setTextViewText(R.id.w_bank, "${d.bankMin} min")
-        show(R.id.w_next, d.next.isNotEmpty())
+        // Two rows of icons have no space for this line on some phones.
+        show(R.id.w_next, d.next.isNotEmpty() && size.height >= 125f)
         setTextViewText(R.id.w_next, "Next: ${d.next}")
     }
 }
