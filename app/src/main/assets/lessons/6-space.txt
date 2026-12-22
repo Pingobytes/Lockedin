@@ -1,0 +1,902 @@
+## Space
+# planets | The planets of our solar system | 🪐
+@bg #05081A #161C45
+@about Eight planets go round the sun, from rocky Mercury to icy Neptune.
+@poster 10
+Our solar system has one star, the sun, and eight planets that go round it.
++ st stars 80 seed=8 #FFFFFF a=0.6 in=none z=-3
++ asung dot 80 70 10.0 #FFC940 a=0.25
++ asun dot 80 70 8 #FFE878/#FF9A26
++ ao0 oval 80 70 13 13 #8EA0E0 w=0.5 a=0.45 z=-1
++ ag0 group 80 70
++ ap0 dot 93.0 70.0 1.6 #B8AEA4 g=ag0
+* ag0 spin=-3
++ ao1 oval 80 70 20 20 #8EA0E0 w=0.5 a=0.45 z=-1
++ ag1 group 80 70
++ ap1 dot 65.4 83.6 2.4 #E8B35A g=ag1
+* ag1 spin=-4.5
++ ao2 oval 80 70 27 27 #8EA0E0 w=0.5 a=0.45 z=-1
++ ag2 group 80 70
++ ap2 dot 81.9 43.1 2.6 #4FA3F0 g=ag2
+* ag2 spin=-6
++ ao3 oval 80 70 34 34 #8EA0E0 w=0.5 a=0.45 z=-1
++ ag3 group 80 70
++ ap3 dot 101.4 96.4 2 #E2643C g=ag3
+* ag3 spin=-8
++ ao4 oval 80 70 42 42 #8EA0E0 w=0.5 a=0.45 z=-1
++ ag4 group 80 70
++ ap4 dot 38.4 64.2 5 #D9A577 g=ag4
+* ag4 spin=-13
++ ao5 oval 80 70 50 50 #8EA0E0 w=0.5 a=0.45 z=-1
++ ag5 group 80 70
++ ap5 dot 121.0 41.3 4.4 #E6CC8A g=ag5
+* ag5 spin=-18
++ ao6 oval 80 70 58 58 #8EA0E0 w=0.5 a=0.45 z=-1
++ ag6 group 80 70
++ ap6 dot 67.9 126.7 3.4 #8FE0E6 g=ag6
+* ag6 spin=-26
++ ao7 oval 80 70 65 65 #8EA0E0 w=0.5 a=0.45 z=-1
++ ag7 group 80 70
++ ap7 dot 46.5 14.3 3.3 #5B7CF0 g=ag7
+* ag7 spin=-34
+First come Mercury, Venus, Earth and Mars. They are small and made mostly of rock.
+- asung asun ao0 ag0 ap0 ao1 ag1 ap1 ao2 ag2 ap2 ao3 ag3 ap3 ao4 ag4 ap4 ao5 ag5 ap5 ao6 ag6 ap6 ao7 ag7 ap7
++ sung dot -26 70 50.0 #FFC940 a=0.25
++ sun dot -26 70 40 #FFE878/#FF9A26
++ me dot 29 70 6 #C4BAB0/#857C74 at=0
++ mes0 dot 27.2 67.6 1.20 #6E6660 a=0.6 at=0
++ mes1 dot 31.1 70.6 1.68 #6E6660 a=0.6 at=0
++ mes2 dot 27.8 72.7 0.90 #6E6660 a=0.6 at=0
++ ve dot 56 70 11 #F2C46A/#C9862F at=0.4
++ veb1 curve 46.3 65.6 56.0 66.3 65.7 65.6 #FFF0C0 w=1.76 a=0.6 at=0.4 in=fade
++ veb2 curve 45.8 72.8 56.0 73.4 66.2 72.8 #C98F3C w=1.54 a=0.6 at=0.4 in=fade
++ ea dot 92 70 12 #56B0F0/#2462B0 at=0.8
++ eal blob 83.6 65.2 89.6 61.0 93.2 66.4 89.6 70.0 93.2 76.0 90.8 79.6 88.4 73.6 84.8 70.0 #7CCB6A/#4E9C55 at=0.8
++ eam blob 96.2 67.6 101.0 68.8 99.2 74.2 96.2 72.4 #7CCB6A/#4E9C55 at=0.8
++ ma dot 131 70 9 #EC7A4C/#B4431F at=1.2
++ mas1 dot 129.2 69.1 3.15 #8E3016 a=0.6 at=1.2
++ mas2 dot 134.6 73.2 1.80 #8E3016 a=0.6 at=1.2
++ mas3 dot 131.0 62.6 1.44 #FFFFFF a=0.9 at=1.2
++ l1 text 29 90 7 "Mercury" #FFFFFF at=0
++ l2 text 56 48 7 "Venus" #FFFFFF at=0.4
++ l3 text 92 92 7 "Earth" #FFFFFF at=0.8
++ l4 text 131 50 7 "Mars" #FFFFFF at=1.2
++ rk text 85 120 10 "rocky planets" #FFCFA0 at=1.5
+Mercury is the smallest planet and the nearest to the sun. A year there takes 88 days.
+- sung sun me mes0 mes1 mes2 ve veb1 veb2 ea eal eam ma mas1 mas2 mas3 l1 l2 l3 l4 rk
++ sung dot -30 70 70.0 #FFC940 a=0.25
++ sun dot -30 70 56 #FFE878/#FF9A26
++ me2 dot 84 70 28 #C4BAB0/#857C74 at=0
++ me2s0 dot 75.6 58.8 5.60 #6E6660 a=0.6 at=0
++ me2s1 dot 93.8 72.8 7.84 #6E6660 a=0.6 at=0
++ me2s2 dot 78.4 82.6 4.20 #6E6660 a=0.6 at=0
++ l5 text 84 28 10 "Mercury" #FFFFFF at=0
++ orb arc -30 70 114 74 32 #8EA0E0 w=1 z=-1
++ y1 text 96 122 11 "1 year = 88 days" #FFE08A at=1.5
+Venus is the hottest planet. Its thick blanket of gas traps the heat.
+- sung sun me2 me2s0 me2s1 me2s2 l5 orb y1
++ ve2 dot 80 74 36 #F2C46A/#C9862F at=0
++ ve2b1 curve 48.3 59.6 80.0 61.8 111.7 59.6 #FFF0C0 w=5.76 a=0.6 at=0 in=fade
++ ve2b2 curve 46.5 83.0 80.0 85.2 113.5 83.0 #C98F3C w=5.04 a=0.6 at=0 in=fade
++ atm dot 80 74 46 #FFD27A a=0.22 z=-1
+* atm pulse=1.08,1.4
++ h0 arrow 60 30 56 22 62 12 #FF7A4C w=1.6 head=5 at=0.6
+* h0 blink=1.2
++ h1 arrow 80 30 76 22 82 12 #FF7A4C w=1.6 head=5 at=0.8
+* h1 blink=1.2
++ h2 arrow 100 30 96 22 102 12 #FF7A4C w=1.6 head=5 at=1.0
+* h2 blink=1.2
++ l6 text 27 24 10 "Venus" #FFFFFF at=0
++ hot text 122 126 9 "about 465 °C" #FF9D7A at=1.2
+Earth is third, and its year is about 365 days. Mars is fourth, and it looks red.
+- ve2 ve2b1 ve2b2 atm h0 h1 h2 l6 hot
++ ea3 dot 48 68 28 #56B0F0/#2462B0 at=0
++ ea3l blob 28.4 56.8 42.4 47.0 50.8 59.6 42.4 68.0 50.8 82.0 45.2 90.4 39.6 76.4 31.2 68.0 #7CCB6A/#4E9C55 at=0
++ ea3m blob 57.8 62.4 69.0 65.2 64.8 77.8 57.8 73.6 #7CCB6A/#4E9C55 at=0
++ ma3 dot 121 68 21 #EC7A4C/#B4431F at=1.5
++ ma3s1 dot 116.8 65.9 7.35 #8E3016 a=0.6 at=1.5
++ ma3s2 dot 129.4 75.3 4.20 #8E3016 a=0.6 at=1.5
++ ma3s3 dot 121.0 50.8 3.36 #FFFFFF a=0.9 at=1.5
++ l7 text 48 28 10 "Earth" #FFFFFF at=0
++ l8 text 121 34 10 "Mars" #FFFFFF at=1.5
++ y3 text 48 110 8 "365 days" #FFE08A at=0
++ rd text 121 104 8 "the red planet" #FF9D7A at=2
+Next come Jupiter and Saturn, the gas giants. Jupiter is the biggest planet of all.
+- ea3 ea3l ea3m ma3 ma3s1 ma3s2 ma3s3 l7 l8 y3 rd
++ ju dot 46 68 37 #E6B98A/#B98560 at=0
++ jub1 curve 16.3 47.6 46.0 49.9 75.7 47.6 #B9764A w=5.18 a=0.8 at=0 in=fade
++ jub2 curve 11.2 60.6 46.0 62.8 80.8 60.6 #F6E7CF w=5.92 a=0.8 at=0 in=fade
++ jub3 curve 10.9 73.5 46.0 75.8 81.1 73.5 #A8623C w=6.66 a=0.8 at=0 in=fade
++ jub4 curve 16.3 88.3 46.0 90.6 75.7 88.3 #C9956A w=4.44 a=0.8 at=0 in=fade
++ jus1 dot 59.0 82.1 6.29 #C0392B a=0.9 at=0
++ sabk curve 88.7 68.0 89.8 65.6 93.0 63.3 98.2 61.4 104.8 59.9 112.6 59.0 121.0 58.6 129.4 59.0 137.2 59.9 143.8 61.4 149.0 63.3 152.2 65.6 153.3 68.0 #E9D7A8 w=3.7 at=0.8 in=fade
++ sa dot 121 68 17 #F0D89A/#C9A45C at=0.8
++ sab1 curve 106.4 60.4 121.0 61.4 135.6 60.4 #C9A25E w=2.38 a=0.8 at=0.8 in=fade
++ sab2 curve 104.8 69.7 121.0 70.7 137.2 69.7 #FFF0C8 w=2.38 a=0.8 at=0.8 in=fade
++ sab3 curve 106.9 76.5 121.0 77.5 135.1 76.5 #B98F52 w=2.04 a=0.8 at=0.8 in=fade
++ saf curve 153.3 68.0 152.2 70.4 149.0 72.7 143.8 74.6 137.2 76.1 129.4 77.0 121.0 77.3 112.6 77.0 104.9 76.1 98.2 74.6 93.0 72.7 89.8 70.4 88.7 68.0 #E9D7A8 w=3.7 at=0.8 in=fade
++ l9 text 46 19 10 "Jupiter" #FFFFFF at=0
++ l10 text 121 35 9 "Saturn" #FFFFFF at=0.8
++ gg text 80 126 9 "gas giants" #FFE0B0 at=1.4
+Saturn has wide, bright rings made of countless pieces of ice and rock.
+- ju jub1 jub2 jub3 jub4 jus1 sabk sa sab1 sab2 sab3 saf l9 l10 gg
++ sbbk curve 19.2 68.0 21.3 63.4 27.3 59.2 37.0 55.6 49.6 52.8 64.3 51.0 80.0 50.4 95.7 51.0 110.4 52.8 123.0 55.6 132.7 59.2 138.7 63.4 140.8 68.0 #E9D7A8 w=7.0 at=0 in=fade
++ sb dot 80 68 32 #F0D89A/#C9A45C at=0
++ sbb1 curve 52.6 53.6 80.0 55.5 107.4 53.6 #C9A25E w=4.48 a=0.8 at=0 in=fade
++ sbb2 curve 49.4 71.2 80.0 73.1 110.6 71.2 #FFF0C8 w=4.48 a=0.8 at=0 in=fade
++ sbb3 curve 53.4 84.0 80.0 85.9 106.6 84.0 #B98F52 w=3.84 a=0.8 at=0 in=fade
++ sbf curve 140.8 68.0 138.7 72.6 132.7 76.8 123.0 80.4 110.4 83.2 95.7 85.0 80.0 85.6 64.3 85.0 49.6 83.2 37.0 80.4 27.3 76.8 21.3 72.6 19.2 68.0 #E9D7A8 w=7.0 at=0 in=fade
++ ice flow 146.0 68.0 142.0 75.2 130.6 81.5 113.0 86.2 91.5 88.7 68.5 88.7 47.0 86.2 29.4 81.5 18.0 75.2 14.0 68.0 18.0 60.8 29.4 54.5 47.0 49.8 68.5 47.3 91.5 47.3 113.0 49.8 130.6 54.5 142.0 60.8 146.0 68.0 n=36 r=1.4 sec=14 #FFFFFF at=0.8
++ l11 text 80 18 10 "Saturn" #FFFFFF at=0
++ ic text 80 122 9 "ice and rock" #DDEBFF at=1
+Uranus and Neptune are called ice giants. So far from the sun, they are very cold.
+- sbbk sb sbb1 sbb2 sbb3 sbf ice l11 ic
++ ur dot 42 70 27 #A8EDF0/#5CB8C8 at=0
++ urb1 curve 17.3 61.9 42.0 63.5 66.7 61.9 #D5F6F6 w=3.24 a=0.5 at=0 in=fade
++ ne dot 118 70 26 #6A8CF5/#2B43B0 at=0.6
++ neb1 curve 94.6 60.9 118.0 62.5 141.4 60.9 #8FB4FF w=3.12 a=0.6 at=0.6 in=fade
++ nes1 dot 110.2 76.5 4.68 #22378F a=0.8 at=0.6
++ l12 text 42 30 10 "Uranus" #FFFFFF at=0
++ l13 text 118 30 10 "Neptune" #FFFFFF at=0.6
++ ig text 80 118 10 "ice giants" #CDEFFF at=1.2
+The farther a planet is, the longer its year. Neptune needs about 165 Earth years.
+- ur urb1 ne neb1 nes1 l12 l13 ig
++ bsung dot 80 70 10.0 #FFC940 a=0.25
++ bsun dot 80 70 8 #FFE878/#FF9A26
++ bo0 oval 80 70 13 13 #8EA0E0 w=0.5 a=0.45 z=-1
++ bg0 group 80 70
++ bp0 dot 93.0 70.0 1.6 #B8AEA4 g=bg0
+* bg0 spin=-3
++ bo1 oval 80 70 20 20 #8EA0E0 w=0.5 a=0.45 z=-1
++ bg1 group 80 70
++ bp1 dot 65.4 83.6 2.4 #E8B35A g=bg1
+* bg1 spin=-4.5
++ bo2 oval 80 70 27 27 #8EA0E0 w=0.5 a=0.45 z=-1
++ bg2 group 80 70
++ bp2 dot 81.9 43.1 2.6 #4FA3F0 g=bg2
+* bg2 spin=-6
++ bo3 oval 80 70 34 34 #8EA0E0 w=0.5 a=0.45 z=-1
++ bg3 group 80 70
++ bp3 dot 101.4 96.4 2 #E2643C g=bg3
+* bg3 spin=-8
++ bo4 oval 80 70 42 42 #8EA0E0 w=0.5 a=0.45 z=-1
++ bg4 group 80 70
++ bp4 dot 38.4 64.2 5 #D9A577 g=bg4
+* bg4 spin=-13
++ bo5 oval 80 70 50 50 #8EA0E0 w=0.5 a=0.45 z=-1
++ bg5 group 80 70
++ bp5 dot 121.0 41.3 4.4 #E6CC8A g=bg5
+* bg5 spin=-18
++ bo6 oval 80 70 58 58 #8EA0E0 w=0.5 a=0.45 z=-1
++ bg6 group 80 70
++ bp6 dot 67.9 126.7 3.4 #8FE0E6 g=bg6
+* bg6 spin=-26
++ bo7 oval 80 70 65 65 #8EA0E0 w=0.5 a=0.45 z=-1
++ bg7 group 80 70
++ bp7 dot 46.5 14.3 3.3 #5B7CF0 g=bg7
+* bg7 spin=-34
++ ey text 26 130 7 "Earth: 1 year" #9FD0FF at=0.6
++ ny text 126 130 7 "Neptune: 165 years" #AFC0FF at=1.2
++ es text 24 12 7 "near: fast" #FFFFFF at=1.8
+This picture is not to scale. In real space, the gaps are huge compared with the planets.
+- bsung bsun bo0 bg0 bp0 bo1 bg1 bp1 bo2 bg2 bp2 bo3 bg3 bp3 bo4 bg4 bp4 bo5 bg5 bp5 bo6 bg6 bp6 bo7 bg7 bp7 ey ny es
++ sung dot -24 66 45.0 #FFC940 a=0.25
++ sun dot -24 66 36 #FFE878/#FF9A26
++ z0 dot 20 66 2 #C4BAB0/#857C74 at=0.0
++ ln0 line 20 62.0 20 51 #8EA0E0 w=0.6 at=0.00
++ zn0 text 20 46 6 "Mercury" #FFFFFF at=0.0
++ z1 dot 30 66 3.6 #F2C46A/#C9862F at=0.15
++ z1b1 curve 26.8 64.6 30.0 64.8 33.2 64.6 #FFF0C0 w=0.58 a=0.6 at=0.15 in=fade
++ z1b2 curve 26.7 66.9 30.0 67.1 33.3 66.9 #C98F3C w=0.50 a=0.6 at=0.15 in=fade
++ ln1 line 30 71.6 30 83 #8EA0E0 w=0.6 at=0.15
++ zn1 text 30 88 6 "Venus" #FFFFFF at=0.15
++ z2 dot 42 66 3.8 #56B0F0/#2462B0 at=0.3
++ z2l blob 39.3 64.5 41.2 63.1 42.4 64.9 41.2 66.0 42.4 67.9 41.6 69.0 40.9 67.1 39.7 66.0 #7CCB6A/#4E9C55 at=0.3
++ z2m blob 43.3 65.2 44.9 65.6 44.3 67.3 43.3 66.8 #7CCB6A/#4E9C55 at=0.3
++ ln2 line 42 60.2 42 45 #8EA0E0 w=0.6 at=0.30
++ zn2 text 42 40 6 "Earth" #FFFFFF at=0.3
++ z3 dot 54 66 2.8 #EC7A4C/#B4431F at=0.44999999999999996
++ z3s1 dot 53.4 65.7 0.98 #8E3016 a=0.6 at=0.44999999999999996
++ z3s2 dot 55.1 67.0 0.56 #8E3016 a=0.6 at=0.44999999999999996
++ z3s3 dot 54.0 63.7 0.45 #FFFFFF a=0.9 at=0.44999999999999996
++ ln3 line 54 70.8 54 89 #8EA0E0 w=0.6 at=0.45
++ zn3 text 54 94 6 "Mars" #FFFFFF at=0.44999999999999996
++ z4 dot 73 66 11 #E6B98A/#B98560 at=0.6
++ z4b1 curve 64.2 60.0 73.0 60.6 81.8 60.0 #B9764A w=1.54 a=0.8 at=0.6 in=fade
++ z4b2 curve 62.7 63.8 73.0 64.5 83.3 63.8 #F6E7CF w=1.76 a=0.8 at=0.6 in=fade
++ z4b3 curve 62.6 67.7 73.0 68.3 83.4 67.7 #A8623C w=1.98 a=0.8 at=0.6 in=fade
++ z4b4 curve 64.2 72.0 73.0 72.7 81.8 72.0 #C9956A w=1.32 a=0.8 at=0.6 in=fade
++ z4s1 dot 76.8 70.2 1.87 #C0392B a=0.9 at=0.6
++ ln4 line 73 53.0 73 45 #8EA0E0 w=0.6 at=0.60
++ zn4 text 73 40 6 "Jupiter" #FFFFFF at=0.6
++ z5rbk curve 85.9 66.0 86.5 64.7 88.2 63.5 90.9 62.5 94.4 61.7 98.6 61.2 103.0 61.0 107.4 61.2 111.5 61.7 115.1 62.5 117.8 63.5 119.5 64.7 120.1 66.0 #E9D7A8 w=2.0 at=0 in=fade
++ z5 dot 103 66 9 #F0D89A/#C9A45C at=0.75
++ z5b1 curve 95.3 62.0 103.0 62.5 110.7 62.0 #C9A25E w=1.26 a=0.8 at=0.75 in=fade
++ z5b2 curve 94.4 66.9 103.0 67.4 111.6 66.9 #FFF0C8 w=1.26 a=0.8 at=0.75 in=fade
++ z5b3 curve 95.5 70.5 103.0 71.0 110.5 70.5 #B98F52 w=1.08 a=0.8 at=0.75 in=fade
++ z5rf curve 120.1 66.0 119.5 67.3 117.8 68.5 115.1 69.5 111.5 70.3 107.4 70.8 103.0 71.0 98.6 70.8 94.5 70.3 90.9 69.5 88.2 68.5 86.5 67.3 85.9 66.0 #E9D7A8 w=2.0 at=0 in=fade
++ ln5 line 103 77.0 103 83 #8EA0E0 w=0.6 at=0.75
++ zn5 text 103 88 6 "Saturn" #FFFFFF at=0.75
++ z6 dot 131 66 6 #A8EDF0/#5CB8C8 at=0.8999999999999999
++ z6b1 curve 125.5 64.2 131.0 64.6 136.5 64.2 #D5F6F6 w=0.72 a=0.5 at=0.8999999999999999 in=fade
++ ln6 line 131 58.0 131 53 #8EA0E0 w=0.6 at=0.90
++ zn6 text 131 48 6 "Uranus" #FFFFFF at=0.8999999999999999
++ z7 dot 149 66 5.8 #6A8CF5/#2B43B0 at=1.05
++ z7b1 curve 143.8 64.0 149.0 64.3 154.2 64.0 #8FB4FF w=0.70 a=0.6 at=1.05 in=fade
++ z7s1 dot 147.3 67.5 1.04 #22378F a=0.8 at=1.05
++ ln7 line 149 73.8 149 81 #8EA0E0 w=0.6 at=1.05
++ zn7 text 143 86 6 "Neptune" #FFFFFF at=1.05
++ ns text 80 120 10 "not to scale" #FFE08A at=1.5
+? Which planet is the nearest to the sun? | Mercury | Venus | Earth | Mars | = The order starts Mercury, Venus, Earth, Mars.
+? Which is the biggest planet? | Jupiter | Saturn | Neptune | Earth | = Jupiter is a gas giant, far bigger than any other planet.
+? Which planet is the hottest? | Venus | Mercury | Mars | Jupiter | = Venus has thick gas that traps heat.
+? Which planet has the longest year? | Neptune | Uranus | Saturn | Mercury | = The farther from the sun, the longer the orbit takes.
+= The 8 planets in order | Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune
+= Rocky planets | Mercury, Venus, Earth and Mars
+= Gas giants | Jupiter and Saturn
+= Ice giants | Uranus and Neptune
+= One year of a planet | The time it takes to go once round the sun
+! Order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.
+! Four small rocky planets, then four giants.
+! Farther from the sun means a longer year.
+
+# seasons | Why there are seasons | 🍂
+@bg #10153A #232A60
+@about The tilt of the Earth makes summer and winter, not the distance.
+@poster 6
+The Earth goes round the sun once a year. That is why the seasons repeat.
++ st stars 60 seed=3 #FFFFFF a=0.7 in=none z=-3
+
++ orb oval 80 70 58 42 #8EA0E0 w=0.9 a=0.7 z=-2
++ sung dot 80 70 18.9 #FFC940 a=0.25
++ sun dot 80 70 14 #FFE878/#FFA726
+* sung pulse=1.1,1.8
++ e group 22 70 
++ et group 22 70 g=e rot=23.5
++ eax line 22 56.6 22 83.4 #FFFFFF w=1.0 g=et in=fade at=0
++ eo dot 22 70 10 #56B0F0/#2462B0 g=et in=fade at=0
++ el1 blob 15.9 63.9 20.3 62.2 22.6 65.0 19.8 66.7 20.3 68.9 17.0 68.3 14.8 66.7 #7CCB6A/#4E9C55 g=et at=0
++ el2 blob 23.1 71.1 27.6 70.6 29.8 72.8 27.6 74.4 26.4 77.8 24.2 76.1 24.2 73.3 #7CCB6A/#4E9C55 g=et at=0
++ el3 blob 25.3 63.3 28.1 64.4 29.8 67.2 27.0 66.7 #7CCB6A/#4E9C55 g=et at=0
++ eeq line 12 70 32 70 #FFE08A w=0.8 a=0.9 g=et in=fade at=0
++ en pie 22 70 10 180 180 #050A20 a=0.55 g=e in=fade at=0
+> e dx=2.0 dy=10.9 at=0.40 sec=0.23 ease=lin
+> e dx=7.8 dy=21.0 at=0.63 sec=0.23 ease=lin
+> e dx=17.0 dy=29.7 at=0.87 sec=0.23 ease=lin
+> e dx=29.0 dy=36.4 at=1.10 sec=0.23 ease=lin
+> e dx=43.0 dy=40.6 at=1.33 sec=0.23 ease=lin
+> e dx=58.0 dy=42.0 at=1.57 sec=0.23 ease=lin
+> e dx=73.0 dy=40.6 at=1.80 sec=0.23 ease=lin
+> e dx=87.0 dy=36.4 at=2.03 sec=0.23 ease=lin
+> e dx=99.0 dy=29.7 at=2.27 sec=0.23 ease=lin
+> e dx=108.2 dy=21.0 at=2.50 sec=0.23 ease=lin
+> e dx=114.0 dy=10.9 at=2.73 sec=0.23 ease=lin
+> e dx=116.0 dy=0.0 at=2.97 sec=0.23 ease=lin
+> e dx=114.0 dy=-10.9 at=3.20 sec=0.23 ease=lin
+> e dx=108.2 dy=-21.0 at=3.43 sec=0.23 ease=lin
+> e dx=99.0 dy=-29.7 at=3.67 sec=0.23 ease=lin
+> e dx=87.0 dy=-36.4 at=3.90 sec=0.23 ease=lin
+> e dx=73.0 dy=-40.6 at=4.13 sec=0.23 ease=lin
+> e dx=58.0 dy=-42.0 at=4.37 sec=0.23 ease=lin
+> e dx=43.0 dy=-40.6 at=4.60 sec=0.23 ease=lin
+> e dx=29.0 dy=-36.4 at=4.83 sec=0.23 ease=lin
+> e dx=17.0 dy=-29.7 at=5.07 sec=0.23 ease=lin
+> e dx=7.8 dy=-21.0 at=5.30 sec=0.23 ease=lin
+> e dx=2.0 dy=-10.9 at=5.53 sec=0.23 ease=lin
+> e dx=0.0 dy=-0.0 at=5.77 sec=0.23 ease=lin
+> en rot=-360 at=0.4 sec=5.6 ease=lin
++ yr text 80 130 8 "1 orbit = 1 year" #FFE08A at=1
+But the Earth is tilted. Its axis leans about 23.5 degrees from upright.
+- orb yr sun sung e et eax eo el1 el2 el3 eeq en
++ b group 80 72 
++ bt group 80 72 g=b rot=23.5
++ bax line 80 21.1 80 122.9 #FFFFFF w=1.7 g=bt in=fade at=0
++ bo dot 80 72 38 #56B0F0/#2462B0 g=bt in=fade at=0
++ bl1 blob 56.8 48.8 73.7 42.4 82.1 53.0 71.6 59.3 73.7 67.8 61.0 65.7 52.6 59.3 #7CCB6A/#4E9C55 g=bt at=0
++ bl2 blob 84.2 76.2 101.1 74.1 109.6 82.6 101.1 88.9 96.9 101.6 88.4 95.2 88.4 84.7 #7CCB6A/#4E9C55 g=bt at=0
++ bl3 blob 92.7 46.7 103.2 50.9 109.6 61.4 99.0 59.3 #7CCB6A/#4E9C55 g=bt at=0
++ beq line 42 72 118 72 #FFE08A w=1.3 a=0.9 g=bt in=fade at=0
++ up line 80 14 80 130 #AAB6E8 w=0.9 a=0.9
++ ang arc 80 72 55 0 23.5 #FFE08A w=1.8 at=0.8
++ deg text 120 16 10 "23.5°" #FFE08A at=1
++ axl text 128 34 7.5 "axis" #FFFFFF at=1.4
+The axis keeps pointing the same way all through the year.
+- up ang deg axl b bt bax bo bl1 bl2 bl3 beq
++ orb2 oval 80 70 56 40 #8EA0E0 w=0.9 a=0.7 z=-2
++ s3g dot 80 70 18.9 #FFC940 a=0.25
++ s3 dot 80 70 14 #FFE878/#FFA726
+* s3g pulse=1.1,1.8
++ p1 group 24 70 
++ p1t group 24 70 g=p1 rot=23.5
++ p1ax line 24 55.3 24 84.7 #FFFFFF w=1.0 g=p1t in=fade at=0
++ p1o dot 24 70 11 #56B0F0/#2462B0 g=p1t in=fade at=0
++ p1l1 blob 17.3 63.3 22.2 61.4 24.6 64.5 21.6 66.3 22.2 68.8 18.5 68.2 16.1 66.3 #7CCB6A/#4E9C55 g=p1t at=0
++ p1l2 blob 25.2 71.2 30.1 70.6 32.6 73.1 30.1 74.9 28.9 78.6 26.4 76.7 26.4 73.7 #7CCB6A/#4E9C55 g=p1t at=0
++ p1l3 blob 27.7 62.7 30.7 63.9 32.6 66.9 29.5 66.3 #7CCB6A/#4E9C55 g=p1t at=0
++ p1eq line 13 70 35 70 #FFE08A w=0.8 a=0.9 g=p1t in=fade at=0
++ p1n pie 24 70 11 180 180 #050A20 a=0.55 g=p1 in=fade at=0
++ p2 group 80 110 
++ p2t group 80 110 g=p2 rot=23.5
++ p2ax line 80 95.3 80 124.7 #FFFFFF w=1.0 g=p2t in=fade at=0.5
++ p2o dot 80 110 11 #56B0F0/#2462B0 g=p2t in=fade at=0.5
++ p2l1 blob 73.3 103.3 78.2 101.4 80.6 104.5 77.6 106.3 78.2 108.8 74.5 108.2 72.1 106.3 #7CCB6A/#4E9C55 g=p2t at=0.5
++ p2l2 blob 81.2 111.2 86.1 110.6 88.6 113.1 86.1 114.9 84.9 118.6 82.4 116.7 82.4 113.7 #7CCB6A/#4E9C55 g=p2t at=0.5
++ p2l3 blob 83.7 102.7 86.7 103.9 88.6 106.9 85.5 106.3 #7CCB6A/#4E9C55 g=p2t at=0.5
++ p2eq line 69 110 91 110 #FFE08A w=0.8 a=0.9 g=p2t in=fade at=0.5
++ p2n pie 80 110 11 90 180 #050A20 a=0.55 g=p2 in=fade at=0.5
++ p3 group 136 70 
++ p3t group 136 70 g=p3 rot=23.5
++ p3ax line 136 55.3 136 84.7 #FFFFFF w=1.0 g=p3t in=fade at=1
++ p3o dot 136 70 11 #56B0F0/#2462B0 g=p3t in=fade at=1
++ p3l1 blob 129.3 63.3 134.2 61.4 136.6 64.5 133.6 66.3 134.2 68.8 130.5 68.2 128.1 66.3 #7CCB6A/#4E9C55 g=p3t at=1
++ p3l2 blob 137.2 71.2 142.1 70.6 144.6 73.1 142.1 74.9 140.9 78.6 138.4 76.7 138.4 73.7 #7CCB6A/#4E9C55 g=p3t at=1
++ p3l3 blob 139.7 62.7 142.7 63.9 144.6 66.9 141.5 66.3 #7CCB6A/#4E9C55 g=p3t at=1
++ p3eq line 125 70 147 70 #FFE08A w=0.8 a=0.9 g=p3t in=fade at=1
++ p3n pie 136 70 11 0 180 #050A20 a=0.55 g=p3 in=fade at=1
++ p4 group 80 30 
++ p4t group 80 30 g=p4 rot=23.5
++ p4ax line 80 15.3 80 44.7 #FFFFFF w=1.0 g=p4t in=fade at=1.5
++ p4o dot 80 30 11 #56B0F0/#2462B0 g=p4t in=fade at=1.5
++ p4l1 blob 73.3 23.3 78.2 21.4 80.6 24.5 77.6 26.3 78.2 28.8 74.5 28.2 72.1 26.3 #7CCB6A/#4E9C55 g=p4t at=1.5
++ p4l2 blob 81.2 31.2 86.1 30.6 88.6 33.1 86.1 34.9 84.9 38.6 82.4 36.7 82.4 33.7 #7CCB6A/#4E9C55 g=p4t at=1.5
++ p4l3 blob 83.7 22.7 86.7 23.9 88.6 26.9 85.5 26.3 #7CCB6A/#4E9C55 g=p4t at=1.5
++ p4eq line 69 30 91 30 #FFE08A w=0.8 a=0.9 g=p4t in=fade at=1.5
++ p4n pie 80 30 11 270 180 #050A20 a=0.55 g=p4 in=fade at=1.5
++ m1 text 24 93 7 "June" #FFE08A
++ m3 text 136 93 7 "December" #FFE08A at=1
++ m2 text 80 132 7 "September" #FFE08A at=0.5
++ m4 text 80 9 7 "March" #FFE08A at=1.5
+In June, the north half leans towards the sun. Sunlight hits it more directly.
+- orb2 m1 m2 m3 m4 s3 s3g p1 p1t p1ax p1o p1l1 p1l2 p1l3 p1eq p1n p2 p2t p2ax p2o p2l1 p2l2 p2l3 p2eq p2n p3 p3t p3ax p3o p3l1 p3l2 p3l3 p3eq p3n p4 p4t p4ax p4o p4l1 p4l2 p4l3 p4eq p4n
++ s4g dot 176 68 40.5 #FFC940 a=0.25
++ s4 dot 176 68 30 #FFE878/#FFA726
+* s4g pulse=1.1,1.8
++ j group 62 72 
++ jt group 62 72 g=j rot=23.5
++ jax line 62 23.8 62 120.2 #FFFFFF w=1.6 g=jt in=fade at=0
++ jo dot 62 72 36 #56B0F0/#2462B0 g=jt in=fade at=0
++ jl1 blob 40.0 50.0 56.0 44.0 64.0 54.0 54.0 60.0 56.0 68.0 44.0 66.0 36.0 60.0 #7CCB6A/#4E9C55 g=jt at=0
++ jl2 blob 66.0 76.0 82.0 74.0 90.0 82.0 82.0 88.0 78.0 100.0 70.0 94.0 70.0 84.0 #7CCB6A/#4E9C55 g=jt at=0
++ jl3 blob 74.0 48.0 84.0 52.0 90.0 62.0 80.0 60.0 #7CCB6A/#4E9C55 g=jt at=0
++ jeq line 26 72 98 72 #FFE08A w=1.2 a=0.9 g=jt in=fade at=0
++ jn pie 62 72 36 180 180 #050A20 a=0.55 g=j in=fade at=0
++ ray0 arrow 140 44 106 44 #FFD84A w=1.6 head=5 at=0.3
++ ray1 arrow 140 58 106 58 #FFD84A w=1.6 head=5 at=0.4
++ ray2 arrow 140 72 106 72 #FFD84A w=1.6 head=5 at=0.5
++ ray3 arrow 140 86 106 86 #FFD84A w=1.6 head=5 at=0.6
++ ray4 arrow 140 100 106 100 #FFD84A w=1.6 head=5 at=0.7
++ jt text 24 12 10 "June" #FFE08A
++ nth text 107 28 7.5 "north" #FFFFFF at=0.8
++ sth text 20 120 7.5 "south" #FFFFFF at=0.8
+Direct light is spread over a small area, so it warms more. The days are longer too.
+- jt nth sth ray0 ray1 ray2 ray3 ray4 s4 s4g j jt jax jo jl1 jl2 jl3 jeq jn
++ gr box -4 100 168 46 #7A8F4E/#566A36
++ bmA poly 27 20 45 20 45 100 27 100 #FFD84A a=0.55
++ spotA box 27 98 18 5 r=2 #FF7A2F at=0.6
++ bmB poly 141 20 154 31 108 100 80 100 #FFD84A a=0.4 at=0.8
++ spotB box 80 98 28 5 r=2 #FFC24A at=1.4
++ dA text 36 112 8 "direct" #FFFFFF
++ dA2 text 36 124 6.5 "small spot, warm" #FFE08A at=0.6
++ dB text 112 112 8 "slanted" #FFFFFF at=0.8
++ dB2 text 112 124 6.5 "wide spot, weaker" #FFE08A at=1.4
++ fa flow 36 20 36 60 36 98 n=5 r=1.3 sec=1.4 #FFF6C2
++ fb flow 147 25 120 60 94 99 n=5 r=1.3 sec=1.8 #FFF6C2 at=0.8
+So in June it is summer in the north and winter in the south.
+- gr bmA spotA bmB spotB dA dA2 dB dB2 fa fb
++ s6g dot 176 68 40.5 #FFC940 a=0.25
++ s6 dot 176 68 30 #FFE878/#FFA726
+* s6g pulse=1.1,1.8
++ k group 62 72 
++ kt group 62 72 g=k rot=23.5
++ kax line 62 23.8 62 120.2 #FFFFFF w=1.6 g=kt in=fade at=0
++ ko dot 62 72 36 #56B0F0/#2462B0 g=kt in=fade at=0
++ kl1 blob 40.0 50.0 56.0 44.0 64.0 54.0 54.0 60.0 56.0 68.0 44.0 66.0 36.0 60.0 #7CCB6A/#4E9C55 g=kt at=0
++ kl2 blob 66.0 76.0 82.0 74.0 90.0 82.0 82.0 88.0 78.0 100.0 70.0 94.0 70.0 84.0 #7CCB6A/#4E9C55 g=kt at=0
++ kl3 blob 74.0 48.0 84.0 52.0 90.0 62.0 80.0 60.0 #7CCB6A/#4E9C55 g=kt at=0
++ keq line 26 72 98 72 #FFE08A w=1.2 a=0.9 g=kt in=fade at=0
++ kn pie 62 72 36 180 180 #050A20 a=0.55 g=k in=fade at=0
++ kr0 arrow 140 44 106 44 #FFD84A w=1.6 head=5
++ kr1 arrow 140 72 106 72 #FFD84A w=1.6 head=5
++ kr2 arrow 140 100 106 100 #FFD84A w=1.6 head=5
++ su text 112 24 9 "summer" #FFB347 at=0.8
++ wi text 24 124 9 "winter" #9FD8FF at=1.4
++ kt text 24 12 10 "June" #FFE08A
+In December, the north leans away from the sun. Now the south has summer.
+- su wi kt kr0 kr1 kr2 s6 s6g k kt kax ko kl1 kl2 kl3 keq kn
++ s7g dot -16 68 40.5 #FFC940 a=0.25
++ s7 dot -16 68 30 #FFE878/#FFA726
+* s7g pulse=1.1,1.8
++ d group 98 72 
++ dt group 98 72 g=d rot=23.5
++ dax line 98 23.8 98 120.2 #FFFFFF w=1.6 g=dt in=fade at=0
++ do dot 98 72 36 #56B0F0/#2462B0 g=dt in=fade at=0
++ dl1 blob 76.0 50.0 92.0 44.0 100.0 54.0 90.0 60.0 92.0 68.0 80.0 66.0 72.0 60.0 #7CCB6A/#4E9C55 g=dt at=0
++ dl2 blob 102.0 76.0 118.0 74.0 126.0 82.0 118.0 88.0 114.0 100.0 106.0 94.0 106.0 84.0 #7CCB6A/#4E9C55 g=dt at=0
++ dl3 blob 110.0 48.0 120.0 52.0 126.0 62.0 116.0 60.0 #7CCB6A/#4E9C55 g=dt at=0
++ deq line 62 72 134 72 #FFE08A w=1.2 a=0.9 g=dt in=fade at=0
++ dn pie 98 72 36 0 180 #050A20 a=0.55 g=d in=fade at=0
++ dr0 arrow 20 44 54 44 #FFD84A w=1.6 head=5
++ dr1 arrow 20 72 54 72 #FFD84A w=1.6 head=5
++ dr2 arrow 20 100 54 100 #FFD84A w=1.6 head=5
++ dt text 134 12 10 "December" #FFE08A
++ dw text 56 22 9 "winter" #9FD8FF at=0.8
++ ds text 140 126 9 "summer" #FFB347 at=1.4
+Distance is not the reason. In early January the Earth is closer to the sun than in July!
+- dt dw ds dr0 dr1 dr2 s7 s7g d dt dax do dl1 dl2 dl3 deq dn
++ s8g dot 86 62 23.0 #FFC940 a=0.25
++ s8 dot 86 62 17 #FFE878/#FFA726
+* s8g pulse=1.1,1.8
++ q group 30 62 
++ qt group 30 62 g=q rot=23.5
++ qax line 30 49.9 30 74.1 #FFFFFF w=1.0 g=qt in=fade at=0
++ qo dot 30 62 9 #56B0F0/#2462B0 g=qt in=fade at=0
++ ql1 blob 24.5 56.5 28.5 55.0 30.5 57.5 28.0 59.0 28.5 61.0 25.5 60.5 23.5 59.0 #7CCB6A/#4E9C55 g=qt at=0
++ ql2 blob 31.0 63.0 35.0 62.5 37.0 64.5 35.0 66.0 34.0 69.0 32.0 67.5 32.0 65.0 #7CCB6A/#4E9C55 g=qt at=0
++ ql3 blob 33.0 56.0 35.5 57.0 37.0 59.5 34.5 59.0 #7CCB6A/#4E9C55 g=qt at=0
++ qeq line 21 62 39 62 #FFE08A w=0.8 a=0.9 g=qt in=fade at=0
++ qn pie 30 62 9 180 180 #050A20 a=0.55 g=q in=fade at=0
++ w group 136 62 
++ wt group 136 62 g=w rot=23.5
++ wax line 136 49.9 136 74.1 #FFFFFF w=1.0 g=wt in=fade at=0.6
++ wo dot 136 62 9 #56B0F0/#2462B0 g=wt in=fade at=0.6
++ wl1 blob 130.5 56.5 134.5 55.0 136.5 57.5 134.0 59.0 134.5 61.0 131.5 60.5 129.5 59.0 #7CCB6A/#4E9C55 g=wt at=0.6
++ wl2 blob 137.0 63.0 141.0 62.5 143.0 64.5 141.0 66.0 140.0 69.0 138.0 67.5 138.0 65.0 #7CCB6A/#4E9C55 g=wt at=0.6
++ wl3 blob 139.0 56.0 141.5 57.0 143.0 59.5 140.5 59.0 #7CCB6A/#4E9C55 g=wt at=0.6
++ weq line 127 62 145 62 #FFE08A w=0.8 a=0.9 g=wt in=fade at=0.6
++ wn pie 136 62 9 0 180 #050A20 a=0.55 g=w in=fade at=0.6
++ l1 line 41 62 63 62 #FFFFFF w=1
++ l2 line 109 62 125 62 #FFFFFF w=1 at=0.6
++ q1 text 30 90 8 "July" #FFE08A
++ q2 text 34 102 7 "152 million km" #FFFFFF
++ w1 text 130 90 8 "January" #FFE08A at=0.6
++ w2 text 128 102 7 "147 million km" #FFFFFF at=0.6
++ nb text 80 126 7.5 "only a small difference" #9FD8FF at=1.4
+In March and September, neither half leans towards the sun. It is spring or autumn.
+- l1 l2 q1 q2 w1 w2 nb s8 s8g q qt qax qo ql1 ql2 ql3 qeq qn w wt wax wo wl1 wl2 wl3 weq wn
++ orb3 oval 80 70 44 40 #8EA0E0 w=0.9 a=0.7 z=-2
++ s9g dot 80 70 20.2 #FFC940 a=0.25
++ s9 dot 80 70 15 #FFE878/#FFA726
+* s9g pulse=1.1,1.8
++ x group 80 30 
++ xt group 80 30 g=x rot=23.5
++ xax line 80 9.9 80 50.1 #FFFFFF w=1.0 g=xt in=fade at=0
++ xo dot 80 30 15 #56B0F0/#2462B0 g=xt in=fade at=0
++ xl1 blob 70.8 20.8 77.5 18.3 80.8 22.5 76.7 25.0 77.5 28.3 72.5 27.5 69.2 25.0 #7CCB6A/#4E9C55 g=xt at=0
++ xl2 blob 81.7 31.7 88.3 30.8 91.7 34.2 88.3 36.7 86.7 41.7 83.3 39.2 83.3 35.0 #7CCB6A/#4E9C55 g=xt at=0
++ xl3 blob 85.0 20.0 89.2 21.7 91.7 25.8 87.5 25.0 #7CCB6A/#4E9C55 g=xt at=0
++ xeq line 65 30 95 30 #FFE08A w=0.8 a=0.9 g=xt in=fade at=0
++ xn pie 80 30 15 270 180 #050A20 a=0.55 g=x in=fade at=0
++ y group 80 110 
++ yt group 80 110 g=y rot=23.5
++ yax line 80 89.9 80 130.1 #FFFFFF w=1.0 g=yt in=fade at=0.6
++ yo dot 80 110 15 #56B0F0/#2462B0 g=yt in=fade at=0.6
++ yl1 blob 70.8 100.8 77.5 98.3 80.8 102.5 76.7 105.0 77.5 108.3 72.5 107.5 69.2 105.0 #7CCB6A/#4E9C55 g=yt at=0.6
++ yl2 blob 81.7 111.7 88.3 110.8 91.7 114.2 88.3 116.7 86.7 121.7 83.3 119.2 83.3 115.0 #7CCB6A/#4E9C55 g=yt at=0.6
++ yl3 blob 85.0 100.0 89.2 101.7 91.7 105.8 87.5 105.0 #7CCB6A/#4E9C55 g=yt at=0.6
++ yeq line 65 110 95 110 #FFE08A w=0.8 a=0.9 g=yt in=fade at=0.6
++ yn pie 80 110 15 90 180 #050A20 a=0.55 g=y in=fade at=0.6
++ xm text 34 24 9 "March" #FFE08A
++ ys text 34 116 9 "September" #FFE08A at=0.6
++ eqt text 135 62 6.5 "both halves" #FFFFFF at=1.4
++ eqt2 text 135 72 6.5 "get about" #FFFFFF at=1.4
++ eqt3 text 135 82 6 "the same light" #FFFFFF at=1.4
+? What causes the seasons? | The tilt of the Earth's axis | The distance to the sun | The moon | Clouds in winter | = The tilt changes how directly the sunlight hits each half.
+? About how far is the Earth's axis tilted? | 23.5 degrees | 5 degrees | 45 degrees | 90 degrees | = The axis leans about 23.5 degrees from upright.
+? When it is summer in Europe, what season is it in Australia? | Winter | Summer | Spring | Autumn | = The two halves of the Earth have opposite seasons.
+? Why does direct sunlight warm more? | It is spread over a smaller area | It comes from a closer sun | It has more colours | It moves faster | = The same energy on a smaller area gives more warming.
+= Axis | The line through the North and South Poles that the Earth turns around
+= Tilt of the Earth | About 23.5 degrees
+= June | Summer in the north, winter in the south
+= December | Winter in the north, summer in the south
+= When is the Earth closest to the sun? | In early January
+! The tilt makes the seasons, not the distance.
+! The half that leans to the sun has summer.
+! North and south have opposite seasons.
+
+# moon | Why the moon changes its shape | 🌙
+@bg #070B1F #1B2150
+@about The moon is always half lit. We see that half from different sides.
+@poster 6
+The moon does not make its own light. It reflects light from the sun.
++ st stars 70 seed=21 #FFFFFF a=0.7 in=none z=-3
++ bigd dot 58 70 36 #3A4468 at=0
++ bigl path "M 58 34 C 77.9 34 94 50.1 94 70 C 94 89.9 77.9 106 58 106 C 58.0 106 58.0 89.9 58.0 70 C 58.0 50.1 58.0 34 58 34 Z" #FFF4C8/#E8D9A0 at=0
++ bigc0 dot 47.2 57.4 5.8 #7B7F93 a=0.3 at=0
++ bigc1 dot 70.6 73.6 7.9 #7B7F93 a=0.3 at=0
++ bigc2 dot 52.6 86.2 4.3 #7B7F93 a=0.3 at=0
++ sr0 arrow 156 60 126 60 #FFD84A w=1.6 head=5 at=0.0
++ sr1 arrow 156 76 126 76 #FFD84A w=1.6 head=5 at=0.1
++ sr2 arrow 156 92 126 92 #FFD84A w=1.6 head=5 at=0.2
++ sr3 arrow 156 108 126 108 #FFD84A w=1.6 head=5 at=0.3
++ srt text 142 122 7 "sunlight" #FFD84A
++ bounce arrow 88 38 62 22 30 18 #FFF4C8 w=1.6 head=5 at=1.6
++ refl text 34 126 8 "reflected light" #FFF4C8 at=1.6
+So the sun always lights half of the moon: the half that faces the sun.
+- bounce refl
++ mid line 58 24 58 116 #8FE3FF w=1 at=0.3
++ lh text 80 126 8 "lit half" #FFF4C8 at=0.6
++ dh text 34 126 8 "dark half" #9AA6D0 at=0.6
+The moon goes round the Earth. One orbit takes about 27 days.
+- mid lh dh bigd bigl bigc0 bigc1 bigc2 sr0 sr1 sr2 sr3 srt
++ orb oval 66 76 44 44 #8EA0E0 w=0.9 a=0.7
++ e dot 66 76 13 #56B0F0/#2462B0
++ el blob 58.2 70.8 64.7 66.9 68.6 73.4 64.7 77.3 67.3 83.8 60.8 79.9 #7CCB6A/#4E9C55
++ sr0 arrow 156 60 126 60 #FFD84A w=1.6 head=5 at=0.0
++ sr1 arrow 156 76 126 76 #FFD84A w=1.6 head=5 at=0.1
++ sr2 arrow 156 92 126 92 #FFD84A w=1.6 head=5 at=0.2
++ sr3 arrow 156 108 126 108 #FFD84A w=1.6 head=5 at=0.3
++ srt text 142 122 7 "sunlight" #FFD84A
++ omd dot 110 76 9 #3A4468 at=0
++ oml path "M 110 67 C 115.0 67 119 71.0 119 76 C 119 81.0 115.0 85 110 85 C 110.0 85 110.0 81.0 110.0 76 C 110.0 71.0 110.0 67 110 67 Z" #FFF4C8/#E8D9A0 at=0
++ omc0 dot 107.3 72.8 1.4 #7B7F93 a=0.3 at=0
++ omc1 dot 113.2 76.9 2.0 #7B7F93 a=0.3 at=0
++ omc2 dot 108.7 80.0 1.1 #7B7F93 a=0.3 at=0
+> omd dx=-1.5 dy=-11.4 at=0.40 sec=0.23 ease=lin
+> oml dx=-1.5 dy=-11.4 at=0.40 sec=0.23 ease=lin
+> omc0 dx=-1.5 dy=-11.4 at=0.40 sec=0.23 ease=lin
+> omc1 dx=-1.5 dy=-11.4 at=0.40 sec=0.23 ease=lin
+> omc2 dx=-1.5 dy=-11.4 at=0.40 sec=0.23 ease=lin
+> omd dx=-5.9 dy=-22.0 at=0.63 sec=0.23 ease=lin
+> oml dx=-5.9 dy=-22.0 at=0.63 sec=0.23 ease=lin
+> omc0 dx=-5.9 dy=-22.0 at=0.63 sec=0.23 ease=lin
+> omc1 dx=-5.9 dy=-22.0 at=0.63 sec=0.23 ease=lin
+> omc2 dx=-5.9 dy=-22.0 at=0.63 sec=0.23 ease=lin
+> omd dx=-12.9 dy=-31.1 at=0.86 sec=0.23 ease=lin
+> oml dx=-12.9 dy=-31.1 at=0.86 sec=0.23 ease=lin
+> omc0 dx=-12.9 dy=-31.1 at=0.86 sec=0.23 ease=lin
+> omc1 dx=-12.9 dy=-31.1 at=0.86 sec=0.23 ease=lin
+> omc2 dx=-12.9 dy=-31.1 at=0.86 sec=0.23 ease=lin
+> omd dx=-22.0 dy=-38.1 at=1.09 sec=0.23 ease=lin
+> oml dx=-22.0 dy=-38.1 at=1.09 sec=0.23 ease=lin
+> omc0 dx=-22.0 dy=-38.1 at=1.09 sec=0.23 ease=lin
+> omc1 dx=-22.0 dy=-38.1 at=1.09 sec=0.23 ease=lin
+> omc2 dx=-22.0 dy=-38.1 at=1.09 sec=0.23 ease=lin
+> omd dx=-32.6 dy=-42.5 at=1.32 sec=0.23 ease=lin
+> oml dx=-32.6 dy=-42.5 at=1.32 sec=0.23 ease=lin
+> omc0 dx=-32.6 dy=-42.5 at=1.32 sec=0.23 ease=lin
+> omc1 dx=-32.6 dy=-42.5 at=1.32 sec=0.23 ease=lin
+> omc2 dx=-32.6 dy=-42.5 at=1.32 sec=0.23 ease=lin
+> omd dx=-44.0 dy=-44.0 at=1.55 sec=0.23 ease=lin
+> oml dx=-44.0 dy=-44.0 at=1.55 sec=0.23 ease=lin
+> omc0 dx=-44.0 dy=-44.0 at=1.55 sec=0.23 ease=lin
+> omc1 dx=-44.0 dy=-44.0 at=1.55 sec=0.23 ease=lin
+> omc2 dx=-44.0 dy=-44.0 at=1.55 sec=0.23 ease=lin
+> omd dx=-55.4 dy=-42.5 at=1.77 sec=0.23 ease=lin
+> oml dx=-55.4 dy=-42.5 at=1.77 sec=0.23 ease=lin
+> omc0 dx=-55.4 dy=-42.5 at=1.77 sec=0.23 ease=lin
+> omc1 dx=-55.4 dy=-42.5 at=1.77 sec=0.23 ease=lin
+> omc2 dx=-55.4 dy=-42.5 at=1.77 sec=0.23 ease=lin
+> omd dx=-66.0 dy=-38.1 at=2.00 sec=0.23 ease=lin
+> oml dx=-66.0 dy=-38.1 at=2.00 sec=0.23 ease=lin
+> omc0 dx=-66.0 dy=-38.1 at=2.00 sec=0.23 ease=lin
+> omc1 dx=-66.0 dy=-38.1 at=2.00 sec=0.23 ease=lin
+> omc2 dx=-66.0 dy=-38.1 at=2.00 sec=0.23 ease=lin
+> omd dx=-75.1 dy=-31.1 at=2.23 sec=0.23 ease=lin
+> oml dx=-75.1 dy=-31.1 at=2.23 sec=0.23 ease=lin
+> omc0 dx=-75.1 dy=-31.1 at=2.23 sec=0.23 ease=lin
+> omc1 dx=-75.1 dy=-31.1 at=2.23 sec=0.23 ease=lin
+> omc2 dx=-75.1 dy=-31.1 at=2.23 sec=0.23 ease=lin
+> omd dx=-82.1 dy=-22.0 at=2.46 sec=0.23 ease=lin
+> oml dx=-82.1 dy=-22.0 at=2.46 sec=0.23 ease=lin
+> omc0 dx=-82.1 dy=-22.0 at=2.46 sec=0.23 ease=lin
+> omc1 dx=-82.1 dy=-22.0 at=2.46 sec=0.23 ease=lin
+> omc2 dx=-82.1 dy=-22.0 at=2.46 sec=0.23 ease=lin
+> omd dx=-86.5 dy=-11.4 at=2.69 sec=0.23 ease=lin
+> oml dx=-86.5 dy=-11.4 at=2.69 sec=0.23 ease=lin
+> omc0 dx=-86.5 dy=-11.4 at=2.69 sec=0.23 ease=lin
+> omc1 dx=-86.5 dy=-11.4 at=2.69 sec=0.23 ease=lin
+> omc2 dx=-86.5 dy=-11.4 at=2.69 sec=0.23 ease=lin
+> omd dx=-88.0 dy=0.0 at=2.92 sec=0.23 ease=lin
+> oml dx=-88.0 dy=0.0 at=2.92 sec=0.23 ease=lin
+> omc0 dx=-88.0 dy=0.0 at=2.92 sec=0.23 ease=lin
+> omc1 dx=-88.0 dy=0.0 at=2.92 sec=0.23 ease=lin
+> omc2 dx=-88.0 dy=0.0 at=2.92 sec=0.23 ease=lin
+> omd dx=-86.5 dy=11.4 at=3.15 sec=0.23 ease=lin
+> oml dx=-86.5 dy=11.4 at=3.15 sec=0.23 ease=lin
+> omc0 dx=-86.5 dy=11.4 at=3.15 sec=0.23 ease=lin
+> omc1 dx=-86.5 dy=11.4 at=3.15 sec=0.23 ease=lin
+> omc2 dx=-86.5 dy=11.4 at=3.15 sec=0.23 ease=lin
+> omd dx=-82.1 dy=22.0 at=3.38 sec=0.23 ease=lin
+> oml dx=-82.1 dy=22.0 at=3.38 sec=0.23 ease=lin
+> omc0 dx=-82.1 dy=22.0 at=3.38 sec=0.23 ease=lin
+> omc1 dx=-82.1 dy=22.0 at=3.38 sec=0.23 ease=lin
+> omc2 dx=-82.1 dy=22.0 at=3.38 sec=0.23 ease=lin
+> omd dx=-75.1 dy=31.1 at=3.61 sec=0.23 ease=lin
+> oml dx=-75.1 dy=31.1 at=3.61 sec=0.23 ease=lin
+> omc0 dx=-75.1 dy=31.1 at=3.61 sec=0.23 ease=lin
+> omc1 dx=-75.1 dy=31.1 at=3.61 sec=0.23 ease=lin
+> omc2 dx=-75.1 dy=31.1 at=3.61 sec=0.23 ease=lin
+> omd dx=-66.0 dy=38.1 at=3.84 sec=0.23 ease=lin
+> oml dx=-66.0 dy=38.1 at=3.84 sec=0.23 ease=lin
+> omc0 dx=-66.0 dy=38.1 at=3.84 sec=0.23 ease=lin
+> omc1 dx=-66.0 dy=38.1 at=3.84 sec=0.23 ease=lin
+> omc2 dx=-66.0 dy=38.1 at=3.84 sec=0.23 ease=lin
+> omd dx=-55.4 dy=42.5 at=4.07 sec=0.23 ease=lin
+> oml dx=-55.4 dy=42.5 at=4.07 sec=0.23 ease=lin
+> omc0 dx=-55.4 dy=42.5 at=4.07 sec=0.23 ease=lin
+> omc1 dx=-55.4 dy=42.5 at=4.07 sec=0.23 ease=lin
+> omc2 dx=-55.4 dy=42.5 at=4.07 sec=0.23 ease=lin
+> omd dx=-44.0 dy=44.0 at=4.30 sec=0.23 ease=lin
+> oml dx=-44.0 dy=44.0 at=4.30 sec=0.23 ease=lin
+> omc0 dx=-44.0 dy=44.0 at=4.30 sec=0.23 ease=lin
+> omc1 dx=-44.0 dy=44.0 at=4.30 sec=0.23 ease=lin
+> omc2 dx=-44.0 dy=44.0 at=4.30 sec=0.23 ease=lin
+> omd dx=-32.6 dy=42.5 at=4.53 sec=0.23 ease=lin
+> oml dx=-32.6 dy=42.5 at=4.53 sec=0.23 ease=lin
+> omc0 dx=-32.6 dy=42.5 at=4.53 sec=0.23 ease=lin
+> omc1 dx=-32.6 dy=42.5 at=4.53 sec=0.23 ease=lin
+> omc2 dx=-32.6 dy=42.5 at=4.53 sec=0.23 ease=lin
+> omd dx=-22.0 dy=38.1 at=4.75 sec=0.23 ease=lin
+> oml dx=-22.0 dy=38.1 at=4.75 sec=0.23 ease=lin
+> omc0 dx=-22.0 dy=38.1 at=4.75 sec=0.23 ease=lin
+> omc1 dx=-22.0 dy=38.1 at=4.75 sec=0.23 ease=lin
+> omc2 dx=-22.0 dy=38.1 at=4.75 sec=0.23 ease=lin
+> omd dx=-12.9 dy=31.1 at=4.98 sec=0.23 ease=lin
+> oml dx=-12.9 dy=31.1 at=4.98 sec=0.23 ease=lin
+> omc0 dx=-12.9 dy=31.1 at=4.98 sec=0.23 ease=lin
+> omc1 dx=-12.9 dy=31.1 at=4.98 sec=0.23 ease=lin
+> omc2 dx=-12.9 dy=31.1 at=4.98 sec=0.23 ease=lin
+> omd dx=-5.9 dy=22.0 at=5.21 sec=0.23 ease=lin
+> oml dx=-5.9 dy=22.0 at=5.21 sec=0.23 ease=lin
+> omc0 dx=-5.9 dy=22.0 at=5.21 sec=0.23 ease=lin
+> omc1 dx=-5.9 dy=22.0 at=5.21 sec=0.23 ease=lin
+> omc2 dx=-5.9 dy=22.0 at=5.21 sec=0.23 ease=lin
+> omd dx=-1.5 dy=11.4 at=5.44 sec=0.23 ease=lin
+> oml dx=-1.5 dy=11.4 at=5.44 sec=0.23 ease=lin
+> omc0 dx=-1.5 dy=11.4 at=5.44 sec=0.23 ease=lin
+> omc1 dx=-1.5 dy=11.4 at=5.44 sec=0.23 ease=lin
+> omc2 dx=-1.5 dy=11.4 at=5.44 sec=0.23 ease=lin
+> omd dx=0.0 dy=0.0 at=5.67 sec=0.23 ease=lin
+> oml dx=0.0 dy=0.0 at=5.67 sec=0.23 ease=lin
+> omc0 dx=0.0 dy=0.0 at=5.67 sec=0.23 ease=lin
+> omc1 dx=0.0 dy=0.0 at=5.67 sec=0.23 ease=lin
+> omc2 dx=0.0 dy=0.0 at=5.67 sec=0.23 ease=lin
++ dd text 66 134 8 "about 27 days" #FFE08A at=1
+From Earth you see more or less of the lit half. These shapes are called phases.
+- dd omd oml omc0 omc1 omc2
++ m0d dot 110 76 9 #3A4468 at=0
++ m0l path "M 110 67 C 115.0 67 119 71.0 119 76 C 119 81.0 115.0 85 110 85 C 110.0 85 110.0 81.0 110.0 76 C 110.0 71.0 110.0 67 110 67 Z" #FFF4C8/#E8D9A0 at=0
++ m0c0 dot 107.3 72.8 1.4 #7B7F93 a=0.3 at=0
++ m0c1 dot 113.2 76.9 2.0 #7B7F93 a=0.3 at=0
++ m0c2 dot 108.7 80.0 1.1 #7B7F93 a=0.3 at=0
++ m1d dot 66 32 9 #3A4468 at=0.3
++ m1l path "M 66 23 C 71.0 23 75 27.0 75 32 C 75 37.0 71.0 41 66 41 C 66.0 41 66.0 37.0 66.0 32 C 66.0 27.0 66.0 23 66 23 Z" #FFF4C8/#E8D9A0 at=0.3
++ m1c0 dot 63.3 28.9 1.4 #7B7F93 a=0.3 at=0.3
++ m1c1 dot 69.2 32.9 2.0 #7B7F93 a=0.3 at=0.3
++ m1c2 dot 64.7 36.0 1.1 #7B7F93 a=0.3 at=0.3
++ m2d dot 22 76 9 #3A4468 at=0.6
++ m2l path "M 22 67 C 27.0 67 31 71.0 31 76 C 31 81.0 27.0 85 22 85 C 22.0 85 22.0 81.0 22.0 76 C 22.0 71.0 22.0 67 22 67 Z" #FFF4C8/#E8D9A0 at=0.6
++ m2c0 dot 19.3 72.8 1.4 #7B7F93 a=0.3 at=0.6
++ m2c1 dot 25.1 76.9 2.0 #7B7F93 a=0.3 at=0.6
++ m2c2 dot 20.6 80.0 1.1 #7B7F93 a=0.3 at=0.6
++ m3d dot 66 120 9 #3A4468 at=0.9
++ m3l path "M 66 111 C 71.0 111 75 115.0 75 120 C 75 125.0 71.0 129 66 129 C 66.0 129 66.0 125.0 66.0 120 C 66.0 115.0 66.0 111 66 111 Z" #FFF4C8/#E8D9A0 at=0.9
++ m3c0 dot 63.3 116.8 1.4 #7B7F93 a=0.3 at=0.9
++ m3c1 dot 69.2 120.9 2.0 #7B7F93 a=0.3 at=0.9
++ m3c2 dot 64.7 124.0 1.1 #7B7F93 a=0.3 at=0.9
++ box box 110 6 46 46 r=6 #141C44 at=1
++ boxt text 133 12 6 "what you see" #BFC9F0 at=1
++ v0d dot 133 32 14 #3A4468 at=1.4
++ v0l path "M 133 18 C 140.7 18 147 24.3 147 32 C 147 39.7 140.7 46 133 46 C 137.3 46 140.7 39.7 140.7 32 C 140.7 24.3 137.3 18 133 18 Z" #FFF4C8/#E8D9A0 at=1.4
++ v0c0 dot 128.8 27.1 2.2 #7B7F93 a=0.3 at=1.4
++ v0c1 dot 137.9 33.4 3.1 #7B7F93 a=0.3 at=1.4
++ v0c2 dot 130.9 38.3 1.7 #7B7F93 a=0.3 at=1.4
+New moon: the moon is between us and the sun. The lit side faces away from you.
+- v0d v0l v0c0 v0c1 v0c2
++ ring arc 110 76 14 0 360 #FF9D5C w=1.8
++ v1d dot 133 32 14 #3A4468 at=0.3
++ v1c0 dot 128.8 27.1 2.2 #7B7F93 a=0.3 at=0.3
++ v1c1 dot 137.9 33.4 3.1 #7B7F93 a=0.3 at=0.3
++ v1c2 dot 130.9 38.3 1.7 #7B7F93 a=0.3 at=0.3
++ nm text 80 131 8 "new moon" #FFB58A
+About a week later, first quarter: half of the side that faces you is lit.
+- ring nm v1d v1c0 v1c1 v1c2
++ ring2 arc 66 32 14 0 360 #FF9D5C w=1.8
++ v2d dot 133 32 14 #3A4468 at=0.3
++ v2l path "M 133 18 C 140.7 18 147 24.3 147 32 C 147 39.7 140.7 46 133 46 C 133.0 46 133.0 39.7 133.0 32 C 133.0 24.3 133.0 18 133 18 Z" #FFF4C8/#E8D9A0 at=0.3
++ v2c0 dot 128.8 27.1 2.2 #7B7F93 a=0.3 at=0.3
++ v2c1 dot 137.9 33.4 3.1 #7B7F93 a=0.3 at=0.3
++ v2c2 dot 130.9 38.3 1.7 #7B7F93 a=0.3 at=0.3
++ fq text 122 131 8 "first quarter" #FFB58A
+Full moon: the Earth is in the middle, and you see the whole lit half.
+- ring2 fq v2d v2l v2c0 v2c1 v2c2
++ ring3 arc 22 76 14 0 360 #FF9D5C w=1.8
++ v3d dot 133 32 14 #3A4468 at=0.3
++ v3l dot 133 32 14 #FFF4C8/#E8D9A0 at=0.3
++ v3c0 dot 128.8 27.1 2.2 #7B7F93 a=0.3 at=0.3
++ v3c1 dot 137.9 33.4 3.1 #7B7F93 a=0.3 at=0.3
++ v3c2 dot 130.9 38.3 1.7 #7B7F93 a=0.3 at=0.3
++ fm text 30 131 8 "full moon" #FFB58A
+Last quarter: a week after that, the other half of the face is lit.
+- ring3 fm v3d v3l v3c0 v3c1 v3c2
++ ring4 arc 66 120 14 0 360 #FF9D5C w=1.8
++ v4d dot 133 32 14 #3A4468 at=0.3
++ v4l path "M 133 18 C 125.3 18 119 24.3 119 32 C 119 39.7 125.3 46 133 46 C 133.0 46 133.0 39.7 133.0 32 C 133.0 24.3 133.0 18 133 18 Z" #FFF4C8/#E8D9A0 at=0.3
++ v4c0 dot 128.8 27.1 2.2 #7B7F93 a=0.3 at=0.3
++ v4c1 dot 137.9 33.4 3.1 #7B7F93 a=0.3 at=0.3
++ v4c2 dot 130.9 38.3 1.7 #7B7F93 a=0.3 at=0.3
++ lq text 122 131 8 "last quarter" #FFB58A
+Between these you see a thin crescent or a wide gibbous moon. The Earth's shadow does not make them.
+- ring4 lq box boxt orb e el v4d v4l v4c0 v4c1 v4c2 m0d m0l m0c0 m0c1 m0c2 m1d m1l m1c0 m1c1 m1c2 m2d m2l m2c0 m2c1 m2c2 m3d m3l m3c0 m3c1 m3c2 sr0 sr1 sr2 sr3 srt
++ c1d dot 44 56 27 #3A4468 at=0
++ c1l path "M 44 29 C 58.9 29 71 41.1 71 56 C 71 70.9 58.9 83 44 83 C 52.2 83 58.9 70.9 58.9 56 C 58.9 41.1 52.2 29 44 29 Z" #FFF4C8/#E8D9A0 at=0
++ c1c0 dot 35.9 46.5 4.3 #7B7F93 a=0.3 at=0
++ c1c1 dot 53.5 58.7 5.9 #7B7F93 a=0.3 at=0
++ c1c2 dot 40.0 68.2 3.2 #7B7F93 a=0.3 at=0
++ c2d dot 116 56 27 #3A4468 at=0.6
++ c2l path "M 116 29 C 130.9 29 143 41.1 143 56 C 143 70.9 130.9 83 116 83 C 107.1 83 99.8 70.9 99.8 56 C 99.8 41.1 107.1 29 116 29 Z" #FFF4C8/#E8D9A0 at=0.6
++ c2c0 dot 107.9 46.5 4.3 #7B7F93 a=0.3 at=0.6
++ c2c1 dot 125.5 58.7 5.9 #7B7F93 a=0.3 at=0.6
++ c2c2 dot 112.0 68.2 3.2 #7B7F93 a=0.3 at=0.6
++ ct text 44 96 9 "crescent" #FFF4C8
++ gt text 116 96 9 "gibbous" #FFF4C8 at=0.6
++ ns text 80 120 7.5 "seen from the northern half of Earth" #9AA6D0 at=1.2
+From one new moon to the next takes about 29 and a half days.
+- ct gt ns c1d c1l c1c0 c1c1 c1c2 c2d c2l c2c0 c2c1 c2c2
++ p0d dot 20 60 13 #3A4468 at=0
++ p0c0 dot 16.1 55.5 2.1 #7B7F93 a=0.3 at=0
++ p0c1 dot 24.6 61.3 2.9 #7B7F93 a=0.3 at=0
++ p0c2 dot 18.1 65.8 1.6 #7B7F93 a=0.3 at=0
++ p1d dot 50 60 13 #3A4468 at=0.4
++ p1l path "M 50 47 C 57.2 47 63 52.8 63 60 C 63 67.2 57.2 73 50 73 C 53.9 73 57.1 67.2 57.1 60 C 57.1 52.8 53.9 47 50 47 Z" #FFF4C8/#E8D9A0 at=0.4
++ p1c0 dot 46.1 55.5 2.1 #7B7F93 a=0.3 at=0.4
++ p1c1 dot 54.5 61.3 2.9 #7B7F93 a=0.3 at=0.4
++ p1c2 dot 48.0 65.8 1.6 #7B7F93 a=0.3 at=0.4
++ p2d dot 80 60 13 #3A4468 at=0.8
++ p2l path "M 80 47 C 87.2 47 93 52.8 93 60 C 93 67.2 87.2 73 80 73 C 80.0 73 80.0 67.2 80.0 60 C 80.0 52.8 80.0 47 80 47 Z" #FFF4C8/#E8D9A0 at=0.8
++ p2c0 dot 76.1 55.5 2.1 #7B7F93 a=0.3 at=0.8
++ p2c1 dot 84.5 61.3 2.9 #7B7F93 a=0.3 at=0.8
++ p2c2 dot 78.0 65.8 1.6 #7B7F93 a=0.3 at=0.8
++ p3d dot 110 60 13 #3A4468 at=1.2
++ p3l path "M 110 47 C 117.2 47 123 52.8 123 60 C 123 67.2 117.2 73 110 73 C 105.7 73 102.2 67.2 102.2 60 C 102.2 52.8 105.7 47 110 47 Z" #FFF4C8/#E8D9A0 at=1.2
++ p3c0 dot 106.1 55.5 2.1 #7B7F93 a=0.3 at=1.2
++ p3c1 dot 114.5 61.3 2.9 #7B7F93 a=0.3 at=1.2
++ p3c2 dot 108.0 65.8 1.6 #7B7F93 a=0.3 at=1.2
++ p4d dot 140 60 13 #3A4468 at=1.6
++ p4l dot 140 60 13 #FFF4C8/#E8D9A0 at=1.6
++ p4c0 dot 136.1 55.5 2.1 #7B7F93 a=0.3 at=1.6
++ p4c1 dot 144.6 61.3 2.9 #7B7F93 a=0.3 at=1.6
++ p4c2 dot 138.1 65.8 1.6 #7B7F93 a=0.3 at=1.6
++ pa arrow 20 84 80 90 140 84 #8FE3FF w=1.6 at=2
++ days text 80 30 14 "29.5 days" #FFE08A at=2
++ half text 80 108 8 "then the lit part shrinks again" #BFC9F0 at=2.4
+? Where does the light of the moon come from? | From the sun | From the moon itself | From the Earth's lamps | From the stars only | = The moon reflects sunlight.
+? How much of the moon does the sun light? | Half of it | All of it | A quarter of it | It changes from day to day | = The half facing the sun is always lit, but we see it from different sides.
+? Where is the moon at new moon? | Between the Earth and the sun | Behind the Earth | Inside the Earth's shadow | Beside the sun on the far side | = Its lit side faces away from us.
+? About how long is it from one new moon to the next? | 29 and a half days | 7 days | 24 hours | One year | = The phases repeat about once a month.
+= Phases | The different shapes of the lit part that we see
+= New moon | The lit side faces away from the Earth
+= Full moon | We see the whole lit half
+= Crescent | Less than half of the face is lit
+= Gibbous | More than half, but not all, of the face is lit
+! Half of the moon is always lit by the sun.
+! The phases come from our changing view of that half.
+! The phases are not made by the Earth's shadow.
+
+# eclipse | What an eclipse is | 🌑
+@bg #0A0F2A #232355
+@about Shadows in space: solar and lunar eclipses, and why they are rare.
+@poster 3
+An eclipse happens when the sun, the Earth and the moon line up.
++ st stars 70 seed=13 #FFFFFF a=0.65 in=none z=-3
++ s1g dot 26 70 26.0 #FFC940 a=0.25
++ s1 dot 26 70 20 #FFE878/#FF9A26
+* s1g pulse=1.08,1.6
++ e1 dot 132 70 15 #56B0F0/#2462B0
++ e1l blob 123.0 63.2 130.5 59.5 134.2 65.5 129.0 70.0 133.5 76.8 129.8 81.2 127.5 74.5 122.2 70.0 #7CCB6A/#4E9C55
++ e1m blob 137.2 67.0 142.8 69.2 140.2 76.0 136.5 73.0 #7CCB6A/#4E9C55
++ m1 dot 92 30 8 #C9CCD6/#8D92A3 
+> m1 dy=40 at=1.2 sec=2
++ ln line 26 70 132 70 #FFE08A w=0.8 a=0.8 at=3.2
++ n1 text 26 106 9 "sun" #FFE08A at=0
++ n2 text 92 106 9 "moon" #FFFFFF at=0
++ n3 text 132 106 9 "Earth" #9FD0FF at=0
+In a solar eclipse, the moon moves in between the sun and the Earth.
+- ln
++ t text 80 18 11 "solar eclipse" #FFE08A at=0
+> m1 dy=40 sec=0.5
+The moon blocks sunlight, and its shadow falls on a small part of the Earth.
+- n1 n2 n3
++ pen poly 26 50 92 62 120 62 120 78 92 78 26 90 #FFD84A a=0.16 z=-1
++ um poly 92 62 121 69 121 71 92 78 #02040F a=0.8 at=0.6
++ umd oval 120 70 2.2 4.5 #02040F at=1.2
++ sh text 110 108 8 "the shadow" #FFFFFF at=1.4
++ shl line 112 102 119 76 #FFFFFF w=0.8 at=1.6
+People in that shadow see the sun go dark, even in the middle of the day.
+- s1g s1 e1 e1l e1m m1 ln n1 n2 n3 t pen um umd sh shl
++ day box -4 -4 168 148 #7FC0F0/#CDEBFA in=fade z=-2
++ dusk box -4 -4 168 148 #0B1030/#3A2F55 a=0 z=-2
++ cor dot 80 58 36 #FFF3C4 a=0 z=-1
++ sn dot 80 58 26 #FFE878/#FFA726
++ mn dot 140 40 26.5 #1A1C2E
++ hill blob -20 114 40 100 90 116 140 102 180 110 180 160 -20 160 #3F6F4A/#254632
++ who dot 46 100 4 #1D2A24
++ body box 42 104 8 13 r=3 #1D2A24
+> mn dx=-60 dy=18 sec=3.6
+> dusk a=1 at=2 sec=1.8
+> cor a=0.55 at=3.2 sec=0.8
+* cor pulse=1.1,1.4
+By luck, the sun is about 400 times wider than the moon, and about 400 times farther away.
+- day dusk cor sn mn hill who body
++ s5g dot 138 70 24.7 #FFC940 a=0.25
++ s5 dot 138 70 19 #FFE878/#FF9A26
+* s5g pulse=1.08,1.6
++ m5 dot 52 70 5 #C9CCD6/#8D92A3 
++ eye dot 10 70 4 #F6C19B
++ pup dot 12 70 1.5 #1B2444
++ r1 line 12 70 138 51 #FFE08A w=0.8 at=0.5
++ r2 line 12 70 138 89 #FFE08A w=0.8 at=0.5
++ q1 text 52 92 8 "moon" #FFFFFF at=0
++ q2 text 138 108 8 "sun" #FFE08A at=0
++ q3 text 14 88 8 "you" #F6C19B at=0
++ q4 text 80 24 9 "they look the same size" #FFFFFF at=1.4
+In a lunar eclipse, the Earth is between the sun and the moon.
+- s5g s5 m5 eye pup r1 r2 q1 q2 q3 q4
++ s6g dot 20 70 22.1 #FFC940 a=0.25
++ s6 dot 20 70 17 #FFE878/#FF9A26
+* s6g pulse=1.08,1.6
++ e6 dot 76 70 17 #56B0F0/#2462B0
++ e6l blob 65.8 62.4 74.3 58.1 78.5 64.9 72.6 70.0 77.7 77.7 73.5 82.8 70.9 75.1 65.0 70.0 #7CCB6A/#4E9C55
++ e6m blob 82.0 66.6 88.2 69.2 85.3 76.8 81.1 73.4 #7CCB6A/#4E9C55
++ m6 dot 136 30 9 #C9CCD6/#8D92A3 
+> m6 dy=40 at=1.2 sec=2.4
++ t6 text 80 18 11 "lunar eclipse" #C9D4FF at=0
++ o1 text 20 106 9 "sun" #FFE08A at=0
++ o2 text 76 106 9 "Earth" #9FD0FF at=0
++ o3 text 136 106 9 "moon" #FFFFFF at=0
+Now the moon moves into the Earth's shadow. In a total one, it often looks red.
+- o1 o3 o2
++ sh6 poly 76 53 164 62 164 78 76 87 #02040F a=0.65 z=-1
+> m6 #E06A45/#8F2E1E at=0.6 sec=1.6
+> m6 s=1.25 at=0.6 sec=1
++ red text 130 100 8 "red moon" #FF9D7A at=1.4
++ why6 text 80 126 7 "some sunlight bends through our air" #FFC4AA at=2.4
+So why not every month? The moon's orbit is tilted about 5 degrees to the Earth's orbit.
+- s6g s6 e6 e6l e6m m6 t6 o1 o2 o3 sh6 red why6
++ s8g dot 20 70 16.9 #FFC940 a=0.25
++ s8 dot 20 70 13 #FFE878/#FF9A26
+* s8g pulse=1.08,1.6
++ e8 dot 90 70 11 #56B0F0/#2462B0
++ e8l blob 83.4 65.0 88.9 62.3 91.7 66.7 87.8 70.0 91.1 75.0 88.3 78.2 86.7 73.3 82.8 70.0 #7CCB6A/#4E9C55
++ e8m blob 93.8 67.8 97.9 69.5 96.0 74.4 93.3 72.2 #7CCB6A/#4E9C55
++ flat line 8 70 152 70 #8EA0E0 w=0.9 a=0.9
++ tilt line 36 82 144 58 #FFB36B w=1.4 at=0.6
++ a8 arc 90 70 48 77 13 #FFE08A w=1.6 at=1.2
++ deg text 146 49 8 "5°" #FFE08A at=1.4
++ m8a dot 138 59.3 6 #C9CCD6/#8D92A3 
++ f1 text 60 52 6.5 "Earth's path" #AFC0FF at=0.4
++ f2 text 52 96 6.5 "moon's path" #FFB36B at=1
++ dr text 80 126 7 "tilt drawn larger than real" #9AA6D0 at=1.6
+So in most months the shadow misses. The moon passes a little above or below.
+- a8 deg f1 f2 flat dr
++ sh8 poly 90 59 164 64 164 76 90 81 #02040F a=0.6
+> tilt a=0.5
+- m8a
++ m9a dot 136 44 6 #C9CCD6/#8D92A3 at=0.3
++ m9b dot 136 96 6 #C9CCD6/#8D92A3 at=1.2
++ ab text 136 30 8 "above" #FFE08A at=0.6
++ be text 136 112 8 "below" #FFE08A at=1.5
++ ms text 80 128 8 "the shadow misses" #C9D4FF at=2
+Never look straight at the sun, even in an eclipse. It can damage your eyes.
+- s8g s8 e8 e8l e8m flat tilt a8 deg m8a f1 f2 dr sh8 m9a m9b ab be ms
++ s10g dot 112 52 33.8 #FFC940 a=0.25
++ s10 dot 112 52 26 #FFE878/#FF9A26
+* s10g pulse=1.08,1.6
++ warn poly 40 30 70 82 10 82 #FFD23F edge=#B3261E w=2.4
++ ex text 40 66 24 "!" #B3261E at=0
+* warn pulse=1.08,1
++ w1 text 80 108 9 "Use proper eclipse glasses" #FFFFFF at=1
++ gl box 56 116 22 12 r=3 #1A1A22 edge=#E8E8F0 w=1 at=1.4
++ gr box 82 116 22 12 r=3 #1A1A22 edge=#E8E8F0 w=1 at=1.4
++ br line 78 120 82 120 #E8E8F0 w=1.4 at=1.4
+? What happens in a solar eclipse? | The moon is between the sun and the Earth | The Earth is between the sun and the moon | The sun is between the Earth and the moon | The Earth stops turning | = The moon blocks the sunlight from a part of the Earth.
+? What happens in a lunar eclipse? | The moon moves into the Earth's shadow | The moon covers the sun | The sun moves behind the Earth for a week | The moon makes its own shadow | = The Earth is in the middle and blocks the sunlight.
+? Why is there not an eclipse every month? | The moon's orbit is tilted | The moon stops some months | The sun changes size | The Earth has no shadow then | = Most months the moon passes above or below the line.
+? Is it safe to look at a partly covered sun? | No, it can still damage your eyes | Yes, the moon protects you | Yes, if it is cloudy for a moment | Yes, with normal sunglasses | = Use proper eclipse glasses or a safe indirect method.
+= Solar eclipse | The moon blocks the sun
+= Lunar eclipse | The Earth's shadow covers the moon
+= Tilt of the moon's orbit | About 5 degrees
+= Why can the small moon cover the sun? | It is much nearer, so it looks about the same size
+! Solar: sun, moon, Earth. Lunar: sun, Earth, moon.
+! The tilted orbit means most months have no eclipse.
+! Never look straight at the sun.

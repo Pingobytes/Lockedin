@@ -32,7 +32,7 @@ object Lessons {
 
     /** Next video: your queue first (shared links), else a fresh one from your channels. */
     suspend fun pickNext(): YouTube.Picked = withContext(Dispatchers.IO) {
-        if (com.lockedin.morning.core.Practice.on) return@withContext com.lockedin.morning.ui.video.Seeds.LESSON
+        if (com.lockedin.morning.core.Practice.on) return@withContext if (com.lockedin.morning.core.Practice.net) com.lockedin.morning.ui.video.Seeds.LESSON else throw java.io.IOException("No internet")
         val minSec = s.minMinutes * 60
         val maxSec = s.maxMinutes * 60
         db.videos().nextQueued()?.let { q ->
@@ -49,6 +49,9 @@ object Lessons {
         takeCached(minSec, maxSec, seen)?.let { return@withContext it }
         fresh(minSec, maxSec, seen)
     }
+
+    /** A row of explainer videos, for a morning with no internet. */
+    suspend fun offline(): YouTube.Picked? = withContext(Dispatchers.Default) { Toons.offline(Toons.all(), Toons.seen(), s.minMinutes, Time.todayDate().toEpochDay()) }
 
     private fun fresh(minSec: Int, maxSec: Int, seen: Set<String>): YouTube.Picked {
         // A learning path: the next unit's video. If none works, fall back to your genres.
@@ -173,7 +176,10 @@ object Lessons {
     /** Blocking-ish: returns the pack, writing it now if needed. */
     suspend fun prepare(videoId: String): PackState = packLock.withLock {
         if (com.lockedin.morning.core.Practice.on && !com.lockedin.morning.core.Practice.quiz) return PackState.Failed("This video has no words to read.").also { _pack.value = videoId to it }
-        loadPack(videoId)?.let { val r = PackState.Ready(it); _pack.value = videoId to r; return r }
+        loadPack(videoId)?.let {
+            if (Toons.isToon(videoId)) Toons.keep(videoId, it)
+            val r = PackState.Ready(it); _pack.value = videoId to r; return r
+        }
         _pack.value = videoId to PackState.Working
         val v = db.videos().get(videoId)
         val result = try {
@@ -221,7 +227,7 @@ object Lessons {
         File(dir("packs"), "$id.json").writeText(j.toString())
     }
 
-    fun loadPack(id: String): Ai.Pack? = try {
+    fun loadPack(id: String): Ai.Pack? = if (Toons.isToon(id)) Toons.of(id).takeIf { it.isNotEmpty() }?.let(Toons::pack) else try {
         val f = File(dir("packs"), "$id.json")
         if (!f.exists()) null else {
             val j = JSONObject(f.readText())
@@ -250,6 +256,7 @@ object Lessons {
         if (correct == total && total > 0) Progress.notePerfect()
         Progress.bumpNow { it.copy(xp = it.xp + xp, lessons = it.lessons + 1, earnedSec = it.earnedSec + s.earnPerLessonMin * 60) }
         Progress.log("lesson", "Finished: ${v?.title ?: videoId}", "$correct/$total right")
+        if (Toons.isToon(videoId)) Toons.done(videoId)
         if (v != null && v.genre.startsWith("path:")) Paths.onVideoDone(v.genre)
         prefetchAsync()
         xp

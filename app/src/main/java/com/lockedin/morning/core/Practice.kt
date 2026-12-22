@@ -35,6 +35,10 @@ object Practice {
     @Volatile var guard = true
     /** The AI can write a quiz for the practice lesson. */
     @Volatile var quiz = true
+    /** The page of the app that is open now. */
+    @Volatile var at = ""
+    /** The practice phone finds a lesson on the internet. */
+    @Volatile var net = true
     /** What the microphone hears. */
     @Volatile var says = ""
 

@@ -1,8 +1,11 @@
-# The ids that the next emulator check plays. Empty or no file = all, in parts.
-trivia
-capitals
-wyr
-f-skipped
-f-capsuletile
-f-widget
-f-habits
+# The ids that the next emulator check plays. Empty or no file = all, in parts. The line "robot" = tap every button on every page.
+f-explainers
+f-toonquiz
+f-offline
+f-showme
+f-boss
+f-bosses
+f-water
+f-lesson
+f-noquiz
+robot

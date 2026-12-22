@@ -51,12 +51,15 @@ class PlayerState(startWatched: Int, startPos: Int) {
     fun rewind(sec: Int) = seek(current - sec)
     fun jumpToFurthest() = seek(furthest - 2)
 
+    /** The app draws this lesson itself: there is no web page behind it. */
+    var drawn = false
+
     /** In a mini video there is no internet: a drawn lesson plays instead. */
     private fun practice(code: String) {
         when { code == "doPlay()" -> playing = true; code == "doPause()" -> playing = false; else -> code.filter { it.isDigit() }.toDoubleOrNull()?.let { current = it } }
     }
 
-    private fun js(code: String) { if (com.lockedin.morning.core.Practice.on) practice(code) else web?.evaluateJavascript(code, null) }
+    private fun js(code: String) { if (drawn || com.lockedin.morning.core.Practice.on) practice(code) else web?.evaluateJavascript(code, null) }
 
     internal fun onTick(cur: Double, dur: Double, state: Int) {
         val now = Time.elapsed()
@@ -96,6 +99,7 @@ private const val HOST = "player.lockedin.local"
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun YouTubePlayer(videoId: String, state: PlayerState, modifier: Modifier = Modifier) {
+    if (com.lockedin.morning.learn.Toons.isToon(videoId)) { com.lockedin.morning.ui.main.ToonLesson(videoId, state, modifier); return }
     if (com.lockedin.morning.core.Practice.on) { com.lockedin.morning.ui.video.PracticeLesson(state, modifier); return }
     val ui = remember { Handler(Looper.getMainLooper()) }
     val start = remember(videoId) { (minOf(App.lock.positionSec, App.lock.watchedSec) - 3).coerceAtLeast(0) }

@@ -201,6 +201,8 @@ fun ExamScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                     BigButton(if (e.open.isEmpty()) "Study for this exam" else "Study ${e.open.first().name}") { Exams.unchoose(); App.settings.studySubject = e.key; onOpen("study") }
                     Spacer(Modifier.height(10.dp))
                 }
+                BossCard(e, onOpen)
+                Spacer(Modifier.height(10.dp))
                 val last = watch { Practice.scores(e.id).lastOrNull() }
                 val ready by androidx.compose.runtime.produceState<com.lockedin.morning.learn.Ready.Report?>(
                     null, e, today, watch { App.settings.kits }, watch { App.settings.mornings }, watch { App.settings.rereads },

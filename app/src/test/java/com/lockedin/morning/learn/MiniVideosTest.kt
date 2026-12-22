@@ -60,4 +60,18 @@ class MiniVideosTest {
         assertTrue(Videos.ofDay(all, setOf(first.id), 100)!!.id != first.id)
         assertNull(Videos.ofDay(all, all.map { it.id }.toSet(), 100))
     }
+
+    @Test fun `show me has a step for each touch`() {
+        val v = Script.parse("## A\n# x | T | water | 🎯\nTap it.\n> tap Add\n> wait 2\n> type Name = Tea\nLook.\n> wait 1").single()
+        assertEquals(listOf("tap", "type", null), Script.moves(v).map { it.act?.verb })
+        assertEquals(listOf("Tap it.", "Tap it.", "Look."), Script.moves(v).map { it.say })
+        assertTrue(Script.canShow(v)); assertTrue(!Script.canShow(v.copy(open = "scene/home"))); assertTrue(!Script.canShow(v.copy(steps = v.steps.drop(1))))
+        assertEquals("Tap \u201CAdd\u201D.", Script.task(Script.moves(v)[0].act!!)); assertTrue("Tea" in Script.task(Script.moves(v)[1].act!!))
+        assertTrue("${all.count(Script::canShow)}", all.count(Script::canShow) > 350)
+    }
+
+    @Test fun `the play button of a page shows a video of that page`() {
+        // A video that only passes through a page must not come before the own video of the page.
+        assertEquals("f-water", Videos.forPage(all, "water").first(Script::canShow).id)
+    }
 }

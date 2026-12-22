@@ -225,6 +225,33 @@ The app divides the chapters over the days before the exam.
 > open exam/bio
 > wait 2
 
+# f-boss | Exam boss | boss/bio | 🏆
+@in Study → an exam → Exam boss
+Each exam is a boss with a life bar. This is Blobzilla.
+> wait 1.5
+Your study time, right cards and chapters take its life.
+> scroll A right card
+> wait 1
+Do you know a chapter now? Tick it off on the exam page.
+> open exam/bio
+> tap The heart is done
+> wait 0.5
+The boss takes the hit.
+> open boss/bio
+> wait 2.5
+After a day with no study, it gets a little life back.
+> wait 1
+
+# f-bosses | All exam bosses | bosses | 🥇
+@in Study → Exam boss
+Each subject has its own monster.
+> wait 1.5
+Their life must be at zero before the exam.
+> wait 1
+After the exam, the ones that you beat get a gold frame.
+> scroll After the exam
+> wait 1.5
+
 # f-photocards | Cards from a book page | photo | 📷
 @in Study → Cards from a book page
 Hold the phone straight above the page, with good light.

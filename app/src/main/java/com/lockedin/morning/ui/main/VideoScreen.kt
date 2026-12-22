@@ -52,7 +52,7 @@ import com.lockedin.morning.ui.theme.extra
 import kotlinx.coroutines.launch
 
 @Composable
-fun VideoScreen(id: String, onBack: () -> Unit, onQuiz: () -> Unit) {
+fun VideoScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit, onQuiz: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val video by App.db.videos().watch(id).collectAsState(null)
@@ -93,7 +93,8 @@ fun VideoScreen(id: String, onBack: () -> Unit, onQuiz: () -> Unit) {
                     BigButton(if (v.quizTotal > 0) "Take the quiz again" else "Take the quiz", height = 50.dp, onClick = onQuiz)
                     Spacer(Modifier.height(10.dp))
                 }
-                if (!com.lockedin.morning.learn.Notes.isNote(v.id)) GhostButton("Open on YouTube") { openUrl(ctx, "https://www.youtube.com/watch?v=${v.id}") }
+                if (com.lockedin.morning.learn.Toons.isToon(v.id)) GhostButton("Watch it again") { onOpen("explainer/${v.id.removePrefix(com.lockedin.morning.learn.Toons.PREFIX)}") }
+                else if (!com.lockedin.morning.learn.Notes.isNote(v.id)) GhostButton("Open on YouTube") { openUrl(ctx, "https://www.youtube.com/watch?v=${v.id}") }
                 if (v.status == VideoStatus.QUEUED) {
                     Spacer(Modifier.height(10.dp))
                     BigButton("Remove from queue", color = tone.Rose.copy(alpha = 0.2f), textColor = tone.Rose, height = 50.dp) {

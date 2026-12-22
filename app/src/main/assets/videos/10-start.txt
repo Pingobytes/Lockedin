@@ -63,6 +63,26 @@ The sun on its path shows how many you have watched.
 Pages have a play button at the top too. It opens the video of that page.
 > wait 1
 
+# f-showme | Show me on this page | today | 👆
+@in the play button at the top of a page
+Do you want to try it yourself? Tap the play button of a page.
+> open water
+> tap How this page works
+Tap Show me on this page.
+> tap Show me on this page
+> wait 1
+The hand points at your own button. You tap it.
+> tap Add a glass
+> wait 0.6
+> tap Add a glass
+> wait 0.6
+> tap Add a glass
+The card at the bottom tells you what comes next.
+> wait 1
+Tap the cross to stop.
+> tap Stop showing me
+> wait 0.8
+
 # f-videoday | Video of the day | today | 📺
 @in Today → Video of the day
 Each day, Today shows one mini video that you have not seen.
@@ -89,6 +109,21 @@ The phone is open after the quiz, and you have new flashcards.
 > tap They stop blood from going back
 > tap See result
 > wait 2
+
+# f-offline | A lesson with no internet | scene/lock/lesson | 📡
+@set clock=07:10
+@set net=off
+No internet in the morning? You can still do your lesson.
+> until Watch short lessons with no internet
+> wait 0.5
+Tap Watch short lessons with no internet.
+> tap Watch short lessons with no internet
+> tap Start watching
+The app draws the lessons itself. They are as long as your normal lesson.
+> wait 6
+Then you do the quiz, as on all other days.
+> skip 20m
+> wait 2.5
 
 # f-fail | If you fail | scene/lock/lesson | 🔁
 @set clock=07:10

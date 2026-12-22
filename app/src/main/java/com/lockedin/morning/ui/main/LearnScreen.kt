@@ -4,6 +4,7 @@ import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.tone
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -74,7 +75,7 @@ import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 @Composable
-fun LearnScreen(pad: PaddingValues, onNote: () -> Unit, onPhoto: () -> Unit, onVideo: (String) -> Unit) {
+fun LearnScreen(pad: PaddingValues, onOpen: (String) -> Unit, onNote: () -> Unit, onPhoto: () -> Unit, onVideo: (String) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Path", "Queue", "Notes", "Genres")
     Column(Modifier.fillMaxSize()) {
@@ -86,15 +87,15 @@ fun LearnScreen(pad: PaddingValues, onNote: () -> Unit, onPhoto: () -> Unit, onV
         val content = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = pad.calculateBottomPadding() + 24.dp)
         when (tab) {
             0 -> PathPane(content)
-            1 -> UpNext(content, onNote, onPhoto, onVideo)
-            2 -> Library(content, onNote, onPhoto, onVideo)
+            1 -> UpNext(content, onOpen, onNote, onPhoto, onVideo)
+            2 -> Library(content, onOpen, onNote, onPhoto, onVideo)
             else -> GenresPane(content)
         }
     }
 }
 
 @Composable
-private fun UpNext(content: PaddingValues, onNote: () -> Unit, onPhoto: () -> Unit, onVideo: (String) -> Unit) {
+private fun UpNext(content: PaddingValues, onOpen: (String) -> Unit, onNote: () -> Unit, onPhoto: () -> Unit, onVideo: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val queue by App.db.videos().queue().collectAsState(emptyList())
@@ -142,7 +143,7 @@ private fun UpNext(content: PaddingValues, onNote: () -> Unit, onPhoto: () -> Un
                     enabled = link.isNotBlank() && !busy, height = 50.dp) { go() }
             }
         }
-        item { Sources(onNote, onPhoto) }
+        item { Sources(onOpen, onNote, onPhoto) }
         results?.let { list ->
             item { SectionTitle(if (list.size == 1) "1 video found" else "${list.size} videos found", action = "Close") { results = null } }
             if (list.isEmpty()) item { Text("No videos found. Try other words.", color = extra.muted) }
@@ -174,9 +175,11 @@ private fun UpNext(content: PaddingValues, onNote: () -> Unit, onPhoto: () -> Un
     }
 }
 
-/** The two ways to make your own lesson: from text, or from photos of a book. */
+/** Lessons that are not on YouTube: the drawn ones of the app, and the ones that you make from text or from photos of a book. */
 @Composable
-private fun Sources(onNote: () -> Unit, onPhoto: () -> Unit) = Group {
+private fun Sources(onOpen: (String) -> Unit, onNote: () -> Unit, onPhoto: () -> Unit) = Group {
+    LineRow(Icons.Rounded.Animation, "Explainer videos", "Short drawn lessons in science, maths and geography. They need no internet.", onClick = { onOpen("explainers") }, end = { More() })
+    GroupLine()
     LineRow(Icons.Rounded.Description, "Make a lesson from your notes", "Text, a web page or a PDF becomes a quiz and flashcards.", onClick = onNote, end = { More() })
     GroupLine()
     LineRow(Icons.Rounded.PhotoCamera, "Make cards from a book page", "Photograph a page, and your phone reads it.", onClick = onPhoto, end = { More() })
@@ -184,7 +187,7 @@ private fun Sources(onNote: () -> Unit, onPhoto: () -> Unit) = Group {
 
 /** Your notes library: every finished lesson, searchable, with export to Markdown and Anki. */
 @Composable
-private fun Library(content: PaddingValues, onNote: () -> Unit, onPhoto: () -> Unit, onVideo: (String) -> Unit) {
+private fun Library(content: PaddingValues, onOpen: (String) -> Unit, onNote: () -> Unit, onPhoto: () -> Unit, onVideo: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val done by App.db.videos().done().collectAsState(emptyList())
@@ -208,7 +211,7 @@ private fun Library(content: PaddingValues, onNote: () -> Unit, onPhoto: () -> U
         words.all { it in hay }
     }
     LazyColumn(contentPadding = content, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Sources(onNote, onPhoto) }
+        item { Sources(onOpen, onNote, onPhoto) }
         if (done.isEmpty()) item {
             Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("No notes yet", style = MaterialTheme.typography.titleLarge)

@@ -1,0 +1,646 @@
+## Maths
+# fractions | What a fraction means | 🍕
+@bg #24506B #15324A
+@about The bottom number says how many parts. The top number says how many you take.
+@poster 4
+Here is one whole pizza. Four friends want the same amount.
++ p group 52 66
++ base dot 52 66 38 #E8B25E/#C98A3A g=p
++ sauce dot 52 66 33 #F6D27C/#EDB655 g=p at=0.1
++ s1 dot 40 50 5 #D2513F g=p at=0.3
++ s2 dot 66 48 5 #D2513F g=p at=0.35
++ s3 dot 38 80 5 #D2513F g=p at=0.4
++ s4 dot 65 82 5 #D2513F g=p at=0.45
+Cut it into 4 equal parts. Equal is important: all parts have the same size.
++ k1 line 52 26 52 106 #24506B w=2.4
++ k2 line 12 66 92 66 #24506B w=2.4 at=0.5
+The bottom number tells you how many parts the whole has. It is the denominator.
++ bar line 112 66 140 66 #FFFFFF w=2.6
++ d text 126 82 24 "4" #FFD27A
++ dt text 126 101 6.5 "denominator" #FFD27A
+The top number tells you how many parts you take. It is the numerator.
++ q pie 52 66 40 90 270 #15324A a=0.72
++ n text 126 48 24 "1" #8FE3C0
++ nt text 126 29 6.5 "numerator" #8FE3C0
+Take three parts, and you have three quarters of the pizza.
++ n3 text 126 48 24 "3" #8FE3C0 at=0.2
+- n
++ q3 pie 52 66 40 270 90 #15324A a=0.72
+- q
+Cut each part in two. Now there are 8 parts, and you have 6 of them.
+> dt,nt a=0
++ k3 line 23.7 37.7 80.3 94.3 #24506B w=2.4
++ k4 line 80.3 37.7 23.7 94.3 #24506B w=2.4 at=0.3
+- d n3
++ n6 text 126 48 24 "6" #8FE3C0
++ d8 text 126 82 24 "8" #FFD27A
+It is the same amount of pizza. So 6 eighths and 3 quarters are equal.
+> bar,n6,d8 dx=17
++ eq text 126 66 17 "=" #FFFFFF
++ bar2 line 100 66 118 66 #FFFFFF w=2.6
++ n9 text 109 48 24 "3" #8FE3C0
++ d9 text 109 82 24 "4" #FFD27A
+> bar sx=0.65
+Multiply the top and the bottom by the same number, and the value stays the same.
++ a1 arrow 111 32 126 20 141 32 #8FE3C0 w=1.8
++ m1 text 126 14 9 "× 2" #8FE3C0
++ a2 arrow 111 98 126 110 141 98 #FFD27A w=1.8 at=0.4
++ m2 text 126 119 9 "× 2" #FFD27A at=0.4
+? What does the denominator tell you? | How many equal parts the whole has | How many parts you take | How big the whole is | How many wholes there are | = The denominator is the bottom number.
+? Which fraction is the same as 3/4? | 6/8 | 4/3 | 3/8 | 5/6 | = Multiply top and bottom by 2: 3 × 2 = 6 and 4 × 2 = 8.
+? A cake has 5 equal parts. You eat 2. How much is left? | 3/5 | 2/5 | 2/3 | 5/3 | = 5 parts minus 2 parts leaves 3 of the 5 parts.
+? Which one is bigger? | 1/3 | 1/4 | 1/5 | 1/8 | = Fewer parts means bigger parts.
+= The bottom number of a fraction | Denominator: how many equal parts the whole has
+= The top number of a fraction | Numerator: how many parts you take
+= A fraction that is equal to 1/2 | 2/4, 3/6, 4/8, 50/100 …
+= How do you make an equal fraction? | Multiply or divide top and bottom by the same number
+! Bottom: how many equal parts. Top: how many you take.
+! Multiply top and bottom by the same number, and the value stays the same.
+! With the same top number, a bigger bottom number means a smaller fraction.
+
+# percent | What a percent is | 💯
+@bg #123A52 #0A2233
+@about Per cent means out of one hundred.
+@poster 3
+The words per cent mean out of one hundred.
++ paper box 10 18 94 94 r=3 #0E2D40
++ sq box 12 20 90 90 #F4F1E8
++ lines grid 12 20 90 90 10 10 #8FA9B8 w=0.5 sec=1.6
++ big text 132 62 24 "%" #FFD166
++ sm text 132 88 6.5 "per cent" #FFD166
+This big square is cut into 100 small squares. Each one is 1 per cent, written 1%.
+- big sm
++ one box 12 101 9 9 #FF7A59 in=pop
+* one pulse=1.5,0.9
++ t1 text 132 58 22 "1%" #FF9B80
++ t1b text 132 78 7 "1 of 100" #FFFFFF
++ all text 57 125 7 "100 small squares" #FFFFFF
+Colour 25 of them, and you have coloured 25 per cent of the big square.
+- one t1 t1b all
++ c1 box 12 65 9 45 #FF7A59
++ c2 box 21 65 9 45 #FF7A59 at=0.25
++ c3 box 30 65 9 45 #FF7A59 at=0.5
++ c4 box 39 65 9 45 #FF7A59 at=0.75
++ c5 box 48 65 9 45 #FF7A59 at=1
++ over grid 12 20 90 90 10 10 #8FA9B8 w=0.5 in=none
++ n text 132 58 22 "{v}%" #FF9B80 v=0
+> n v=25 sec=1.5 ease=lin
+25% is the same as the fraction 25 out of 100, and that is equal to one quarter.
+> n dy=-26 sec=0.6
++ eq1 text 132 58 12 "= 25/100" #FFFFFF
++ eq2 text 132 82 14 "= 1/4" #FFD166 at=1.4
++ v line 57 20 57 110 #123A52 w=2 at=1.2
++ h line 12 65 102 65 #123A52 w=2 at=1.6
+50% is one half of the square. 100% is all of it, the whole thing.
+- eq1 eq2 n v h
++ half box 12 20 45 45 #FF7A59
++ over2 grid 12 20 90 90 10 10 #8FA9B8 w=0.5 in=none
++ p50 text 132 46 18 "50%" #FF9B80
++ p50b text 132 60 7 "one half" #FFFFFF
++ rest box 57 20 45 90 #FFD166 at=2.2
++ over3 grid 12 20 90 90 10 10 #8FA9B8 w=0.5 at=2.2 in=none
++ p100 text 132 88 18 "100%" #FFD166 at=2.2
++ p100b text 132 102 7 "the whole" #FFFFFF at=2.2
+To find 20% of 50, first find 10%. Divide 50 by 10, and you get 5.
+- paper sq lines over over2 over3 c1 c2 c3 c4 c5 half rest p50 p50b p100 p100b
++ head text 80 20 13 "20% of 50" #FFFFFF
++ bar box 10 56 140 28 #F4F1E8
++ div grid 10 56 140 28 10 1 #123A52 w=0.9 sec=1.4
++ brL line 10 92 10 96 150 96 150 92 #FFFFFF w=1
++ tot text 80 106 11 "50" #FFFFFF
++ seg box 10 56 14 28 #FF7A59 at=1.6
++ ten text 17 46 8 "10%" #FF9B80 at=1.6
++ five text 17 70 10 "5" #FFFFFF at=2.2
+20% is two lots of 10%. So 20% of 50 is 2 times 5, which is 10.
++ seg2 box 24 56 14 28 #FF7A59
++ five2 text 31 70 10 "5" #FFFFFF at=0.4
+- ten
++ tw text 24 46 8 "20%" #FF9B80
++ res text 80 128 13 "5 + 5 = 10" #FFD166 at=1
+Shops use percentages too. A shirt costs $40, and today it has 25% off.
+- head bar div brL tot seg seg2 five five2 tw res
++ shirt path "M 34 28 L 50 22 Q 60 32 70 22 L 86 28 L 102 48 L 90 58 L 84 52 L 84 112 L 36 112 L 36 52 L 30 58 L 18 48 Z" #4FB3BF/#2F7F93
++ tag box 98 66 50 30 r=4 #FFF4DC
++ str line 84 56 100 70 #FFF4DC w=0.8
++ price text 123 81 16 "$40" #123A52
++ off dot 124 34 18 #FF7A59 in=pop at=1.2
++ offt text 124 30 10 "25%" #FFFFFF at=1.2
++ offt2 text 124 41 8 "off" #FFFFFF at=1.2
+* off pulse=1.1,1
+25% is one quarter, and one quarter of 40 is 10. So you save $10.
++ calc text 60 128 10 "40 ÷ 4 = 10" #FFD166
++ save text 123 108 8 "you save $10" #FF9B80 at=1.4
+So you pay 40 minus 10. The new price is $30.
+- calc save
+* off stop
++ cross line 108 88 138 74 #E8403A w=2.2
++ new text 123 112 18 "$30" #FFD166 at=0.8 in=pop
+* new pulse=1.15,1
++ calc2 text 60 128 10 "40 − 10 = 30" #FFFFFF
+? What does per cent mean? | Out of one hundred | Out of one thousand | Half of the total | Ten times more | = Cent comes from the Latin word for one hundred.
+? Which fraction is the same as 25%? | 1/4 | 1/25 | 1/2 | 2/5 | = 25 out of 100 is one quarter.
+? What is 20% of 50? | 10 | 20 | 30 | 5 | = 10% of 50 is 5, and twice that is 10.
+? A shirt costs $40 with 25% off. What do you pay? | $30 | $15 | $10 | $35 | = A quarter of 40 is 10, and 40 − 10 = 30.
+= 1% | 1 out of 100
+= 50% | One half
+= 25% | One quarter, or 25/100
+= How do you find 10% of a number? | Divide it by 10
+! Per cent means out of 100.
+! 25% = 25/100 = 1/4
+! For 10%, divide by 10.
+
+# balance | How to solve an equation | ⚖️
+@bg #3B2A4A #1D1428
+@about Keep the scales level: do the same to both sides.
+@poster 2
+An equation says that two things are equal, like a pair of scales that is level.
++ table box -4 126 168 20 #6B4A33/#4A3022
++ base poly 66 127 94 127 86 118 74 118 #C9A227/#8C6D12
++ post line 80 118 80 40 #D9B640 w=3.4
++ beam group 80 40
++ bm line 34 40 126 40 #F2D262 w=3 g=beam
++ knob dot 80 40 4.5 #F2D262
++ lp group 34 40
++ ls line 8 103 34 40 60 103 #D9C9A0 w=0.8 g=lp
++ lpan box 5 102 58 4 r=2 #F2D262 g=lp
++ rp group 126 40
++ rs line 100 103 126 40 152 103 #D9C9A0 w=0.8 g=rp
++ rpan box 97 102 58 4 r=2 #F2D262 g=rp
++ eq text 80 16 14 "left = right" #FFFFFF
+Here is 2x + 3 = 11. On the left are 2 boxes and 3 ones. On the right are 11 ones.
+- eq
++ eq2 text 80 16 17 "2x + 3 = 11" #FFFFFF
++ b1 box 8 85 17 17 r=2 #4FB3BF/#2F8593 g=lp in=pop
++ bx1 text 16.5 93.5 10 "x" #FFFFFF g=lp
++ b2 box 27 85 17 17 r=2 #4FB3BF/#2F8593 g=lp in=pop
++ bx2 text 35.5 93.5 10 "x" #FFFFFF g=lp
++ o0 box 49 94 8 8 r=1.5 #FF9F6B g=lp in=pop at=0.30
++ o1 box 49 85 8 8 r=1.5 #FF9F6B g=lp in=pop at=0.45
++ o2 box 49 76 8 8 r=1.5 #FF9F6B g=lp in=pop at=0.60
++ r0 box 108 94 8 8 r=1.5 #FF9F6B g=rp in=pop at=0.80
++ r1 box 117 94 8 8 r=1.5 #FF9F6B g=rp in=pop at=0.88
++ r2 box 126 94 8 8 r=1.5 #FF9F6B g=rp in=pop at=0.96
++ r3 box 135 94 8 8 r=1.5 #FF9F6B g=rp in=pop at=1.04
++ r4 box 108 85 8 8 r=1.5 #FF9F6B g=rp in=pop at=1.12
++ r5 box 117 85 8 8 r=1.5 #FF9F6B g=rp in=pop at=1.20
++ r6 box 126 85 8 8 r=1.5 #FF9F6B g=rp in=pop at=1.28
++ r7 box 135 85 8 8 r=1.5 #FF9F6B g=rp in=pop at=1.36
++ r8 box 108 76 8 8 r=1.5 #FF9F6B g=rp in=pop at=1.44
++ r9 box 117 76 8 8 r=1.5 #FF9F6B g=rp in=pop at=1.52
++ r10 box 126 76 8 8 r=1.5 #FF9F6B g=rp in=pop at=1.60
+Each box holds the same number, x. You want to find out what x is.
+* b1,b2 pulse=1.15,0.9
++ q text 80 31 11 "x = ?" #7FE0E8
+Take 3 ones from the left side only, and the scales tip. The sides are not equal.
+- q eq2
+* b1,b2 stop
+> o0,o1,o2 dy=-22 a=0 sec=1
+> beam rot=8 sec=1.2 at=0.8
+> lp dy=-6.40 sec=1.2 at=0.8
+> rp dy=6.40 sec=1.2 at=0.8
++ no text 80 16 14 "not equal" #FF8A80 at=1.2
+So take 3 ones from the right side too. You do the same to both sides.
+- no
+> r8,r9,r10 dy=-30 a=0 sec=1
+> beam rot=0 sec=1.2 at=0.8
+> lp dy=0 sec=1.2 at=0.8
+> rp dy=0 sec=1.2 at=0.8
++ m1 text 34 29 10 "− 3" #FFB38A
++ m2 text 126 29 10 "− 3" #FFB38A
+Now 2 boxes balance 8 ones. That means 2x = 8.
+- m1 m2
++ eq3 text 80 16 17 "2x = 8" #FFFFFF
+Next, split both sides into 2 equal groups. Each box matches 4 ones.
+> b1,bx1 dx=0 dy=0
+> b2,bx2 dx=16 sec=1
+> r0 dx=-3 dy=0 sec=1
+> r1 dx=-3 dy=0 sec=1
+> r2 dx=5 dy=0 sec=1
+> r3 dx=5 dy=0 sec=1
+> r4 dx=-3 dy=0 sec=1
+> r5 dx=-3 dy=0 sec=1
+> r6 dx=5 dy=0 sec=1
+> r7 dx=5 dy=0 sec=1
++ d1 line 34.5 72 34.5 101 #FFFFFF w=1.2 g=lp at=0.8
++ d2 line 126 72 126 101 #FFFFFF w=1.2 g=rp at=0.8
++ m3 text 34 29 10 "÷ 2" #FFB38A
++ m4 text 126 29 10 "÷ 2" #FFB38A
+So one box holds 4: x = 4.
+- m3 m4 d1 d2 eq3
+> b2,bx2 a=0 dy=-24 sec=1
+> r2,r3,r6,r7 a=0 sec=1
+> b1,bx1 dx=18 sec=1 at=0.8
+> r0 dx=9 sec=1 at=0.8
+> r1 dx=9 sec=1 at=0.8
+> r4 dx=9 sec=1 at=0.8
+> r5 dx=9 sec=1 at=0.8
++ ans text 80 18 20 "x = 4" #FFD166 at=1.2
+* ans pulse=1.12,1.2
+Check your answer. Put 4 into the start: 2 × 4 + 3 = 11. It is right!
+* ans stop
+- ans
++ ch text 80 16 15 "2 × 4 + 3 = 11" #FFFFFF
++ ok line 140 17 145 22 154 10 #7FE08A w=3 at=1.6
+The rule: whatever you do to one side, do to the other side too.
+- ok ch
++ rule text 80 14 10 "same to both sides" #FFD166
+? What does the equals sign tell you? | Both sides have the same value | The left side is always bigger | You must add the two sides | The answer is on the left side | = An equation is like scales that are level.
+? Solve 2x + 3 = 11. What is x? | 4 | 7 | 8 | 3 | = Take 3 from both sides to get 2x = 8, then halve both sides.
+? To undo "+ 3" on the left side, what do you do? | Subtract 3 from both sides | Add 3 to both sides | Subtract 3 from the left only | Divide both sides by 3 | = Do the opposite, and do it to both sides.
+? How can you check that x = 4 is right? | Put 4 in place of x in the start | Count the boxes on both sides | Add 4 to the right side only | Double 4 and then add 11 | = 2 × 4 + 3 = 11, so it fits.
+= Equation | A statement that two things are equal
+= The golden rule of equations | Do the same to both sides
+= How to undo adding 3 | Subtract 3
+= How to undo multiplying by 2 | Divide by 2
+! An equation is like level scales.
+! Do the same to both sides.
+! Check by putting your answer back in.
+
+# angles | The angles of a triangle | 🔺
+@bg #1F4A45 #1F4A45
+@about Cut off the three corners and they make a straight line.
+@poster 8
+Draw any triangle. It has three straight sides and three corners.
++ grid grid 0 0 160 140 8 7 #2C5C56 w=0.5 z=-2 in=fade
++ tri poly 45 88 115 88 87.93 13.64 #F4EBD0
++ side line 45 88 115 88 87.93 13.64 45 88 #FFFFFF w=1.6 sec=1.8
+At each corner there is an angle. It measures how far you turn, in degrees.
++ pa pie 45 88 18 30 60 #E5627A z=2
++ pc pie 87.93 13.64 18 160 50 #6FA8FF z=2 at=0.4
++ pb pie 115 88 18 270 70 #F2A93B z=2 at=0.8
+A half turn makes a straight line. A half turn is 180 degrees.
++ base line 40 124 120 124 #FFFFFF w=1.8
++ half arc 80 124 28 270 180 #9BE8DC w=1.6 sec=1.6
++ d180 text 135 112 10 "180°" #9BE8DC
+Now cut off all three corners of the triangle.
+- half d180 side
++ ha pie 45 88 18 30 60 #1F4A45 z=1 in=none
++ hb pie 115 88 18 270 70 #1F4A45 z=1 in=none
++ hc pie 87.93 13.64 18 160 50 #1F4A45 z=1 in=none
+> pa dx=-7 dy=4
+> pb dx=7 dy=4
+> pc dy=-5
+Put the first corner on the line.
+> pa dx=35 dy=36 rot=-120 sec=1.6
+Put the second corner next to it.
+> pc dx=-7.93 dy=110.36 rot=170 sec=1.6
+Then put the third one next to that.
+> pb dx=-35 dy=36 rot=110 sec=1.6
+They fit exactly and make a straight line. So the three angles add up to 180 degrees.
++ half2 arc 80 124 23 270 180 #FFFFFF w=1.4 sec=1.4
++ d2 text 135 112 11 "180°" #FFFFFF
+* d2 pulse=1.2,1.2
+It works for every flat triangle, thin or wide. Here the angles are 90, 60 and 30.
+- tri pa pb pc ha hb hc base half2 d2
++ t2 poly 35 48.04 35 100 125 100 #F4EBD0
++ q1 line 35 89 46 89 46 100 #E5627A w=2
++ q2 pie 35 48.04 17 120 60 #6FA8FF
++ q3 pie 125 100 24 270 30 #F2A93B
++ l1 text 24 111 8 "90°" #FF9AAE
++ l2 text 35 37 8 "60°" #A9C8FF
++ l3 text 139 111 8 "30°" #FFC772
++ sum text 102 20 10 "90 + 60 + 30 = 180" #FFFFFF
+So if two angles are 60 and 70 degrees, take both away from 180. The third is 50.
+- t2 q1 q2 q3 l1 l2 l3 sum
++ t3 poly 35 112 105 112 77.93 37.64 #F4EBD0
++ r1 pie 35 112 18 30 60 #E5627A
++ r2 pie 105 112 18 270 70 #F2A93B
++ r3 pie 77.93 37.64 18 160 50 #6FA8FF
++ m1 text 26 123 9 "60°" #FF9AAE
++ m2 text 116 123 9 "70°" #FFC772
++ m3 text 77.93 26 11 "?" #A9C8FF
++ f1 text 130 58 10 "180" #FFFFFF
++ f2 text 130 72 10 "− 60" #FF9AAE at=0.5
++ f3 text 130 86 10 "− 70" #FFC772 at=1
++ bar line 115 94 145 94 #FFFFFF w=1.2 at=1.5
++ f4 text 130 106 13 "50°" #A9C8FF at=2
+- m3
++ m4 text 77.93 26 10 "50°" #A9C8FF at=2.2
+? What do the three angles of a triangle add up to? | 180 degrees | 90 degrees | 270 degrees | 360 degrees | = The three corners together make a straight line.
+? Two angles are 60 and 70 degrees. What is the third? | 50 degrees | 40 degrees | 130 degrees | 60 degrees | = 180 − 60 − 70 = 50.
+? A triangle has a right angle and an angle of 30 degrees. What is the third? | 60 degrees | 50 degrees | 70 degrees | 150 degrees | = 180 − 90 − 30 = 60.
+? All three angles are equal. How big is each one? | 60 degrees | 45 degrees | 90 degrees | 180 degrees | = 180 divided by 3 is 60.
+= Sum of the angles of a triangle | 180 degrees
+= Angle of a straight line | 180 degrees
+= Right angle | 90 degrees
+= How do you find a missing angle? | Take the two known angles away from 180
+! The angles of a flat triangle add up to 180°.
+! A straight line is 180°.
+! Missing angle: 180 minus the other two.
+
+# pythagoras | The theorem of Pythagoras | 📐
+@bg #1F2547 #12162E
+@about The squares on the two short sides add up to the square on the long one.
+@poster 6
+Here is a right triangle. One of its angles is a right angle: exactly 90 degrees.
++ tg group 60 71 s=1.7 dx=18
++ tri poly 40 56 40 86 80 86 #F4F1FF g=tg
++ ra line 40 81 45 81 45 86 #1F2547 w=1.2 g=tg
++ rl text 24 122 9 "90°" #FFFFFF
++ rla line 30 117 42 100 #FFFFFF w=0.8
+The two short sides are 3 and 4 units long. The longest side is called the hypotenuse.
+- rl rla
++ n3 text 45 76 8 "3" #1F2547 g=tg
++ n4 text 61 82 7 "4" #1F2547 g=tg
++ hy line 40 56 80 86 #E5627A w=2 g=tg
++ hyt text 126 32 9 "hypotenuse" #FF9AAE
++ hyl line 112 38 82 68 #FF9AAE w=0.8
+Build a real square on the side of length 3. It holds 3 × 3 = 9 small squares.
+- hyt hyl
+> tg s=1 dx=0 sec=1
++ s3 box 10 56 30 30 #2F9E91
++ g3 grid 10 56 30 30 3 3 #9BE8DC w=0.8
++ c3 text 25 71 15 "{v}" #FFFFFF v=0
+> c3 v=9 sec=1.8 at=0.5 ease=lin
+Do the same on the side of length 4. Its square holds 4 × 4 = 16 small squares.
++ s4 box 40 86 40 40 #C9862A
++ g4 grid 40 86 40 40 4 4 #FFD99A w=0.8
++ c4 text 60 106 17 "{v}" #FFFFFF v=0
+> c4 v=16 sec=1.8 at=0.5 ease=lin
+The longest side is 5 units long, so the square on it holds 5 × 5 = 25 small squares.
++ s5 poly 40 56 80 86 110 46 70 16 #C8486A
++ h1 line 46 48 86 78 #FFB9C8 w=0.8
++ h2 line 52 40 92 70 #FFB9C8 w=0.8
++ h3 line 58 32 98 62 #FFB9C8 w=0.8
++ h4 line 64 24 104 54 #FFB9C8 w=0.8
++ v1 line 48 62 78 22 #FFB9C8 w=0.8
++ v2 line 56 68 86 28 #FFB9C8 w=0.8
++ v3 line 64 74 94 34 #FFB9C8 w=0.8
++ v4 line 72 80 102 40 #FFB9C8 w=0.8
++ c5 text 75 51 17 "{v}" #FFFFFF v=0
+> c5 v=25 sec=1.8 at=0.5 ease=lin
++ n5 text 57 74 7 "5" #1F2547
+Look: 9 plus 16 is 25. The two small squares together hold as much as the big one.
++ e1 text 138 82 14 "9" #7FE0D2
++ e2 text 138 99 14 "+ 16" #FFC772
++ e3 text 138 116 14 "= 25" #FF9AAE at=0.8
+* c3,c4 pulse=1.25,1.2
+* c5 pulse=1.25,1.2
+This works in every right triangle: a² + b² = c². That is the theorem of Pythagoras.
+* c3,c4,c5 stop
++ th text 132 18 9 "a² + b² = c²" #FFFFFF
++ th2 text 132 30 6 "c = longest side" #FF9AAE
+You can use it to find a missing side. Here the short sides are 6 and 8.
+- tri ra n3 n4 n5 hy s3 g3 c3 s4 g4 c4 s5 h1 h2 h3 h4 v1 v2 v3 v4 c5 e1 e2 e3 th th2
++ t2 poly 35 48 35 108 115 108 #3B4585 edge=#F4F1FF w=1.6
++ r2 line 35 101 42 101 42 108 #FFFFFF w=1
++ a6 text 27 78 11 "6" #7FE0D2
++ a8 text 75 119 11 "8" #FFC772
++ q text 83 68 13 "?" #FF9AAE
+* q pulse=1.3,1
+Square them and add: 6² + 8² is 36 + 64, which is 100.
++ f1 text 104 22 12 "36 + 64 = 100" #FFFFFF
+Which number times itself gives 100? It is 10. So the longest side is 10.
++ f2 text 104 40 12 "10 × 10 = 100" #FF9AAE
+- q
++ ten text 85 68 13 "10" #FF9AAE
++ hy2 line 35 48 115 108 #E5627A w=2.6
+To find a short side, you subtract. With 13 and 5: 169 − 25 = 144, so it is 12.
+- t2 r2 a6 a8 ten hy2 f1 f2
++ t3 poly 30 73 30 108 114 108 #3B4585 edge=#F4F1FF w=1.6
++ r3 line 30 102 36 102 36 108 #FFFFFF w=1
++ a5 text 22 91 11 "5" #7FE0D2
++ a13 text 79 80 11 "13" #FF9AAE
++ b text 72 120 11 "?" #FFC772
++ k1 text 80 22 11 "13² − 5² = b²" #FFFFFF
++ k2 text 80 39 11 "169 − 25 = 144" #FFFFFF at=0.8
++ k3 text 80 56 11 "b = 12" #FFC772 at=1.8
+- b
++ b12 text 72 120 11 "12" #FFC772 at=1.8
+? What is the hypotenuse? | The longest side of a right triangle | The shortest side of any triangle | The right angle of the triangle | The height of a square on a side | = It is opposite the right angle.
+? The short sides are 3 and 4. How long is the longest side? | 5 | 7 | 12 | 25 | = 9 + 16 = 25, and 5 × 5 = 25.
+? The short sides are 6 and 8. What is the longest side? | 10 | 14 | 48 | 100 | = 36 + 64 = 100, and 10 × 10 = 100.
+? In which triangle does a² + b² = c² work? | A triangle with a right angle | A triangle with three equal sides | Every triangle you can draw | A triangle with no straight side | = The theorem is about right triangles only.
+= Right angle | An angle of 90 degrees
+= Hypotenuse | The longest side, opposite the right angle
+= Theorem of Pythagoras | a² + b² = c²
+= Short sides 5 and 12: the longest side? | 13, because 25 + 144 = 169
+! In a right triangle, a² + b² = c².
+! c is the longest side.
+! To find a short side, subtract the other square from c².
+
+# circle | What pi is | ⭕
+@bg #35215A #1C1236
+@about The distance round a circle is a bit more than 3 diameters.
+@poster 6
+In a circle, every point on the edge is the same distance from the middle.
++ big group 80 72
++ disc dot 80 72 44 #5B3F93 g=big
++ rim arc 80 72 44 0 360 #FFFFFF w=2 g=big sec=1.6
++ mid dot 80 72 2.4 #FFFFFF g=big
++ spoke line 80 72 80 28 #FFD24A w=1.6 g=big o=80,72 at=1
+> spoke rot=360 sec=2.4 at=1.6
+That distance is the radius, r. All the way across is the diameter, d, twice the radius.
+- spoke
++ rr line 80 72 124 72 #FFD24A w=2.6 g=big
++ rt text 103 65 8 "r" #FFD24A g=big
++ dd line 80 28 80 116 #6FE0C8 w=2.6 g=big at=1.4 o=80,72
++ dt text 70 92 9 "d" #6FE0C8 g=big at=1.4
+The distance all the way round is called the circumference.
++ cc arc 80 72 44 0 360 #FF7F9F w=4 g=big sec=2.4
++ ct text 80 15 9 "circumference" #FF9AB4
+Now roll a circle along a line, one full turn. The line shows its circumference.
+- disc rim mid rr rt dd dt cc ct
++ floor line 8 101.2 154 101.2 #8F7BC0 w=0.8
++ roll line 24 100 137.1 100 #FF7F9F w=2.4 t=0 in=none
++ wh group 24 82
++ wd dot 24 82 18 #5B3F93 edge=#FFFFFF w=1.6 g=wh
++ wl line 24 64 24 100 #6FE0C8 w=2 g=wh
++ wp dot 24 100 3 #FF7F9F g=wh
+~ 0.8
+> wh dx=113.1 rot=360 sec=3 ease=lin
+> roll t=1 sec=3 ease=lin
+Now lay diameters along that line. Three fit, and a little bit is left over.
++ d1 line 24 112 60 112 #6FE0C8 w=4
++ d2 line 60 112 96 112 #FFD24A w=4 at=0.7
++ d3 line 96 112 132 112 #6FE0C8 w=4 at=1.4
++ d4 line 132 112 137.1 112 #FF7F9F w=4 at=2.1
++ k0 line 24 107 24 117 #FFFFFF w=0.8
++ k1 line 60 107 60 117 #FFFFFF w=0.8 at=0.7
++ k2 line 96 107 96 117 #FFFFFF w=0.8 at=1.4
++ k3 line 132 107 132 117 #FFFFFF w=0.8 at=2.1
++ n1 text 42 122 8 "1 d" #6FE0C8 at=0.3
++ n2 text 78 122 8 "1 d" #FFD24A at=1
++ n3 text 114 122 8 "1 d" #6FE0C8 at=1.7
++ n4 text 141 122 6 "0.14" #FF9AB4 at=2.3
+That number, a bit more than 3, is called pi. It is about 3.14 for every circle.
++ pi text 80 28 22 "π ≈ 3.14" #FFFFFF
+* n4 pulse=1.35,1
+So the circumference is pi times the diameter: C = π × d.
+* n4 stop
+> pi a=0 sec=0.3
++ cf text 80 28 20 "C = π × d" #FF9AB4
+For the area, cut a circle into thin slices, like a cake.
+- floor roll wd wl wp d1 d2 d3 d4 k0 k1 k2 k3 n1 n2 n3 n4 pi cf
++ a0 pie 80 46 30 0 22.5 #FF7F9F
++ a1 pie 80 46 30 22.5 22.5 #FF7F9F
++ a2 pie 80 46 30 45 22.5 #FF7F9F
++ a3 pie 80 46 30 67.5 22.5 #FF7F9F
++ a4 pie 80 46 30 90 22.5 #FF7F9F
++ a5 pie 80 46 30 112.5 22.5 #FF7F9F
++ a6 pie 80 46 30 135 22.5 #FF7F9F
++ a7 pie 80 46 30 157.5 22.5 #FF7F9F
++ a8 pie 80 46 30 180 22.5 #6FE0C8
++ a9 pie 80 46 30 202.5 22.5 #6FE0C8
++ a10 pie 80 46 30 225 22.5 #6FE0C8
++ a11 pie 80 46 30 247.5 22.5 #6FE0C8
++ a12 pie 80 46 30 270 22.5 #6FE0C8
++ a13 pie 80 46 30 292.5 22.5 #6FE0C8
++ a14 pie 80 46 30 315 22.5 #6FE0C8
++ a15 pie 80 46 30 337.5 22.5 #6FE0C8
+> a0 dx=0.59 dy=-2.94 sec=0.8 at=0.8
+> a1 dx=1.67 dy=-2.49 sec=0.8 at=0.8
+> a2 dx=2.49 dy=-1.67 sec=0.8 at=0.8
+> a3 dx=2.94 dy=-0.59 sec=0.8 at=0.8
+> a4 dx=2.94 dy=0.59 sec=0.8 at=0.8
+> a5 dx=2.49 dy=1.67 sec=0.8 at=0.8
+> a6 dx=1.67 dy=2.49 sec=0.8 at=0.8
+> a7 dx=0.59 dy=2.94 sec=0.8 at=0.8
+> a8 dx=-0.59 dy=2.94 sec=0.8 at=0.8
+> a9 dx=-1.67 dy=2.49 sec=0.8 at=0.8
+> a10 dx=-2.49 dy=1.67 sec=0.8 at=0.8
+> a11 dx=-2.94 dy=0.59 sec=0.8 at=0.8
+> a12 dx=-2.94 dy=-0.59 sec=0.8 at=0.8
+> a13 dx=-2.49 dy=-1.67 sec=0.8 at=0.8
+> a14 dx=-1.67 dy=-2.49 sec=0.8 at=0.8
+> a15 dx=-0.59 dy=-2.94 sec=0.8 at=0.8
+Put them side by side, tips up and down. They almost make a rectangle.
+> a0 dx=-44.11 dy=71.00 rot=-11.25 sec=2.2
+> a1 dx=-32.33 dy=71.00 rot=-33.75 sec=2.2
+> a2 dx=-20.55 dy=71.00 rot=-56.25 sec=2.2
+> a3 dx=-8.77 dy=71.00 rot=-78.75 sec=2.2
+> a4 dx=3.01 dy=71.00 rot=-101.25 sec=2.2
+> a5 dx=14.80 dy=71.00 rot=-123.75 sec=2.2
+> a6 dx=26.58 dy=71.00 rot=-146.25 sec=2.2
+> a7 dx=38.36 dy=71.00 rot=-168.75 sec=2.2
+> a8 dx=44.25 dy=41.00 rot=-11.25 sec=2.2
+> a9 dx=32.47 dy=41.00 rot=-33.75 sec=2.2
+> a10 dx=20.69 dy=41.00 rot=-56.25 sec=2.2
+> a11 dx=8.90 dy=41.00 rot=-78.75 sec=2.2
+> a12 dx=-2.88 dy=41.00 rot=-101.25 sec=2.2
+> a13 dx=-14.66 dy=41.00 rot=-123.75 sec=2.2
+> a14 dx=-26.44 dy=41.00 rot=-146.25 sec=2.2
+> a15 dx=-38.22 dy=41.00 rot=-168.75 sec=2.2
+It is r high and half the circumference wide. So the area is π × r × r.
++ hl line 25 85 25 115 #FFD24A w=2
++ ht text 17 100 11 "r" #FFD24A
++ wl2 line 30 122 130 122 #FFFFFF w=1.6
++ wt text 80 130 8 "half of C = π × r" #FFFFFF
++ af text 80 34 18 "A = π × r × r" #FFD24A at=1
+? What is the diameter of a circle? | The distance across, through the middle | The distance all the way round the edge | The distance from the middle to the edge | The space inside the whole circle | = The diameter is twice the radius.
+? About how many diameters fit round a circle? | A bit more than 3 | Exactly 2 | A bit more than 4 | Exactly 6 | = That number is pi, about 3.14.
+? A circle has a diameter of 10 cm. About how long is its edge? | 31.4 cm | 20 cm | 78.5 cm | 13.14 cm | = C = π × d, so 3.14 × 10 = 31.4.
+? Which formula gives the area of a circle? | π × r × r | π × d | 2 × π × r | π + r + r | = The slices make a shape that is r high and π × r wide.
+= Radius | The distance from the middle to the edge
+= Diameter | Across through the middle: 2 × r
+= Pi (π) | About 3.14: circumference divided by diameter
+= Circumference | C = π × d
+= Area of a circle | A = π × r × r
+! The diameter is twice the radius.
+! C = π × d
+! Area = π × r × r
+
+# graph | What y = 2x + 1 looks like | 📈
+@bg #152238 #0B1322
+@about A rule with x and y becomes a straight line on a grid.
+@poster 9
+y = 2x + 1 is a rule. You put in a number x, and it gives you a number y.
++ box1 box 52 56 56 30 r=6 #2E4670 edge=#9BC4FF w=1.2
++ rule text 80 71 11 "2x + 1" #FFFFFF
++ in1 arrow 18 71 49 71 #FFD166 w=2
++ out1 arrow 111 71 142 71 #6FE0C8 w=2
++ xin text 28 58 13 "x" #FFD166
++ yout text 132 58 13 "y" #6FE0C8
++ name text 80 30 16 "y = 2x + 1" #FFFFFF
+Double x, then add 1. So if x is 0, then y is 1.
+- xin yout
++ zero text 28 58 13 "0" #FFD166
++ one text 132 58 13 "1" #6FE0C8 at=1.2
++ how text 80 110 10 "2 × 0 + 1 = 1" #FFFFFF at=0.6
+If x is 1, y is 3. If x is 2, y is 5. And if x is 3, y is 7.
+- box1 rule in1 out1 zero one how name
++ tb box 34 14 92 114 r=6 #1E3155
++ hx text 58 28 12 "x" #FFD166
++ hy text 102 28 12 "y" #6FE0C8
++ hl line 40 38 120 38 #FFFFFF w=0.8
++ r0 text 58 50 11 "0" #FFFFFF
++ s0 text 102 50 11 "1" #FFFFFF
++ r1 text 58 68 11 "1" #FFFFFF at=0.6
++ s1 text 102 68 11 "3" #FFFFFF at=0.9
++ r2 text 58 86 11 "2" #FFFFFF at=2
++ s2 text 102 86 11 "5" #FFFFFF at=2.3
++ r3 text 58 104 11 "3" #FFFFFF at=3.4
++ s3 text 102 104 11 "7" #FFFFFF at=3.7
+A grid has two number lines. x goes across and y goes up. These lines are the axes.
+- tb hx hy hl r0 s0 r1 s1 r2 s2 r3 s3
++ grid grid 8 10 80 120 8 12 #2F4569 w=0.6
++ xax arrow 8 110 92 110 #FFD166 w=1.4
++ yax arrow 38 130 38 7 #6FE0C8 w=1.4
++ xl text 97 110 8 "x" #FFD166
++ yl text 46 9 8 "y" #6FE0C8
++ a1 text 48 117 5.5 "1" #B8C7E0
++ a2 text 58 117 5.5 "2" #B8C7E0
++ a3 text 68 117 5.5 "3" #B8C7E0
++ a4 text 78 117 5.5 "4" #B8C7E0
++ b1 text 33 100 5.5 "1" #B8C7E0
++ b3 text 33 80 5.5 "3" #B8C7E0
++ b5 text 33 60 5.5 "5" #B8C7E0
++ b7 text 33 40 5.5 "7" #B8C7E0
++ b9 text 33 20 5.5 "9" #B8C7E0
+Each pair of numbers is a point. For x = 2 and y = 5, go 2 to the right, then 5 up.
++ gx arrow 38 110 55 110 #FFFFFF w=2.4 sec=1
++ gy arrow 58 110 58 65 #FFFFFF w=2.4 at=1.2 sec=1
++ p2 dot 58 60 3 #FF7A9C in=pop at=2.4
++ pl text 130 54 11 "x = 2" #FFD166
++ pl2 text 130 70 11 "y = 5" #6FE0C8 at=1.2
+Do the same for the other pairs, then join the points. They all lie on one straight line.
+- gx gy pl pl2
++ p0 dot 38 100 3 #FF7A9C
++ p1 dot 48 80 3 #FF7A9C at=0.3
++ p3 dot 68 40 3 #FF7A9C at=0.6
++ p4 dot 78 20 3 #FF7A9C at=0.9
++ ln line 38 100 83 10 #FF7A9C w=2 at=1.5 sec=1.4
++ eqn text 128 24 11 "y = 2x + 1" #FF9AB4 at=2
+The slope tells you how steep the line is. Go 1 to the right, and it goes 2 up.
++ run line 38 100 48 100 #FFD166 w=2.6
++ rise line 48 100 48 80 #6FE0C8 w=2.6 at=0.8
++ sl1 text 128 60 10 "1 right" #FFD166
++ sl2 text 128 76 10 "2 up" #6FE0C8 at=0.8
++ sl3 text 128 96 11 "slope = 2" #FFFFFF at=1.6
+The line crosses the y axis at 1. That is the point where x is 0.
+- run rise sl1 sl2 sl3
++ ring arc 38 100 7 0 360 #FFFFFF w=1.6
+* ring pulse=1.3,1
++ cr1 text 128 80 10 "crosses at 1" #FFFFFF
++ cr2 text 128 94 8 "(x = 0, y = 1)" #B8C7E0
+In y = 2x + 1, the 2 is the slope and the 1 is where the line meets the y axis.
+- cr1 cr2 eqn
++ b2x text 128 24 13 "y = 2x + 1" #FFFFFF
++ k2 text 128 52 18 "2" #6FE0C8
++ k2b text 128 67 8 "slope" #6FE0C8
++ k1 text 128 90 18 "1" #FFD166 at=1.2
++ k1b text 128 105 7 "meets y axis" #FFD166 at=1.2
+The line goes on both ways, and x can be negative too. If x is −1, then y is −1.
+- k2 k2b k1 k1b ring
++ ext line 38 100 23 130 #FF7A9C w=2
++ pm dot 28 120 3 #FFFFFF at=0.8
++ pmt text 130 70 11 "x = −1" #FFD166 at=0.8
++ pmt2 text 130 86 11 "y = −1" #6FE0C8 at=0.8
+Change the + 1 to + 4. You get a parallel line, 3 units higher.
+- pmt pmt2 pm b2x b3
++ ln2 line 8 130 68 10 #7FB8FF w=2 sec=1.6
++ lab2 text 128 24 11 "y = 2x + 4" #9BC4FF
++ lab1 text 128 40 11 "y = 2x + 1" #FF9AB4
++ u3 arrow 48 80 48 53 #FFFFFF w=1.6 at=1.6
++ u3t text 128 70 10 "3 higher" #FFFFFF at=1.6
+? In y = 2x + 1, what is y when x is 3? | 7 | 6 | 9 | 5 | = 2 × 3 + 1 = 7.
+? What does the slope of 2 tell you? | 1 step right means 2 steps up | 2 steps right means 1 step up | The line starts at the number 2 | The line has only 2 points | = The slope is how far up you go for each step to the right.
+? Where does y = 2x + 1 cross the y axis? | At y = 1 | At y = 2 | At y = 0 | At y = 3 | = When x is 0, y is 1.
+? Which line is parallel to y = 2x + 1? | y = 2x + 4 | y = 4x + 1 | y = x + 2 | y = 3x + 1 | = Parallel lines have the same slope.
+= Axes | The x line goes across, the y line goes up
+= Slope | How far the line goes up for 1 step to the right
+= The 1 in y = 2x + 1 | Where the line crosses the y axis
+= y = 2x + 1 when x = 2 | y = 5
+! y = 2x + 1: slope 2, crosses the y axis at 1.
+! Every point on the line fits the rule.
+! Lines with the same slope are parallel.

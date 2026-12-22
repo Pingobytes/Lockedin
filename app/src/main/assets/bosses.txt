@@ -1,0 +1,264 @@
+// The exam bosses. Drawn by Toon, like the lessons. Each one has the parts "b" (all of it, it stands on the floor at y 122)
+// and "f" (its face, around 80 66). The moods below are the same for all of them. No sentences here: "." only starts the picture.
+# cells | Blobzilla | 🦠
+@bg #1F6A60 #0C2A33
+.
++ sh oval 80 123 50 5 #000000 a=0.28
++ b group 80 122
++ skin blob 80 26 110 42 122 82 132 112 106 122 80 119 54 122 28 112 38 82 50 42 #9BEB74/#2C9C58 g=b
++ in blob 80 34 104 48 113 84 116 108 96 113 64 113 44 108 47 84 56 48 #C6F99A/#5BCB6C g=b a=0.5
++ nuc dot 105 100 9.5 #7C4DBD/#43237A g=b
++ nuc2 dot 108 97.5 3.2 #C9A6F2 g=b
++ mi oval 52 100 7.5 4.4 #FFB35C/#E8803A g=b rot=-24
++ mi2 curve 47 101 50 98 52 102 55 98 57 99 w=0.9 #FFE2B8 g=b rot=-24
++ r1 dot 66 107 1.9 #1F7A4C g=b
++ r2 dot 90 109 1.6 #1F7A4C g=b
++ r3 dot 42 88 1.6 #1F7A4C g=b
++ sh2 oval 62 42 9 4.5 #FFFFFF a=0.45 rot=-32 g=b
++ g1 dot 24 62 4.5 #9BEB74/#2C9C58
++ g2 dot 138 48 6 #9BEB74/#2C9C58
++ g3 dot 146 74 3 #9BEB74/#2C9C58
+* g1 float=4,2.6
+* g2 float=-5,3.2
+* g3 float=3,2.1
+* nuc,nuc2 float=1.5,2.4
++ f group 80 66 g=b
+# numbers | Count Minus | 🧛
+@bg #4A2670 #170B2B
+.
++ s1 text 24 40 20 "÷" #B58BF0
++ s2 text 136 34 22 "×" #F29BC1
++ s3 text 20 88 18 "+" #8BC7F2
++ s4 text 142 84 20 "%" #F2D08B
+* s1 float=4,2.8
+* s2 float=-4,3.1
+* s3 float=-3,2.3
+* s4 float=4,2.5
++ sh oval 80 123 54 5 #000000 a=0.3
++ b group 80 122
++ cape path "M 80 44 C 48 50 34 84 24 120 L 40 113 L 53 121 L 67 113 L 80 121 L 93 113 L 107 121 L 120 113 L 136 120 C 126 84 112 50 80 44 Z" #D43B5C/#6E0F2E g=b
++ c1 poly 52 74 36 30 68 52 #A31F42/#7A1231 g=b
++ c2 poly 108 74 124 30 92 52 #A31F42/#7A1231 g=b
++ suit blob 80 76 102 84 106 112 94 121 66 121 54 112 58 84 #34284F/#1A1230 g=b
++ shirt poly 68 82 92 82 80 112 #F6F1FF g=b
++ bow poly 80 88 69 82 69 94 #D43B5C g=b
++ bow2 poly 80 88 91 82 91 94 #D43B5C g=b
++ head oval 80 60 28 27 #DCE6FA/#9FB2DE g=b
++ e1 poly 53 58 44 44 58 50 #C2D0F0/#9FB2DE g=b
++ e2 poly 107 58 116 44 102 50 #C2D0F0/#9FB2DE g=b
++ hair path "M 51 58 C 50 24 110 24 109 58 Q 104 44 94 42 Q 86 42 80 52 Q 74 42 66 42 Q 56 44 51 58 Z" #33205A/#1B1030 g=b
++ f group 80 66 g=b s=0.66 dy=-1
+# flask | Fizzgar | 🧪
+@bg #17596A #0A1F2B
+.
++ sh oval 80 124 48 5 #000000 a=0.28
++ f1 oval 58 122 11 5 #2E8C46/#1C5E35
++ f2 oval 102 122 11 5 #2E8C46/#1C5E35
++ b group 80 122
++ a1 curve 44 94 30 88 24 74 w=6 #A9DDE8 g=b
++ a2 curve 116 94 130 88 136 74 w=6 #A9DDE8 g=b
++ h1 dot 23 70 6 #C8F04A/#5DBB4B g=b
++ h2 dot 137 70 6 #C8F04A/#5DBB4B g=b
+* a1,h1 sway=5,1.8
+* a2,h2 sway=-5,1.8
++ glass path "M 67 24 L 67 48 L 34 106 Q 29 120 44 120 L 116 120 Q 131 120 126 106 L 93 48 L 93 24 Z" #BFEAF4/#7FB9CB g=b a=0.5
++ liq path "M 55 70 Q 67 65 80 70 Q 93 75 105 70 L 122 104 Q 126 116 114 116 L 46 116 Q 34 116 38 104 Z" #DDF95C/#35A04A g=b
++ out path "M 67 24 L 67 48 L 34 106 Q 29 120 44 120 L 116 120 Q 131 120 126 106 L 93 48 L 93 24 Z" #F2FDFF w=2 g=b
++ neck box 61 18 38 8 r=4 #F2FDFF/#BFEAF4 g=b
++ gl curve 48 96 60 74 68 60 w=3 #FFFFFF a=0.6 g=b
++ bu flow 78 66 82 52 78 38 82 22 77 4 n=5 r=2.6 sec=3.2 #DDF95C
++ bu2 flow 88 66 86 50 89 34 85 12 n=3 r=1.7 sec=2.4 #A8E85A
++ f group 80 66 g=b dy=25 s=0.88
+# storm | Voltor | ⚡
+@bg #34467F #0E1530
+.
++ rain flow 24 96 20 122 n=3 r=1 sec=1.2 #8FB4F2
++ rain2 flow 138 92 134 122 n=3 r=1 sec=1.4 #8FB4F2
++ sh oval 80 125 40 4 #000000 a=0.28
++ b group 80 122
++ l1 poly 60 92 47 110 57 110 50 126 72 106 62 106 70 92 #FFE27A/#FFB21E g=b
++ l2 poly 96 92 87 108 96 108 92 125 112 104 101 104 106 92 #FFE27A/#FFB21E g=b
++ z1 poly 36 74 16 62 22 74 8 78 30 90 24 80 38 84 #FFE27A/#FFB21E g=b
++ z2 poly 124 74 144 62 138 74 152 78 130 90 136 80 122 84 #FFE27A/#FFB21E g=b
+* z1 sway=9,0.7
+* z2 sway=-9,0.7
++ h1 poly 56 38 50 14 70 32 #FFE27A/#FFB21E g=b
++ h2 poly 104 38 110 14 90 32 #FFE27A/#FFB21E g=b
++ cl blob 58 30 80 22 102 30 124 44 130 68 122 90 100 98 80 95 60 98 38 90 30 68 36 44 #B9C9F5/#5A6DB0 g=b
++ p1 oval 48 86 13 8 #4C5E9E a=0.55 g=b
++ p2 oval 112 86 13 8 #4C5E9E a=0.55 g=b
++ p3 oval 60 38 11 5 #FFFFFF a=0.45 rot=-20 g=b
++ f group 80 66 g=b dy=-1
+# ink | Inkthulhu | 🐙
+@bg #5B2D6E #1A0F2E
+.
++ sh oval 80 124 56 5 #000000 a=0.3
++ b group 80 122
++ t1 curve 56 88 40 96 30 112 16 112 12 102 w=10 #6E3FC9 g=b o=56,88
++ t2 curve 104 88 120 96 130 112 144 112 148 102 w=10 #6E3FC9 g=b o=104,88
++ t3 curve 62 92 52 106 46 120 32 120 w=10 #7F4FDB g=b o=62,92
++ t4 curve 98 92 108 106 114 120 128 120 w=10 #7F4FDB g=b o=98,92
++ t5 curve 72 94 68 110 62 120 w=10 #6E3FC9 g=b o=72,94
++ t6 curve 88 94 92 110 98 120 w=10 #6E3FC9 g=b o=88,94
+* t1 sway=6,2.2
+* t2 sway=-6,2.2
+* t3 sway=-4,1.9
+* t4 sway=4,1.9
++ head blob 80 14 108 28 114 58 106 86 80 98 54 86 46 58 52 28 #B58BF5/#6E3FC9 g=b
++ q1 oval 62 34 6 8 #8C5CE0 a=0.7 g=b
++ q2 oval 74 24 4 5 #8C5CE0 a=0.7 g=b
++ q3 oval 100 38 5 7 #8C5CE0 a=0.7 g=b
++ q4 oval 90 26 9 4 #FFFFFF a=0.4 rot=24 g=b
++ i1 flow 30 30 26 60 30 88 n=3 r=2.4 sec=3.4 #1B1030
++ i2 flow 134 22 137 54 132 84 n=3 r=2.8 sec=4 #1B1030
++ f group 80 66 g=b dy=-3 s=0.95
+# lava | Magmog | 🌋
+@bg #43305F #150D24
+.
++ gl dot 80 36 40 #FF7A2E a=0.12
++ gl2 dot 80 38 26 #FF9B3D a=0.16
++ gl3 dot 80 40 15 #FFC55A a=0.22
+* gl,gl2,gl3 pulse=1.15,1.3
++ up flow 80 40 76 22 60 8 44 14 34 34 n=6 r=2.8 sec=2.2 #FFB02E
++ up2 flow 80 40 84 20 100 6 118 14 126 36 n=6 r=2.8 sec=2.5 #FF7A2E
++ sh oval 80 123 62 5 #000000 a=0.3
++ b group 80 122
++ a1 blob 28 84 38 80 44 90 40 102 28 104 20 96 #8A5F52/#5A3835 g=b
++ a2 blob 132 84 122 80 116 90 120 102 132 104 140 96 #8A5F52/#5A3835 g=b
+* a1 float=4,1.6
+* a2 float=-4,1.6
++ m path "M 26 122 Q 44 96 58 40 Q 80 52 102 40 Q 116 96 134 122 Z" #A06A55/#4E2E30 g=b
++ k1 poly 44 112 56 100 62 116 #5A3835 a=0.6 g=b
++ k2 poly 100 114 110 98 118 114 #5A3835 a=0.6 g=b
++ la path "M 58 40 Q 80 52 102 40 Q 106 58 104 66 Q 100 74 96 62 Q 92 50 88 58 Q 84 66 80 56 Q 74 48 70 60 Q 66 76 60 68 Q 54 60 58 40 Z" #FFD23F/#F2542D g=b
++ f group 80 66 g=b dy=21 s=0.86
+# mummy | Mumbles | 🏺
+@bg #9A6B3A #33200F
+.
++ su dot 124 34 15 #FFD98A a=0.5
++ py poly 6 122 40 66 74 122 #7A5230 a=0.6
++ py2 poly 104 122 134 78 160 122 #7A5230 a=0.6
++ sh oval 80 124 40 5 #000000 a=0.3
++ b group 80 122
++ a1 curve 52 92 34 90 22 80 w=11 #DCCDA6 g=b o=52,92
++ a2 curve 108 92 126 90 138 80 w=11 #DCCDA6 g=b o=108,92
+* a1 sway=6,2
+* a2 sway=-6,2
++ lo curve 22 82 18 94 26 102 20 114 w=4 #EFE4C6 g=b o=22,82
+* lo sway=10,1.7
++ bo blob 80 22 106 32 112 62 108 98 104 122 80 121 56 122 52 98 48 62 54 32 #F6EDD3/#C2AE82 g=b
++ s1 curve 53 42 80 34 107 44 w=1.6 #A8946A g=b
++ s2 curve 50 92 80 100 110 88 w=1.6 #A8946A g=b
++ s3 curve 53 106 80 100 108 110 w=1.6 #A8946A g=b
++ s4 curve 60 29 80 36 102 29 w=1.4 #A8946A g=b
++ sl blob 52 60 66 51 94 51 109 60 94 73 66 73 #3A2A1E g=b
++ f group 80 66 g=b
+# bug | Bugbyte | 🐞
+@bg #0F4A4A #061A1C
+.
++ n1 text 22 36 15 "0" #59E0A0 a=0.8
++ n2 text 138 30 15 "1" #59E0A0 a=0.8
++ n3 text 16 72 12 "1" #59E0A0 a=0.6
++ n4 text 146 68 12 "0" #59E0A0 a=0.6
+* n1 blink=1.7
+* n2 blink=2.3
+* n3 blink=1.3
+* n4 blink=1.9
++ sh oval 80 124 52 5 #000000 a=0.3
++ b group 80 122
++ g1 curve 46 92 28 92 20 106 14 120 w=5 #2C9A76 g=b
++ g2 curve 114 92 132 92 140 106 146 120 w=5 #2C9A76 g=b
++ g3 curve 54 106 42 110 38 122 w=5 #2C9A76 g=b
++ g4 curve 106 106 118 110 122 122 w=5 #2C9A76 g=b
++ g5 curve 42 74 26 68 18 56 w=5 #2C9A76 g=b
++ g6 curve 118 74 134 68 142 56 w=5 #2C9A76 g=b
++ an curve 70 34 62 18 48 12 w=3 #2C9A76 g=b
++ an2 curve 90 34 98 18 112 12 w=3 #2C9A76 g=b
++ at dot 47 11 4.5 #FF6B6B g=b
++ at2 dot 113 11 4.5 #FF6B6B g=b
+* at,at2 pulse=1.35,0.8
++ sc oval 80 74 46 46 #5BE59A/#138A55 g=b
++ sp line 80 28 80 60 w=2 #0F5E43 g=b
++ c1 line 62 34 62 46 50 52 w=1.6 #C9FFE0 a=0.8 g=b
++ c2 line 98 34 98 46 110 52 w=1.6 #C9FFE0 a=0.8 g=b
++ d1 dot 50 52 2.4 #C9FFE0 g=b
++ d2 dot 110 52 2.4 #C9FFE0 g=b
++ hd oval 80 90 34 28 #3FB08C/#1B7358 g=b
++ f group 80 66 g=b dy=20 s=0.84
+# fur | Grumblor | 👹
+@bg #35508F #111A3A
+.
++ sh oval 80 124 46 5 #000000 a=0.3
++ ft oval 62 121 13 5 #B8402A
++ ft2 oval 98 121 13 5 #B8402A
++ b group 80 122
++ h1 path "M 50 44 Q 34 34 38 12 Q 48 26 64 32 Z" #FFF1D0/#E0B878 g=b
++ h2 path "M 110 44 Q 126 34 122 12 Q 112 26 96 32 Z" #FFF1D0/#E0B878 g=b
++ a1 curve 40 84 24 92 20 106 w=11 #E0632F g=b o=40,84
++ a2 curve 120 84 136 92 140 106 w=11 #E0632F g=b o=120,84
+* a1 sway=7,1.9
+* a2 sway=-7,1.9
++ fu poly 80.0 25.0 86.3 31.3 94.1 27.0 98.3 34.8 107.0 32.8 108.8 41.4 117.8 41.9 117.0 50.7 125.5 53.6 122.2 61.9 129.5 67.0 124.0 74.0 129.5 81.0 122.2 86.1 125.5 94.4 117.0 97.3 117.8 106.1 108.8 106.6 107.0 115.2 98.3 113.2 94.1 121.0 86.3 116.7 80.0 123.0 73.7 116.7 65.9 121.0 61.7 113.2 53.0 115.2 51.2 106.6 42.2 106.1 43.0 97.3 34.5 94.4 37.8 86.1 30.5 81.0 36.0 74.0 30.5 67.0 37.8 61.9 34.5 53.6 43.0 50.7 42.2 41.9 51.2 41.4 53.0 32.8 61.7 34.8 65.9 27.0 73.7 31.3 #FFA94D/#D9482B g=b
++ be blob 80 84 100 92 102 108 80 116 58 108 60 92 #FFD59A a=0.75 g=b
++ f group 80 66 g=b
+%strong
+* b pulse=1.035,1.5
++ w1 oval 66 62 9.5 10.5 #FFFFFF/#E6E9F5 g=f
++ w2 oval 94 62 9.5 10.5 #FFFFFF/#E6E9F5 g=f
++ u1 dot 69 64 4.4 #1B1030 g=f
++ u2 dot 91 64 4.4 #1B1030 g=f
++ k1 dot 70.4 62.4 1.3 #FFFFFF g=f
++ k2 dot 92.4 62.4 1.3 #FFFFFF g=f
+* u1,u2,k1,k2 slide=1.6,2.6
++ o1 line 54 48 76 56 w=4.4 #1B1030 g=f
++ o2 line 106 48 84 56 w=4.4 #1B1030 g=f
++ mo path "M 60 79 Q 80 86 100 79 Q 96 98 80 98 Q 64 98 60 79 Z" #1B1030 g=f
++ v1 poly 66 81.4 73 83 69 89 #FFFFFF g=f
++ v2 poly 94 81.4 87 83 91 89 #FFFFFF g=f
++ to oval 80 95 8 3 #F2647A g=f
+%tired
+* b pulse=1.03,2.2
++ w1 pie 66 60 10 90 180 #FFFFFF g=f
++ w2 pie 94 60 10 90 180 #FFFFFF g=f
++ u1 pie 68 60 5 90 180 #1B1030 g=f
++ u2 pie 92 60 5 90 180 #1B1030 g=f
++ o1 line 54 59 77 60 w=3.6 #1B1030 g=f
++ o2 line 106 59 83 60 w=3.6 #1B1030 g=f
++ mo curve 66 86 73 83 80 87 87 83 94 86 w=3 #1B1030 g=f
++ sw path "M 112 44 Q 119 54 112 57 Q 105 54 112 44 Z" #9FE3FF g=f
+* sw float=2.5,1.6
++ pl box 52 38 18 7 r=3 #F7D9B0 rot=-28 g=f
++ pl2 box 57.5 39 7 5 r=1 #E3B98A rot=-28 g=f
+%weak
+* b sway=2.4,1.1
++ w1 oval 66 63 10 11 #FFFFFF g=f
++ w2 oval 94 63 10 11 #FFFFFF g=f
++ u1 dot 66 65 2.6 #1B1030 g=f
++ u2 dot 94 65 2.6 #1B1030 g=f
+* u1,u2 slide=0.9,0.35
++ o1 line 54 52 74 46 w=3.6 #1B1030 g=f
++ o2 line 106 52 86 46 w=3.6 #1B1030 g=f
++ mo oval 80 89 8 6 #1B1030 g=f
++ to oval 80 92 5 2.6 #F2647A g=f
+* mo pulse=1.15,0.5
++ sw path "M 114 40 Q 121 50 114 53 Q 107 50 114 40 Z" #9FE3FF g=f
++ sw2 path "M 46 46 Q 52 54 46 57 Q 40 54 46 46 Z" #9FE3FF g=f
+* sw float=3,0.9
+* sw2 float=-3,1.1
++ pl box 86 32 20 8 r=3 #F7D9B0 rot=24 g=f
++ pl2 box 92 33 8 6 r=1 #E3B98A rot=24 g=f
++ pl3 box 90 28 20 8 r=3 #F7D9B0 rot=-60 g=f dy=4 dx=-4
+%beaten
+> b sy=0.62 sx=1.12 rot=-4 sec=0.01
++ x1 line 58 54 74 70 w=4.2 #1B1030 g=f
++ x2 line 74 54 58 70 w=4.2 #1B1030 g=f
++ x3 line 86 54 102 70 w=4.2 #1B1030 g=f
++ x4 line 102 54 86 70 w=4.2 #1B1030 g=f
++ mo curve 66 90 74 85 86 85 94 90 w=3 #1B1030 g=f
++ to path "M 82 86 Q 92 86 92 96 Q 88 102 84 97 Q 82 92 82 86 Z" #F2647A g=f
++ rg group 80 36 sy=0.4 dy=10
++ ro group 80 36 g=rg
++ st1 poly 112.0 28.0 114.1 33.1 119.6 33.5 115.4 37.1 116.7 42.5 112.0 39.6 107.3 42.5 108.6 37.1 104.4 33.5 109.9 33.1 #FFD43B g=ro in=none
++ st2 poly 64.0 55.7 66.1 60.8 71.6 61.2 67.4 64.8 68.7 70.2 64.0 67.3 59.3 70.2 60.6 64.8 56.4 61.2 61.9 60.8 #FFD43B g=ro in=none
++ st3 poly 64.0 0.3 66.1 5.4 71.6 5.8 67.4 9.4 68.7 14.8 64.0 11.9 59.3 14.8 60.6 9.4 56.4 5.8 61.9 5.4 #FFD43B g=ro in=none
+* ro spin=3

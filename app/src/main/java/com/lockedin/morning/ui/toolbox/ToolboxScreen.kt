@@ -143,6 +143,9 @@ private fun HowTo(tool: Tool) {
         androidx.compose.animation.AnimatedVisibility(open) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 steps.forEachIndexed { i, t -> Text("${i + 1}. $t", style = MaterialTheme.typography.bodyMedium) }
+                com.lockedin.morning.ui.video.pageVideos().firstOrNull(com.lockedin.morning.learn.Script::canShow)?.let { v ->
+                    androidx.compose.material3.TextButton({ open = false; com.lockedin.morning.ui.video.showHere(v) }, Modifier.align(Alignment.CenterHorizontally)) { Text("Show me on this page") }
+                }
             }
         }
     }

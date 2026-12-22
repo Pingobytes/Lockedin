@@ -1,0 +1,1032 @@
+## Physics
+# circuit | How an electric circuit works | 💡
+@bg #16504A #0A2628
+@about Electrons go all the way round a loop, pushed by the battery.
+@poster 6
+An electric circuit is a loop. Electricity needs a complete path to flow.
++ board box 8 10 144 122 r=10 #F1E2C0/#D9BF8E in=none z=-3
++ w1 line 28 52 28 42 82 42 w=3 #B5622C
++ w2 line 94 42 132 42 132 110 66 110 w=3 #B5622C at=0.4
++ w3 line 46 110 28 110 28 92 w=3 #B5622C at=1.1
++ halo dot 88 26 22 #FFD84A a=0 z=1
++ glass dot 88 26 12 #FFFFFF edge=#6B6F7A w=1.2 z=2
++ fil line 85 36 85 29 87 23 89 29 91 23 91 36 #8A5A2B w=1 z=2
++ base box 82 36 12 10 r=2 #9AA0AD/#6B6F7A z=2
++ cap box 24 47 8 6 r=1.5 #C9CDD6 z=2
++ batt box 19 52 18 40 r=4 #47506A/#252B3D z=2
++ plus text 28 61 11 "+" #FF9C6B z=3 in=none
++ minus text 28 83 11 "−" #9FD0FF z=3 in=none
++ t1a dot 46 110 2.6 #6B3A1C z=1
++ t1b dot 66 110 2.6 #6B3A1C z=1
++ lever line 46 110 65 110 #3A3F4C w=3 o=46,110 rot=-32 z=2
+The battery gives the push. This push is called voltage, and you measure it in volts.
++ bl text 42 66 8 "battery" align=l #4A2E14
++ volt text 42 79 12 "1.5 V" align=l #C2410C at=0.8
+* batt pulse=1.07,1
+* cap pulse=1.07,1
+The wires are metal. Inside them are tiny particles that can move: electrons.
+- volt bl
++ tie line 120 71 132 62 #7A6A4A w=1
++ lens dot 98 76 27 #FFF9EC edge=#7A6A4A w=2
++ i1 dot 86 66 4.5 #E39A62 at=0.3
++ i2 dot 101 64 4.5 #E39A62 at=0.3
++ i3 dot 115 70 4.5 #E39A62 at=0.3
++ i4 dot 83 82 4.5 #E39A62 at=0.3
++ i5 dot 98 80 4.5 #E39A62 at=0.3
++ i6 dot 112 87 4.5 #E39A62 at=0.3
++ e1 dot 93 72 2.4 #1D5FD6 at=0.6
++ e2 dot 108 74 2.4 #1D5FD6 at=0.6
++ e3 dot 91 89 2.4 #1D5FD6 at=0.6
++ e4 dot 106 62 2.4 #1D5FD6 at=0.6
+* e1 slide=3,1.1
+* e2 float=3,0.9
+* e3 slide=4,1.4
+* e4 float=2.5,1.2
++ el text 98 96 7 "electrons" #1D4FA8 at=0.6
+The switch is open, so there is a gap in the loop. The electrons cannot go round.
+- tie lens i1 i2 i3 i4 i5 i6 e1 e2 e3 e4 el
++ s1 dot 28 100 2.2 #1D5FD6
++ s2 dot 28 42 2.2 #1D5FD6
++ s3 dot 50 42 2.2 #1D5FD6
++ s4 dot 70 42 2.2 #1D5FD6
++ s5 dot 112 42 2.2 #1D5FD6
++ s6 dot 132 56 2.2 #1D5FD6
++ s7 dot 132 76 2.2 #1D5FD6
++ s8 dot 132 96 2.2 #1D5FD6
++ s9 dot 114 110 2.2 #1D5FD6
++ s10 dot 92 110 2.2 #1D5FD6
++ sw text 56 123 8 "switch open" #4A2E14
++ gap text 74 101 7.5 "gap" #D1302A at=0.4
+Close the switch. Now the electrons move all the way round the loop.
+- sw gap s1 s2 s3 s4 s5 s6 s7 s8 s9 s10
+> lever rot=0 sec=0.6
++ sw2 text 56 123 8 "switch closed" #4A2E14
++ go flow 28 92 28 106 30 110 50 110 80 110 110 110 130 110 132 106 132 90 132 60 132 46 130 42 110 42 80 42 50 42 30 42 28 46 28 60 28 92 n=22 r=2.2 sec=6 #1D5FD6 z=1 at=0.6
+> glass #FFE45C at=0.8 sec=0.5
+> halo a=0.45 at=0.8 sec=0.5
++ glow rays 88 26 15 20 11 w=1.6 #F59E0B at=1
+> fil #E8590C at=0.8
+This moving charge is called current. In the lamp, its energy becomes light and heat.
+- sw2
+* halo pulse=1.15,1.2
++ cur arrow 52 120 86 122 116 120 #1D5FD6 w=2
++ cl text 84 72 11 "current" #1D4FA8
++ ce text 56 127 7.5 "electrons" #1D4FA8
++ lt text 56 23 8 "light" #B45309
++ ht text 120 23 8 "heat" #C2410C at=0.4
+The electrons are not used up. They go back into the battery and round again.
+- lt ht cl ce cur
++ back text 80 76 9 "same electrons" #1D4FA8
++ back2 text 80 89 9 "again and again" #1D4FA8 at=0.4
+In a series circuit, two lamps share one loop. They are dimmer, and if one breaks, both go out.
+- back back2 glow halo glass fil base
++ ha dot 66 26 17 #FFD84A a=0.3 z=1
++ ga dot 66 26 11 #FFEFA6 edge=#6B6F7A w=1.2 z=2
++ ba box 61 35 10 10 r=2 #9AA0AD/#6B6F7A z=2
++ hb dot 108 26 17 #FFD84A a=0.3 z=1
++ gb dot 108 26 11 #FFEFA6 edge=#6B6F7A w=1.2 z=2
++ bb box 103 35 10 10 r=2 #9AA0AD/#6B6F7A z=2
++ se text 84 76 10 "series" #4A2E14
++ fix line 80 42 96 42 w=3 #B5622C
+~ 3.2
++ x1 line 101 19 115 33 #D1302A w=2.6 z=3
++ x2 line 115 19 101 33 #D1302A w=2.6 z=3
+> ga,gb #C9CCD3 sec=0.4
+> ha,hb a=0 sec=0.4
+> go a=0 sec=0.4
+In a parallel circuit, each lamp has its own path. If one breaks, the other stays on.
+- ha ga ba hb gb bb x1 x2 se go
++ rung line 84 42 84 110 w=3 #B5622C
++ pa text 55 76 7.5 "parallel" #4A2E14
++ p1 flow 28 92 28 108 34 110 60 110 80 110 84 106 84 76 84 46 80 42 50 42 30 42 28 46 28 92 n=13 r=2.2 sec=4 #1D5FD6 z=1
++ p2 flow 28 92 28 108 34 110 80 110 128 110 132 106 132 76 132 46 128 42 80 42 30 42 28 46 28 92 n=17 r=2.2 sec=5.2 #1D5FD6 z=1
++ q1 dot 84 68 20 #FFD84A a=0.45 z=1
++ g1 dot 84 68 11 #FFE45C edge=#6B6F7A w=1.2 z=2
++ b1 box 79 77 10 10 r=2 #9AA0AD/#6B6F7A z=2
++ q2 dot 132 68 20 #FFD84A a=0.45 z=1
++ g2 dot 132 68 11 #FFE45C edge=#6B6F7A w=1.2 z=2
++ b2 box 127 77 10 10 r=2 #9AA0AD/#6B6F7A z=2
+~ 3
++ y1 line 77 61 91 75 #D1302A w=2.6 z=3
++ y2 line 91 61 77 75 #D1302A w=2.6 z=3
+> g1 #C9CCD3 sec=0.4
+> q1,p1 a=0 sec=0.4
+? What does a circuit need before a current can flow? | A complete loop with no gap | A very long wire | Two lamps | An open switch | = Charge can only keep moving when the path goes all the way round.
+? What does the battery do? | It pushes the charge round | It makes new electrons | It stores light | It stops the current | = The push of the battery is called voltage.
+? What happens to the electrons in a lamp? | They move on and go back round | They turn into light | They stay in the lamp | They burn away | = The lamp takes energy from the current, not electrons.
+? In which circuit can one lamp stay on when the other breaks? | A parallel circuit | A series circuit | An open circuit | A circuit with no battery | = In parallel, each lamp has its own path to the battery.
+= Voltage | The push from the battery, measured in volts
+= Current | The flow of electric charge, measured in amps
+= Which way do current arrows point in diagrams? | From + to −, the opposite way to the electrons
+= Switch | A part that opens or closes a gap in the loop
+= Series circuit | All parts are in one loop, one after the other
+= Parallel circuit | Each part has its own path
+! Current needs a complete loop.
+! The battery pushes, and the electrons go round. They are not used up.
+! Series: one path. Parallel: separate paths.
+
+# forces | Newton's three laws of motion | 🛹
+@bg #BFE3F5 #F4FAFD
+@about How pushes and pulls start, stop and change movement.
+@poster 10
+Isaac Newton wrote three laws about forces. A force is a push or a pull.
++ floor box -4 110 168 36 #C9925A/#9C6B3E in=none z=-2
++ edge line -4 110 164 110 #7A5030 w=1.4 in=none z=-1
++ boxa box 62 76 36 34 r=3 #E8B25E/#C98A3A
++ tape line 80 76 80 110 #A86C2C w=3
++ push arrow 22 93 58 93 #E2483D w=5 head=8 at=0.6
++ pt text 38 80 9 "push" #B52C22 at=0.6
++ pull arrow 102 93 138 93 #2F6FD0 w=5 head=8 at=2.6
++ ut text 122 80 9 "pull" #1F4F9E at=2.6
+* push slide=2.5,0.7
+* pull slide=2.5,0.7
++ head text 80 30 13 "3 laws" #23435C at=0.3
+First law: a thing that is not moving stays still until a force acts on it.
+- boxa tape push pt pull ut head
++ n1 text 80 24 12 "1st law" #23435C
++ ball dot 80 96 14 #F2664B/#C23A26
++ shine dot 75 90 3.5 #FFC2B4 at=0.3
++ still text 80 58 9 "still" #23435C at=0.6
+~ 3
++ foot arrow 30 96 62 96 #E2483D w=5 head=8
+> still a=0 sec=0.3
+~ 0.7
+> ball,shine dx=52 sec=1.4
+- foot
+A moving thing keeps the same speed and direction unless a force acts on it.
+- ball shine still
++ ice box -4 104 168 6 #DDF4FF/#A9DCF2 z=-1
++ puck group 24 98
++ pk box 12 92 24 12 r=4 #2F3B52/#141B2B g=puck
++ sl1 line -2 94 8 94 #6A8CA8 w=1.6 g=puck
++ sl2 line -6 100 8 100 #6A8CA8 w=1.6 g=puck
++ ice2 text 80 126 8 "smooth ice" #FFFFFF
++ same text 80 58 9 "same speed, same way" #23435C
+> puck dx=112 sec=5.5 ease=lin
+On the ground, friction is such a force. It rubs against the wheels and slows a skateboard down.
+- ice ice2 same pk sl1 sl2 n1
++ n1b text 80 22 12 "1st law" #23435C
++ sk group 40 102
++ deck box 22 92 40 6 r=3 #7A4FD0/#53309A g=sk
++ wh1 dot 30 104 5.5 #2E3644 g=sk
++ wh2 dot 54 104 5.5 #2E3644 g=sk
++ rider box 35 62 12 24 r=5 #F2664B g=sk
++ rhead dot 41 54 8 #F6C19B g=sk
++ leg1 line 38 84 31 92 #23435C w=4 g=sk
++ leg2 line 44 84 52 92 #23435C w=4 g=sk
++ fr arrow 130 100 98 100 #E2483D w=3.5 head=6 at=1
++ frt text 118 88 9 "friction" #B52C22 at=1
+> sk dx=34 sec=4
+Second law: force = mass × acceleration. Acceleration is how fast the speed changes.
+- sk deck wh1 wh2 rider rhead leg1 leg2 fr frt n1b
++ n2 text 80 20 12 "2nd law" #23435C
++ card box 14 40 132 34 r=8 #23435C/#16293A
++ f text 80 57 15 "F = m × a" #FFE08A
++ l1 text 34 88 7.5 "force" #23435C at=0.8
++ l2 text 80 88 7.5 "mass" #23435C at=1.2
++ l3 text 126 88 7.5 "acceleration" #23435C at=1.6
+Push two trolleys with the same force. The heavier one speeds up more slowly.
+- card f l1 l2 l3 floor edge
++ fl1 line 6 70 154 70 #7A5030 w=2
++ fl2 line 6 124 154 124 #7A5030 w=2
++ a group 40 60
++ ab poly 30 44 54 44 51 62 33 62 #9AA7B4/#66737F g=a
++ aw1 dot 35 66 3.6 #2E3644 g=a
++ aw2 dot 49 66 3.6 #2E3644 g=a
++ pa arrow 8 53 28 53 #E2483D w=3.5 head=6 g=a
++ am text 42 35 8 "light" #23435C g=a
++ b group 40 114
++ bb poly 30 98 54 98 51 116 33 116 #9AA7B4/#66737F g=b
++ load1 box 32 85 10 13 r=2 #C98A3A g=b
++ load2 box 43 88 10 10 r=2 #E8B25E g=b
++ bw1 dot 35 120 3.6 #2E3644 g=b
++ bw2 dot 49 120 3.6 #2E3644 g=b
++ pb arrow 8 107 28 107 #E2483D w=3.5 head=6 g=b
++ bm text 68 104 8 "heavy" #23435C g=b align=l
+~ 1
+> a dx=92 sec=3
+> b dx=46 sec=3
+So a force of 6 newtons gives a 2 kg trolley an acceleration of 3 metres per second, each second.
+- a b ab aw1 aw2 pa am bb load1 load2 bw1 bw2 pb bm fl1 fl2
++ floor2 box -4 110 168 36 #C9925A/#9C6B3E z=-2
++ tb poly 66 70 114 70 108 100 72 100 #9AA7B4/#66737F
++ tw1 dot 77 104 6 #2E3644
++ tw2 dot 103 104 6 #2E3644
++ kg text 90 85 11 "2 kg" #FFFFFF
++ pc arrow 20 85 62 85 #E2483D w=5 head=8
++ nt text 36 72 10 "6 N" #B52C22
++ sum text 80 40 17 "6 = 2 × 3" #23435C at=1.2
++ unit text 80 58 8 "3 m/s each second" #1F4F9E at=2.4
+Third law: when you push on something, it pushes back on you just as hard.
+- tb tw1 tw2 kg pc nt sum unit n2
++ n3 text 80 20 12 "3rd law" #23435C
++ wall box 4 36 18 74 r=2 #C8604A/#98402F
++ m1 line 4 54 22 54 #F1D3C8 w=1
++ m2 line 4 72 22 72 #F1D3C8 w=1
++ m3 line 4 90 22 90 #F1D3C8 w=1
++ g group 50 102
++ gdeck box 32 98 40 6 r=3 #7A4FD0/#53309A g=g
++ gw1 dot 40 106 4.5 #2E3644 g=g
++ gw2 dot 64 106 4.5 #2E3644 g=g
++ gbody box 45 68 12 24 r=5 #F2664B g=g
++ ghead dot 51 59 8 #F6C19B g=g
++ gl1 line 48 90 41 98 #23435C w=4 g=g
++ gl2 line 54 90 62 98 #23435C w=4 g=g
++ garm line 47 74 23 76 #F6C19B w=4 g=g
++ you arrow 64 50 28 50 #E2483D w=3.5 head=6 at=1
++ yt text 62 40 8 "you push" #B52C22 at=1
++ back arrow 28 126 80 126 #2F6FD0 w=3.5 head=6 at=2
++ bt text 116 126 8 "wall pushes" #1F4F9E at=2
+On a skateboard, you push the wall, and you roll away from it.
+- you yt
+> garm a=0 sec=0.4
+> g dx=78 sec=2.6
++ roll text 92 40 9 "you roll away" #1F4F9E at=0.8
+A rocket pushes hot gas down. The gas pushes the rocket up just as hard.
+- wall m1 m2 m3 gdeck gw1 gw2 gbody ghead gl1 gl2 back bt roll n3 floor2 edge
++ space box -4 -4 168 148 #142548/#35588C z=-3
++ st stars 40 seed=5 #FFFFFF z=-2 a=0.8
++ r group 80 66
++ flame blob 72 92 88 92 86 108 80 122 74 108 #FFD34D/#F2662B g=r
++ fin1 poly 70 70 58 94 70 88 #E2483D g=r
++ fin2 poly 90 70 102 94 90 88 #E2483D g=r
++ hull path "M 80 30 C 94 44 92 70 90 92 L 70 92 C 68 70 66 44 80 30 Z" #F4F6FA/#B9C3D3 g=r
++ win dot 80 58 6 #4FB0E8 edge=#53627A w=1.2 g=r
+* flame pulse=1.18,0.25
++ gas1 flow 76 104 70 122 66 140 n=6 r=2 sec=0.8 #FFB347
++ gas2 flow 84 104 90 122 94 140 n=6 r=2 sec=0.8 #FFB347
++ up arrow 120 86 120 40 #7BE495 w=4 head=8
++ dn arrow 40 70 40 116 #FFB347 w=4 head=8
++ upt text 134 96 7.5 "rocket up" #B9F7C9
++ dnt text 32 60 7.5 "gas down" #FFD59A
+> r dy=-8 sec=3
+? What does the first law say? | A thing keeps its motion until a force changes it | A moving thing always stops by itself | A force is only a push | Heavy things fall up | = Without an unbalanced force, the speed and direction stay the same.
+? What force is needed to give 2 kg an acceleration of 3 m/s²? | 6 N | 5 N | 1.5 N | 9 N | = Force = mass × acceleration, so 2 × 3 = 6.
+? Two trolleys get the same push. Which speeds up faster? | The lighter one | The heavier one | Both the same | Neither of them | = The same force gives less acceleration to more mass.
+? What pushes a rocket upwards? | The gas that it pushes out | The ground, all the way up | The moon | The sunlight | = The rocket pushes the gas down, and the gas pushes the rocket up.
+= Force | A push or a pull, measured in newtons (N)
+= First law | A thing stays still or moves steadily until a force changes that
+= Second law | Force = mass × acceleration
+= Third law | Forces come in pairs: equal in size, opposite in direction
+= Friction | A force that works against sliding or rubbing
+! No unbalanced force: no change in motion.
+! F = m × a.
+! Every push has an equal push back.
+
+# energy | Energy changes its form | 🎢
+@bg #F59A7A #FFE7C2
+@about Follow a roller coaster: height, movement and heat.
+@poster 6
+Energy makes things happen. It can change from one form into another.
++ sun dot 24 24 11 #FFF1B8 in=none
++ hills blob -20 112 20 84 55 104 100 86 140 98 180 82 180 160 -20 160 #C97F86/#A8616F in=none z=-3
++ ground box -4 120 168 26 #5E9A6B/#3F6F52 in=none z=-1
++ po10 line 10 112.0 10 121 #7A4A5A w=1.2 in=none z=-2
++ po20 line 20 103.3 20 121 #7A4A5A w=1.2 in=none z=-2
++ po30 line 30 76.2 30 121 #7A4A5A w=1.2 in=none z=-2
++ po40 line 40 43.9 40 121 #7A4A5A w=1.2 in=none z=-2
++ po50 line 50 36.0 50 121 #7A4A5A w=1.2 in=none z=-2
++ po60 line 60 43.8 60 121 #7A4A5A w=1.2 in=none z=-2
++ po70 line 70 75.0 70 121 #7A4A5A w=1.2 in=none z=-2
++ po80 line 80 106.2 80 121 #7A4A5A w=1.2 in=none z=-2
++ po100 line 100 105.2 100 121 #7A4A5A w=1.2 in=none z=-2
++ po112 line 112 77.9 112 121 #7A4A5A w=1.2 in=none z=-2
++ po122 line 122 69.0 122 121 #7A4A5A w=1.2 in=none z=-2
++ po132 line 132 78.4 132 121 #7A4A5A w=1.2 in=none z=-2
++ po142 line 142 108.8 142 121 #7A4A5A w=1.2 in=none z=-2
++ po154 line 154 112.7 154 121 #7A4A5A w=1.2 in=none z=-2
++ tr curve -4 112 10 112 24 96 38 48 50 36 62 48 78 102 90 114 102 102 113 76 122 69 131 76 139 103 147 112 166 112 #4A2F55 w=2.6
++ car group 12 110.8
++ cbody box 3 98.8 18 9 r=3 #2F6FD0/#1F4F9E g=car
++ chead dot 10 95.8 3.6 #F6C19B g=car
++ chead2 dot 17 96.8 3 #F6C19B g=car
++ cw1 dot 7 107.8 2.6 #2A2233 g=car
++ cw2 dot 17 107.8 2.6 #2A2233 g=car
++ title text 116 34 13 "energy" #5A1F3C at=0.6
+First, a motor pulls the cars up the big hill. The motor gives them energy.
+- title
++ mot box 62 124 30 11 r=3 #4A2F55
++ mt text 77 130 7 "motor" #FFFFFF
++ chain flow 22 101 29 80 38 48 48 37 n=9 r=1.2 sec=1.6 #FFF1B8
+> car dx=3.2 dy=-2.2 rot=-40 at=0.00 sec=0.22 ease=lin
+> car dx=6.3 dy=-5.3 rot=-50 at=0.22 sec=0.25 ease=lin
+> car dx=9.5 dy=-9.9 rot=-61 at=0.47 sec=0.32 ease=lin
+> car dx=12.7 dy=-16.6 rot=-69 at=0.79 sec=0.42 ease=lin
+> car dx=15.8 dy=-26.5 rot=-74 at=1.22 sec=0.60 ease=lin
+> car dx=19.0 dy=-38.6 rot=-75 at=1.81 sec=0.72 ease=lin
+> car dx=22.2 dy=-50.9 rot=-74 at=2.53 sec=0.73 ease=lin
+> car dx=25.3 dy=-61.1 rot=-70 at=3.25 sec=0.61 ease=lin
+> car dx=28.5 dy=-67.9 rot=-60 at=3.86 sec=0.43 ease=lin
+> car dx=31.7 dy=-72.1 rot=-45 at=4.29 sec=0.30 ease=lin
+> car dx=34.8 dy=-74.3 rot=-23 at=4.60 sec=0.22 ease=lin
+> car dx=38.0 dy=-74.8 rot=-1 at=4.82 sec=0.18 ease=lin
+At the top, they have a lot of height energy. Its full name is gravitational potential energy.
+- mot mt chain
++ card box 80 5 76 47 r=6 #FFF8EA
++ base line 84 39 152 39 #5A1F3C w=1
++ eh box 85 11 14 28 #E2483D sy=0.02 o=92,39
++ em box 111 11 14 28 #2F6FD0 sy=0.02 o=118,39
++ et box 135 11 14 28 #F99A2B sy=0.02 o=142,39
++ lh text 92 46 5.5 "height" #5A1F3C
++ lm text 118 46 5.5 "movement" #5A1F3C
++ lt text 142 46 5.5 "heat" #5A1F3C
+> eh sy=1 at=0.5 sec=1.2
+Now they roll down. Height energy changes into movement energy, called kinetic energy.
+> car dx=41.1 dy=-74.4 rot=21 at=0.60 sec=0.44 ease=lin
+> eh sy=0.99 at=0.60 sec=0.44 ease=lin
+> em sy=0.02 at=0.60 sec=0.44 ease=lin
+> et sy=0.02 at=0.60 sec=0.44 ease=lin
+> car dx=44.3 dy=-72.4 rot=45 at=1.04 sec=0.49 ease=lin
+> eh sy=0.97 at=1.04 sec=0.49 ease=lin
+> em sy=0.02 at=1.04 sec=0.49 ease=lin
+> et sy=0.02 at=1.04 sec=0.49 ease=lin
+> car dx=47.4 dy=-68.1 rot=60 at=1.53 sec=0.60 ease=lin
+> eh sy=0.91 at=1.53 sec=0.60 ease=lin
+> em sy=0.06 at=1.53 sec=0.60 ease=lin
+> et sy=0.03 at=1.53 sec=0.60 ease=lin
+> car dx=50.6 dy=-61.3 rot=69 at=2.13 sec=0.71 ease=lin
+> eh sy=0.82 at=2.13 sec=0.71 ease=lin
+> em sy=0.14 at=2.13 sec=0.71 ease=lin
+> et sy=0.03 at=2.13 sec=0.71 ease=lin
+> car dx=53.7 dy=-51.6 rot=73 at=2.84 sec=0.79 ease=lin
+> eh sy=0.69 at=2.84 sec=0.79 ease=lin
+> em sy=0.26 at=2.84 sec=0.79 ease=lin
+> et sy=0.04 at=2.84 sec=0.79 ease=lin
+> car dx=56.9 dy=-40.1 rot=75 at=3.63 sec=0.77 ease=lin
+> eh sy=0.54 at=3.63 sec=0.77 ease=lin
+> em sy=0.40 at=3.63 sec=0.77 ease=lin
+> et sy=0.05 at=3.63 sec=0.77 ease=lin
+> car dx=60.0 dy=-28.3 rot=75 at=4.40 sec=0.70 ease=lin
+> eh sy=0.39 at=4.40 sec=0.70 ease=lin
+> em sy=0.55 at=4.40 sec=0.70 ease=lin
+> et sy=0.06 at=4.40 sec=0.70 ease=lin
+At the bottom they are very fast: lots of movement energy and little height energy.
+> car dx=63.0 dy=-17.6 rot=73 at=0.00 sec=0.51 ease=lin
+> eh sy=0.25 at=0.00 sec=0.51 ease=lin
+> em sy=0.69 at=0.00 sec=0.51 ease=lin
+> et sy=0.07 at=0.00 sec=0.51 ease=lin
+> car dx=66.0 dy=-8.8 rot=68 at=0.51 sec=0.39 ease=lin
+> eh sy=0.13 at=0.51 sec=0.39 ease=lin
+> em sy=0.80 at=0.51 sec=0.39 ease=lin
+> et sy=0.07 at=0.51 sec=0.39 ease=lin
+> car dx=69.0 dy=-2.8 rot=59 at=0.89 sec=0.27 ease=lin
+> eh sy=0.05 at=0.89 sec=0.27 ease=lin
+> em sy=0.87 at=0.89 sec=0.27 ease=lin
+> et sy=0.07 at=0.89 sec=0.27 ease=lin
+> car dx=72.0 dy=1.1 rot=43 at=1.16 sec=0.19 ease=lin
+> eh sy=0.02 at=1.16 sec=0.19 ease=lin
+> em sy=0.92 at=1.16 sec=0.19 ease=lin
+> et sy=0.08 at=1.16 sec=0.19 ease=lin
+> car dx=75.0 dy=2.8 rot=19 at=1.35 sec=0.13 ease=lin
+> eh sy=0.02 at=1.35 sec=0.13 ease=lin
+> em sy=0.92 at=1.35 sec=0.13 ease=lin
+> et sy=0.08 at=1.35 sec=0.13 ease=lin
+> car dx=78.0 dy=3.2 rot=-6 at=1.49 sec=0.11 ease=lin
+> eh sy=0.02 at=1.49 sec=0.11 ease=lin
+> em sy=0.91 at=1.49 sec=0.11 ease=lin
+> et sy=0.09 at=1.49 sec=0.11 ease=lin
++ z1 line 66 108 78 108 #FFFFFF w=1.4 g=car
+- z1
++ fast text 90 134 8 "fastest here" #FFFFFF at=1.2
+They climb the next hill and slow down. Movement energy turns back into height energy.
+- fast
+> car dx=81.2 dy=2.0 rot=-32 at=0.40 sec=0.22 ease=lin
+> eh sy=0.02 at=0.40 sec=0.22 ease=lin
+> em sy=0.90 at=0.40 sec=0.22 ease=lin
+> et sy=0.10 at=0.40 sec=0.22 ease=lin
+> car dx=84.4 dy=-0.8 rot=-48 at=0.62 sec=0.29 ease=lin
+> eh sy=0.03 at=0.62 sec=0.29 ease=lin
+> em sy=0.87 at=0.62 sec=0.29 ease=lin
+> et sy=0.11 at=0.62 sec=0.29 ease=lin
+> car dx=87.6 dy=-5.1 rot=-56 at=0.91 sec=0.36 ease=lin
+> eh sy=0.08 at=0.91 sec=0.36 ease=lin
+> em sy=0.80 at=0.91 sec=0.36 ease=lin
+> et sy=0.11 at=0.91 sec=0.36 ease=lin
+> car dx=90.8 dy=-10.3 rot=-63 at=1.27 sec=0.43 ease=lin
+> eh sy=0.15 at=1.27 sec=0.43 ease=lin
+> em sy=0.73 at=1.27 sec=0.43 ease=lin
+> et sy=0.12 at=1.27 sec=0.43 ease=lin
+> car dx=94.0 dy=-17.7 rot=-68 at=1.70 sec=0.59 ease=lin
+> eh sy=0.25 at=1.70 sec=0.59 ease=lin
+> em sy=0.62 at=1.70 sec=0.59 ease=lin
+> et sy=0.13 at=1.70 sec=0.59 ease=lin
+> car dx=97.2 dy=-26.2 rot=-68 at=2.29 sec=0.71 ease=lin
+> eh sy=0.36 at=2.29 sec=0.71 ease=lin
+> em sy=0.50 at=2.29 sec=0.71 ease=lin
+> et sy=0.14 at=2.29 sec=0.71 ease=lin
+> car dx=100.4 dy=-33.7 rot=-62 at=3.00 sec=0.69 ease=lin
+> eh sy=0.46 at=3.00 sec=0.69 ease=lin
+> em sy=0.40 at=3.00 sec=0.69 ease=lin
+> et sy=0.15 at=3.00 sec=0.69 ease=lin
+> car dx=103.6 dy=-38.5 rot=-49 at=3.69 sec=0.51 ease=lin
+> eh sy=0.52 at=3.69 sec=0.51 ease=lin
+> em sy=0.32 at=3.69 sec=0.51 ease=lin
+> et sy=0.15 at=3.69 sec=0.51 ease=lin
+> car dx=106.8 dy=-41.1 rot=-27 at=4.20 sec=0.39 ease=lin
+> eh sy=0.56 at=4.20 sec=0.39 ease=lin
+> em sy=0.28 at=4.20 sec=0.39 ease=lin
+> et sy=0.16 at=4.20 sec=0.39 ease=lin
+> car dx=110.0 dy=-41.8 rot=-1 at=4.59 sec=0.31 ease=lin
+> eh sy=0.57 at=4.59 sec=0.31 ease=lin
+> em sy=0.26 at=4.59 sec=0.31 ease=lin
+> et sy=0.17 at=4.59 sec=0.31 ease=lin
+Friction and air resistance turn some of the energy into heat and a little sound.
++ sp1 flow 138 100 132 90 130 78 n=4 r=1.3 sec=1 #E8590C
++ fr text 116 134 8 "friction makes heat" #FFFFFF
+> car dx=113.0 dy=-41.3 rot=24 at=0.40 sec=0.41 ease=lin
+> eh sy=0.56 at=0.40 sec=0.41 ease=lin
+> em sy=0.25 at=0.40 sec=0.41 ease=lin
+> et sy=0.20 at=0.40 sec=0.41 ease=lin
+> car dx=116.0 dy=-39.2 rot=47 at=0.81 sec=0.48 ease=lin
+> eh sy=0.53 at=0.81 sec=0.48 ease=lin
+> em sy=0.25 at=0.81 sec=0.48 ease=lin
+> et sy=0.22 at=0.81 sec=0.48 ease=lin
+> car dx=119.0 dy=-34.8 rot=66 at=1.28 sec=0.67 ease=lin
+> eh sy=0.47 at=1.28 sec=0.67 ease=lin
+> em sy=0.28 at=1.28 sec=0.67 ease=lin
+> et sy=0.25 at=1.28 sec=0.67 ease=lin
+> car dx=122.0 dy=-25.6 rot=74 at=1.96 sec=1.14 ease=lin
+> eh sy=0.35 at=1.96 sec=1.14 ease=lin
+> em sy=0.37 at=1.96 sec=1.14 ease=lin
+> et sy=0.27 at=1.96 sec=1.14 ease=lin
+> car dx=125.0 dy=-13.9 rot=73 at=3.10 sec=1.30 ease=lin
+> eh sy=0.20 at=3.10 sec=1.30 ease=lin
+> em sy=0.50 at=3.10 sec=1.30 ease=lin
+> et sy=0.30 at=3.10 sec=1.30 ease=lin
++ h1 dot 134 100 2 #F99A2B at=0.5
++ h2 dot 128 94 1.6 #F99A2B at=0.8
++ h3 dot 124 86 1.2 #F99A2B at=1.1
+* h1,h2,h3 blink=0.7
+That is why the next hill must be lower than the first one.
+- fr h1 h2 h3 sp1
++ top1 line 8 36 76 36 #FFFFFF w=1.4
++ top2 line 90 69 156 69 #FFFFFF w=1.4 at=0.5
++ d1 arrow 70 40 70 66 #FFFFFF w=1.6 at=1.2
++ lower text 66 134 8 "lower" #FFFFFF at=1.4
+At the end, the brakes turn the movement energy into heat, and the cars stop.
+- top1 top2 d1 lower
++ br box 141 114 16 5 r=2 #E2483D
++ brt text 136 134 8 "brakes" #FFFFFF
+> car dx=128.0 dy=-5.6 rot=65 at=0.40 sec=1.47 ease=lin
+> eh sy=0.09 at=0.40 sec=1.47 ease=lin
+> em sy=0.44 at=0.40 sec=1.47 ease=lin
+> et sy=0.47 at=0.40 sec=1.47 ease=lin
+> car dx=131.0 dy=-0.9 rot=47 at=1.87 sec=0.93 ease=lin
+> eh sy=0.03 at=1.87 sec=0.93 ease=lin
+> em sy=0.32 at=1.87 sec=0.93 ease=lin
+> et sy=0.65 at=1.87 sec=0.93 ease=lin
+> car dx=134.0 dy=0.8 rot=23 at=2.80 sec=0.58 ease=lin
+> eh sy=0.02 at=2.80 sec=0.58 ease=lin
+> em sy=0.17 at=2.80 sec=0.58 ease=lin
+> et sy=0.82 at=2.80 sec=0.58 ease=lin
+> car dx=137.0 dy=1.6 rot=10 at=3.38 sec=0.52 ease=lin
+> eh sy=0.02 at=3.38 sec=0.52 ease=lin
+> em sy=0.02 at=3.38 sec=0.52 ease=lin
+> et sy=1.00 at=3.38 sec=0.52 ease=lin
+Energy is never made or destroyed. It only changes form or moves from place to place.
+- br brt
++ sum text 80 134 8 "the total stays the same" #FFFFFF
+? What energy does the car have most of at the top of the first hill? | Height energy | Movement energy | Sound energy | Light energy | = The higher it is, the more gravitational potential energy it has.
+? Where is the car fastest? | At the bottom of the first drop | At the top of the first hill | At the top of the second hill | In the station | = Most of its height energy has become movement energy there.
+? Why is the second hill lower? | Some energy has become heat and sound | Gravity gets weaker | The car gets heavier | Energy is destroyed | = Friction and air resistance take some of the useful energy.
+? What happens to energy when the brakes work? | It becomes heat | It disappears | It turns into height energy | It goes back to the motor | = Energy changes form, but the total amount stays the same.
+= Kinetic energy | The energy of movement
+= Gravitational potential energy | The energy a thing has because of its height
+= Friction | A force against sliding, which turns energy into heat
+= Conservation of energy | Energy is not made or destroyed
+= Where is the car slowest after the motor? | At the top of the first hill
+! Energy changes form. It is not destroyed.
+! Down a hill: height energy becomes movement energy.
+! Friction turns some energy into heat.
+
+# sound | How sound travels | 🔊
+@bg #3A2A66 #161032
+@about A vibration pushes the air, and the push travels to your ear.
+@poster 4
+Sound starts with a vibration: something that moves quickly to and fro.
++ floor box -4 118 168 30 #2A1F4D/#1A1436 in=none z=-2
++ stand box 16 92 6 28 #5B5F78 in=none
++ foot box 8 116 22 5 r=2 #5B5F78 in=none
++ spk box 6 52 22 44 r=4 #7A5AE0/#4B35A0
++ cone group 28 74
++ c1 poly 26 66 40 56 40 92 26 82 #FFC857/#E8933A g=cone
++ mag dot 17 74 6 #2A1F4D
+* cone slide=2,0.25
++ v1 arc 40 74 12 50 80 #FFE3A8 w=1.6 at=0.4
++ v2 arc 40 74 19 55 70 #FFE3A8 w=1.6 at=0.7
++ vt text 82 36 9 "vibration" #FFE3A8 at=0.5
+* v1,v2 blink=0.8
+The air is made of tiny particles. They are much too small to see.
+- v1 v2 vt
++ p0 group 48 74
++ d0_0 dot 48 50 1.9 #BFD4FF g=p0 at=0.00
++ d0_1 dot 49.2 62 1.9 #BFD4FF g=p0 at=0.00
++ d0_2 dot 47.2 74 1.9 #BFD4FF g=p0 at=0.00
++ d0_3 dot 48.6 86 1.9 #BFD4FF g=p0 at=0.00
++ d0_4 dot 47 98 1.9 #BFD4FF g=p0 at=0.00
++ p1 group 55 74
++ d1_0 dot 56.2 50 1.9 #BFD4FF g=p1 at=0.03
++ d1_1 dot 54.2 62 1.9 #BFD4FF g=p1 at=0.03
++ d1_2 dot 55.6 74 1.9 #BFD4FF g=p1 at=0.03
++ d1_3 dot 54 86 1.9 #BFD4FF g=p1 at=0.03
++ d1_4 dot 55 98 1.9 #BFD4FF g=p1 at=0.03
++ p2 group 62 74
++ d2_0 dot 61.2 50 1.9 #BFD4FF g=p2 at=0.06
++ d2_1 dot 62.6 62 1.9 #BFD4FF g=p2 at=0.06
++ d2_2 dot 61 74 1.9 #BFD4FF g=p2 at=0.06
++ d2_3 dot 62 86 1.9 #BFD4FF g=p2 at=0.06
++ d2_4 dot 63.2 98 1.9 #BFD4FF g=p2 at=0.06
++ p3 group 69 74
++ d3_0 dot 69.6 50 1.9 #BFD4FF g=p3 at=0.09
++ d3_1 dot 68 62 1.9 #BFD4FF g=p3 at=0.09
++ d3_2 dot 69 74 1.9 #BFD4FF g=p3 at=0.09
++ d3_3 dot 70.2 86 1.9 #BFD4FF g=p3 at=0.09
++ d3_4 dot 68.2 98 1.9 #BFD4FF g=p3 at=0.09
++ p4 group 76 74
++ d4_0 dot 75 50 1.9 #BFD4FF g=p4 at=0.12
++ d4_1 dot 76 62 1.9 #BFD4FF g=p4 at=0.12
++ d4_2 dot 77.2 74 1.9 #BFD4FF g=p4 at=0.12
++ d4_3 dot 75.2 86 1.9 #BFD4FF g=p4 at=0.12
++ d4_4 dot 76.6 98 1.9 #BFD4FF g=p4 at=0.12
++ p5 group 83 74
++ d5_0 dot 83 50 1.9 #BFD4FF g=p5 at=0.15
++ d5_1 dot 84.2 62 1.9 #BFD4FF g=p5 at=0.15
++ d5_2 dot 82.2 74 1.9 #BFD4FF g=p5 at=0.15
++ d5_3 dot 83.6 86 1.9 #BFD4FF g=p5 at=0.15
++ d5_4 dot 82 98 1.9 #BFD4FF g=p5 at=0.15
++ p6 group 90 74
++ d6_0 dot 91.2 50 1.9 #BFD4FF g=p6 at=0.18
++ d6_1 dot 89.2 62 1.9 #BFD4FF g=p6 at=0.18
++ d6_2 dot 90.6 74 1.9 #BFD4FF g=p6 at=0.18
++ d6_3 dot 89 86 1.9 #BFD4FF g=p6 at=0.18
++ d6_4 dot 90 98 1.9 #BFD4FF g=p6 at=0.18
++ p7 group 97 74
++ d7_0 dot 96.2 50 1.9 #BFD4FF g=p7 at=0.21
++ d7_1 dot 97.6 62 1.9 #BFD4FF g=p7 at=0.21
++ d7_2 dot 96 74 1.9 #BFD4FF g=p7 at=0.21
++ d7_3 dot 97 86 1.9 #BFD4FF g=p7 at=0.21
++ d7_4 dot 98.2 98 1.9 #BFD4FF g=p7 at=0.21
++ p8 group 104 74
++ d8_0 dot 104.6 50 1.9 #BFD4FF g=p8 at=0.24
++ d8_1 dot 103 62 1.9 #BFD4FF g=p8 at=0.24
++ d8_2 dot 104 74 1.9 #BFD4FF g=p8 at=0.24
++ d8_3 dot 105.2 86 1.9 #BFD4FF g=p8 at=0.24
++ d8_4 dot 103.2 98 1.9 #BFD4FF g=p8 at=0.24
++ p9 group 111 74
++ d9_0 dot 110 50 1.9 #BFD4FF g=p9 at=0.27
++ d9_1 dot 111 62 1.9 #BFD4FF g=p9 at=0.27
++ d9_2 dot 112.2 74 1.9 #BFD4FF g=p9 at=0.27
++ d9_3 dot 110.2 86 1.9 #BFD4FF g=p9 at=0.27
++ d9_4 dot 111.6 98 1.9 #BFD4FF g=p9 at=0.27
++ p10 group 118 74
++ d10_0 dot 118 50 1.9 #BFD4FF g=p10 at=0.30
++ d10_1 dot 119.2 62 1.9 #BFD4FF g=p10 at=0.30
++ d10_2 dot 117.2 74 1.9 #BFD4FF g=p10 at=0.30
++ d10_3 dot 118.6 86 1.9 #BFD4FF g=p10 at=0.30
++ d10_4 dot 117 98 1.9 #BFD4FF g=p10 at=0.30
++ p11 group 125 74
++ d11_0 dot 126.2 50 1.9 #BFD4FF g=p11 at=0.33
++ d11_1 dot 124.2 62 1.9 #BFD4FF g=p11 at=0.33
++ d11_2 dot 125.6 74 1.9 #BFD4FF g=p11 at=0.33
++ d11_3 dot 124 86 1.9 #BFD4FF g=p11 at=0.33
++ d11_4 dot 125 98 1.9 #BFD4FF g=p11 at=0.33
++ at text 88 28 8 "air particles" #BFD4FF
++ ear blob 136 56 150 54 156 68 150 82 146 94 138 96 134 90 140 80 136 72 #F6C19B/#DE9A72
++ hole oval 139 75 3 6 #9A5A40
+The vibration pushes the particles near it. Those push the next ones, and so on.
+- at
+* p0 slide=3.6,1.2
+~ 0.15
+* p1 slide=3.6,1.2
+~ 0.15
+* p2 slide=3.6,1.2
+~ 0.15
+* p3 slide=3.6,1.2
+~ 0.15
+* p4 slide=3.6,1.2
+~ 0.15
+* p5 slide=3.6,1.2
+~ 0.15
+* p6 slide=3.6,1.2
+~ 0.15
+* p7 slide=3.6,1.2
+~ 0.15
+* p8 slide=3.6,1.2
+~ 0.15
+* p9 slide=3.6,1.2
+~ 0.15
+* p10 slide=3.6,1.2
+~ 0.15
+* p11 slide=3.6,1.2
+~ 0.15
++ go arrow 52 36 88 33 124 36 #FFC857 w=2
++ gt text 88 25 8 "the push travels" #FFE3A8
+This is a sound wave. The energy travels, but each particle only moves to and fro.
+- gt
+> d5_2 #FF6B6B
++ tf line 76 109 90 109 #FF8E8E w=1.6
++ h1 poly 72 109 78 105.5 78 112.5 #FF8E8E
++ h2 poly 94 109 88 105.5 88 112.5 #FF8E8E
++ tt text 83 127 7.5 "one particle: to and fro" #FFB3B3
++ wt text 88 25 9 "sound wave" #FFE3A8
+In your ear, the wave makes your eardrum vibrate, and your brain hears a sound.
+- tf h1 h2 tt wt go
++ drum line 143 68 143 83 #FF6B6B w=2.4 o=143,75
+* drum slide=1.4,0.3
++ dl line 143 85 128 112 #FFD9C2 w=1
++ dt text 116 119 7.5 "eardrum" #FFD9C2
+Fast vibrations make a high sound, and slow ones make a low sound. This is frequency.
+- drum dl dt ear hole spk cone c1 mag stand foot floor p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11
++ c1a box 8 14 144 50 r=8 #241A49 in=fade
++ c2a box 8 74 144 50 r=8 #241A49
++ hi wave 56 39 88 11 12 sec=0.5 #FFC857 w=2
++ hit text 32 34 10 "high" #FFC857
++ hit2 text 32 49 6.5 "fast" #FFE3A8
++ lo wave 56 99 88 11 44 sec=1.8 #7FE0C8 w=2
++ lot text 32 94 10 "low" #7FE0C8
++ lot2 text 32 109 6.5 "slow" #B9F2E4
+Big vibrations make a loud sound, and small ones a quiet sound. This is amplitude.
+- hi hit hit2 lo lot lot2
++ lw wave 62 39 82 18 29 sec=1 #FF8E8E w=2.2
++ lwt text 33 39 10 "loud" #FF8E8E
++ qw wave 62 99 82 4 29 sec=1 #9FC5FF w=2.2
++ qwt text 33 99 10 "quiet" #9FC5FF
+In air, sound travels about 340 metres in one second.
+- c1a c2a lw lwt qw qwt
++ ground box -4 96 168 50 #3E8E6A/#245B47 z=-1
++ road line 16 96 144 96 #E9F6E4 w=1.4
++ m0 line 16 92 16 102 #E9F6E4 w=1.6
++ m1 line 144 92 144 102 #E9F6E4 w=1.6
++ z0 text 16 111 7 "0 m" #FFFFFF
++ z1 text 140 111 7 "340 m" #FFFFFF
++ sp box 8 74 10 18 r=2 #7A5AE0
++ sc poly 17 79 24 74 24 92 17 87 #FFC857
++ kid dot 146 74 6 #F6C19B
++ body box 141 80 10 16 r=4 #FF8E8E
++ ring group 24 83
++ r1 arc 24 83 6 40 100 #FFE3A8 w=2.4 g=ring
++ r2 arc 24 83 11 45 90 #FFE3A8 w=2 g=ring
+~ 1
+> ring dx=108 sec=3 ease=lin
++ sec text 80 34 9 "in 1 second" #BFD4FF
++ n text 80 54 22 "{v} m" #FFE3A8 v=0
+> n v=340 sec=3 ease=lin
+In space there is almost no air. Without particles to push, sound cannot travel there.
+- ground road m0 m1 z0 z1 kid body r1 r2 sec n
++ st stars 70 seed=11 #FFFFFF a=0.8
+> sp,sc dy=-4 dx=10 sec=0.6
++ pl dot 136 118 26 #6C7BD9/#2E3A86
++ as group 120 58
++ suit box 112 58 16 22 r=6 #EDEFF5/#B9BFD0 g=as
++ helm dot 120 50 10 #EDEFF5 g=as
++ vis oval 119 50 6.5 5.5 #2B3A66 g=as
++ leg1 line 116 79 112 90 #B9BFD0 w=5 g=as
++ leg2 line 124 79 129 89 #B9BFD0 w=5 g=as
+* as float=3,3
++ no1 line 58 68 74 84 #FF6B6B w=3 at=0.8
++ no2 line 74 68 58 84 #FF6B6B w=3 at=0.8
++ sil text 66 108 10 "silence" #FFB3B3 at=1
+? What starts every sound? | A vibration | A light | A change of colour | An empty space | = Something must move to and fro to push the particles.
+? What travels from the speaker to your ear in a sound wave? | Energy | The same air particles | The speaker | Empty space | = Each particle only moves to and fro around its place.
+? What gives a sound a high pitch? | A high frequency | A big amplitude | A long distance | A quiet source | = Frequency is the number of vibrations each second.
+? Why is there no sound in space? | There are almost no particles to push | It is too dark | It is too far from the sun | The waves move too fast to hear | = Sound needs a material, such as air, water or metal.
+= Vibration | A quick movement to and fro
+= Frequency | Vibrations each second: it sets how high a sound is
+= Amplitude | The size of the vibration: it sets how loud a sound is
+= Speed of sound in air | About 340 metres per second
+= Eardrum | A thin skin in the ear that the sound wave makes vibrate
+! Sound is a vibration that travels through particles.
+! High frequency: high sound. Big amplitude: loud sound.
+! No particles, no sound.
+
+# rainbow | How a rainbow is made | 🌈
+@bg #4F76AE #C4D9EC
+@about Raindrops split sunlight into colours and send it back to you.
+@poster 9
+You can see a rainbow when the sun shines while it is raining in front of you.
++ far blob -20 112 30 96 80 108 130 94 180 110 180 160 -20 160 #6FA377/#4C7F5B z=-1 in=none
++ near blob -20 130 40 116 100 128 180 118 180 160 -20 160 #5E9A55/#3F7340 z=1 in=none
++ beam1 poly 0 0 22 0 104 108 74 108 #FFF3B0 a=0.22 z=-3
++ beam2 poly 0 24 0 44 56 112 30 112 #FFF3B0 a=0.22 z=-3
++ beam3 poly 40 0 56 0 134 100 112 104 #FFF3B0 a=0.18 z=-3
++ st text 34 20 7.5 "sunshine" #FFF6C2
++ cl1 oval 112 22 20 9 #8794AC
++ cl2 oval 130 19 17 11 #8794AC
++ cl3 oval 144 26 14 8 #8794AC
++ rn0 flow 100 32 95 70 90 108 n=5 r=1 sec=1.0 #E3F1FF z=-1
++ rn1 flow 112 32 107 70 102 108 n=5 r=1 sec=1.3 #E3F1FF z=-1
++ rn2 flow 124 32 119 70 114 108 n=5 r=1 sec=0.9 #E3F1FF z=-1
++ rn3 flow 136 32 131 70 126 108 n=5 r=1 sec=1.2 #E3F1FF z=-1
++ rn4 flow 148 32 143 70 138 108 n=5 r=1 sec=1.1 #E3F1FF z=-1
++ b0 arc 100 124 72.0 -80 160 #F0433A w=3.9 a=0.92 at=1.20 z=-2
++ b1 arc 100 124 68.4 -80 160 #F99A2B w=3.9 a=0.92 at=1.25 z=-2
++ b2 arc 100 124 64.8 -80 160 #FFD83A w=3.9 a=0.92 at=1.30 z=-2
++ b3 arc 100 124 61.2 -80 160 #48B957 w=3.9 a=0.92 at=1.35 z=-2
++ b4 arc 100 124 57.6 -80 160 #2F8FE0 w=3.9 a=0.92 at=1.40 z=-2
++ b5 arc 100 124 54.0 -80 160 #4652C4 w=3.9 a=0.92 at=1.45 z=-2
++ b6 arc 100 124 50.4 -80 160 #8A4BC0 w=3.9 a=0.92 at=1.50 z=-2
+Sunlight looks white, but it is a mix of all the colours of the rainbow.
+- b0 b1 b2 b3 b4 b5 b6 rn0 rn1 rn2 rn3 rn4 cl1 cl2 cl3 far near beam1 beam2 beam3 st
++ card box 6 6 148 128 r=10 #1B2444/#111730
++ wb line 14 70 66 70 #FFFFFF w=7
++ wbt text 34 56 8 "white light" #FFFFFF
++ f0 line 66 70 140 31 #F0433A w=4.5 at=0.80
++ f1 line 66 70 140 44 #F99A2B w=4.5 at=0.92
++ f2 line 66 70 140 57 #FFD83A w=4.5 at=1.04
++ f3 line 66 70 140 70 #48B957 w=4.5 at=1.16
++ f4 line 66 70 140 83 #2F8FE0 w=4.5 at=1.28
++ f5 line 66 70 140 96 #4652C4 w=4.5 at=1.40
++ f6 line 66 70 140 109 #8A4BC0 w=4.5 at=1.52
++ pr poly 66 52 82 86 50 86 #DCEBFF a=0.45 edge=#FFFFFF w=1
+Now look closely at one raindrop. Light from the sun goes into it.
+- wb wbt pr f0 f1 f2 f3 f4 f5 f6
++ drop dot 88 70 40 #6FB6F0 a=0.35 edge=#CFE8FF w=1.4
++ gl arc 88 70 34 -60 55 #FFFFFF w=2.4 a=0.7
++ inl line 9 35.6 67.6 35.6 #FFFFFF w=3 at=0.6
++ inf flow 9 35.6 38 35.6 67.6 35.6 n=5 r=1.4 sec=1.6 #FFE066 at=1.3
++ sl text 30 26 8 "sunlight" #FFF2B0
++ dl text 134 26 8 "raindrop" #CFE8FF
+Light slows down when it goes from air into water, so it bends.
+- dl
++ nr line 52 19 67.6 35.6 #B9C6E8 w=0.8
++ mix line 67.6 35.6 100 45 #FFFFFF w=3 at=0.4
++ bend text 36 62 8 "bends here" #FFE3A8
++ bl arrow 46 55 60 41 #FFE3A8 w=1.2
+Each colour bends a little differently, so they spread out. Violet bends the most.
+- bend bl nr mix
++ s0 line 67.6 35.6 126 54 #FF5A4F w=2.4 at=0.0
++ s2 line 67.6 35.6 125.6 57 #FFD83A w=2.4 at=0.2
++ s4 line 67.6 35.6 124.6 61 #A56BE0 w=2.4 at=0.4
++ rl text 143 48 7.5 "red" #FF8A80 at=0.8
++ vl text 143 68 7.5 "violet" #C9A0F5 at=0.8
+At the back of the drop, some of the light reflects and turns back.
+- sl
++ r0 line 126 54 93 109.6 #FF5A4F w=2.4 at=0.00
++ r2 line 125.6 57 99 108.6 #FFD83A w=2.4 at=0.15
++ r4 line 124.6 61 105 106 #A56BE0 w=2.4 at=0.30
++ rf text 120 122 8 "reflects" #FFE3A8 at=0.5
++ thr arrow 126 54 140 50 152 45 #DDE6FF w=0.8 a=0.6
+- rl vl
+It bends again as it leaves. Red comes out pointing more steeply down than violet.
+- rf thr
++ o0 line 93 109.6 73 131 #FF5A4F w=2.4 at=0.00
++ o2 line 99 108.6 60 127 #FFD83A w=2.4 at=0.15
++ o4 line 105 106 46 119 #A56BE0 w=2.4 at=0.30
++ orl text 88 128 7.5 "red" #FF8A80 at=0.6
++ ovl text 30 118 7.5 "violet" #C9A0F5 at=0.6
+Only one colour from each drop reaches your eye: red from higher drops, violet from lower ones.
+- drop gl inl inf s0 s2 s4 r0 r2 r4 o0 o2 o4 orl ovl
++ grd box 10 118 140 12 r=4 #4F8A49
++ head dot 34 96 7 #F6C19B
++ body box 28 103 12 18 r=5 #FF8E6A
++ eye dot 38 95 1.3 #1B2444
++ d1 dot 122 30 8 #8CC9F5 edge=#FFFFFF w=0.8
++ d2 dot 122 70 8 #8CC9F5 edge=#FFFFFF w=0.8
++ u1 line 14 30 114 30 #FFFFFF w=1.4
++ u2 line 14 70 114 70 #FFFFFF w=1.4
++ k1 line 122 30 39 95 #FF5A4F w=2.4 at=0.7
++ k2 line 122 70 39 95 #A56BE0 w=2.4 at=1.1
++ kf1 flow 122 30 80 62.5 39 95 n=6 r=1.5 sec=1.8 #FF8A80 at=1.5
++ kf2 flow 122 70 80 82.5 39 95 n=5 r=1.5 sec=1.6 #C9A0F5 at=1.8
++ sn text 30 19 7.5 "sunlight" #FFF2B0
++ n1 text 140 31 8 "red" #FF8A80
++ n2 text 141 71 7.5 "violet" #C9A0F5
+So the bow has red on the outside and violet on the inside.
+- card grd head body eye d1 d2 u1 u2 k1 k2 kf1 kf2 sn n1 n2
++ far2 blob -20 112 30 96 80 108 130 94 180 110 180 160 -20 160 #6FA377/#4C7F5B z=-1
++ c0 arc 80 116 76 -80 160 #F0433A w=6.3 a=1 at=0.30 z=-2
++ c1 arc 80 116 70 -80 160 #F99A2B w=6.3 a=1 at=0.35 z=-2
++ c2 arc 80 116 64 -80 160 #FFD83A w=6.3 a=1 at=0.40 z=-2
++ c3 arc 80 116 58 -80 160 #48B957 w=6.3 a=1 at=0.45 z=-2
++ c4 arc 80 116 52 -80 160 #2F8FE0 w=6.3 a=1 at=0.50 z=-2
++ c5 arc 80 116 46 -80 160 #4652C4 w=6.3 a=1 at=0.55 z=-2
++ c6 arc 80 116 40 -80 160 #8A4BC0 w=6.3 a=1 at=0.60 z=-2
++ outs text 80 24 8 "red: outside" #8C1C16 at=0.9
++ ins text 80 98 8 "violet: inside" #3D1F66 at=1.2
+To see one, stand with the sun behind you and look towards the rain.
+- outs ins c0 c1 c2 c3 c4 c5 c6 far2
++ near3 blob -20 124 40 114 100 126 180 116 180 160 -20 160 #5E9A55/#3F7340 z=1
++ far3 blob -20 112 30 100 80 110 130 96 180 110 180 160 -20 160 #6FA377/#4C7F5B z=-1
++ e0 arc 108 116 56.0 -80 160 #F0433A w=3.6999999999999997 a=0.92 at=0.30 z=-2
++ e1 arc 108 116 52.6 -80 160 #F99A2B w=3.6999999999999997 a=0.92 at=0.35 z=-2
++ e2 arc 108 116 49.2 -80 160 #FFD83A w=3.6999999999999997 a=0.92 at=0.40 z=-2
++ e3 arc 108 116 45.8 -80 160 #48B957 w=3.6999999999999997 a=0.92 at=0.45 z=-2
++ e4 arc 108 116 42.4 -80 160 #2F8FE0 w=3.6999999999999997 a=0.92 at=0.50 z=-2
++ e5 arc 108 116 39.0 -80 160 #4652C4 w=3.6999999999999997 a=0.92 at=0.55 z=-2
++ e6 arc 108 116 35.6 -80 160 #8A4BC0 w=3.6999999999999997 a=0.92 at=0.60 z=-2
++ sun2 dot 18 26 10 #FFE066
++ ray2 rays 18 26 13 18 12 #FFE066 w=1.6
+* ray2 spin=20
++ me group 48 100
++ h2 dot 48 92 7 #F6C19B g=me z=2
++ b2 box 42 99 12 20 r=5 #FF8E6A g=me z=2
++ ey dot 52 91 1.2 #1B2444 g=me z=2
++ ar arrow 30 40 46 56 60 66 #FFF2B0 w=2.4
++ ar2 arrow 60 92 76 84 90 72 #FFFFFF w=2.4 at=0.6
++ youl text 48 130 8 "you" #FFFFFF z=3
++ rm0 flow 108 30 102 70 96 108 n=5 r=1 sec=1.0 #FFFFFF
++ rm1 flow 122 30 116 70 110 108 n=5 r=1 sec=1.3 #FFFFFF
++ rm2 flow 136 30 130 70 124 108 n=5 r=1 sec=0.9 #FFFFFF
++ rm3 flow 150 30 144 70 138 108 n=5 r=1 sec=1.2 #FFFFFF
+? What is white sunlight? | A mix of many colours | One pure colour | Only yellow light | Light with no colour in it | = A raindrop can separate the colours in the mix.
+? Why does light bend when it goes into a drop? | It slows down in water | It gets hotter | The drop pulls it | It becomes heavier | = A change of speed at the surface changes the direction of the light.
+? Which colour is on the outside of a rainbow? | Red | Violet | Green | Blue | = Red is outside and violet is inside.
+? Where is the sun when you look at a rainbow? | Behind you | In front of you | Below you | Inside the rainbow | = The drops send the sunlight back towards you.
+= Refraction | Light bends when it changes speed, such as from air to water
+= Reflection | Light bounces back from a surface
+= Order of the rainbow | Red, orange, yellow, green, blue, indigo, violet
+= Where is the sun when you see a rainbow? | Behind you
+= Which colour bends the most? | Violet
+! White light is a mix of colours.
+! A raindrop bends, reflects and bends the light again.
+! Sun behind you, rain in front of you.
+
+# magnets | How a magnet works | 🧲
+@bg #323A52 #161A28
+@about Poles, field lines, tiny regions inside, and why a compass points north.
+@poster 4
+A magnet pulls on some metals, such as iron, most steel and nickel.
++ table box -4 104 168 40 #7A5A48/#553C30 in=none z=-2
++ mg group 80 70
++ nb box 40 58 40 24 r=4 #F0655A/#C23A35 g=mg
++ sb box 80 58 40 24 r=4 #5C8FE6/#2F5BB0 g=mg
++ clip0 curve 26 98 18 98 15 95 18 93 28 93 31 97 28 101 14 101 #E3E8F2 w=1.8
++ clip1 curve 144 98 136 98 133 95 136 93 146 93 149 97 146 101 132 101 #E3E8F2 w=1.8
++ clip2 curve 38 115 30 115 27 112 30 110 40 110 43 114 40 118 26 118 #E3E8F2 w=1.8
++ wood box 116 114 26 9 r=2 #D9A868/#B78344
++ wt text 129 132 7 "wood: no pull" #FFFFFF at=1
+> clip0 dx=9 dy=-27 at=2 sec=0.8
+> clip1 dx=-12 dy=-27 at=2.4 sec=0.8
+> clip2 dx=14 dy=-26 at=2.8 sec=0.8
+Every magnet has two ends called poles: a north pole and a south pole.
+- clip0 clip1 clip2 wood wt
++ nl text 60 70 14 "N" #FFFFFF
++ sl text 100 70 14 "S" #FFFFFF
++ n2 text 40 38 9 "north pole" #FFB0A8 at=0.4
++ s2 text 120 38 9 "south pole" #B5CDFF at=1
+* nb,sb pulse=1.03,1.4
+Around a magnet is a magnetic field: an area where it can push or pull.
+- n2 s2 table
++ au oval 80 70 72 52 #8FE3FF a=0.14 z=-1
+* au pulse=1.08,1.4
++ ft text 80 30 9 "magnetic field" #BFF0FF
+We draw it with lines. Outside the magnet they go from north to south, and they crowd at the poles.
+- ft au
++ l0 curve 44 58 52 46 80 40 108 46 116 58 #BFE9FF w=1.2 a=0.85 at=0.0 z=-1
++ l0f arrow 78 40 81 40 #BFE9FF w=0.1 head=4 at=0.6
++ l0w flow 44 58 52 46 80 40 108 46 116 58 n=5 r=1.1 sec=3 #FFFFFF at=0.5 z=-1
++ l1 curve 41 61 30 34 56 20 80 18 104 20 130 34 119 61 #BFE9FF w=1.2 a=0.85 at=0.2 z=-1
++ l1f arrow 78 18 81 18 #BFE9FF w=0.1 head=4 at=0.8
++ l1w flow 41 61 30 34 56 20 80 18 104 20 130 34 119 61 n=5 r=1.1 sec=3 #FFFFFF at=0.7 z=-1
++ l2 curve 44 82 52 94 80 100 108 94 116 82 #BFE9FF w=1.2 a=0.85 at=0.4 z=-1
++ l2f arrow 78 100 81 100 #BFE9FF w=0.1 head=4 at=1.0
++ l2w flow 44 82 52 94 80 100 108 94 116 82 n=5 r=1.1 sec=3 #FFFFFF at=0.9 z=-1
++ l3 curve 41 79 30 106 56 120 80 122 104 120 130 106 119 79 #BFE9FF w=1.2 a=0.85 at=0.6000000000000001 z=-1
++ l3f arrow 78 122 81 122 #BFE9FF w=0.1 head=4 at=1.2
++ l3w flow 41 79 30 106 56 120 80 122 104 120 130 106 119 79 n=5 r=1.1 sec=3 #FFFFFF at=1.1 z=-1
++ e0 curve 40 64 14 48 10 20 30 4 #BFE9FF w=1.2 a=0.85 at=0.8 z=-1
++ e1 curve 130 4 150 20 146 48 120 64 #BFE9FF w=1.2 a=0.85 at=0.8 z=-1
++ e2 curve 40 76 14 92 10 120 30 136 #BFE9FF w=1.2 a=0.85 at=0.8 z=-1
++ e3 curve 130 136 150 120 146 92 120 76 #BFE9FF w=1.2 a=0.85 at=0.8 z=-1
+Opposite poles attract: a north pole and a south pole pull each other together.
+- l0 l0f l0w l1 l1f l1w l2 l2f l2w l3 l3f l3w e0 e1 e2 e3 nl sl mg nb sb
++ a group 36 70
++ al box 10 59 26 22 r=3 #5C8FE6/#2F5BB0 g=a
++ ar box 36 59 26 22 r=3 #F0655A/#C23A35 g=a
++ alt text 22 70 11 "S" #FFFFFF g=a
++ art text 50 70 11 "N" #FFFFFF g=a
++ b group 124 70
++ bl box 98 59 26 22 r=3 #5C8FE6/#2F5BB0 g=b
++ br box 124 59 26 22 r=3 #F0655A/#C23A35 g=b
++ blt text 110 70 11 "S" #FFFFFF g=b
++ brt text 138 70 11 "N" #FFFFFF g=b
++ ar1 arrow 58 46 76 46 #7BE495 w=2.5 at=0.8
++ ar2 arrow 102 46 84 46 #7BE495 w=2.5 at=0.8
++ att text 80 110 10 "attract" #9CF0B0 at=1
+> a dx=17 at=1.6 sec=1.4
+> b dx=-19 at=1.6 sec=1.4
+Poles that are the same repel: they push each other away.
+- ar1 ar2 att al ar alt art bl br blt brt a b
++ c group 53 70
++ cl box 27 59 26 22 r=3 #5C8FE6/#2F5BB0 g=c
++ cr box 53 59 26 22 r=3 #F0655A/#C23A35 g=c
++ clt text 39 70 11 "S" #FFFFFF g=c
++ crt text 67 70 11 "N" #FFFFFF g=c
++ d group 107 70
++ dl box 81 59 26 22 r=3 #F0655A/#C23A35 g=d
++ dr box 107 59 26 22 r=3 #5C8FE6/#2F5BB0 g=d
++ dlt text 93 70 11 "N" #FFFFFF g=d
++ drt text 121 70 11 "S" #FFFFFF g=d
++ ar3 arrow 48 46 24 46 #FF9D7A w=2.5 at=0.6
++ ar4 arrow 112 46 136 46 #FF9D7A w=2.5 at=0.6
++ rep text 80 110 10 "repel" #FFBFA6 at=0.8
+> c dx=-21 at=1 sec=1.4
+> d dx=21 at=1 sec=1.4
+Iron has tiny regions called domains. Each one acts like a very small magnet.
+- ar3 ar4 rep cl cr clt crt dl dr dlt drt c d
++ iron box 20 30 120 76 r=8 #8C95A8/#5E677C
++ lab text 80 18 9 "a piece of iron" #FFFFFF
++ dm text 80 122 9 "domains" #FFE08A at=0.8
++ m00 group 36.0 44
++ m00b box 23.0 33.5 26 21 r=5 #B7BFCF a=0.35 g=m00
++ m00a arrow 28.0 44 44.0 44 #FFE08A w=2.4 head=6 g=m00
++ m10 group 65.3 44
++ m10b box 52.3 33.5 26 21 r=5 #B7BFCF a=0.35 g=m10
++ m10a arrow 57.3 44 73.3 44 #FFE08A w=2.4 head=6 g=m10
++ m20 group 94.6 44
++ m20b box 81.6 33.5 26 21 r=5 #B7BFCF a=0.35 g=m20
++ m20a arrow 86.6 44 102.6 44 #FFE08A w=2.4 head=6 g=m20
++ m30 group 123.9 44
++ m30b box 110.9 33.5 26 21 r=5 #B7BFCF a=0.35 g=m30
++ m30a arrow 115.9 44 131.9 44 #FFE08A w=2.4 head=6 g=m30
++ m01 group 36.0 68
++ m01b box 23.0 57.5 26 21 r=5 #B7BFCF a=0.35 g=m01
++ m01a arrow 28.0 68 44.0 68 #FFE08A w=2.4 head=6 g=m01
++ m11 group 65.3 68
++ m11b box 52.3 57.5 26 21 r=5 #B7BFCF a=0.35 g=m11
++ m11a arrow 57.3 68 73.3 68 #FFE08A w=2.4 head=6 g=m11
++ m21 group 94.6 68
++ m21b box 81.6 57.5 26 21 r=5 #B7BFCF a=0.35 g=m21
++ m21a arrow 86.6 68 102.6 68 #FFE08A w=2.4 head=6 g=m21
++ m31 group 123.9 68
++ m31b box 110.9 57.5 26 21 r=5 #B7BFCF a=0.35 g=m31
++ m31a arrow 115.9 68 131.9 68 #FFE08A w=2.4 head=6 g=m31
++ m02 group 36.0 92
++ m02b box 23.0 81.5 26 21 r=5 #B7BFCF a=0.35 g=m02
++ m02a arrow 28.0 92 44.0 92 #FFE08A w=2.4 head=6 g=m02
++ m12 group 65.3 92
++ m12b box 52.3 81.5 26 21 r=5 #B7BFCF a=0.35 g=m12
++ m12a arrow 57.3 92 73.3 92 #FFE08A w=2.4 head=6 g=m12
++ m22 group 94.6 92
++ m22b box 81.6 81.5 26 21 r=5 #B7BFCF a=0.35 g=m22
++ m22a arrow 86.6 92 102.6 92 #FFE08A w=2.4 head=6 g=m22
++ m32 group 123.9 92
++ m32b box 110.9 81.5 26 21 r=5 #B7BFCF a=0.35 g=m32
++ m32a arrow 115.9 92 131.9 92 #FFE08A w=2.4 head=6 g=m32
+> m00 rot=-60 sec=0.01
+> m10 rot=-130 sec=0.01
+> m20 rot=100 sec=0.01
+> m30 rot=-20 sec=0.01
+> m01 rot=-170 sec=0.01
+> m11 rot=160 sec=0.01
+> m21 rot=100 sec=0.01
+> m31 rot=100 sec=0.01
+> m02 rot=35 sec=0.01
+> m12 rot=-20 sec=0.01
+> m22 rot=140 sec=0.01
+> m32 rot=-130 sec=0.01
+In a magnet, many of the domains point the same way, so their effects add up.
+- dm lab
++ lab2 text 80 18 9 "a magnet" #FFFFFF
+> m00 rot=0 at=0.8 sec=1.2
+> m10 rot=0 at=0.92 sec=1.2
+> m20 rot=0 at=1.04 sec=1.2
+> m30 rot=0 at=1.1600000000000001 sec=1.2
+> m01 rot=0 at=0.8 sec=1.2
+> m11 rot=0 at=0.92 sec=1.2
+> m21 rot=0 at=1.04 sec=1.2
+> m31 rot=0 at=1.1600000000000001 sec=1.2
+> m02 rot=0 at=0.8 sec=1.2
+> m12 rot=0 at=0.92 sec=1.2
+> m22 rot=0 at=1.04 sec=1.2
+> m32 rot=0 at=1.1600000000000001 sec=1.2
++ nn text 10 68 13 "S" #9DBBFF at=2.4
++ ss text 150 68 13 "N" #FF9D95 at=2.4
+The Earth acts like a huge magnet, because of moving liquid iron deep inside it.
+- lab2 nn ss iron m00b m00a m00 m10b m10a m10 m20b m20a m20 m30b m30a m30 m01b m01a m01 m11b m11a m11 m21b m21a m21 m31b m31a m31 m02b m02a m02 m12b m12a m12 m22b m22a m22 m32b m32a m32
++ st stars 40 seed=9 #FFFFFF a=0.7 z=-3
++ earth dot 80 70 36 #4A9BE8/#245AA8
++ land1 blob 62 46 76 44 82 54 72 62 76 74 66 86 58 72 52 58 #6CBF6A/#3F8F52
++ land2 blob 90 56 104 52 112 64 104 72 108 84 96 90 90 76 96 66 #6CBF6A/#3F8F52
++ core dot 80 70 13 #FFB03A/#E8601F at=0.6
+* core pulse=1.12,1
++ g1 curve 80 106 36 120 14 70 36 20 80 34 #BFE9FF w=1 a=0.8 at=1 z=-1
++ g1w flow 80 106 36 120 14 70 36 20 80 34 n=6 r=1.1 sec=3 #FFFFFF at=1.4 z=-1
++ g2 curve 80 106 124 120 146 70 124 20 80 34 #BFE9FF w=1 a=0.8 at=1 z=-1
++ g2w flow 80 106 124 120 146 70 124 20 80 34 n=6 r=1.1 sec=3 #FFFFFF at=1.4 z=-1
+A compass needle is a small magnet. It turns in this field and points roughly north.
+- core
++ np text 80 12 7 "North Pole" #FFFFFF
++ dial dot 128 112 20 #F4F1E6 edge=#B9893C w=2.5
++ nd group 128 112
++ ndn poly 128 96 132 112 124 112 #E2483D g=nd
++ nds poly 128 128 124 112 132 112 #3A4560 g=nd
++ pin dot 128 112 2 #B9893C
++ cn text 100 130 7 "compass" #FFE08A
+> nd rot=80 sec=0.01
+> nd rot=-25 at=0.6 sec=0.7
+> nd rot=14 at=1.3 sec=0.6
+> nd rot=-7 at=1.9 sec=0.5
+> nd rot=0 at=2.4 sec=0.5
+? Which of these will a magnet pull? | An iron nail | A wooden spoon | A plastic cup | A glass marble | = Magnets pull strongly on iron, most steel, nickel and cobalt.
+? What happens when two north poles come close? | They push apart | They pull together | Nothing at all | One becomes a south pole | = Poles that are the same repel.
+? Where is a bar magnet's field strongest? | At the poles | In the middle | Far away | It is the same everywhere | = The field lines are closest together at the poles.
+? Why does a compass needle point north? | It turns in the Earth's magnetic field | The sun pulls it | Cold air pushes it | It is heavier at one end | = The needle is a small magnet, and the Earth acts like a big one.
+= Poles | The two ends of a magnet: north and south
+= Attract | Pull together, as opposite poles do
+= Repel | Push apart, as equal poles do
+= Magnetic field | The area around a magnet where it can push or pull
+= Domain | A tiny region in iron that acts like a small magnet
+! Opposite poles attract, equal poles repel.
+! Field lines go from north to south outside the magnet.
+! The Earth is a huge magnet, so a compass works.

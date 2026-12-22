@@ -1,0 +1,675 @@
+## Geography
+# water | The water cycle | 💧
+@bg #8CC4F0 #DDEFF7
+@about The same water goes round and round: sea, sky, land and back.
+@poster 6
+All the water on Earth goes round and round. It never stops.
++ sun dot 24 24 10 #FFD873
++ ray rays 24 24 13 17 12 w=1.6 #FFD873
+* ray spin=24
++ hill poly 78 104 104 58 118 74 132 44 160 88 160 140 78 140 #7E9A8B/#4F7463 z=-2
++ snow poly 132 44 125 56 130 54 133 58 137 54 141 56 #FFFFFF z=-1
++ sea wave 0 112 120 1.6 26 sec=3 to=30 #3F8FCF/#1F5E9E z=-1 in=fade
++ shore blob 52 152 72 124 84 108 104 101 130 100 166 98 180 120 170 160 #7DBB72/#4F9158 z=-1
+The sun warms the sea. Some of the water becomes a gas that you cannot see: water vapour.
+* sun pulse=1.1,1.6
++ e1 arrow 14 104 18 88 12 72 #FFFFFF w=2
++ e2 arrow 32 104 36 86 30 66 #FFFFFF w=2 at=0.25
++ e3 arrow 50 104 54 88 48 72 #FFFFFF w=2 at=0.5
++ t1 text 34 129 7.5 "evaporation" #FFFFFF
+The vapour goes up. High in the sky it is cold, so it becomes tiny drops: a cloud.
++ c group 58 36
++ c1 oval 48 38 13 9 #FFFFFF g=c
++ c2 oval 62 32 15 12 #FFFFFF g=c at=0.15
++ c3 oval 76 38 14 9 #FFFFFF g=c at=0.3
++ c4 box 40 36 44 11 r=5.5 #FFFFFF g=c
++ t2 text 62 37 6 "condensation" #4A6B8C g=c
+The wind blows the cloud over the land.
+- e1 e2 e3 t1
+> c dx=48 dy=-8 sec=2.6
++ w1 curve 8 58 22 54 34 60 48 56 #FFFFFF w=1.6
++ w2 curve 4 70 20 66 34 72 52 67 #FFFFFF w=1.6 at=0.3
+The drops join. They become big and heavy, and they fall as rain or snow.
+- w1 w2
+> t2 a=0 sec=0.4
+> c1,c2,c3,c4 #8FA3B8 sec=1.4
++ r1 flow 92 42 88 92 n=4 r=1.3 sec=1.1 #3F7FC4
++ r2 flow 102 42 98 88 n=4 r=1.3 sec=1.3 #3F7FC4
++ r3 flow 112 42 108 84 n=4 r=1.3 sec=1 #3F7FC4
++ r4 flow 122 42 119 74 n=4 r=1.3 sec=1.2 #3F7FC4
++ t3 text 106 33 6.5 "rain" #FFFFFF
+Rivers carry most of the water back to the sea.
++ river curve 124 82 114 94 118 104 98 109 84 113 70 120 #4DA3E0 w=4.5
++ rf flow 124 82 114 94 118 104 98 109 84 113 70 120 n=8 r=1.2 sec=2.4 #E5F5FF
+Some water goes into the ground. Plants drink it, or it flows slowly under the soil.
++ g1 arrow 132 104 134 124 #E9F6E4 w=1.8
++ g2 arrow 146 102 148 122 #E9F6E4 w=1.8 at=0.2
++ tr1 box 150 88 3 12 #6E5138
++ tr2 oval 151.5 82 7 9 #3F8A4E
++ t4 text 118 132 6.5 "groundwater" #FFFFFF
+Then the sun warms the water, and it all begins again. You drink the water that dinosaurs drank.
+> sun s=1.25 sec=1
++ again arrow 44 100 30 76 34 52 62 18 96 16 #FFF4DC w=2.6
+? What makes the sea water go up into the air? | The heat of the sun | The wind | The moon | The rivers | = Heat changes liquid water into water vapour. This is evaporation.
+? What is a cloud made of? | Tiny drops of water or ice | Smoke | Water vapour that you can see | Cold air only | = Water vapour is invisible. You see the cloud when it becomes drops.
+? What is condensation? | Vapour becomes liquid water | Water becomes vapour | Snow becomes water | Rain goes into the ground | = It is the opposite of evaporation, and it happens when vapour cools.
+? Where does most rain on the land go in the end? | Back to the sea | Into space | It disappears | It stays in the clouds | = Rivers and groundwater take it back to the sea.
+= Evaporation | Liquid water becomes vapour when it gets warm
+= Condensation | Vapour becomes liquid drops when it gets cold
+= Precipitation | Water that falls: rain, snow, sleet or hail
+= Groundwater | Water that flows slowly under the soil
+= What gives the energy for the water cycle? | The sun
+! Evaporation, condensation, rain, rivers, sea: then again.
+! The sun gives the energy for the whole cycle.
+! The amount of water on Earth stays almost the same.
+
+# volcano | Why volcanoes erupt | 🌋
+@bg #2B2350 #E8825A
+@about Gas and pressure push melted rock up from deep below.
+@poster 8
+A volcano is an opening in the ground where hot, melted rock can come out.
++ st stars 25 seed=5 #FFE9D0 a=0.5
++ far poly 0 96 22 78 40 88 62 72 100 92 128 76 160 90 160 96 #5A3F63 z=-2
++ ground box 0 93 160 47 #6B4636/#38231F z=-1
++ lay1 curve -2 106 40 102 80 108 120 103 162 107 #805442 w=2 z=-1
++ lay2 curve -2 130 30 134 70 137 110 134 162 130 #52352C w=2 z=-1
++ cone poly 24 94 70 44 75 50 85 50 90 44 136 94 #8A6152/#4E342C
++ grass line 2 94 158 94 #6E8B4A w=2
++ name text 27 50 7 "volcano" #FFF2E2
++ nl line 36 55 52 66 #FFF2E2 w=0.8
+Deep below it is a magma chamber. Magma is rock so hot that it has melted.
+- name nl
++ glow oval 80 122 36 14 #FF8A2B a=0.35
++ magma blob 48 122 58 113 74 111 88 112 104 114 112 123 100 132 78 134 58 131 #FFB02E/#E8461C
++ tm text 27 118 7 "magma" #FFD9A0
++ tc text 27 127 7 "chamber" #FFD9A0
+The magma holds gases, a bit like the bubbles in a closed bottle of fizzy drink.
++ b1 flow 64 130 62 122 66 115 n=4 r=1.5 sec=1.8 #FFF3C4
++ b2 flow 80 131 82 123 79 115 n=4 r=1.9 sec=2.2 #FFF3C4
++ b3 flow 96 129 94 122 97 116 n=4 r=1.3 sec=1.6 #FFF3C4
++ tg text 134 122 7 "gas" #FFF3C4
+The gases, and new magma from below, push harder and harder. The pressure rises.
+- tg
+* magma pulse=1.07,0.8
+* glow pulse=1.14,0.8
++ dial dot 140 117 12 #FFF2E2 edge=#38231F w=1.4
++ zone arc 140 117 9 30 45 #E8461C w=2.6
++ needle line 140 117 140 108 #38231F w=1.6 o=140,117 rot=-70
++ pin dot 140 117 1.6 #38231F
++ tp text 140 134 6.5 "pressure" #FFF2E2
+> needle rot=55 sec=2.8
+Then magma is forced up through a pipe in the rock, called the vent.
++ pipe line 80 115 80 49 #FF8A2B w=6 sec=1
++ rise flow 80 118 80 49 n=8 r=1.8 sec=1.6 #FFE08A
++ tv text 118 108 7 "vent" #FFD9A0
++ vl line 110 106 84 92 #FFD9A0 w=0.8
+It bursts out of the crater, the bowl at the top. The gases throw it high into the air.
+- tv vl dial zone needle pin tp
+> needle a=0
++ f1 flow 80 48 74 22 62 24 50 44 n=8 r=2 sec=1.4 #FFC23C
++ f2 flow 80 48 80 24 82 14 86 22 n=7 r=2.3 sec=1.2 #FF7A1F
++ f3 flow 80 48 88 22 100 26 110 46 n=8 r=2 sec=1.5 #FFC23C
++ tcr text 125 36 7 "crater" #FFF2E2
++ crl line 115 39 90 47 #FFF2E2 w=0.8
+Above ground, magma is called lava. It runs down the sides as a glowing river.
+- tcr crl tm tc
++ lav1 curve 76 49 70 45 56 61 42 77 28 91 #FF6A1A w=4
++ lav2 curve 84 49 91 45 102 59 114 73 126 86 #FF6A1A w=3.4
++ lf1 flow 76 49 70 45 56 61 42 77 28 91 n=8 r=1.1 sec=3 #FFE08A
++ lf2 flow 84 49 91 45 102 59 114 73 126 86 n=7 r=1 sec=3.2 #FFE08A
++ tl text 27 60 8 "lava" #FFF2E2
+Tiny bits of broken rock, called ash, rise in a dark cloud and fall far away.
+- f1 f3 b1 b2 b3
++ smoke group 80 40
++ s1 dot 80 34 8 #5B5566 g=smoke
++ s2 dot 72 24 11 #6A6375 g=smoke at=0.2
++ s3 dot 89 22 12 #5B5566 g=smoke at=0.35
++ s4 dot 104 18 11 #736C7E g=smoke at=0.5
++ s5 dot 118 22 9 #6A6375 g=smoke at=0.65
+* smoke pulse=1.04,1.8
++ a1 flow 108 26 122 40 130 66 134 90 n=7 r=0.9 sec=3.4 #3D3846
++ a2 flow 118 26 136 40 146 62 150 90 n=7 r=0.9 sec=3 #3D3846
++ a3 flow 100 26 116 44 120 62 122 80 n=5 r=0.8 sec=3.8 #3D3846
++ ta text 143 22 8 "ash" #FFF2E2
+The lava cools and turns hard. Ash settles on top. Together they make a new layer.
+- f2 lf1 lf2 rise a1 a2 a3 ta smoke
+> lav1,lav2 #3A2A2A sec=1.8
+> pipe #B4471F sec=1.8
+> magma #E0782A/#B83A1A sec=2
++ fresh line 24 94 70 44 75 50 #3A2A2A w=3.8 at=1
++ fresh2 line 136 94 90 44 85 50 #3A2A2A w=3.8 at=1
+- tl
++ tn text 30 46 7 "new layer" #FFF2E2 at=1.4
++ tnl line 34 52 46 68 #FFF2E2 w=0.8 at=1.4
+After many eruptions, layer on layer builds the cone higher and wider.
+- tn tnl
++ l1a line 19 94 70 39 75 45 #C08A6A w=3.8
++ l1b line 141 94 90 39 85 45 #C08A6A w=3.8
++ p1 line 80 50 80 45 #B4471F w=6
++ l2a line 14 94 70 34 75 40 #3A2A2A w=3.8 at=0.9
++ l2b line 146 94 90 34 85 40 #3A2A2A w=3.8 at=0.9
++ p2 line 80 46 80 40 #B4471F w=6 at=0.9
++ l3a line 9 94 70 29 75 35 #C08A6A w=3.8 at=1.8
++ l3b line 151 94 90 29 85 35 #C08A6A w=3.8 at=1.8
++ p3 line 80 41 80 35 #B4471F w=6 at=1.8
++ tly text 80 14 9 "layer on layer" #FFF2E2 at=2.2
+? Where is the magma before an eruption? | In a chamber deep below the volcano | In a cloud above the crater | In the grass on the sides | In the sea near the volcano | = The magma collects in a magma chamber under the ground.
+? What pushes the magma up? | Pressure from gases and new magma | The wind blowing on the crater | The weight of the ash cloud | Rain that falls into the vent | = Gas and extra magma raise the pressure until the magma is forced up.
+? What is magma called when it reaches the surface? | Lava | Ash | Vent | Crater | = Magma is below ground and lava is above ground.
+? What builds up the cone of the volcano? | Layers of hardened lava and ash | Soil that the wind blows there | Water that freezes at the top | Plants that grow and then rot | = Each eruption can add a new layer.
+= Magma | Melted rock under the ground
+= Lava | Magma that has come out on the surface
+= Vent | The pipe that magma rises through
+= Crater | The bowl at the top of a volcano
+= Ash | Tiny bits of broken rock thrown out by an eruption
+! Gas and pressure push magma up and out.
+! Magma is below the ground, lava is above it.
+! Layers of lava and ash build the cone.
+
+# plates | Why the ground shakes | 🌍
+@bg #0E1A33 #274A6B
+@about Huge plates move slowly, get stuck, and then slip.
+@poster 8
+The ground feels still, but the outer shell of the Earth is broken into large pieces.
++ sky group 80 70
++ st stars 60 seed=11 #FFFFFF a=0.6 g=sky
++ globe group 80 70
++ halo dot 80 70 57 #7FC8FF a=0.18 g=globe
++ sea dot 80 70 52 #4FA8DC/#1E5C94 g=globe
++ la1 blob 46 42 66 30 76 40 68 54 74 64 62 72 48 62 #7DBB72 g=globe
++ la2 blob 68 78 80 82 82 96 74 112 68 98 62 86 #7DBB72 g=globe
++ la3 blob 94 34 114 40 126 56 114 60 122 76 106 92 96 76 102 62 90 50 #7DBB72 g=globe
++ c1 line 38 36 58 56 54 74 60 92 50 110 #FFE7A8 w=1.6 g=globe at=1
++ c2 line 58 56 82 62 88 46 84 19 #FFE7A8 w=1.6 g=globe at=1.3
++ c3 line 82 62 92 82 86 102 92 121 #FFE7A8 w=1.6 g=globe at=1.6
++ c4 line 92 82 114 86 131 80 #FFE7A8 w=1.6 g=globe at=1.9
++ c5 line 54 74 30 78 #FFE7A8 w=1.6 g=globe at=2.1
+These pieces are called plates. They move a few centimetres a year, about as fast as nails grow.
++ m1 arrow 48 80 34 92 #FFFFFF w=2.6 g=globe
++ m2 arrow 74 48 66 34 #FFFFFF w=2.6 g=globe
++ m3 arrow 100 66 118 66 #FFFFFF w=2.6 g=globe
++ tpl text 80 8 9 "plates" #FFE7A8
++ tcm text 80 133 7 "a few cm a year" #DDEBFF
+* m1 slide=-2,1.6
+* m3 slide=2,1.6
+Where two plates move apart, hot rock rises from below and makes new ground.
+- globe tpl tcm sky
++ one group 80 80
++ man box -20 82 200 70 #F08A3C/#B3371F g=one
++ pl box -4 62 82 30 #9C7B62/#6B5142 g=one
++ pr box 82 62 82 30 #9C7B62/#6B5142 g=one
++ tl box -4 62 82 6 #86B36A g=one
++ tr box 82 62 82 6 #86B36A g=one
++ gap box 76 62 8 80 #FFB347/#E0521F g=one a=0
+> pl,tl dx=-9 sec=2.6
+> pr,tr dx=9 sec=2.6
+> gap a=1 sec=0.6
+> gap sx=2.8 sec=2.6
++ up flow 80 138 80 112 80 68 n=8 r=1.8 sec=1.8 #FFE08A g=one
++ ar1 arrow 56 48 28 48 #FFFFFF w=2.6 g=one
++ ar2 arrow 104 48 132 48 #FFFFFF w=2.6 g=one
++ t1 text 80 24 9 "move apart" #FFFFFF g=one
++ new text 80 40 6.5 "new ground" #FFD9A0 g=one
+Where they push together, one can sink under the other, or they can crumple into mountains.
+- one
++ two group 80 80
++ man2 box -4 82 168 62 #F08A3C/#B3371F g=two
++ under poly -4 66 78 66 122 112 112 124 72 88 -4 88 #7C6A78/#4D4050 g=two
++ over poly 76 66 164 66 164 92 100 92 #9C7B62/#6B5142 g=two
++ mt poly 78 66 92 40 100 52 110 34 128 66 #A98A6E/#77604F g=two o=104,66 sy=0.15
++ cap poly 105 43 110 34 115 43 112 41 110 44 108 41 #FFFFFF g=two o=104,66 a=0
++ dn flow 8 75 70 75 94 92 114 114 n=8 r=1.5 sec=2.6 #FFFFFF g=two
+> mt sy=1 sec=2.4
+> cap a=1 at=2 sec=0.5
++ ar3 arrow 14 48 46 48 #FFFFFF w=2.6 g=two
++ ar4 arrow 156 48 134 48 #FFFFFF w=2.6 g=two
++ t2 text 58 18 9 "push together" #FFFFFF g=two
+Where they slide past each other, their rough edges catch. Look down on this road from above.
+- two
++ top group 80 70
++ land1 box -4 -4 168 74 #8DB56A/#769E57 g=top
++ land2 box -4 70 168 74 #6C9653/#587F44 g=top
++ road1 line 80 -4 80 70 #4A4A55 w=12 g=top in=fade
++ road2 line 80 70 80 144 #4A4A55 w=12 g=top in=fade
++ dash1 line 80 6 80 16 #FFE7A8 w=1.4 g=top
++ dash1b line 80 34 80 44 #FFE7A8 w=1.4 g=top
++ dash2 line 80 96 80 106 #FFE7A8 w=1.4 g=top
++ dash2b line 80 124 80 134 #FFE7A8 w=1.4 g=top
++ fault line -4 70 16 68 30 72 48 68 66 72 80 68 98 72 116 68 132 72 148 69 164 70 #3B2418 w=2.4 g=top
++ s1 arrow 20 52 52 52 #FFFFFF w=3 g=top
++ s2 arrow 140 90 108 90 #FFFFFF w=3 g=top
++ t3 text 36 118 8 "catch" #FFFFFF g=top
++ cl line 44 112 70 76 #FFFFFF w=0.8 g=top
+The plates keep pushing, but the edges stay stuck. Stress builds up in the rock.
+- t3 cl road1 road2 dash1b dash2
++ rb1 curve 64 -4 65 24 68 46 74 62 80 70 #4A4A55 w=12 g=top in=fade
++ rb2 curve 80 70 86 78 92 94 95 116 96 144 #4A4A55 w=12 g=top in=fade
+- dash1 dash2b
+* fault blink=0.7
++ hot oval 80 70 14 8 #FF6A3C a=0.55 g=top
+* hot pulse=1.5,0.7
++ t4 text 36 118 8 "stress" #FFE7A8 g=top
++ cl2 line 46 112 70 78 #FFE7A8 w=0.8 g=top
+Suddenly the rock slips and lets out the stored energy. This is an earthquake.
+- t4 cl2 rb1 rb2 hot
+* fault stop
++ rc1 line 100 -4 100 69 #4A4A55 w=12 g=top in=none
++ rc2 line 60 71 60 144 #4A4A55 w=12 g=top in=none
++ boom dot 80 70 6 #FFF2B0 g=top
+> boom s=5 a=0 sec=0.9
++ r1 arc 80 70 16 0 360 #FFF2B0 w=2 g=top in=fade
++ r2 arc 80 70 28 0 360 #FFF2B0 w=1.4 g=top in=fade at=0.3
+* top slide=2.5,0.18
++ t5 text 122 122 9 "slip!" #FFFFFF g=top
+The energy spreads out as waves, like ripples on water. The waves shake the ground.
+- top
++ cut group 80 80
++ sky3 box -4 -4 168 66 #7FBCE8/#D5ECF7 g=cut
++ soil box -4 62 168 82 #9C7B62/#4F3A30 g=cut
++ green line -4 62 164 62 #6E9C4E w=4 g=cut
++ crack line 58 62 70 82 64 92 80 104 74 118 84 142 #3B2418 w=1.6 g=cut
++ f dot 80 104 4 #FFF2B0 g=cut
++ w1 arc 80 104 14 0 360 #FFE08A w=1.8 g=cut
++ w2 arc 80 104 24 0 360 #FFE08A w=1.5 g=cut
++ w3 arc 80 104 34 0 360 #FFE08A w=1.2 g=cut
+* w1 pulse=1.2,1
+* w2 pulse=1.14,1
+* w3 pulse=1.1,1
++ house group 80 62 g=cut
++ walls box 70 46 20 16 #F4E3C8 g=house
++ roof poly 66 47 80 34 94 47 #C4533F g=house
++ door box 77 52 6 10 #7A5540 g=house
+* house sway=6,0.3
++ tw text 134 96 8 "waves" #FFF2B0 g=cut
+The slip starts at the focus. The point on the surface right above it is the epicentre.
+- tw w3
++ up2 line 80 99 80 64 #FFFFFF w=1.2 g=cut
++ ep dot 80 62 3.2 #E8403A g=cut
++ tf text 130 112 8 "focus" #FFFFFF g=cut
++ fl line 118 111 87 105 #FFFFFF w=0.8 g=cut
++ te text 37 22 8 "epicentre" #173A5C g=cut
++ el line 42 29 77 60 #173A5C w=0.8 g=cut
+* house stop
+Magnitude tells you how big a quake is. One step up means about 32 times more energy.
+- cut
++ st2 stars 40 seed=3 #FFFFFF a=0.4
++ h text 80 12 9 "magnitude" #FFE7A8
++ card1 box 8 24 50 92 r=6 #1B3357
++ card2 box 66 24 86 92 r=6 #1B3357
++ n5 text 33 38 16 "5" #FFFFFF
++ n6 text 109 38 16 "6" #FFFFFF
++ one5 box 30 70 6 6 #FFC23C at=0.4
++ x1 flow 85 63 137 63 n=8 r=2.6 sec=1000 #FFC23C at=1.2
++ x2 flow 85 72 137 72 n=8 r=2.6 sec=1000 #FFC23C at=1.5
++ x3 flow 85 81 137 81 n=8 r=2.6 sec=1000 #FFC23C at=1.8
++ x4 flow 85 90 137 90 n=8 r=2.6 sec=1000 #FFC23C at=2.1
++ e1 text 33 104 7 "1 part" #FFD9A0 at=0.6
++ e2 text 109 104 7 "about 32 parts" #FFD9A0 at=2.4
++ x32 text 80 129 9 "× 32 energy" #FFFFFF at=2.6
+? What are the large pieces of the outer shell of the Earth called? | Plates | Layers | Craters | Waves | = The shell is broken into plates that move slowly.
+? What happens just before an earthquake? | Stress builds up where edges are stuck | The plates stop for ever at the edges | Hot rock turns into ocean water | The sea level falls all over the world | = The edges are stuck, so stress builds until the rock slips.
+? What is the epicentre? | The point on the surface above the focus | The deepest point inside the whole Earth | The place where the waves stop moving | The edge of a plate under the ocean | = The focus is underground and the epicentre is right above it.
+? How much more energy is one step up in magnitude? | About 32 times more | About 2 times more | Exactly 1 more | About 1000 times more | = The magnitude scale is not a simple counting scale.
+= Plates | Large pieces of the outer shell of the Earth that move slowly
+= How fast do plates move? | A few centimetres a year
+= Focus | The place underground where the slip starts
+= Epicentre | The point on the surface above the focus
+= Magnitude | A number for how big an earthquake is
+! Plates move apart, push together or slide past each other.
+! Stuck edges store energy, and a sudden slip releases it.
+! One step up in magnitude means about 32 times more energy.
+
+# river | From spring to sea | 🏞️
+@bg #9FD3F2 #E8F6FB
+@about Follow a river from the hills to the sea.
+@poster 8
+A river often starts high up, at a spring, where water comes out of the ground.
++ hi group 80 70
++ far poly 0 96 34 44 62 76 96 30 132 72 160 50 160 140 0 140 #A9BFCB g=hi
++ hill blob -20 60 10 34 40 42 66 66 100 88 140 100 190 108 180 170 -20 170 #7FAE68/#4E8250 g=hi
++ rock oval 36 50 10 6 #8A8F96 g=hi
++ sp dot 40 54 3 #3E97D8 g=hi at=0.5
++ st1 curve 40 54 50 64 58 70 70 78 #3E97D8 w=2.4 g=hi at=0.8
++ tsp text 27 28 8 "spring" #173A5C g=hi
++ lsp line 29 34 39 51 #173A5C w=0.8 g=hi
+Rain and melting snow feed it too. The place where a river begins is called its source.
++ cloud blob 66 18 74 10 86 12 94 8 104 16 100 24 70 25 #FFFFFF g=hi
++ rain1 flow 76 28 66 52 n=4 r=0.9 sec=1.2 #3E97D8
++ rain2 flow 86 28 74 58 n=4 r=0.9 sec=1.4 #3E97D8
++ rain3 flow 96 28 86 66 n=5 r=0.9 sec=1.3 #3E97D8
+- tsp lsp
++ tso text 30 28 8 "source" #173A5C g=hi
++ lso line 31 34 39 51 #173A5C w=0.8 g=hi
+Near the source the river is narrow and fast. It runs down steep slopes.
+- cloud rain1 rain2 rain3 tso lso
+> st1 t=1
++ st2 curve 70 78 84 92 100 98 118 108 136 122 150 142 #3E97D8 w=4 g=hi sec=1.2
++ fast flow 40 54 50 64 58 70 70 78 84 92 100 98 118 108 136 122 150 142 n=16 r=1 sec=1.8 #FFFFFF g=hi
++ tn text 122 76 8 "narrow" #173A5C g=hi
++ tf text 122 87 8 "and fast" #173A5C g=hi
+It cuts down into the rock and makes a valley with the shape of a V.
+- hi
++ vs group 80 80
++ sky box -4 -4 168 150 #9FD3F2/#E8F6FB g=vs
++ back poly -4 52 22 24 52 46 84 16 118 46 140 28 164 50 164 70 -4 70 #9DB7A6 g=vs
++ left poly -4 40 30 44 130 44 164 40 164 144 -4 144 #8FBF72/#5E8C4A g=vs
++ v1 poly 30 43.6 130 43.6 80 106 #C9E7F6 g=vs o=80,43.6 sy=0.08
++ e1a line 30 44 80 106 130 44 #5E8C4A w=2 g=vs o=80,43.6 sy=0.08 in=none
+> v1,e1a sy=1 sec=3 ease=lin
++ water1 poly 70 93.5 90 93.5 80 106 #3E97D8 g=vs a=0
+> water1 a=1 at=2.6 sec=0.6
++ lay1 curve -4 118 30 112 80 120 130 112 164 118 #4F7A3E w=2 g=vs
++ down arrow 80 46 80 80 #173A5C w=2.4 g=vs at=0.8
++ tv text 80 131 9 "V-shaped valley" #FFFFFF g=vs
+Lower down, the land is flatter. The river gets wider and swings in bends called meanders.
+- vs
++ pl group 80 70
++ land box -4 -4 168 150 #9CC774/#7DAF5C g=pl
++ f1 box 8 10 30 24 r=3 #B9D47F g=pl
++ f2 box 122 112 30 22 r=3 #D8CC7A g=pl
++ t1 oval 136 40 6 7 #4F8A45 g=pl
++ t2 oval 148 46 5 6 #5C9A4E g=pl
++ t3 oval 20 112 6 7 #4F8A45 g=pl
++ riv curve -6 80 30 82 58 80 68 66 50 52 46 30 66 14 94 14 114 30 110 52 90 66 100 80 112 98 132 100 146 82 166 78 #3E97D8 w=11 g=pl sec=1.6
++ rf flow -6 80 30 82 58 80 68 66 50 52 46 30 66 14 94 14 114 30 110 52 90 66 100 80 112 98 132 100 146 82 166 78 n=22 r=1.1 sec=5 #D8F0FF g=pl
++ tm text 68 124 8 "meanders" #1F3D17 g=pl
+On the outside of a bend the water is fast. It wears the bank away. This is erosion.
+- tm f1
++ er arc 80 41 35 -48 96 #C4463A w=3 g=pl
++ ea1 arrow 60 10 55 4 #C4463A w=2 g=pl at=0.4
++ ea2 arrow 100 10 105 4 #C4463A w=2 g=pl at=0.4
++ te text 25 14 8 "erosion" #8E2B22 g=pl
++ tfa text 25 25 6.5 "fast water" #8E2B22 g=pl
+On the inside the water is slow, so it drops sand and pebbles. This is deposition.
++ sand blob 64 21 80 19 96 21 92 29 80 28 68 29 #F2D58A g=pl
++ p1 dot 72 24 1.4 #B59455 g=pl at=0.3
++ p2 dot 80 23 1.6 #A98848 g=pl at=0.6
++ p3 dot 88 24 1.2 #B59455 g=pl at=0.9
++ td text 80 42 8 "deposition" #4A3A10 g=pl
++ tsl text 80 52 6.5 "slow water" #4A3A10 g=pl
+The bends grow until the river breaks through a narrow neck and takes a shortcut.
+- er ea1 ea2 te tfa sand p1 p2 p3 td tsl rf f2
++ cut line 58 80 100 80 #3E97D8 w=11 g=pl sec=1.2
++ short flow -6 80 30 82 58 80 80 80 100 80 112 98 132 100 146 82 166 78 n=14 r=1.1 sec=3.5 #D8F0FF g=pl at=1.3
++ tsh text 56 112 8 "shortcut" #1F3D17 g=pl at=1
++ shl line 62 105 77 87 #1F3D17 w=0.8 g=pl at=1
+The old loop is left behind as a curved lake, called an ox-bow lake.
+- tsh shl riv
++ newr curve -6 80 30 82 58 80 80 80 100 80 112 98 132 100 146 82 166 78 #3E97D8 w=11 g=pl in=none
++ bow curve 64 58 50 52 46 30 66 14 94 14 114 30 110 52 94 62 #3E97D8 w=11 g=pl in=none
+- cut short
++ nf flow -6 80 30 82 58 80 80 80 100 80 112 98 132 100 146 82 166 78 n=14 r=1.1 sec=3.5 #D8F0FF g=pl
++ tox text 80 32 8 "ox-bow" #1F3D17 g=pl
++ tox2 text 80 43 8 "lake" #1F3D17 g=pl
+At the mouth the river meets the sea. Here it can drop mud and sand and build a delta.
+- pl
++ end group 80 70
++ lnd box -4 -4 168 150 #9CC774/#7DAF5C g=end
++ sea blob -30 100 30 86 80 92 130 82 190 94 190 170 -30 170 #3E97D8/#1F5E9E g=end
++ dl blob 80 58 92 76 112 104 96 112 80 114 62 112 48 102 68 76 #E8CB82 g=end at=0.6 o=80,58 s=0.4
+> dl s=1 sec=2 at=0.6
++ mr line 80 -6 80 62 #3E97D8 w=9 g=end
++ d1 curve 80 60 74 80 62 92 52 106 #3E97D8 w=4 g=end at=1.6
++ d2 curve 80 60 80 86 78 100 80 118 #3E97D8 w=4 g=end at=1.8
++ d3 curve 80 60 88 78 96 92 108 108 #3E97D8 w=4 g=end at=2
++ mf flow 80 -6 80 60 80 86 78 100 80 118 n=10 r=1.2 sec=3 #D8F0FF g=end
++ tde text 128 56 9 "delta" #1F3D17 g=end at=1.6
++ dll line 120 62 100 86 #1F3D17 w=0.8 g=end at=1.6
++ tsea text 30 126 9 "sea" #FFFFFF g=end
+? What is the source of a river? | The place where it begins | The place where it meets the sea | The widest part of the river | A lake that was cut off | = A spring, rain or melting snow can feed the source.
+? What shape is a valley near the source? | Like a V | Like a flat plate | Like a round bowl | Like a straight wall | = The fast river cuts down into the rock.
+? Where does a river wear away its bank most? | On the outside of a bend | On the inside of a bend | At the spring in the hills | Under an ox-bow lake | = The water is fastest on the outside of a bend.
+? How does an ox-bow lake form? | The river cuts off an old bend | Rain fills a hole in a mountain | The sea flows up into a valley | A glacier melts on flat land | = The river takes a shortcut and leaves the loop behind.
+= Source | The place where a river begins
+= Meander | A large bend in a river
+= Erosion | Water wears away rock and soil
+= Deposition | Water drops the sand and pebbles that it carries
+= Delta | Flat land built from mud and sand at the mouth of a river
+! Near the source: narrow, fast, V-shaped valley.
+! Outside of a bend: erosion. Inside: deposition.
+! The mouth is where a river meets the sea.
+
+# wind | Where the wind comes from | 🌬️
+@bg #7EC3EE #DDF1FA
+@about The Sun heats land and sea differently, and the air starts to move.
+@poster 7
+Wind is air that moves. It all starts with the Sun.
++ sky box -4 -4 168 150 #7EC3EE/#DDF1FA z=-4 in=none
++ sun dot 22 18 9 #FFD24A z=-1
++ ray rays 22 18 12 15 10 #FFD24A w=1.5 z=-1
+* ray spin=20
++ sea wave -4 104 86 1.4 22 sec=3 to=42 #2E86C8/#1B5A94
++ land blob 70 150 74 112 84 103 110 104 140 103 170 104 180 150 #E9CF8A/#C9A45C
++ g1 flow 6 56 40 50 80 60 118 48 156 54 n=12 r=1.1 sec=3.5 #FFFFFF
++ g2 flow 6 72 46 68 82 78 120 68 156 74 n=12 r=1.1 sec=3 #FFFFFF
++ trunk curve 147 106 146 92 149 80 #7A5540 w=3
++ leaves group 149 80
++ lf1 blob 149 80 140 74 133 80 141 79 #3F8A4E g=leaves
++ lf2 blob 149 80 157 73 164 82 155 79 #3F8A4E g=leaves
++ lf3 blob 149 80 144 69 149 65 154 69 #4FA05E g=leaves
+* leaves sway=10,1.2
+The Sun does not warm all places equally. By day, land heats up faster than the sea.
+- g1 g2
++ tl box 110 62 7 42 r=3.5 #FFFFFF
++ bl dot 113.5 105 6 #E8403A
++ ml box 111.8 90 3.4 14 #E8403A o=113.5,104
+> ml sy=2.7 sec=2.4
++ ts box 44 62 7 42 r=3.5 #FFFFFF
++ bs dot 47.5 105 6 #E8403A
++ ms box 45.8 90 3.4 14 #E8403A o=47.5,104
+> ms sy=1.4 sec=2.4
++ nl text 112 126 8 "land: hot" #5A4314
++ ns text 40 126 8 "sea: cool" #FFFFFF
+The air above the warm land heats up too. Warm air is lighter, so it rises.
+- tl bl ml ts bs ms nl ns
++ u1 flow 108 96 106 72 110 40 n=6 r=1.8 sec=2 #E8503A
++ u2 flow 124 96 126 72 124 40 n=6 r=1.8 sec=1.8 #E8503A
++ ua arrow 116 78 116 46 #E8503A w=3
++ wa text 122 26 8 "warm air rises" #A5271B
+This leaves lower air pressure near the ground. Air pressure is the push of the air.
+- wa
++ lo dot 116 92 10 #E8503A
++ lot text 116 92 13 "L" #FFFFFF
++ lon text 118 120 7 "low pressure" #5A4314
+Over the cooler sea the air sinks, and the pressure there is higher.
++ d1 flow 30 40 32 66 30 96 n=6 r=1.8 sec=2.2 #1F5FA8
++ d2 flow 52 40 50 66 52 96 n=6 r=1.8 sec=2 #1F5FA8
++ da arrow 41 46 41 76 #1F5FA8 w=3
++ hi dot 41 92 10 #1F5FA8
++ hit text 41 92 13 "H" #FFFFFF
++ hin text 40 120 7 "high pressure" #FFFFFF
+Air moves from high pressure to low pressure. That moving air is the wind.
++ wnd arrow 55 92 101 92 #FFFFFF w=4.5 sec=1.2
++ wf flow 55 92 101 92 n=5 r=1.2 sec=1.4 #1F5FA8
++ wt text 79 82 9 "wind" #13406F
+By day at the coast, it blows from the sea to the land. We call this a sea breeze.
+- wt lon hin
++ top arrow 108 36 90 30 68 30 50 36 #FFFFFF w=2.6
++ topf flow 108 36 90 30 68 30 50 36 n=6 r=1 sec=2 #1F5FA8
++ pole line 79 106 79 58 #4A3A2A w=1.6
++ flag poly 79 58 95 63 79 68 #E8503A o=79,63
+* flag sway=5,0.5
++ sbn text 90 15 10 "sea breeze" #13406F
+At night the land cools down fast. The sea stays warmer for longer.
+- top topf wnd wf u1 u2 ua d1 d2 da lo lot hi hit sbn
+- sun ray
++ night box -4 -4 168 150 #0E1A3F/#34497A z=-3
++ stars stars 30 seed=4 #FFFFFF a=0.7 z=-2
++ moon dot 138 20 9 #F4F1D6
++ moonc dot 134 17 8 #16244C
++ cl text 116 90 8 "land: cool" #BFD8FF
++ cs text 36 90 8 "sea: warmer" #FFD0A0
+Now air rises over the sea, and the wind blows from land to sea: a land breeze.
+- cl cs
++ n1 flow 34 96 32 70 36 40 n=6 r=1.8 sec=2 #FF9A6A
++ nu arrow 43 78 43 46 #FF9A6A w=3
++ n2 flow 120 40 122 66 118 96 n=6 r=1.8 sec=2.2 #A9CFFF
++ nd arrow 112 46 112 76 #A9CFFF w=3
++ nw arrow 102 92 56 92 #FFFFFF w=4.5 sec=1.2
++ nwf flow 102 92 56 92 n=5 r=1.2 sec=1.4 #1F5FA8
++ nt arrow 52 36 70 30 92 30 110 36 #FFFFFF w=2.6
+> flag sx=-1 sec=1
++ lbn text 80 15 10 "land breeze" #FFFFFF
+The big winds of the Earth start in a similar way. The spin of the Earth also makes them curve.
+- night stars moon moonc n1 nu n2 nd nw nwf nt flag pole lbn
+- sea land trunk lf1 lf2 lf3
++ space box -4 -4 168 150 #0B1430/#1D3A63
++ st2 stars 50 seed=8 #FFFFFF a=0.6
++ globe dot 80 68 50 #4FA8DC/#1E5C94
++ k1 blob 48 44 66 32 78 42 68 54 72 66 58 68 46 58 #7DBB72
++ k2 blob 76 76 90 80 92 94 82 108 76 94 70 84 #7DBB72
++ k3 blob 94 36 114 42 122 58 108 60 104 74 94 62 90 48 #7DBB72
++ eq line 30 68 130 68 #FFFFFF w=0.8 a=0.6
++ c1 arrow 92 24 92 44 82 60 #FFFFFF w=2.6 sec=1.2
++ c2 arrow 126 48 118 58 100 64 #FFFFFF w=2.6 sec=1.2 at=0.2
++ c3 arrow 92 112 92 94 82 76 #FFFFFF w=2.6 sec=1.2 at=0.4
++ c4 arrow 54 24 54 44 42 60 #FFFFFF w=2.6 sec=1.2 at=0.6
++ c5 arrow 54 112 54 94 42 76 #FFFFFF w=2.6 sec=1.2 at=0.8
++ spin arrow 52 128 80 134 108 128 #FFD24A w=2
++ spt text 136 128 7 "spin" #FFD24A
+? What is wind? | Air that moves from place to place | Water that moves in the sea | Heat that comes from the ground | Light that comes from the Sun | = Wind is moving air.
+? What happens to air that gets warm? | It becomes lighter and rises | It becomes heavier and sinks | It turns into water | It stops moving completely | = Warm air is less dense, so it goes up.
+? Which way does the wind blow near the ground? | From high pressure to low pressure | From low pressure to high pressure | Straight up from the sea to space | Only from north to south | = Air moves from where the push is greater to where it is smaller.
+? When does a sea breeze usually blow? | By day, when the land is warmer | At night, when the sea is warmer | Only during a snow storm | When land and sea are equally warm | = By day the land heats faster, so air moves from sea to land.
+= Wind | Moving air
+= Air pressure | The push of the air
+= Sea breeze | Daytime wind from the sea to the land
+= Land breeze | Night wind from the land to the sea
+= Why do big winds curve? | Because the Earth spins
+! Warm air rises and cooler air moves in.
+! Wind blows from high pressure to low pressure.
+! Sea breeze by day, land breeze at night.
+
+# greenhouse | Why the Earth gets warmer | 🌡️
+@bg #0B1430 #7FC4EE
+@about Some gases hold heat near the ground, and we add more of them.
+@poster 6
+The Sun sends light to the Earth. Most of it passes straight through the air.
++ stars stars 30 seed=9 #FFFFFF a=0.35
++ sun dot 24 22 12 #FFD24A
++ ray rays 24 22 15 19 12 #FFD24A w=1.6
+* ray spin=20
++ air box -4 46 168 66 #BFE4FF a=0.22
++ ground blob -20 118 30 108 80 112 130 106 180 116 180 170 -20 170 #6FAE5A/#3D7040
++ l1 flow 32 30 50 58 66 108 n=8 r=1.5 sec=2 #FFE36A
++ l2 flow 36 26 66 54 96 108 n=9 r=1.5 sec=2.2 #FFE36A
++ tl text 92 20 8 "sunlight" #FFE36A
+Clouds and ice bounce some light back into space. The ground soaks up much of the rest.
++ cloud blob 100 56 108 46 120 49 130 44 144 54 138 62 106 63 #FFFFFF a=0.95
++ l3 flow 38 24 116 54 n=8 r=1.4 sec=1.8 #FFE36A
++ back flow 116 54 150 12 n=6 r=1.4 sec=1.6 #FFE36A
++ spot oval 80 114 34 6 #FFB347 a=0.6
+* spot pulse=1.1,1.2
+The warm ground gives off heat again, as infrared light that you cannot see.
+- l1 l2 l3 back tl
++ h1 curve 46 108 50 98 44 90 50 80 46 72 #FF6B4A w=2.4
++ h2 curve 80 108 84 98 78 90 84 80 80 72 #FF6B4A w=2.4 at=0.2
++ h3 curve 114 108 118 98 112 90 118 80 114 72 #FF6B4A w=2.4 at=0.4
++ th text 80 130 8 "heat (infrared)" #FFFFFF
+Some of this heat escapes into space.
++ e1 arrow 46 72 42 46 48 10 #FF6B4A w=2.4 sec=1.4
++ e2 arrow 114 72 122 44 116 10 #FF6B4A w=2.4 sec=1.4
++ te text 80 14 8 "into space" #FFC1B0
+But gases such as water vapour, carbon dioxide and methane catch some of it.
+- te th
+- e1 e2 cloud
++ m1 group 40 66
++ m1c dot 40 66 4 #4B4F58 g=m1
++ m1a dot 33 66 3.2 #E25545 g=m1
++ m1b dot 47 66 3.2 #E25545 g=m1
++ m2 group 80 62
++ m2o dot 80 62 4.2 #E25545 g=m2
++ m2a dot 75 66 2.6 #F4F4F4 g=m2
++ m2b dot 85 66 2.6 #F4F4F4 g=m2
++ m3 group 118 68
++ m3c dot 118 68 4 #4B4F58 g=m3
++ m3a dot 113 63 2.4 #F4F4F4 g=m3
++ m3b dot 123 63 2.4 #F4F4F4 g=m3
++ m3d dot 113 73 2.4 #F4F4F4 g=m3
++ m3e dot 123 73 2.4 #F4F4F4 g=m3
+* m1,m2,m3 float=2,1.8
++ tg text 80 40 8 "greenhouse gases" #FFFFFF
++ n1 text 40 54 5.5 "CO2" #0B1430
++ n2 text 80 52 5.5 "water" #0B1430
++ n3 text 118 54 5.5 "methane" #0B1430
+They send heat out again in all directions, so part of it comes back down.
+- h1 h2 h3 e1 e2 n1 n2 n3
++ u1 flow 46 108 40 70 n=6 r=1.5 sec=2 #FF6B4A
++ u2 flow 80 108 80 66 n=6 r=1.5 sec=2 #FF6B4A
++ u3 flow 114 108 118 72 n=5 r=1.5 sec=2 #FF6B4A
++ d1 arrow 46 72 62 102 #FF9A3C w=2.4
++ d2 arrow 80 70 96 104 #FF9A3C w=2.4 at=0.2
++ d3 arrow 114 72 134 102 #FF9A3C w=2.4 at=0.4
++ o1 arrow 36 60 24 44 #FF9A3C w=2 at=0.3
++ o2 arrow 122 62 138 46 #FF9A3C w=2 at=0.5
+This is the natural greenhouse effect. Without it, Earth would be about 33 degrees colder.
+- o1 o2 d3 u3 m3 tg l1 cloud
++ card box 98 46 58 54 r=6 #0B1430 a=0.9
++ w1 text 127 56 6 "with it" #FFFFFF
++ v1 text 127 68 13 "15 °C" #FFD24A
++ w2 text 127 80 6 "without it" #FFFFFF
++ v2 text 127 92 13 "−18 °C" #9BD7FF
+Burning coal, oil and gas adds extra carbon dioxide to the air.
+- card w1 v1 w2 v2
++ fac box 112 92 34 22 #6B5B66
++ roof poly 112 92 112 84 123 92 123 84 134 92 134 84 146 92 #7D6C78
++ chim box 136 66 7 28 #8A4F46
++ s1 flow 139 64 134 52 122 46 100 50 n=8 r=3 sec=3 #7A7480
++ x1 group 118 56
++ x1c dot 118 56 3.4 #4B4F58 g=x1
++ x1a dot 112 56 2.8 #E25545 g=x1
++ x1b dot 124 56 2.8 #E25545 g=x1
++ x2 group 144 54
++ x2c dot 144 54 3.4 #4B4F58 g=x2 at=0.4
++ x2a dot 138 54 2.8 #E25545 g=x2 at=0.4
++ x2b dot 150 54 2.8 #E25545 g=x2 at=0.4
++ x3 group 102 68
++ x3c dot 102 68 3.4 #4B4F58 g=x3 at=0.8
++ x3a dot 96 68 2.8 #E25545 g=x3 at=0.8
++ x3b dot 108 68 2.8 #E25545 g=x3 at=0.8
+* x1,x2,x3 float=2,2
++ tx text 98 34 7.5 "extra CO2" #FFFFFF
+With more of these gases, more heat is held, and the planet slowly gets warmer.
+- tx
++ tube box 10 50 8 52 r=4 #FFFFFF
++ bulb dot 14 104 7 #E8403A
++ merc box 12 80 4 22 #E8403A o=14,102
+> merc sy=2.1 sec=3
++ more1 arrow 56 74 62 104 #FF9A3C w=2.4
++ more2 arrow 96 76 100 102 #FF9A3C w=2.4 at=0.3
+* spot pulse=1.3,0.9
+> spot #FF5A36 a=0.85 sec=2
++ tw text 40 130 8 "warmer" #FFFFFF
+Since the late 1800s the Earth has warmed by more than 1 degree Celsius.
+- tw more1 more2 d1 d2 u1 u2 m1 m2 x3 spot
+- s1 x1 x2
++ big box 44 12 108 56 r=8 #0B1430 a=0.92
++ mt text 98 21 6.5 "more than" #FFFFFF
++ deg text 98 39 18 "+{v} °C" #FF8A5C v=0
+> deg v=1 sec=1.8 ease=lin
++ since text 98 58 6.5 "since the late 1800s" #FFFFFF
+Using wind and sun power instead of coal, oil and gas slows this warming down.
+- big mt deg since fac roof chim
++ mast line 126 108 126 62 #FFFFFF w=3
++ rot group 126 62
++ b1 blob 126 62 122 46 126 36 129 48 #FFFFFF g=rot
++ b2 blob 126 62 141 70 148 79 137 76 #FFFFFF g=rot
++ b3 blob 126 62 111 72 101 74 110 66 #FFFFFF g=rot
++ hub dot 126 62 3 #C9D6E2
+* rot spin=4
++ pan poly 58 112 66 92 100 92 92 112 #2B4E86 edge=#DDE9F7 w=1
++ pl1 line 75 92 67 112 #DDE9F7 w=0.8
++ pl2 line 84 92 76 112 #DDE9F7 w=0.8
++ pl3 line 62 102 96 102 #DDE9F7 w=0.8
++ tc text 70 22 8 "cleaner energy" #FFFFFF
+? What do greenhouse gases do? | They catch some heat that leaves the ground | They block all the light from the Sun | They make the Sun shine more strongly | They turn the air into solid ice | = They take in infrared light and send it out in all directions.
+? Which of these is a greenhouse gas? | Carbon dioxide | Oxygen | Nitrogen | Helium | = Water vapour, carbon dioxide and methane are greenhouse gases.
+? What would happen with no greenhouse effect at all? | The Earth would be much colder | The Earth would be much hotter | Nothing at all would change | The Sun would stop shining | = It would be about 33 degrees Celsius colder.
+? What adds the most extra carbon dioxide today? | Burning coal, oil and gas | Sunlight falling on ice | Wind turbines and solar panels | Rain falling into the sea | = Coal, oil and gas release carbon dioxide when they burn.
+= Infrared | Heat light that you cannot see
+= Three greenhouse gases | Water vapour, carbon dioxide, methane
+= Natural greenhouse effect | It keeps the Earth about 33 °C warmer
+= Where does the extra carbon dioxide come from? | Mostly from burning coal, oil and gas
+! Sunlight comes in, and the ground sends heat back out.
+! Greenhouse gases hold some of that heat.
+! More of these gases makes the Earth warmer.

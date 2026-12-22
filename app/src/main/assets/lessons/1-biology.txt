@@ -1,0 +1,844 @@
+## Biology
+# heart | How your heart works | ❤️
+@bg #1D2F5C #0F1836
+@about Blood goes through your heart two times in each round.
+@poster 6
+Your heart is a pump. It is about as big as your fist.
++ h group 80 82
++ body path "M 80 126 C 34 98 30 56 58 52 C 72 50 80 58 80 66 C 80 58 88 50 102 52 C 130 56 126 98 80 126 Z" #EE6F83/#B73C58 g=h
++ shine curve 47 78 46 68 54 61 #FFC4CB w=2.6 g=h a=0.7
+* h pulse=1.06,0.9
+Inside, it has four rooms: two on the left and two on the right.
+- shine
+> body #8E3350/#6B2440
++ ra blob 60 64 72 66 74 76 66 82 54 80 50 70 #7FB4F2 g=h
++ rv blob 56 87 72 86 76 98 74 113 62 102 #5D95DE g=h at=0.3
++ la blob 100 64 110 70 106 80 94 82 86 76 88 66 #F58A95 g=h at=0.6
++ lv blob 104 87 98 102 86 113 84 98 88 86 #E45468 g=h at=0.9
+The right side gets the blood that comes back from your body. It has little oxygen.
++ in1 flow 14 132 18 104 28 76 48 66 62 72 n=9 r=2 sec=2.6 #8DC0FF
++ t1 text 27 134 6.5 "from the body" align=l #A9CFFF
+> la,lv a=0.35
+It pushes this blood up to your lungs. There, the blood picks up oxygen.
+- t1
++ lungl blob 66 10 72 20 71 36 58 40 48 34 52 18 #F2A9B4/#D97C8E
++ lungr blob 94 10 108 18 112 34 102 40 89 36 88 20 #F2A9B4/#D97C8E at=0.2
++ pipe line 80 6 80 24 w=3 #F6D3D8
++ up flow 66 98 74 80 76 58 72 44 62 28 n=9 r=2 sec=2.4 #8DC0FF
++ t2 text 126 26 6.5 "lungs" #FFD9DE
+Now the blood is full of oxygen. It comes back to the left side of the heart.
+> la,lv a=1
++ down flow 98 28 104 44 104 56 98 72 n=7 r=2 sec=1.9 #FF8896
+The left side is very strong. It pushes the blood to your whole body.
++ out flow 94 98 90 80 88 60 100 47 122 50 138 74 144 104 146 134 n=13 r=2 sec=2.8 #FF8896
++ t3 text 138 134 6.5 "to the body" align=r #FFB9C1
+> lv s=1.1 sec=0.5
+Between the rooms there are small doors, the valves. They let the blood go one way only.
+> t3 a=0
++ v1 line 53 84 63 86 w=2 #FFF1D6 g=h o=53,84
++ v2 line 74 83 64 86 w=2 #FFF1D6 g=h o=74,83
++ v3 line 108 84 98 86 w=2 #FFF1D6 g=h o=108,84
++ v4 line 87 83 97 86 w=2 #FFF1D6 g=h o=87,83
+* v1,v3 sway=26,0.9
+* v2,v4 sway=-26,0.9
+When the valves close, they make the sound that you hear: lub-dub.
+> in1,up,down,out a=0.16
++ lub text 20 78 13 "lub" #FFE3A8
++ dub text 140 78 13 "dub" #FFE3A8 at=0.5
+* lub pulse=1.25,0.9
+* dub pulse=1.25,0.9
+When you rest, your heart beats about 70 times each minute. That is 100,000 beats a day.
+- lub dub
++ card box 92 116 62 20 r=6 #FFF4DC
++ n text 123 126 9.5 "{v}" #6B2440 v=0
+> n v=100000 sec=3.5
+? What does the right side of the heart do? | It sends blood to the lungs | It sends blood to the whole body | It makes new blood | It cleans the air | = The right side gets blood with little oxygen and pushes it to the lungs.
+? Why is the left side stronger? | It pushes the blood to the whole body | It holds more air | It is nearer to the lungs | It beats faster than the right side | = Both sides beat together, but the way through the body is much longer.
+? What do the valves do? | They let the blood go one way only | They make oxygen | They warm the blood | They count the beats | = A valve is a door that opens in one direction.
+? How many rooms does the heart have? | Four | Two | Three | Six | = Two at the top and two at the bottom: the atria and the ventricles.
+= How many rooms does the heart have? | Four: two atria at the top, two ventricles at the bottom
+= Where does the right side of the heart send the blood? | To the lungs
+= Where does the left side of the heart send the blood? | To the whole body
+= What makes the "lub-dub" sound? | The valves, when they close
+= What does the blood pick up in the lungs? | Oxygen
+! The right side sends blood to the lungs. The left side sends it to the body.
+! Valves let the blood go one way only.
+! Blood goes through the heart two times in each round.
+
+# lungs | How you breathe | 🫁
+@bg #12404F #081D29
+@about A muscle under your lungs pulls air in and pushes it out.
+@poster 5
+You breathe all day and all night, mostly without thinking about it.
++ chest group 80 76
++ torso path "M 66 2 L 94 2 L 94 22 C 112 28 136 30 140 52 L 148 142 L 12 142 L 20 52 C 24 30 48 28 66 22 Z" #2C6674/#1B4655 g=chest
++ pipe line 80 4 80 52 w=6 #F4DCD6 g=chest
++ br1 curve 80 50 72 58 62 66 w=3.5 #F4DCD6 g=chest
++ br2 curve 80 50 88 58 98 66 w=3.5 #F4DCD6 g=chest
++ lungs group 80 48 g=chest
++ lungl blob 68 40 75 52 75 80 72 97 54 101 37 104 34 82 40 60 54 42 #F59DA8/#D46C80 g=lungs a=0.93
++ lungr blob 92 40 106 42 120 60 126 82 123 104 106 101 88 97 85 80 85 52 #F59DA8/#D46C80 g=lungs a=0.93
++ tl curve 76 57 64 66 52 72 #FBD0D4 w=1.6 g=lungs
++ tl2 curve 64 66 62 78 54 88 #FBD0D4 w=1.2 g=lungs
++ tr curve 84 57 96 66 108 72 #FBD0D4 w=1.6 g=lungs
++ tr2 curve 96 66 98 78 106 88 #FBD0D4 w=1.2 g=lungs
+* lungs pulse=1.05,3
+Air comes in through your nose or mouth. It goes down the windpipe into your lungs.
+* lungs stop
++ air1 flow 80 -2 80 30 80 50 72 58 60 68 48 80 n=10 r=1.8 sec=2.6 #BFEFFF g=chest
++ air2 flow 80 -2 80 30 80 50 88 58 100 68 112 80 n=10 r=1.8 sec=2.6 #BFEFFF g=chest
++ w text 122 16 7 "windpipe" #E8FBFF
++ wl line 108 17 86 21 w=0.8 #E8FBFF
+Under your lungs there is a large, curved muscle. It is called the diaphragm.
+- air1 air2 w wl
++ dia path "M 28 118 C 40 104 60 101 80 104 C 100 101 120 104 132 118 C 110 112 92 111 80 112 C 68 111 50 112 28 118 Z" #FFB454/#E8823A g=chest
++ dl text 80 128 8 "diaphragm" #FFDDAE
+When you breathe in, the diaphragm moves down and your ribs move up and out.
+> dia dy=8 sec=1.6
+> dl dy=5 sec=1.6
++ a1 arrow 80 115 80 121 w=1.8 #FFF1D0
++ a1b arrow 48 115 46 124 w=1.8 #FFF1D0
++ a1c arrow 112 115 114 124 w=1.8 #FFF1D0
++ a2 arrow 30 76 18 70 w=2 #FFF1D0
++ a3 arrow 130 76 142 70 w=2 #FFF1D0
+> dl a=0
+Your chest gets bigger, so air is pulled in and your lungs fill up.
+> lungs s=1.13 sec=2
++ air3 flow 80 -2 80 30 80 50 72 58 58 70 44 88 n=10 r=1.8 sec=2 #BFEFFF g=chest
++ air4 flow 80 -2 80 30 80 50 88 58 102 70 116 88 n=10 r=1.8 sec=2 #BFEFFF g=chest
+Inside, your lungs end in millions of tiny air sacs. They are called alveoli.
+- a1 a1b a1c a2 a3 air3 air4 dl
+> chest a=0 sec=0.8
++ bunch group 80 70 z=1
++ stem curve 80 8 80 30 76 44 w=7 #F4DCD6 g=bunch
++ s1 dot 62 58 17 #F59DA8/#D46C80 g=bunch
++ s2 dot 94 56 18 #F59DA8/#D46C80 g=bunch at=0.1
++ s3 dot 50 84 16 #F59DA8/#D46C80 g=bunch at=0.2
++ s4 dot 106 82 17 #F59DA8/#D46C80 g=bunch at=0.3
++ s5 dot 78 76 19 #F8ACB5/#DD7A8C g=bunch at=0.4
++ s6 dot 67 104 15 #F59DA8/#D46C80 g=bunch at=0.5
++ s7 dot 95 103 16 #F59DA8/#D46C80 g=bunch at=0.6
+* bunch pulse=1.06,2.4
++ al text 80 132 8 "alveoli (air sacs)" #FFE3E6
+Each sac has a very thin wall, with tiny blood vessels wrapped around it.
+- bunch al
++ sac dot 66 64 44 #CDEFFA/#A5D8EC edge=#F59DA8 w=3
++ neck line 66 4 66 20 w=10 #F59DA8
++ neck2 line 66 4 66 22 w=5 #CDEFFA
++ v1 curve 140 8 120 32 114 56 112 72 w=13 #5B7FD6
++ v2 curve 112 72 108 92 92 112 66 118 44 122 18 134 w=13 #D9485C
++ blood flow 140 8 120 32 114 56 112 72 108 92 92 112 66 118 44 122 18 134 n=18 r=2.6 sec=5 #FFD0D6
++ vl text 134 116 7 "blood" #FFD0D6
++ airl text 62 48 7 "air" #1F5266
+Oxygen moves from the air into the blood. Your body uses it to release energy from food.
++ o1 flow 62 62 84 78 100 94 n=5 r=3 sec=2 #1E88E5
++ o2 flow 54 72 64 90 74 114 n=5 r=3 sec=2 #1E88E5
++ ol text 40 80 7 "oxygen" #0F5FA8
+Carbon dioxide, a waste gas, moves from the blood into the air sac.
+- o1 o2
+> ol a=0
++ c1 flow 114 58 92 56 72 56 n=5 r=3 sec=2 #6B5B7B
++ c2 flow 108 82 90 68 72 66 n=5 r=3 sec=2 #6B5B7B
++ cl text 72 82 6.6 "carbon dioxide" #4A3A5C
+Then the diaphragm moves back up, and you breathe that air out.
+- sac neck neck2 v1 v2 blood vl airl c1 c2 cl ol
+> chest a=1
+> dia dy=0 sec=2
+> lungs s=1 sec=2
++ out1 flow 48 80 60 68 72 58 80 50 80 30 80 -2 n=10 r=1.8 sec=2.2 #C9B8E0 g=chest
++ out2 flow 112 80 100 68 88 58 80 50 80 30 80 -2 n=10 r=1.8 sec=2.2 #C9B8E0 g=chest
++ up1 arrow 80 124 80 116 w=1.8 #FFF1D0
++ up2 arrow 48 128 50 117 w=1.8 #FFF1D0
++ up3 arrow 112 128 110 117 w=1.8 #FFF1D0
++ ot text 122 16 7 "air out" #E9DEF8
+? What does the diaphragm do when you breathe in? | It moves down | It moves up | It stays still | It moves into the windpipe | = It moves down, so your chest has more room and air is pulled in.
+? Where does oxygen pass into the blood? | In the tiny air sacs | In the windpipe | In the nose | In the diaphragm | = The alveoli have very thin walls with blood vessels around them.
+? Which waste gas do you breathe out more of than you breathe in? | Carbon dioxide | Oxygen | Hydrogen | Helium | = Your cells make carbon dioxide, and the blood carries it to the lungs.
+? What is another name for the air sacs? | Alveoli | Arteries | Ribs | Valves | = One air sac is called an alveolus. Many are called alveoli.
+= What muscle under your lungs helps you breathe? | The diaphragm
+= What is the tube that takes air to your lungs? | The windpipe (trachea)
+= What are alveoli? | Tiny air sacs in the lungs
+= Which gas moves from the air into your blood? | Oxygen
+= Which gas moves from your blood into your lungs? | Carbon dioxide
+! The diaphragm moves down to breathe in and up to breathe out.
+! Oxygen goes into the blood in the air sacs.
+! Carbon dioxide leaves the blood there, and you breathe it out.
+
+# cell | Inside a cell | 🔬
+@bg #2B1D52 #130C2B
+@about The parts of an animal cell, and what a plant cell has extra.
+@poster 6
+Your body is made of trillions of tiny living units. They are called cells.
++ many group 80 70
++ m1 dot 40 36 19 #F7B6C8/#DE829F g=many
++ m2 dot 80 30 18 #F7B6C8/#DE829F g=many at=0.1
++ m3 dot 119 38 20 #F7B6C8/#DE829F g=many at=0.2
++ m4 dot 30 74 18 #F7B6C8/#DE829F g=many at=0.3
++ m5 dot 70 70 21 #F7B6C8/#DE829F g=many at=0.4
++ m6 dot 112 76 19 #F7B6C8/#DE829F g=many at=0.5
++ m7 dot 46 108 20 #F7B6C8/#DE829F g=many at=0.6
++ m8 dot 90 108 18 #F7B6C8/#DE829F g=many at=0.7
++ m9 dot 128 110 17 #F7B6C8/#DE829F g=many at=0.8
++ n1 dot 42 38 5 #7C3F8E g=many at=0.9
++ n2 dot 78 32 5 #7C3F8E g=many at=0.9
++ n3 dot 121 36 5 #7C3F8E g=many at=0.9
++ n4 dot 28 72 5 #7C3F8E g=many at=0.9
++ n5 dot 72 72 6 #7C3F8E g=many at=0.9
++ n6 dot 110 74 5 #7C3F8E g=many at=0.9
++ n7 dot 48 106 5 #7C3F8E g=many at=0.9
++ n8 dot 88 110 5 #7C3F8E g=many at=0.9
++ n9 dot 130 108 5 #7C3F8E g=many at=0.9
+* many pulse=1.04,3
+Here is one animal cell. It is so small that you need a microscope to see it.
+> many s=2.4 a=0 sec=1
++ cell group 80 70
++ cyto blob 46 22 92 16 130 34 144 70 132 108 92 124 50 120 20 96 18 56 #F9C9D6/#EE9DB5 g=cell at=0.4
++ lens group 106 90 z=2
++ glass dot 106 90 24 #FFFFFF g=lens a=0.25 at=1
++ rim arc 106 90 24 0 360 #D7E3FF w=4 g=lens at=1
++ hand line 123 107 142 126 w=7 #D7E3FF g=lens at=1
+* lens float=4,2.4
+The thin layer around it is the cell membrane. It controls what goes in and out.
+- glass rim hand
++ mem blob 46 22 92 16 130 34 144 70 132 108 92 124 50 120 20 96 18 56 #FFE27A w=2.6 g=cell
++ in flow 6 30 24 40 44 52 n=4 r=2.2 sec=2.4 #8BE0FF
++ out flow 112 92 134 108 154 120 n=4 r=2.2 sec=2.4 #C7F59B
++ lab text 82 134 8 "cell membrane" #FFE27A
+The jelly inside is the cytoplasm. Many chemical reactions happen in it.
+- in out lab
+> mem #B9577A
++ lab2 text 80 58 9 "cytoplasm" #7A2248
++ b1 dot 52 46 2 #FFFFFF a=0.8
++ b2 dot 110 52 1.6 #FFFFFF a=0.8
++ b3 dot 60 90 1.8 #FFFFFF a=0.8
++ b4 dot 108 96 2 #FFFFFF a=0.8
+* b1,b3 float=5,2.2
+* b2,b4 float=-5,2.8
+The nucleus holds the DNA. It is the control centre of the cell.
+- lab2 b1 b2 b3 b4
++ nuc dot 76 70 23 #A866C2/#6E3488 g=cell
++ nucl dot 84 66 7 #4F2168 g=cell
++ dna curve 62 68 68 60 74 74 80 64 72 84 66 78 #F0C9FF w=1.4 g=cell
++ lab3 text 76 134 8 "nucleus" #E7BFF5
++ ll line 76 129 76 96 w=1 #E7BFF5
+Mitochondria release energy from glucose. This is called respiration.
+- lab3 ll
++ mi1 group 120 56 g=cell
++ mi1a oval 120 56 14 8 #FF9F45/#E2701F g=mi1 rot=30
++ mi1b curve 110 50 116 58 118 52 124 62 126 56 131 64 #FFE0B5 w=1.2 g=mi1
++ mi2 group 46 88 g=cell
++ mi2a oval 46 88 14 8 #FF9F45/#E2701F g=mi2 rot=-25
++ mi2b curve 36 93 41 86 45 92 49 84 53 89 57 82 #FFE0B5 w=1.2 g=mi2
+* mi1,mi2 pulse=1.14,0.9
++ e1 rays 120 56 17 22 10 #FFE95C w=1.4
++ e2 rays 46 88 17 22 10 #FFE95C w=1.4
+* e1,e2 blink=0.9
++ lab4 text 80 134 8 "mitochondria" #FFC08A
+Ribosomes are very small. They build proteins, which the cell needs to grow and repair.
+- e1 e2 lab4
+* mi1,mi2 stop
++ r1 dot 46 46 2.6 #3E2A8C g=cell
++ r2 dot 54 38 2.6 #3E2A8C g=cell at=0.1
++ r3 dot 100 32 2.6 #3E2A8C g=cell at=0.2
++ r4 dot 120 84 2.6 #3E2A8C g=cell at=0.3
++ r5 dot 104 104 2.6 #3E2A8C g=cell at=0.4
++ r6 dot 74 108 2.6 #3E2A8C g=cell at=0.5
++ r7 dot 34 66 2.6 #3E2A8C g=cell at=0.6
++ chain curve 104 104 110 108 115 103 121 109 127 103 w=1.8 #FFFFFF at=0.9
++ lab5 text 80 134 8 "ribosomes" #C9BCFF
+A plant cell has these parts too, and more. It has a strong cell wall made of cellulose.
+- lab5 chain
+> cell a=0
++ plant group 80 70 z=1
++ wall box 26 8 108 112 r=9 #B6E28A/#8CC864 g=plant edge=#4E8A35 w=5
++ pm box 33 15 94 98 r=7 #FFE27A w=1.4 g=plant
++ pn dot 50 92 14 #A866C2/#6E3488 g=plant
++ pnl dot 54 89 4 #4F2168 g=plant
++ pm1 oval 112 100 9 5.5 #FF9F45/#E2701F g=plant rot=-20
++ pr1 dot 74 104 1.8 #3E2A8C g=plant
++ pr2 dot 88 102 1.8 #3E2A8C g=plant
++ pr3 dot 40 68 1.8 #3E2A8C g=plant
++ lab6 text 80 131 8 "cell wall" #B6E28A at=0.6
+It has green chloroplasts, where it makes its food using light.
+- lab6
++ c1 oval 48 28 10 6 #3FA535/#237A22 g=plant rot=-20
++ c2 oval 80 24 10 6 #3FA535/#237A22 g=plant at=0.1
++ c3 oval 111 30 10 6 #3FA535/#237A22 g=plant rot=25 at=0.2
++ c4 oval 43 50 6 10 #3FA535/#237A22 g=plant at=0.3
++ c5 oval 116 56 6 10 #3FA535/#237A22 g=plant at=0.4
+* c1,c2,c3,c4,c5 pulse=1.15,1.2
++ lab7 text 80 131 8 "chloroplasts" #7FDB6E
+And it has a large vacuole, full of watery sap. It helps to keep the cell firm.
+- lab7
+* c1,c2,c3,c4,c5 stop
++ vac blob 58 44 80 38 104 46 108 68 100 88 78 90 68 76 56 64 #BFE9FF/#86C9F0 g=plant o=80,64 s=0.4
+> vac s=1 sec=1.8
++ lab8 text 83 64 8 "vacuole" #14547A at=1
++ lab9 text 80 131 8 "plant cell" #FFFFFF
+? Which part controls what goes into and out of a cell? | The cell membrane | The nucleus | The ribosomes | The mitochondria | = The membrane is the thin layer around every cell.
+? Where is most of a cell's DNA? | In the nucleus | In the cell wall | In the vacuole | In the membrane | = The nucleus holds the DNA and controls the cell.
+? What happens in the mitochondria? | Energy is released from glucose | Food is made using light | Proteins are built from parts | The cell is made firm and strong | = This is called respiration.
+? Which part does a plant cell have that an animal cell does not? | A cell wall | A nucleus | A cell membrane | Cytoplasm | = Plant cells also have chloroplasts and a large vacuole.
+= What does the nucleus do? | It holds DNA and controls the cell
+= What do mitochondria do? | Release energy from glucose (respiration)
+= What do ribosomes do? | Build proteins
+= What do chloroplasts do? | Make food using light (photosynthesis)
+= What is the cell wall made of in plants? | Cellulose
+! Animal cell: membrane, nucleus, cytoplasm, mitochondria, ribosomes.
+! Plant cells also have a cell wall, chloroplasts and a large vacuole.
+! The nucleus holds DNA, and mitochondria release energy.
+
+# photosynthesis | How plants make food | 🌿
+@bg #8FD0F2 #DFF3F7
+@about Plants use light, water and carbon dioxide to make sugar.
+@poster 8
+Plants do not eat food as you do. They make their own food.
++ sun dot 24 24 13 #FFD23F
++ sr rays 24 24 17 23 12 w=2 #FFC21A
+* sr spin=20
++ hill blob -20 130 20 100 70 108 130 96 180 112 180 160 -20 160 #A9D98A/#8CC46E z=-2
++ soil box -5 108 170 40 #8A5A3B/#5F3B25
++ grass line -2 108 162 108 w=3 #5FA646
++ r1 curve 88 106 86 118 74 126 60 130 w=2 #F2E0C4
++ r2 curve 88 106 90 120 100 128 114 132 w=2 #F2E0C4
++ r3 curve 88 108 87 122 84 135 w=1.8 #F2E0C4
++ r4 curve 88 112 74 116 64 118 w=1.4 #F2E0C4
++ plant group 88 108
++ stem curve 88 110 87 80 89 50 88 28 w=4 #3F8F3A g=plant
++ leafl path "M 87 76 C 72 52 44 52 32 66 C 46 86 72 90 87 76 Z" #63C04E/#3E9A38 g=plant
++ veinl curve 86 76 64 68 40 66 #BDEB9E w=1.2 g=plant
++ leafr path "M 89 60 C 100 36 126 34 142 44 C 132 68 106 74 89 60 Z" #6CCB55/#45A23D g=plant
++ veinr curve 90 60 112 50 136 45 #BDEB9E w=1.2 g=plant
++ leaft path "M 88 34 C 72 26 72 10 88 4 C 102 12 102 26 88 34 Z" #7FD463/#52AE45 g=plant
+* plant sway=1.5,4
+This is called photosynthesis. Photo means light, and synthesis means making.
++ card box 34 112 92 20 r=6 #FFFFFF
++ name text 80 122 9 "photosynthesis" #2F7A2A
+Sunlight falls on the leaves. Green chlorophyll in them catches the light energy.
+- card name
++ l1 flow 32 33 46 46 56 66 n=6 r=2.2 sec=1.6 #FFC21A
++ l2 flow 38 24 80 24 116 48 n=9 r=2.2 sec=2 #FFC21A
++ chl text 30 96 7 "chlorophyll" #1F5E1C
++ chll line 36 91 52 76 w=0.9 #1F5E1C
+The roots take in water from the soil, and the water travels up the stem.
+- chl chll l1 l2
++ w1 flow 60 130 74 126 86 118 88 106 87 80 88 62 n=12 r=2.2 sec=3 #2E8BE6
++ w2 flow 114 132 100 128 90 118 88 106 87 80 88 76 74 70 n=12 r=2.2 sec=3 #2E8BE6
++ wt text 30 122 8 "water" #CFE8FF
+Carbon dioxide from the air goes into the leaf through tiny holes called stomata.
+- wt
++ c1 flow 4 96 26 94 50 84 58 72 n=7 r=2.4 sec=2.2 #7A6A8C
++ c2 flow 156 92 136 84 118 68 112 52 n=7 r=2.4 sec=2.2 #7A6A8C
++ ct text 33 102.5 7 "carbon dioxide" #4A3A5C
++ st text 134 98 7 "stomata" #1F5E1C
++ h1 oval 58 74 2.4 1.4 #1F5E1C
++ h2 oval 70 76 2.4 1.4 #1F5E1C
++ h3 oval 112 62 2.4 1.4 #1F5E1C
++ stl line 126 92 113 65 w=0.9 #1F5E1C
+In the leaf, light energy helps to turn water and carbon dioxide into glucose and oxygen.
+- ct st stl h1 h2 h3
++ l3 flow 36 30 52 46 62 66 n=6 r=2.2 sec=1.4 #FFC21A
++ glow dot 61 70 13 #FFF27A a=0.55
+* glow pulse=1.35,1
+Glucose is a sugar. The plant uses it for energy and to grow.
+- l3 glow c1 c2
++ g1 poly 122 90 131 85 140 90 140 100 131 105 122 100 #FFF6D8 edge=#D99A2B w=1.6
++ gt text 131 95 6 "sugar" #8A5A12
++ sug flow 66 70 87 80 88 96 100 100 118 96 n=6 r=2 sec=2.4 #FFE08A
++ bud path "M 88 48 C 78 40 66 40 62 44 C 68 52 80 54 88 48 Z" #9BE27A g=plant o=88,48
++ bud2 path "M 88 92 C 96 82 108 82 114 86 C 108 94 96 98 88 92 Z" #9BE27A g=plant o=88,92 at=0.6
+> plant s=1.04 sec=2
+The plant gives oxygen back to the air. This is the gas that you need to breathe.
+- g1 gt sug
++ o1 flow 50 62 30 56 16 66 4 60 n=8 r=2.6 sec=2.2 #FFFFFF
++ o2 flow 122 44 136 28 150 24 162 12 n=8 r=2.6 sec=2.2 #FFFFFF
++ o3 flow 88 12 102 8 114 14 124 4 n=6 r=2.6 sec=2.2 #FFFFFF
++ ot text 30 82 8 "oxygen" #14597A
+In short: carbon dioxide and water, with light, give glucose and oxygen.
+- ot o1 o2 o3
++ board box 8 110 144 27 r=5 #FFFFFF z=2
++ e1 text 80 118 7 "carbon dioxide + water" #2E5B8A z=3
++ ea arrow 26 129 42 129 w=1.8 #2F7A2A z=3 at=0.8
++ e2 text 86 129 7 "glucose + oxygen" #2F7A2A z=3 at=0.8
++ lt text 24 56 8 "light" #8A5A00
+? What do plants make in photosynthesis? | Glucose and oxygen | Carbon dioxide and water | Soil and nitrogen | Salt and water | = The plant makes glucose, a sugar, and gives out oxygen.
+? Which part of the plant takes in most of the water? | The roots | The flowers | The leaves | The seeds | = The roots take water from the soil, and it goes up the stem.
+? What catches the light energy in a leaf? | Chlorophyll | Glucose | Oxygen | Water | = Chlorophyll is the green substance in the leaves.
+? How does carbon dioxide get into a leaf? | Through tiny holes called stomata | Through the roots with the water | Through the flowers and seeds | Through the bark of the stem | = Stomata are small openings, mostly on the underside of the leaf.
+= What does a plant need for photosynthesis? | Light, water and carbon dioxide
+= What does photosynthesis make? | Glucose and oxygen
+= What is chlorophyll? | The green substance that catches light
+= What are stomata? | Tiny holes in leaves that let gases in and out
+= What does the plant use glucose for? | Energy and growth
+! Carbon dioxide + water + light give glucose + oxygen.
+! Chlorophyll in the leaves catches the light.
+! Plants give out the oxygen that we breathe.
+
+# foodchain | Who eats whom | 🦊
+@bg #7EC8EE #D8F0E6
+@about Energy goes from the Sun to plants, then to the animals that eat.
+@poster 6
+Every living thing needs energy. Where does it all come from?
++ far blob -20 100 20 78 60 90 100 74 140 86 180 76 180 150 -20 150 #9CD08A/#7CBB6E z=-2
++ ground blob -20 104 30 100 80 106 130 101 180 105 180 160 -20 160 #6DB352/#3F7F35 z=-1
++ gr1 poly 8 112 10 96 14 108 18 90 22 107 27 94 28 112 #2F7D2A/#4C9A3A
++ gr2 poly 26 115 30 98 33 110 37 93 41 109 46 99 47 115 #3C8E30/#5BAA45
++ gr3 poly 4 122 9 108 12 118 17 104 20 119 24 110 25 123 #37892D/#55A340
+* gr1,gr2,gr3 sway=4,3
++ rab group 80 104
++ rt dot 68 100 4 #F4EFE8 g=rab
++ rbody oval 78 101 12 9 #C9B29A/#A98E74 g=rab
++ rhead dot 90 92 7 #C9B29A g=rab
++ ear1 oval 87 79 2.4 8 #C9B29A g=rab rot=-12
++ ear2 oval 93 79 2.4 8 #B79F86 g=rab rot=10
++ reye dot 92 91 1.3 #2A1C14 g=rab
++ rfoot oval 85 109 7 2.5 #A98E74 g=rab
++ fox group 134 102 dx=-6
++ ftail blob 146 100 154 92 158 80 162 94 156 104 147 106 #E8742C g=fox
++ fbody oval 137 100 16 9 #EE7D32/#CF5E1C g=fox
++ fl1 line 128 105 127 115 w=3 #7A3A14 g=fox
++ fl2 line 146 105 147 115 w=3 #7A3A14 g=fox
++ fhead poly 112 92 122 82 134 86 132 98 122 98 #F28A3C g=fox
++ fear1 poly 122 83 124 72 129 84 #B4501A g=fox
++ fear2 poly 129 84 134 74 136 88 #B4501A g=fox
++ fchin poly 112 92 122 94 122 98 #FFF3E4 g=fox
++ feye dot 123 89 1.3 #2A1C14 g=fox
++ fnose dot 112.5 92 1.6 #2A1C14 g=fox
+It starts with the Sun. Plants such as grass use its light to make their own food.
++ sun dot 26 26 14 #FFD23F
++ sr rays 26 26 18 25 12 w=2 #FFC21A
+* sr spin=20
++ li flow 27 42 28 66 24 92 n=8 r=2.2 sec=1.8 #FFC21A
++ lt text 58 30 7 "light" #8A5A00
+Grass is called a producer, because it produces food.
+- li lt
++ p1 text 27 133 7.5 "producer" #FFFFFF
++ glow dot 26 104 16 #FFF27A a=0.45 z=-1
+* glow pulse=1.3,1.2
+A rabbit eats the grass. An animal that eats other living things is a consumer.
+- glow
+> rab dx=-26 sec=1.4
++ p2 text 70 133 7.5 "consumer" #FFFFFF at=1
+> rab rot=-8 sec=0.4 at=1.6
+> rab rot=0 sec=0.4 at=2.2
+A fox eats the rabbit. The fox is the predator, and the rabbit is its prey.
+> rab dx=0 sec=0.8
+- p2
+> fox dx=-20 sec=1.2 at=0.8
++ p3 text 77 133 7.5 "prey" #FFFFFF at=0.8
++ p4 text 122 133 7.5 "predator" #FFFFFF at=0.8
+This is a food chain. Each arrow shows where the energy goes.
+- p1 p3 p4
+> fox dx=-6
++ a0 arrow 31 42 36 62 34 82 w=3 #E8890C
++ a1 arrow 36 82 50 70 68 72 w=3 #E8890C at=0.6
++ a2 arrow 92 70 108 62 122 68 w=3 #E8890C at=1.2
++ n0 text 27 133 7.5 "grass" #FFFFFF
++ n1 text 79 133 7.5 "rabbit" #FFFFFF
++ n2 text 136 133 7.5 "fox" #FFFFFF
+Animals use most of their energy to move, keep warm and stay alive.
+- a0 a1 a2
+* rab float=4,0.7
++ h1 curve 68 72 64 64 70 56 66 48 w=1.8 #E8542C
++ h2 curve 80 66 76 58 82 50 78 42 w=1.8 #E8542C at=0.2
++ h3 curve 128 68 124 60 130 52 126 44 w=1.8 #E8542C at=0.4
++ h4 curve 142 70 138 62 144 54 140 46 w=1.8 #E8542C at=0.6
+* h1,h2,h3,h4 float=4,1.4
++ heat text 100 30 8 "heat" #B23A12
+So only a small part of the energy passes on, often about one tenth.
+- h1 h2 h3 h4 heat
+* rab stop
++ b1 box 38 53 116 13 r=2 #3F8F32 z=1
++ b2 box 68 37 56 13 r=2 #B89068 z=1 at=0.6
++ b3 box 84 21 24 13 r=2 #E2702A z=1 at=1.2
++ c1 text 96 59.5 7 "grass: 100" #FFFFFF z=2
++ c2 text 96 43.5 7 "rabbit: 10" #FFFFFF z=2 at=0.6
++ c3 text 96 27.5 7 "fox: 1" #FFFFFF z=2 at=1.2
++ c4 text 96 11 6.5 "energy passed on" #1F4A5E
+That is why there is much more grass than rabbits, and more rabbits than foxes.
+- b1 b2 b3 c1 c2 c3 c4
+- n0 n1 n2
++ g4 poly 44 118 48 103 52 113 56 98 60 112 64 104 65 118 #2F7D2A/#4C9A3A
++ g5 poly 62 126 66 112 70 122 74 108 78 122 82 114 83 126 #3C8E30/#5BAA45 at=0.2
++ g7 poly 112 130 116 116 120 126 124 112 128 126 132 118 133 130 #2F7D2A/#4C9A3A at=0.6
++ g8 poly 138 126 142 112 146 122 150 108 154 122 158 114 159 126 #3C8E30/#5BAA45 at=0.8
++ r2 group 90 118
++ r2b oval 90 120 9 6.5 #C9B29A g=r2
++ r2h dot 98 113 5 #C9B29A g=r2
++ r2e oval 97 105 1.8 6 #B79F86 g=r2
++ r2i dot 100 112 1 #2A1C14 g=r2
+* r2,rab float=2.5,0.9
+When plants and animals die, fungi and bacteria break them down. They are decomposers.
+> rab,fox a=0 sec=0.8
+- g4 g5 g7 g8 r2b r2h r2e r2i
+* rab stop
++ soil box -5 114 170 31 #7A4E30/#4E301C z=1
++ leaf path "M 46 112 C 56 104 68 106 74 114 C 64 120 52 119 46 112 Z" #B98A34 z=2
++ st1 box 100 104 5 11 r=2 #F3E3C3 z=2
++ cap1 path "M 92 106 C 94 94 111 94 113 106 Z" #D9483A z=2
++ st2 box 115 109 4 7 r=2 #F3E3C3 z=2 at=0.3
++ cap2 path "M 109 110 C 111 102 123 102 125 110 Z" #D9483A z=2 at=0.3
++ bac flow 50 114 66 124 82 118 96 128 n=9 r=1.8 sec=4 #BFF08A z=2
++ nut flow 72 126 50 132 32 126 20 114 n=8 r=2 sec=2.4 #FFE08A z=2 at=0.8
+> leaf a=0.25 sec=3
++ d1 text 90 135 7.5 "decomposers" #FFFFFF z=3
++ d2 text 24 135 6.5 "nutrients" #FFE08A z=3 at=0.8
+? Where does the energy in most food chains come from? | The Sun | The soil | The rain | The wind | = Plants catch the energy of sunlight to make food.
+? What is a producer? | A living thing that makes its own food | An animal that hunts other animals | A living thing that breaks down remains | An animal that eats only grass | = Green plants are producers.
+? In the food chain grass, rabbit, fox, what is the rabbit? | Prey of the fox | A producer | A decomposer | Predator of the fox | = The fox hunts and eats the rabbit.
+? What do the arrows in a food chain show? | The way the energy goes | Which animal is faster | Where the animals walk | Which animal is bigger | = The arrow points from the food to the one that eats it.
+= What is a producer? | A living thing that makes its own food
+= What is a consumer? | A living thing that eats other living things
+= What is a predator? | An animal that hunts and eats other animals
+= What do decomposers do? | Break down dead things and return nutrients
+! Arrows show where the energy goes.
+! Only a small part of the energy passes to the next step.
+! Decomposers return nutrients to the soil.
+
+# digestion | Where your food goes | 🍎
+@bg #4A2540 #241022
+@about Follow a bite of food from your mouth to the end of the trip.
+@poster 7
+Your body must break food into very small parts before it can use it. This is digestion.
++ body path "M 66 2 C 100 -2 108 20 98 34 C 120 38 134 46 136 66 L 142 142 L 18 142 L 24 66 C 26 46 42 38 60 34 C 46 20 46 6 66 2 Z" #8A5470/#6C3D58
++ gul curve 78 24 80 34 80 52 82 60 90 66 w=4.5 #F4B9A8
++ stom path "M 85 62 C 92 62 94 54 104 55 C 118 58 120 74 111 84 C 103 93 90 92 80 88 C 82 81 92 83 94 76 C 95 70 90 69 85 68 Z" #F48C7F/#D9604F
++ large curve 56 134 54 112 55 98 68 93 92 95 105 97 108 114 104 128 92 132 w=9 #C9785A
++ small curve 82 88 74 94 68 101 92 103 94 110 66 111 68 118 94 119 92 126 70 126 62 130 56 132 w=4.5 #FFC2A8
++ mouth path "M 66 20 Q 78 32 90 20 Z" #3A1228
+It starts in your mouth. Your teeth chop the food and saliva makes it wet.
++ mz dot 128 24 21 #5A1E3A edge=#FFD9C9 w=1.4
++ mzl line 90 23 107 24 w=0.8 #FFD9C9
++ up poly 117 13 123 13 122 21 118 21 #FFFFFF
++ up2 poly 125 12 131 12 130 20 126 20 #FFFFFF
++ up3 poly 133 13 139 13 138 21 134 21 #FFFFFF
++ lo poly 118 35 122 35 123 41 117 41 #FFFFFF
++ lo2 poly 126 36 130 36 131 42 125 42 #FFFFFF
++ lo3 poly 134 35 138 35 139 41 133 41 #FFFFFF
++ bite blob 119 25 125 24 132 27 130 31 121 31 #8BD15A/#5FA73B
+* up,up2,up3 float=2.5,0.7
+* lo,lo2,lo3 float=-2.5,0.7
++ drop flow 142 18 138 28 132 30 n=3 r=1.6 sec=1.2 #BDE8FF
++ t1 text 128 52 7 "mouth" #FFE7DD
+Saliva also has an enzyme that starts to break down starch into sugar.
++ s1 dot 114 27 2 #FFF1A8
++ s2 dot 142 28 2 #FFF1A8 at=0.3
++ s3 dot 128 32 2 #FFF1A8 at=0.6
+> bite s=0.6 sec=2
+> s1 dx=6 dy=3 sec=2
+> s2 dx=-7 dy=2 sec=2
++ t2 text 34 22 6.5 "enzymes work" #FFF1A8
++ t2b text 34 30 6.5 "like scissors" #FFF1A8
+You swallow. Muscles squeeze the food down the food pipe, the oesophagus.
+- mz mzl up up2 up3 lo lo2 lo3 bite drop t1 t2 t2b s1 s2 s3
++ food dot 78 26 3.6 #8BD15A
+> food dx=2 dy=22 sec=1.2
+> food dx=4 dy=34 sec=0.8 at=1.2
+> food dx=18 dy=45 sec=0.8 at=2
++ t3 text 38 46 7 "food pipe" #FFE7DD
++ t3l line 57 46 76 47 w=0.8 #FFE7DD
+In the stomach, acid and enzymes mix with the food. The acid also kills many germs.
+- t3 t3l food
++ t4 text 133 56 7 "stomach" #FFE7DD
++ b1 dot 96 76 2.6 #8BD15A
++ b2 dot 104 70 2 #8BD15A
++ b3 dot 100 82 2.2 #8BD15A
++ b4 dot 108 76 1.8 #D7F26B
+* stom pulse=1.08,1.1
+* b1,b3 slide=4,1.1
+* b2,b4 float=4,0.9
+Next is the small intestine. It is narrow, but it is several metres long.
+- t4 b1 b2 b3 b4
+* stom stop
++ go flow 82 88 74 94 68 101 92 103 94 110 66 111 68 118 94 119 92 126 70 126 62 130 56 132 n=22 r=1.8 sec=6 #8BD15A
++ t5 text 33 92 6.5 "small intestine" #FFE7DD
++ t5l line 46 97 68 110 w=0.8 #FFE7DD
+Here digestion is finished, and most of the useful parts pass through the wall into your blood.
+- t5 t5l
++ h1 flow 70 101 50 92 36 76 30 56 n=6 r=2 sec=2.2 #FF5C6C
++ h2 flow 93 110 116 100 126 82 130 58 n=6 r=2 sec=2.2 #FF5C6C
++ h3 flow 68 119 46 118 34 100 26 80 n=6 r=2 sec=2.2 #FF5C6C
++ t6 text 36 44 7 "into the blood" #FFB0B8
+The large intestine takes water back from what is left.
+- h1 h2 h3 t6 go
++ slow flow 56 132 54 112 55 98 68 93 92 95 105 97 108 114 104 128 92 132 n=12 r=2.6 sec=7 #7A4A22
++ w1 flow 55 106 38 100 30 86 n=5 r=2 sec=2 #8FD8FF
++ w2 flow 107 108 124 100 132 86 n=5 r=2 sec=2 #8FD8FF
++ t7 text 128 74 6.5 "water" #BDE8FF
++ t8 text 28 122 6.5 "large" #FFE7DD
++ t8b text 28 130 6.5 "intestine" #FFE7DD
+The rest leaves your body as waste. The whole trip often takes one to three days.
+- w1 w2 t7 t8 t8b
++ card box 26 40 46 24 r=6 #FFF1E6 z=2
++ d1 text 49 48 8 "1 to 3" #7A2248 z=3
++ d2 text 49 58 7 "days" #7A2248 z=3
++ exit flow 92 132 82 136 80 146 n=4 r=2.4 sec=2.4 #7A4A22
+? Where does digestion begin? | In the mouth | In the stomach | In the small intestine | In the large intestine | = Your teeth and saliva start to break the food down there.
+? Where do most useful parts of food pass into the blood? | In the small intestine | In the food pipe | In the mouth | In the large intestine | = The small intestine is long and has a very large surface.
+? What does the large intestine mainly take back? | Water | Acid | Teeth | Oxygen | = It takes water from the food that is left.
+? What does acid in the stomach do, besides helping digestion? | It kills many germs | It makes new teeth | It carries oxygen | It cools the body | = Many germs cannot live in the strong acid.
+= What is digestion? | Breaking food into small parts the body can use
+= What is an enzyme? | A substance that speeds up breaking food down
+= What is another name for the food pipe? | The oesophagus
+= Which part takes water back? | The large intestine
+! Mouth, food pipe, stomach, small intestine, large intestine.
+! Most food goes into the blood in the small intestine.
+! Enzymes help to break food into small parts.
+
+# eye | How you see | 👁️
+@bg #22345C #0B1430
+@about Light makes an upside-down picture in your eye, and your brain reads it.
+@poster 7
+You see something when light from it goes into your eyes.
++ floor box -5 112 170 33 #1C3B3A/#10242A
++ lamp dot 16 16 8 #FFE27A
++ lr rays 16 16 11 17 10 w=1.6 #FFE27A
+* lr spin=18
++ trunk box 16 82 7 30 r=1 #9A6A45
++ crown poly 19.5 42 36 86 3 86 #6FD06A/#2F9A4E
++ eyeb dot 96 76 36 #F4F7FF/#C9D4EA
++ iris1 path "M 68 54 C 72 58 73 64 73 69 L 67 69 C 67 64 66 60 63 57 Z" #3C9BB0
++ iris2 path "M 68 98 C 72 94 73 88 73 83 L 67 83 C 67 88 66 92 63 95 Z" #3C9BB0
++ li1 flow 20 24 26 40 22 50 n=4 r=1.8 sec=1.4 #FFE27A
++ li2 flow 24 50 44 62 70 76 n=8 r=1.8 sec=1.8 #FFE27A
++ li3 flow 34 82 52 79 70 76 n=6 r=1.8 sec=1.8 #FFE27A
+Light first passes through the cornea, a clear cover that bends the light.
+- li1 li2 li3
++ cor curve 64.5 56 56 63 53 76 56 89 64.5 96 #8FE6FF w=3
++ ray1 curve 19.5 42 56 66 70 72 w=1.4 #FFE27A
++ ray2 curve 19.5 108 56 86 70 80 w=1.4 #FFE27A
++ t1 text 54 36 7.5 "cornea" #B9EEFF
++ t1l line 54 41 55 63 w=0.8 #B9EEFF
+Then it goes through the pupil, a hole in the middle of the coloured iris.
+- t1 t1l
++ t2 text 58 26 7.5 "pupil" #FFFFFF
++ t2l line 60 31 70 75 w=0.8 #FFFFFF
++ t3 text 88 26 7.5 "iris" #9FE3F0
++ t3l line 86 31 70 60 w=0.8 #9FE3F0
+In bright light the pupil gets small. In dim light it gets bigger.
+- t2 t2l t3 t3l
++ card box 46 2 108 36 r=6 #101B38
++ w1 dot 72 16 11 #F4F7FF
++ i1 dot 72 16 8 #3C9BB0
++ p1 dot 72 16 6 #0B1430
++ w2 dot 126 16 11 #C9D4EA
++ i2 dot 126 16 8 #3C9BB0
++ p2 dot 126 16 2.5 #0B1430
++ b1 text 72 33 6 "bright" #FFE27A
++ b2 text 126 33 6 "dim" #9FB2E0
+> p1 s=0.4 sec=1.5 at=0.5
+> p2 s=2.4 sec=1.5 at=2
+Behind the pupil is the lens. It changes shape to focus on near and far things.
+- card w1 i1 p1 w2 i2 p2 b1 b2
++ lens oval 77 76 6 15 #BDF0FF/#7FCDEB a=0.9
+* lens pulse=1.14,1.8
++ t4 text 84 26 7.5 "lens" #BDF0FF
++ t4l line 83 31 77 62 w=0.8 #BDF0FF
+The light lands on the retina, a layer at the back of the eye.
+- t4 t4l
+* lens stop
++ ret arc 96 76 33 40 100 #FF8A8A w=3.4
++ r3 line 70 72 77 74 128 90 w=1.2 #FFB020
++ r4 line 70 80 77 78 128 62 w=1.2 #FFB020
++ t5 text 128 28 7.5 "retina" #FFB0B0
++ t5l line 128 33 122 52 w=0.8 #FFB0B0
+The picture on the retina is upside down!
+- t5 t5l
++ img poly 123 90 112 66 127 66 #3FB85A/#2F9A4E at=0.3
++ imt box 118.5 60 3 6 #9A6A45 at=0.3
+* img,imt blink=1.6
++ t6 text 112 126 7.5 "upside down" #9BF0A6
++ t6l line 114 121 118 92 w=0.8 #9BF0A6
+Cells in the retina turn the light into signals. The optic nerve carries them to your brain.
+- t6 t6l
+* img,imt stop
++ nerve curve 130 86 144 86 148 66 144 40 138 30 w=5 #F2D27A
++ brain blob 112 16 122 6 138 4 152 12 154 26 144 32 130 31 118 29 #F5A6C0/#DD7A9C
++ fold curve 120 20 128 12 134 22 142 12 148 22 #B85C7E w=1.4
++ sig flow 130 86 144 86 148 66 144 40 138 30 n=8 r=2 sec=1.6 #FFFFFF
++ t7 text 126 126 7.5 "optic nerve" #F2D27A
++ t7l line 134 121 143 90 w=0.8 #F2D27A
+Your brain makes sense of the signals, and you see the tree the right way up.
+- t7 t7l
++ th1 dot 98 18 2 #FFFFFF
++ th2 dot 92 22 3 #FFFFFF at=0.15
++ bub oval 66 24 22 21 #FFFFFF at=0.3
++ bt box 64.5 30 3 9 #9A6A45 at=0.6
++ bc poly 66 8 76 31 56 31 #6FD06A/#2F9A4E at=0.6
+* brain,fold pulse=1.06,1.2
+? What is the hole in the middle of the iris called? | The pupil | The lens | The retina | The cornea | = Light goes into the eye through the pupil.
+? What happens to your pupil in bright light? | It gets smaller | It gets bigger | It turns blue | It disappears | = A smaller pupil lets in less light.
+? Where is the picture made inside the eye? | On the retina | On the cornea | In the iris | In the optic nerve | = The retina is at the back of the eye.
+? What carries signals from the eye to the brain? | The optic nerve | The lens | The pupil | The eyelid | = The optic nerve sends the signals to the brain.
+= What does the cornea do? | It lets light in and bends it
+= What does the lens do? | It changes shape to focus
+= What is the retina? | The layer at the back that detects light
+= Is the picture on the retina the right way up? | No, it is upside down
+= What does the optic nerve do? | Carries signals to the brain
+! Cornea, pupil, lens, retina, optic nerve, brain.
+! The pupil changes size to control how much light gets in.
+! The picture on the retina is upside down. Your brain sorts it out.
+
+# dna | What DNA does | 🧬
+@bg #0F2B46 #07131F
+@about DNA holds the instructions for your body, and it can copy itself.
+@poster 3
+Almost every cell in your body holds a set of instructions. It is called DNA.
++ cell dot 80 70 58 #F4A9C0/#D9759A
++ nuc dot 80 70 30 #9B5FC0/#673890 at=0.3
++ sq curve 62 66 70 54 78 76 86 58 94 74 84 86 72 80 80 68 #F6E3FF w=2 at=0.6
++ cl text 80 134 7.5 "a cell and its nucleus" #FFD9E6
+DNA looks like a twisted ladder. This shape is called a double helix.
+- cell nuc sq cl
++ helix group 80 66
++ s1 curve 80.0 8 95.7 14 105.1 20 104.2 26 93.4 32 77.2 38 62.1 44 54.3 50 57.0 56 69.1 62 85.6 68 99.8 74 106.0 80 101.5 86 88.3 92 71.7 98 58.5 104 54.0 110 60.2 116 74.4 122 #E7F1FF w=3.4 g=helix
++ s2 curve 80.0 8 64.3 14 54.9 20 55.8 26 66.6 32 82.8 38 97.9 44 105.7 50 103.0 56 90.9 62 74.4 68 60.2 74 54.0 80 58.5 86 71.7 92 88.3 98 101.5 104 106.0 110 99.8 116 85.6 122 #8FB6E8 w=3.4 g=helix
++ hl text 132 66 7 "double" #E7F1FF
++ hl2 text 132 75 7 "helix" #E7F1FF
+The steps of the ladder are made of four bases, called A, T, C and G.
+- hl hl2
++ u0 line 90.9 12 80.0 12 #FF6B6B w=2.6 g=helix z=-1 at=0.00
++ v0 line 80.0 12 69.1 12 #FFC94D w=2.6 g=helix z=-1 at=0.00
++ u1 line 104.2 19 80.0 19 #FFC94D w=2.6 g=helix z=-1 at=0.08
++ v1 line 80.0 19 55.8 19 #FF6B6B w=2.6 g=helix z=-1 at=0.08
++ u2 line 104.2 26 80.0 26 #4DB8FF w=2.6 g=helix z=-1 at=0.16
++ v2 line 80.0 26 55.8 26 #5FD68A w=2.6 g=helix z=-1 at=0.16
++ u3 line 90.9 33 80.0 33 #5FD68A w=2.6 g=helix z=-1 at=0.24
++ v3 line 80.0 33 69.1 33 #4DB8FF w=2.6 g=helix z=-1 at=0.24
++ u4 line 71.7 40 80.0 40 #5FD68A w=2.6 g=helix z=-1 at=0.32
++ v4 line 80.0 40 88.3 40 #4DB8FF w=2.6 g=helix z=-1 at=0.32
++ u5 line 57.0 47 80.0 47 #FF6B6B w=2.6 g=helix z=-1 at=0.40
++ v5 line 80.0 47 103.0 47 #FFC94D w=2.6 g=helix z=-1 at=0.40
++ u6 line 54.9 54 80.0 54 #4DB8FF w=2.6 g=helix z=-1 at=0.48
++ v6 line 80.0 54 105.1 54 #5FD68A w=2.6 g=helix z=-1 at=0.48
++ u7 line 66.6 61 80.0 61 #FFC94D w=2.6 g=helix z=-1 at=0.56
++ v7 line 80.0 61 93.4 61 #FF6B6B w=2.6 g=helix z=-1 at=0.56
++ u8 line 85.6 68 80.0 68 #FF6B6B w=2.6 g=helix z=-1 at=0.64
++ v8 line 80.0 68 74.4 68 #FFC94D w=2.6 g=helix z=-1 at=0.64
++ u9 line 101.5 75 80.0 75 #5FD68A w=2.6 g=helix z=-1 at=0.72
++ v9 line 80.0 75 58.5 75 #4DB8FF w=2.6 g=helix z=-1 at=0.72
++ u10 line 105.7 82 80.0 82 #FFC94D w=2.6 g=helix z=-1 at=0.80
++ v10 line 80.0 82 54.3 82 #FF6B6B w=2.6 g=helix z=-1 at=0.80
++ u11 line 95.7 89 80.0 89 #4DB8FF w=2.6 g=helix z=-1 at=0.88
++ v11 line 80.0 89 64.3 89 #5FD68A w=2.6 g=helix z=-1 at=0.88
++ u12 line 60.2 103 80.0 103 #FF6B6B w=2.6 g=helix z=-1 at=0.96
++ v12 line 80.0 103 99.8 103 #FFC94D w=2.6 g=helix z=-1 at=0.96
++ u13 line 54.0 110 80.0 110 #FFC94D w=2.6 g=helix z=-1 at=1.04
++ v13 line 80.0 110 106.0 110 #FF6B6B w=2.6 g=helix z=-1 at=1.04
++ u14 line 62.1 117 80.0 117 #4DB8FF w=2.6 g=helix z=-1 at=1.12
++ v14 line 80.0 117 97.9 117 #5FD68A w=2.6 g=helix z=-1 at=1.12
++ kA dot 24 48 10 #FF6B6B at=0.0
++ tA text 24 48 11 "A" #0B1E33 at=0.0
++ kT dot 24 80 10 #FFC94D at=0.3
++ tT text 24 80 11 "T" #0B1E33 at=0.3
++ kC dot 136 48 10 #4DB8FF at=0.6
++ tC text 136 48 11 "C" #0B1E33 at=0.6
++ kG dot 136 80 10 #5FD68A at=0.9
++ tG text 136 80 11 "G" #0B1E33 at=0.9
+The bases join in pairs. A always pairs with T, and C always pairs with G.
+- kA kT kC kG tA tT tC tG
+> helix a=0 sec=0.6
++ ls group 56 70
++ rs group 104 70
++ railL line 55 8 55 104 w=4 #E7F1FF g=ls
++ railR line 105 8 105 104 w=4 #8FB6E8 g=rs
++ Lb0 box 56 12 24 16 r=2 #FF6B6B g=ls
++ Lt0 text 68 20 10 "A" #0B1E33 g=ls
++ Lb1 box 56 36 24 16 r=2 #FFC94D g=ls
++ Lt1 text 68 44 10 "T" #0B1E33 g=ls
++ Lb2 box 56 60 24 16 r=2 #4DB8FF g=ls
++ Lt2 text 68 68 10 "C" #0B1E33 g=ls
++ Lb3 box 56 84 24 16 r=2 #5FD68A g=ls
++ Lt3 text 68 92 10 "G" #0B1E33 g=ls
++ Rb0 box 80 12 24 16 r=2 #FFC94D g=rs
++ Rt0 text 92 20 10 "T" #0B1E33 g=rs
++ Rb1 box 80 36 24 16 r=2 #FF6B6B g=rs
++ Rt1 text 92 44 10 "A" #0B1E33 g=rs
++ Rb2 box 80 60 24 16 r=2 #5FD68A g=rs
++ Rt2 text 92 68 10 "G" #0B1E33 g=rs
++ Rb3 box 80 84 24 16 r=2 #4DB8FF g=rs
++ Rt3 text 92 92 10 "C" #0B1E33 g=rs
++ pr text 80 124 8 "A with T, C with G" #E7F1FF
+The order of the bases is a code, a bit like the order of letters in a word.
+- pr
+> rs a=0.25
++ glow box 53 9 29 94 r=4 #FFFFFF w=1.6
++ code text 80 122 13 "A T C G" #FFFFFF at=0.5
+* glow blink=1.4
+A gene is a part of DNA. Many genes hold the code for making one protein.
+- glow code
+> ls,rs a=0
+> helix a=1
++ gb box 46 40 68 42 r=8 #FFE27A w=2
++ gl text 138 50 9 "gene" #FFE27A
++ ga arrow 117 62 126 70 134 80 w=2 #FFE27A
++ ppl curve 132.0 88.0 140.5 93.5 126.5 99.0 127.0 104.5 140.7 110.0 131.3 115.5 123.7 121.0 #6F5A9E w=2 at=0.8
++ pp0 dot 132.0 88.0 3.6 #C8A2FF at=0.8
++ pp1 dot 140.5 93.5 3.6 #8FE3D0 at=1.0
++ pp2 dot 126.5 99.0 3.6 #C8A2FF at=1.2
++ pp3 dot 127.0 104.5 3.6 #8FE3D0 at=1.4
++ pp4 dot 140.7 110.0 3.6 #C8A2FF at=1.6
++ pp5 dot 131.3 115.5 3.6 #8FE3D0 at=1.8
++ pp6 dot 123.7 121.0 3.6 #C8A2FF at=2.0
++ pl text 132 133 7 "protein" #E3D0FF at=1.8
+Proteins build and run your body. Genes affect things such as your eye colour.
+- gb gl ga pl ppl pp0 pp1 pp2 pp3 pp4 pp5 pp6
+> helix dx=-44 sec=1
++ ew path "M 80 66 Q 112 36 148 66 Q 112 96 80 66 Z" #F4F7FF at=0.6
++ ir dot 114 66 13 #3C9BD0 at=0.6
++ pu dot 114 66 6 #07131F at=0.6
++ sp dot 118 61 2.4 #FFFFFF at=0.6
++ ey text 114 102 8 "eye colour" #BFE4FF at=0.8
+> ir #9A6232 sec=1.2 at=2
+Before a cell divides, it copies its DNA. First, the two sides unzip.
+- ew ir pu sp ey
+> helix a=0 sec=0.5
+> ls a=1
+> rs a=1
+> ls dx=-34 sec=2 at=0.8
+> rs dx=34 sec=2 at=0.8
++ uz text 80 124 8 "unzip" #FFE27A at=1.2
+Then new bases join each side, always in the right pairs.
+- uz
++ nb0 box 46 12 24 16 r=2 #FFC94D edge=#FFFFFF w=1.4 at=0.0 in=fade dx=9
++ nt0 text 58 20 10 "T" #0B1E33 at=0.0 dx=9
++ mb0 box 90 12 24 16 r=2 #FF6B6B edge=#FFFFFF w=1.4 at=0.2 in=fade dx=-9
++ mt0 text 102 20 10 "A" #0B1E33 at=0.2 dx=-9
+> nb0,nt0 dx=0 sec=0.8 at=0.2
+> mb0,mt0 dx=0 sec=0.8 at=0.4
++ nb1 box 46 36 24 16 r=2 #FF6B6B edge=#FFFFFF w=1.4 at=0.5 in=fade dx=9
++ nt1 text 58 44 10 "A" #0B1E33 at=0.5 dx=9
++ mb1 box 90 36 24 16 r=2 #FFC94D edge=#FFFFFF w=1.4 at=0.7 in=fade dx=-9
++ mt1 text 102 44 10 "T" #0B1E33 at=0.7 dx=-9
+> nb1,nt1 dx=0 sec=0.8 at=0.7
+> mb1,mt1 dx=0 sec=0.8 at=0.9
++ nb2 box 46 60 24 16 r=2 #5FD68A edge=#FFFFFF w=1.4 at=1.0 in=fade dx=9
++ nt2 text 58 68 10 "G" #0B1E33 at=1.0 dx=9
++ mb2 box 90 60 24 16 r=2 #4DB8FF edge=#FFFFFF w=1.4 at=1.2 in=fade dx=-9
++ mt2 text 102 68 10 "C" #0B1E33 at=1.2 dx=-9
+> nb2,nt2 dx=0 sec=0.8 at=1.2
+> mb2,mt2 dx=0 sec=0.8 at=1.4
++ nb3 box 46 84 24 16 r=2 #4DB8FF edge=#FFFFFF w=1.4 at=1.5 in=fade dx=9
++ nt3 text 58 92 10 "C" #0B1E33 at=1.5 dx=9
++ mb3 box 90 84 24 16 r=2 #5FD68A edge=#FFFFFF w=1.4 at=1.7 in=fade dx=-9
++ mt3 text 102 92 10 "G" #0B1E33 at=1.7 dx=-9
+> nb3,nt3 dx=0 sec=0.8 at=1.7
+> mb3,mt3 dx=0 sec=0.8 at=1.9
+Now there are two copies. Each one keeps one old side and has one new side.
++ nr line 71 8 71 104 w=4 #7CF29A at=0.3
++ nl line 89 8 89 104 w=4 #7CF29A at=0.3
++ c1 text 46 122 8 "copy 1" #FFFFFF
++ c2 text 114 122 8 "copy 2" #FFFFFF
++ key text 80 135 6.5 "green = new side" #7CF29A at=0.6
+? What shape is a DNA molecule? | A double helix | A flat circle | A single straight line | A hollow ball | = It looks like a twisted ladder.
+? Which base pairs with A? | T | C | G | A | = A pairs with T, and C pairs with G.
+? What is a gene? | A part of DNA with instructions | A kind of cell in the blood | The wall around a nucleus | A sugar that gives energy | = Many genes hold the code for making a protein.
+? When does a cell copy its DNA? | Before it divides | After it dies | Only when you sleep | Never | = Each new cell needs its own copy.
+= Where is the set of instructions called DNA found? | In almost every cell of your body
+= What are the four bases? | A, T, C and G
+= Which bases pair up? | A with T, and C with G
+= What is a double helix? | A shape like a twisted ladder
+= What is a gene? | A part of DNA that holds instructions
+! A pairs with T. C pairs with G.
+! The order of the bases is a code.
+! To copy, DNA unzips and new bases join each side.

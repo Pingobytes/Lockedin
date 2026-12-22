@@ -1,5 +1,7 @@
 package com.lockedin.morning.ui.main
 
+import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.SportsMartialArts
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.EventNote
@@ -233,6 +235,14 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
         "ways" -> item("ways") {
             SectionTitle("Ways to learn")
             Rows("study/ways", hidden, listOf(
+                Entry("explainers") {
+                    val n = watch { com.lockedin.morning.learn.Toons.seen().size }
+                    LineRow(Icons.Rounded.Animation, "Explainer videos", if (n == 0) "Short drawn lessons, with a quiz and cards" else "$n watched. Each has a quiz and cards", onClick = { onOpen("explainers") }, end = { More() })
+                },
+                Entry("bosses") {
+                    val e = watch { com.lockedin.morning.learn.Exams.coming().firstOrNull() }
+                    LineRow(Icons.Rounded.SportsMartialArts, "Exam boss", if (e == null) "Add an exam. Your study time beats its boss" else "${com.lockedin.morning.learn.Boss.form(e.title).boss} waits for you in ${e.title}", onClick = { onOpen("bosses") }, end = { More() })
+                },
                 Entry("markwork") {
                     LineRow(Icons.Rounded.Grading, "Mark my work", "A photo of your answer finds the step that went wrong", onClick = { onOpen("markwork") }, end = { More() })
                 },

@@ -23,6 +23,8 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PlayCircleOutline
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +65,7 @@ import com.lockedin.morning.ui.main.GrowPage
 import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
+import com.lockedin.morning.ui.theme.DropdownMenu
 import com.lockedin.morning.ui.theme.Pic
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.SectionTitle
@@ -102,15 +105,26 @@ internal fun pageVideos(route: String? = null): List<Script.Video> {
     }
 }
 
-/** The play button in the bar at the top of a page. */
+/** The play button in the bar at the top of a page: the video of the page, or the hand on the page itself. */
 @Composable
 internal fun PageVideo(route: String? = null) {
     val list = pageVideos(route)
     val ctx = LocalContext.current
-    if (list.isNotEmpty()) IconButton({ VideoActivity.open(ctx, list.map { it.id }) }) {
-        Icon(Icons.Rounded.PlayCircleOutline, if (list.size == 1) "Watch the mini video of this page" else "Watch the ${list.size} mini videos of this page", tint = MaterialTheme.colorScheme.primary)
+    if (list.isEmpty()) return
+    val show = list.firstOrNull(Script::canShow)
+    var open by remember { mutableStateOf(false) }
+    fun watch() = VideoActivity.open(ctx, list.map { it.id })
+    Box {
+        IconButton({ if (show == null) watch() else open = true }) { Icon(Icons.Rounded.PlayCircleOutline, "How this page works", tint = MaterialTheme.colorScheme.primary) }
+        DropdownMenu(open, { open = false }) {
+            DropdownMenuItem({ Text(if (list.size == 1) "Watch the mini video" else "Watch ${list.size} mini videos") }, { open = false; watch() }, leadingIcon = { Icon(Icons.Rounded.PlayArrow, null) })
+            DropdownMenuItem({ Text("Show me on this page") }, { open = false; showHere(show!!) }, leadingIcon = { Icon(Icons.Rounded.TouchApp, null) })
+        }
     }
 }
+
+/** The hand points at the buttons of your own page. */
+internal fun showHere(v: Script.Video) { com.lockedin.morning.ui.main.MainActivity.openRoute.value = "guide/${v.id}" }
 
 /** A small "Watch" button, for a row. */
 @Composable

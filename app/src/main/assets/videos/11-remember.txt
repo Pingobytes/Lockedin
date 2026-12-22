@@ -40,6 +40,35 @@ Tap Start. You hear the question, a pause, then the answer.
 > tap Start,
 > wait 2.5
 
+# f-explainers | Explainer videos | explainers | 🎬
+@in Study → Explainer videos
+More than 30 lessons, drawn by the app. They need no internet.
+> scroll down
+> scroll top
+Tap a lesson to watch it. Each one takes about a minute.
+> tap How your heart works
+> wait 5
+Tap the arrow to go to the next sentence.
+> tap The next sentence
+> wait 4
+> tap The next sentence
+> wait 3
+
+# f-toonquiz | The quiz of a lesson | explainer/heart | 🎯
+@in Study → Explainer videos → a lesson
+At the end of a lesson, you see what to remember.
+> skip 5m
+> wait 1.5
+Tap Take the quiz.
+> tap Take the quiz
+Choose an answer. You see at once if it is right, and why.
+> tap It sends blood to the lungs
+> wait 1.5
+> tap Next
+> tap It pushes the blood to the whole body
+The cards of the lesson go to Review, so you do not forget it.
+> wait 1.5
+
 # f-walk | Walk and recall | listen | 🚶
 @in Study → Read aloud → Walk and recall
 Learn while you walk. Tap Walk and recall, then Start.

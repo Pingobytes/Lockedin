@@ -63,6 +63,12 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(133, listOf(
+            Item("🎬", "Explainer videos", "Study → Explainer videos. 34 short lessons that the app draws itself: the heart, atoms, volcanoes, fractions, eclipses and more. Each one takes about a minute, ends with a quiz and gives you flashcards. They need no internet.", "explainers"),
+            Item("📡", "A lesson with no internet", "No internet in the morning? The lock screen now has the button Watch short lessons with no internet. They count as your lesson."),
+            Item("👆", "Show me on this page", "Tap the play button at the top of a page, then Show me on this page. A hand points at the buttons on your own page, and you tap them. Tap Try it for a first go on the Water page.", "water"),
+            Item("🏆", "Exam boss", "Each exam is now a boss with a life bar. A minute of study, a right card and a chapter hit it. A day with no study gives it a little life back. Beat it before the exam and get ${com.lockedin.morning.learn.Boss.PRIZE} XP. You find it on the page of an exam.", "bosses"),
+        )),
         Note(132, listOf(
             Item("📺", "Mini videos", "Each feature now has its own short video: more than 400. A hand shows you where to tap on the real app, with made-up data. Find them in Settings → Backup & about → Mini videos, or tap the play button at the top of a page.", "videos"),
             Item("📺", "Video of the day", "Today shows one mini video that you have not seen. Turn it off in Make it yours.", "today"),
@@ -457,10 +463,12 @@ object WhatsNew {
             Item("🧭", "The tabs", "Today: the next thing to do, and your whole day. Study: cards, the timer, exams, homework and the timetable. Learn: videos and paths. Friends: friends and leagues. You: your level and your numbers. The gear on Today opens Settings."),
             Item("✏️", "Quick add", "Today → Quick add. Type things as you think them, one on each line. Exams, homework, dates, money, shopping, habits and thoughts go to the right page.", "add"),
             Item("📺", "Mini videos", "Settings → Backup & about → Mini videos. Each feature has its own video of a few seconds. Many pages have a play button at the top.", "videos"),
+            Item("👆", "Show me on this page", "Tap the play button at the top of a page, then Show me on this page. A hand points at the buttons on your own page. Nothing happens that you do not tap yourself.", "water"),
             Item("📺", "Video of the day", "Today → Video of the day. One mini video that you have not seen yet."),
         )),
         Section("The daily lesson", listOf(
             Item("🔒", "Morning lesson", "In the morning, your phone locks to a short video and a quiz. Watch to the end. Get 70% right to unlock the phone."),
+            Item("📡", "A lesson with no internet", "If there is no internet, tap Watch short lessons with no internet on the lock screen. The app draws the lessons itself. They count as your lesson, with a quiz at the end."),
             Item("🔁", "If you fail", "The app shows what you missed. Then try again."),
             Item("✍️", "No quiz?", "If the app cannot write a quiz, write a summary of 40 words or more instead."),
             Item("☕", "Lesson breaks", "You get 15 minutes of breaks per lesson. The lesson comes back when the timer ends."),
@@ -474,6 +482,7 @@ object WhatsNew {
             Item("🎚️", "Lesson settings", "Settings → Daily lesson: video length, videos per lesson, quiz size, pass mark and your topics.", "settings"),
         )),
         Section("Remember it", listOf(
+            Item("🎬", "Explainer videos", "Study → Explainer videos. 34 short lessons with moving drawings: biology, chemistry, physics, geography, maths and space. After each one you get a quiz, and its cards go to Review.", "explainers"),
             Item("🔎", "Find anything", "One search box for your cards, mistakes, exams, notes and more. At the top of the Study tab.", "find"),
             Item("🃏", "Make a card", "Select text in any app, open the menu and tap Make a card."),
             Item("🧠", "Review", "Each lesson makes flashcards. A card comes back just before you would forget it (FSRS-6). Rate each card."),
@@ -594,6 +603,7 @@ object WhatsNew {
             Item("🎥", "Study film", "Study → Study film. Tap Point the camera, then Film my next session. Put the phone on a stand and start the timer. The study screen must stay open. At the end you get a film of about 20 seconds to share or save.", "studyfilm"),
             Item("📷", "Photo to timetable", "Study → Timetable → Read a photo of my timetable. Check the classes, set times if the photo has none, and save.", "timetablephoto"),
             Item("📅", "Plan until the exam", "Study → Plan until the exam. Allow the calendar, then choose which calendars count and how long you study each day. Tap one button to put the blocks in your calendar.", "calendarplan"),
+            Item("🏆", "Exam boss", "Each exam is a boss. One minute of study takes 1 from its life, a right card 2, a chapter 40. A practice test takes half of your score. After a day with no study it gets 3% back. See them all in Study → Exam boss.", "bosses"),
             Item("📅", "Exam season", "With 2 or more exams, Study → Coming up shows all of them on one time line. Green is the share of chapters done. The line is today."),
             Item("📅", "Your study days", "On an exam page, one square for each day to the exam. Green: you studied for it. Gold: the exam."),
             Item("📄", "Revision sheet", "On an exam page, tap Revision sheet. You get a PDF with all the cards of the exam. Fold it on the line to test yourself."),
@@ -695,7 +705,7 @@ object WhatsNew {
             Item("🏆", "Leagues", "Each week you join a league of up to 20 people. Finish in the green zone to move up on Monday."),
             Item("☀️", "Morning challenge", "Tap a friend → Start a 7-day morning challenge. It starts the day after your friend accepts. Each of you sees the other's days."),
             Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that.", "year"),
-            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, your mood log, favourite affirmations, your favourite idioms, saved dinner ideas and fridge foods with their dates, your writing goal and starred study words, your hours worked this week, typed exchange rates, subscriptions and net worth lines, your workout log and best plank time, your favourite story starters and names, your favourite team names, your star charts, reward jar, reading log and allowance, your travel journal, your priority lists, goals, decision journal and countdowns, your habits, values, strengths, self-care ticks and journal, and your brain game, typing and reading scores, your best tap score, your crosswords, mind maps, reader text, sums and graphs, your essays, maths and speaking scores, stickers, places, phone use per day, and sleep and steps stay on your phone and in your backups. The AI on the phone does not send your text. LockedIn on the PC talks only to your own PC. A shared home puts your name, emoji and its two lists on the server, for the people with the code. Quiet inbox and your phone calendar are read on the phone only, and the study film stays there. The photo in Mark my work goes to your AI only if you added a key. Your photos of the day and your class recordings stay on your phone and in a backup file, but not in the online backup. The level, compass and night sky read motion sensors and save no readings. Delete your data in Settings → Privacy."),
+            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. Your trips, dates, the explainer videos that you watched, your exam bosses, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, your mood log, favourite affirmations, your favourite idioms, saved dinner ideas and fridge foods with their dates, your writing goal and starred study words, your hours worked this week, typed exchange rates, subscriptions and net worth lines, your workout log and best plank time, your favourite story starters and names, your favourite team names, your star charts, reward jar, reading log and allowance, your travel journal, your priority lists, goals, decision journal and countdowns, your habits, values, strengths, self-care ticks and journal, and your brain game, typing and reading scores, your best tap score, your crosswords, mind maps, reader text, sums and graphs, your essays, maths and speaking scores, stickers, places, phone use per day, and sleep and steps stay on your phone and in your backups. The AI on the phone does not send your text. LockedIn on the PC talks only to your own PC. A shared home puts your name, emoji and its two lists on the server, for the people with the code. Quiet inbox and your phone calendar are read on the phone only, and the study film stays there. The photo in Mark my work goes to your AI only if you added a key. Your photos of the day and your class recordings stay on your phone and in a backup file, but not in the online backup. The level, compass and night sky read motion sensors and save no readings. Delete your data in Settings → Privacy."),
         )),
         Section("Reminders", listOf(
             Item("🔥", "Streak at risk", "After 7 pm, if you have not kept your streak yet."),
@@ -803,7 +813,7 @@ private fun Entry(i: WhatsNew.Item, go: (String) -> Unit) {
             val v = androidx.compose.runtime.remember(all, i) { com.lockedin.morning.ui.video.Videos.forItem(all, i.title, i.route) }
             if (v != null || i.route != null) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 v?.let { com.lockedin.morning.ui.video.WatchChip(it) }
-                i.route?.let { r -> androidx.compose.material3.TextButton({ go(r) }) { Text("Try it") } }
+                i.route?.let { r -> androidx.compose.material3.TextButton({ go(if (v != null && com.lockedin.morning.learn.Script.canShow(v)) "guide/${v.id}" else r) }) { Text("Try it") } }
             }
         }
     }

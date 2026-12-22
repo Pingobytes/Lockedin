@@ -61,6 +61,8 @@ object Videos {
 internal object Check {
     fun done(act: VideoActivity, v: Script.Video, trouble: List<String>, ms: Long) {
         if (trouble.isEmpty()) android.util.Log.i("Video", "OK ${v.id} $ms") else trouble.forEach { android.util.Log.e("Video", "BAD ${v.id}: $it") }
+        // The robot check opens hundreds of pages: a picture only of the ones with a fault.
+        if (v.id.startsWith(Robot.ID) && trouble.isEmpty()) return
         try {
             val view = act.window.decorView
             val b = android.graphics.Bitmap.createBitmap(view.width / 3, view.height / 3, android.graphics.Bitmap.Config.ARGB_8888)
@@ -68,7 +70,7 @@ internal object Check {
             val t = android.os.HandlerThread("shot").apply { start() }
             android.view.PixelCopy.request(act.window, b, { lock.countDown() }, android.os.Handler(t.looper))
             lock.await(2, java.util.concurrent.TimeUnit.SECONDS); t.quitSafely()
-            File(act.cacheDir, "shots").apply { mkdirs() }.let { File(it, "${v.id}.webp") }.outputStream().use { @Suppress("DEPRECATION") b.compress(android.graphics.Bitmap.CompressFormat.WEBP, 55, it) }
+            File(act.cacheDir, "shots").apply { mkdirs() }.let { File(it, "${v.id.replace('/', '_')}.webp") }.outputStream().use { @Suppress("DEPRECATION") b.compress(android.graphics.Bitmap.CompressFormat.WEBP, 55, it) }
         } catch (e: Exception) { android.util.Log.w("Video", "shot", e) }
     }
 }

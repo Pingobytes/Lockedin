@@ -1,0 +1,695 @@
+## Chemistry
+# states | Solid, liquid and gas | 🧊
+@bg #123A5C #081A2E
+@about Heat changes how particles move, and that changes ice, water and steam.
+@poster 2
+Water can be solid ice, liquid water or a gas. All three are made of the same particles.
++ i1 box 10 66 36 36 r=5 #D8F4FF/#8FD0F0 edge=#FFFFFF w=1.4
++ i1b line 17 74 24 72 w=2 #FFFFFF
++ cup line 62 56 66 102 94 102 98 56 w=2 #DCEEFF
++ wat poly 65 72 95 72 93 100 67 100 #6CC4FF/#2C7FD6
++ ket box 112 76 36 26 r=10 #B9C4D6/#7C889E
++ spout line 114 84 104 70 w=4 #9AA6BC
++ s1 flow 104 68 112 52 102 40 112 24 n=9 r=3 sec=2.4 #E8F6FF
++ t1 text 28 118 8 "solid" #D8F4FF
++ t2 text 80 118 8 "liquid" #8FD0FF
++ t3 text 130 118 8 "gas" #E8F6FF
+In a solid, the particles are close together in a fixed pattern. They only vibrate.
+- i1 i1b cup wat ket spout s1 t1 t2 t3
++ jar line 30 14 30 112 130 112 130 14 w=2.4 #DCEEFF
++ lab text 80 6.5 9 "solid" #D8F4FF
++ p0 dot 55 106 4.6 #9FE3FF/#4FAEE6 at=0.00
++ p1 dot 65 106 4.6 #9FE3FF/#4FAEE6 at=0.02
++ p2 dot 75 106 4.6 #9FE3FF/#4FAEE6 at=0.04
++ p3 dot 85 106 4.6 #9FE3FF/#4FAEE6 at=0.06
++ p4 dot 95 106 4.6 #9FE3FF/#4FAEE6 at=0.08
++ p5 dot 105 106 4.6 #9FE3FF/#4FAEE6 at=0.10
++ p6 dot 55 96 4.6 #9FE3FF/#4FAEE6 at=0.12
++ p7 dot 65 96 4.6 #9FE3FF/#4FAEE6 at=0.14
++ p8 dot 75 96 4.6 #9FE3FF/#4FAEE6 at=0.16
++ p9 dot 85 96 4.6 #9FE3FF/#4FAEE6 at=0.18
++ p10 dot 95 96 4.6 #9FE3FF/#4FAEE6 at=0.20
++ p11 dot 105 96 4.6 #9FE3FF/#4FAEE6 at=0.22
++ p12 dot 55 86 4.6 #9FE3FF/#4FAEE6 at=0.24
++ p13 dot 65 86 4.6 #9FE3FF/#4FAEE6 at=0.26
++ p14 dot 75 86 4.6 #9FE3FF/#4FAEE6 at=0.28
++ p15 dot 85 86 4.6 #9FE3FF/#4FAEE6 at=0.30
++ p16 dot 95 86 4.6 #9FE3FF/#4FAEE6 at=0.32
++ p17 dot 105 86 4.6 #9FE3FF/#4FAEE6 at=0.34
++ p18 dot 55 76 4.6 #9FE3FF/#4FAEE6 at=0.36
++ p19 dot 65 76 4.6 #9FE3FF/#4FAEE6 at=0.38
++ p20 dot 75 76 4.6 #9FE3FF/#4FAEE6 at=0.40
++ p21 dot 85 76 4.6 #9FE3FF/#4FAEE6 at=0.42
++ p22 dot 95 76 4.6 #9FE3FF/#4FAEE6 at=0.44
++ p23 dot 105 76 4.6 #9FE3FF/#4FAEE6 at=0.46
++ p24 dot 55 66 4.6 #9FE3FF/#4FAEE6 at=0.48
++ p25 dot 65 66 4.6 #9FE3FF/#4FAEE6 at=0.50
++ p26 dot 75 66 4.6 #9FE3FF/#4FAEE6 at=0.52
++ p27 dot 85 66 4.6 #9FE3FF/#4FAEE6 at=0.54
++ p28 dot 95 66 4.6 #9FE3FF/#4FAEE6 at=0.56
++ p29 dot 105 66 4.6 #9FE3FF/#4FAEE6 at=0.58
+* p0 slide=-0.6,0.40 float=-0.6,0.44
+* p1 slide=0.6,0.43 float=0.6,0.46
+* p2 slide=-0.6,0.46 float=0.6,0.48
+* p3 slide=0.6,0.48 float=-0.6,0.50
+* p4 slide=-0.6,0.51 float=0.6,0.44
+* p5 slide=0.6,0.40 float=0.6,0.46
+* p6 slide=-0.6,0.43 float=-0.6,0.48
+* p7 slide=0.6,0.46 float=0.6,0.50
+* p8 slide=-0.6,0.48 float=0.6,0.44
+* p9 slide=0.6,0.51 float=-0.6,0.46
+* p10 slide=-0.6,0.40 float=0.6,0.48
+* p11 slide=0.6,0.43 float=0.6,0.50
+* p12 slide=-0.6,0.46 float=-0.6,0.44
+* p13 slide=0.6,0.48 float=0.6,0.46
+* p14 slide=-0.6,0.51 float=0.6,0.48
+* p15 slide=0.6,0.40 float=-0.6,0.50
+* p16 slide=-0.6,0.43 float=0.6,0.44
+* p17 slide=0.6,0.46 float=0.6,0.46
+* p18 slide=-0.6,0.48 float=-0.6,0.48
+* p19 slide=0.6,0.51 float=0.6,0.50
+* p20 slide=-0.6,0.40 float=0.6,0.44
+* p21 slide=0.6,0.43 float=-0.6,0.46
+* p22 slide=-0.6,0.46 float=0.6,0.48
+* p23 slide=0.6,0.48 float=0.6,0.50
+* p24 slide=-0.6,0.51 float=-0.6,0.44
+* p25 slide=0.6,0.40 float=0.6,0.46
+* p26 slide=-0.6,0.43 float=0.6,0.48
+* p27 slide=0.6,0.46 float=-0.6,0.50
+* p28 slide=-0.6,0.48 float=0.6,0.44
+* p29 slide=0.6,0.51 float=0.6,0.46
+So a solid keeps its own shape. You can pick it up and it does not flow.
++ shp box 49 51 62 61 r=6 #FFE27A w=1.6
++ sh text 80 40 8 "keeps its shape" #FFE27A
+Now heat it. The particles get more energy and shake harder.
+- shp sh
++ fl55 path "M 46 130 C 44 122 52 120 55 114 C 59 120 66 122 64 130 Z" #FFD24D/#FF6A2B at=0
+* fl55 pulse=1.2,0.5
++ fl80 path "M 71 130 C 69 122 77 120 80 114 C 84 120 91 122 89 130 Z" #FFD24D/#FF6A2B at=0.15
+* fl80 pulse=1.2,0.5
++ fl105 path "M 96 130 C 94 122 102 120 105 114 C 109 120 116 122 114 130 Z" #FFD24D/#FF6A2B at=0.3
+* fl105 pulse=1.2,0.5
++ th box 141 22 8 82 r=4 #FFFFFF
++ hg box 143 86 4 16 r=2 #FF5C5C o=145,102
++ bulb dot 145 104 6 #FF5C5C
++ deg text 145 122 7.5 "{v} °C" #FFD0D0 v=-20
+> hg sy=2 sec=2
+> deg v=-5 sec=2
+* p0 slide=-1.6,0.30 float=-1.6,0.33
+* p1 slide=1.6,0.32 float=1.6,0.35
+* p2 slide=-1.6,0.34 float=1.6,0.36
+* p3 slide=1.6,0.36 float=-1.6,0.38
+* p4 slide=-1.6,0.38 float=1.6,0.33
+* p5 slide=1.6,0.30 float=1.6,0.35
+* p6 slide=-1.6,0.32 float=-1.6,0.36
+* p7 slide=1.6,0.34 float=1.6,0.38
+* p8 slide=-1.6,0.36 float=1.6,0.33
+* p9 slide=1.6,0.38 float=-1.6,0.35
+* p10 slide=-1.6,0.30 float=1.6,0.36
+* p11 slide=1.6,0.32 float=1.6,0.38
+* p12 slide=-1.6,0.34 float=-1.6,0.33
+* p13 slide=1.6,0.36 float=1.6,0.35
+* p14 slide=-1.6,0.38 float=1.6,0.36
+* p15 slide=1.6,0.30 float=-1.6,0.38
+* p16 slide=-1.6,0.32 float=1.6,0.33
+* p17 slide=1.6,0.34 float=1.6,0.35
+* p18 slide=-1.6,0.36 float=-1.6,0.36
+* p19 slide=1.6,0.38 float=1.6,0.38
+* p20 slide=-1.6,0.30 float=1.6,0.33
+* p21 slide=1.6,0.32 float=-1.6,0.35
+* p22 slide=-1.6,0.34 float=1.6,0.36
+* p23 slide=1.6,0.36 float=1.6,0.38
+* p24 slide=-1.6,0.38 float=-1.6,0.33
+* p25 slide=1.6,0.30 float=1.6,0.35
+* p26 slide=-1.6,0.32 float=1.6,0.36
+* p27 slide=1.6,0.34 float=-1.6,0.38
+* p28 slide=-1.6,0.36 float=1.6,0.33
+* p29 slide=1.6,0.38 float=1.6,0.35
+At the melting point they leave their places, and the solid melts. Ice melts at 0 °C.
+> deg v=0 sec=1
+> hg sy=2.2 sec=1
+> lab a=0 sec=0.3
++ lab2 text 80 6.5 9 "melting" #8FD0FF
+> p0 dx=-19.4 dy=-0.7 sec=2.4 at=1.4
+> p1 dx=-14.5 dy=-10.4 sec=2.4 at=1.4
+> p2 dx=-9.5 dy=-19.2 sec=2.4 at=1.4
+> p3 dx=-0.9 dy=-0.8 sec=2.4 at=1.4
+> p4 dx=3.9 dy=-10.9 sec=2.4 at=1.4
+> p5 dx=9.7 dy=0.9 sec=2.4 at=1.4
+> p6 dx=-19.1 dy=-10.4 sec=2.4 at=1.4
+> p7 dx=-9.9 dy=-9.9 sec=2.4 at=1.4
+> p8 dx=-6.0 dy=0.6 sec=2.4 at=1.4
+> p9 dx=1.0 dy=-10.8 sec=2.4 at=1.4
+> p10 dx=8.8 dy=9.4 sec=2.4 at=1.4
+> p11 dx=13.8 dy=-0.1 sec=2.4 at=1.4
+> p12 dx=-14.0 dy=9.1 sec=2.4 at=1.4
+> p13 dx=-9.3 dy=19.7 sec=2.4 at=1.4
+> p14 dx=-0.7 dy=19.9 sec=2.4 at=1.4
+> p15 dx=4.3 dy=9.7 sec=2.4 at=1.4
+> p16 dx=8.9 dy=-0.0 sec=2.4 at=1.4
+> p17 dx=19.4 dy=19.8 sec=2.4 at=1.4
+> p18 dx=-8.9 dy=29.1 sec=2.4 at=0.6
+> p19 dx=-6.1 dy=19.2 sec=2.4 at=0.6
+> p20 dx=0.7 dy=9.6 sec=2.4 at=0.6
+> p21 dx=9.6 dy=10.5 sec=2.4 at=0.6
+> p22 dx=12.7 dy=19.4 sec=2.4 at=0.6
+> p23 dx=19.7 dy=10.1 sec=2.4 at=0.6
+> p24 dx=-8.6 dy=20.4 sec=2.4 at=0.6
+> p25 dx=-0.5 dy=40.0 sec=2.4 at=0.6
+> p26 dx=3.6 dy=30.2 sec=2.4 at=0.6
+> p27 dx=9.6 dy=40.7 sec=2.4 at=0.6
+> p28 dx=18.5 dy=20.3 sec=2.4 at=0.6
+> p29 dx=22.8 dy=30.2 sec=2.4 at=0.6
+In a liquid the particles stay close, but they slide past each other. So a liquid can flow.
+- lab2 lab
++ lab3 text 80 6.5 9 "liquid" #8FD0FF
+* p0 slide=3.7,2.0 float=1.2,1.5
+* p1 slide=3.1,1.7 float=1.2,1.4
+* p2 slide=-3.1,2.4 float=1.2,1.2
+* p3 slide=4.8,2.0 float=1.2,1.3
+* p4 slide=-4.0,1.9 float=1.2,1.1
+* p5 slide=-3.8,2.7 float=1.2,1.1
+* p6 slide=3.8,1.9 float=-1.2,1.7
+* p7 slide=4.4,2.8 float=1.2,1.8
+* p8 slide=-3.2,1.8 float=-1.2,1.0
+* p9 slide=-3.5,1.6 float=1.2,1.4
+* p10 slide=4.9,2.4 float=-1.2,1.4
+* p11 slide=3.8,2.1 float=1.2,1.5
+* p12 slide=-3.4,2.8 float=1.2,1.1
+* p13 slide=4.2,1.7 float=-1.2,1.4
+* p14 slide=4.2,1.7 float=-1.2,1.5
+* p15 slide=-4.3,2.7 float=1.2,1.4
+* p16 slide=-4.7,2.8 float=1.2,1.4
+* p17 slide=3.2,1.7 float=1.2,1.6
+* p18 slide=4.7,1.8 float=-1.2,1.2
+* p19 slide=3.3,2.3 float=-1.2,1.6
+* p20 slide=5.0,2.6 float=1.2,1.4
+* p21 slide=-3.7,1.9 float=1.2,1.5
+* p22 slide=-4.6,2.6 float=-1.2,1.2
+* p23 slide=3.7,1.6 float=-1.2,1.6
+* p24 slide=3.5,2.4 float=1.2,1.4
+* p25 slide=4.9,2.0 float=-1.2,1.1
+* p26 slide=3.4,1.8 float=-1.2,1.4
+* p27 slide=4.6,1.7 float=-1.2,1.7
+* p28 slide=-4.0,1.8 float=1.2,1.1
+* p29 slide=3.9,2.5 float=-1.2,1.6
++ sur line 32 76 128 76 w=1.2 #8FD0FF a=0.8
++ fl text 80 60 8 "takes the jar's shape" #FFE27A at=1
+Heat it more. At 100 °C water boils, and the particles break free as a gas.
+- lab3 sur fl
++ lab4 text 80 6.5 9 "boiling" #FFC08A
+> deg v=100 sec=2
+> hg sy=4.6 sec=2
+> fl55,fl80,fl105 s=1.3
+> p0 dx=3.6 dy=-28.5 sec=1.6 at=1.7
+> p1 dx=20.0 dy=-60.0 sec=1.6 at=2.4
+> p2 dx=-17.8 dy=-41.8 sec=1.6 at=0.6
+> p3 dx=-45.0 dy=-43.3 sec=1.6 at=0.9
+> p4 dx=6.6 dy=-27.1 sec=1.6 at=2.4
+> p5 dx=12.8 dy=-67.0 sec=1.6 at=1.7
+> p6 dx=45.9 dy=5.2 sec=1.6 at=1.6
+> p7 dx=-9.0 dy=-52.6 sec=1.6 at=0.7
+> p8 dx=15.4 dy=-18.3 sec=1.6 at=0.9
+> p9 dx=-45.5 dy=-69.9 sec=1.6 at=1.4
+> p10 dx=8.5 dy=-56.8 sec=1.6 at=0.6
+> p11 dx=-32.4 dy=-56.1 sec=1.6 at=1.7
+> p12 dx=-0.8 dy=-63.7 sec=1.6 at=2.1
+> p13 dx=4.6 dy=-65.9 sec=1.6 at=1.3
+> p14 dx=29.5 dy=-64.3 sec=1.6 at=0.7
+> p15 dx=-10.2 dy=10.4 sec=1.6 at=1.0
+> p16 dx=-7.9 dy=-60.3 sec=1.6 at=1.7
+> p17 dx=-33.3 dy=-4.5 sec=1.6 at=0.6
+> p18 dx=31.0 dy=-12.6 sec=1.6 at=1.3
+> p19 dx=53.0 dy=3.5 sec=1.6 at=1.7
+> p20 dx=41.1 dy=-52.7 sec=1.6 at=0.8
+> p21 dx=-41.5 dy=-35.9 sec=1.6 at=1.7
+> p22 dx=-52.8 dy=1.1 sec=1.6 at=2.1
+> p23 dx=-1.8 dy=-14.1 sec=1.6 at=0.8
+> p24 dx=2.7 dy=31.5 sec=1.6 at=1.3
+> p25 dx=54.1 dy=37.9 sec=1.6 at=1.7
+> p26 dx=-32.4 dy=33.4 sec=1.6 at=1.2
+> p27 dx=33.3 dy=-4.8 sec=1.6 at=1.0
+> p28 dx=-4.3 dy=30.0 sec=1.6 at=1.7
+> p29 dx=-30.6 dy=-0.2 sec=1.6 at=1.9
+In a gas the particles are far apart and fast. A gas spreads to fill the whole container.
+- lab4
++ lab5 text 80 6.5 9 "gas" #FFFFFF
+* p0 slide=-6.5,1.26 float=-6.4,0.83
+* p1 slide=6.2,0.95 float=-5.2,0.91
+* p2 slide=5.5,1.12 float=5.8,1.14
+* p3 slide=5.6,0.81 float=-5.3,0.89
+* p4 slide=-5.6,1.25 float=-6.5,0.64
+* p5 slide=5.9,0.74 float=-5.6,0.92
+* p6 slide=-5.2,0.78 float=7.0,0.99
+* p7 slide=-6.2,1.25 float=6.8,1.02
+* p8 slide=-5.0,1.08 float=5.1,0.79
+* p9 slide=-7.0,0.75 float=6.5,1.14
+* p10 slide=-6.6,1.25 float=5.2,0.88
+* p11 slide=-6.7,0.95 float=-6.7,0.94
+* p12 slide=5.8,0.71 float=-5.2,0.98
+* p13 slide=6.8,1.14 float=6.9,1.02
+* p14 slide=5.9,1.20 float=-6.0,0.91
+* p15 slide=6.2,0.99 float=-6.9,0.67
+* p16 slide=5.5,0.71 float=5.3,0.97
+* p17 slide=-6.5,0.91 float=6.0,0.74
+* p18 slide=6.3,0.82 float=6.6,1.05
+* p19 slide=-6.8,0.93 float=5.4,0.68
+* p20 slide=6.7,1.21 float=-6.9,0.77
+* p21 slide=-5.2,0.98 float=-6.7,0.83
+* p22 slide=6.3,1.13 float=5.6,1.10
+* p23 slide=6.7,0.72 float=6.1,0.79
+* p24 slide=-6.3,0.94 float=-5.0,1.10
+* p25 slide=-6.6,1.18 float=-5.9,0.98
+* p26 slide=6.9,1.11 float=-6.6,0.75
+* p27 slide=-6.5,1.02 float=-5.4,0.76
+* p28 slide=6.1,1.27 float=-5.8,1.08
+* p29 slide=-5.2,1.26 float=5.3,0.87
+Cool it down and it goes back. A gas condenses, and a liquid freezes.
+- lab5 fl55 fl80 fl105
+> deg v=-10 sec=4 ease=lin
+> hg sy=1.9 sec=4 ease=lin
++ lab6 text 80 6.5 9 "cooling" #9FE3FF
+- p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24 p25 p26 p27 p28 p29
++ z0 dot 55 106 4.6 #9FE3FF/#4FAEE6 in=fade dx=3.6 dy=-28.5
+> z0 dx=-19.4 dy=-0.7 sec=1.6 at=0.40
+> z0 dx=0 dy=0 sec=1.4 at=2.80
++ z1 dot 65 106 4.6 #9FE3FF/#4FAEE6 in=fade dx=20.0 dy=-60.0
+> z1 dx=-14.5 dy=-10.4 sec=1.6 at=0.48
+> z1 dx=0 dy=0 sec=1.4 at=2.80
++ z2 dot 75 106 4.6 #9FE3FF/#4FAEE6 in=fade dx=-17.8 dy=-41.8
+> z2 dx=-9.5 dy=-19.2 sec=1.6 at=0.56
+> z2 dx=0 dy=0 sec=1.4 at=2.80
++ z3 dot 85 106 4.6 #9FE3FF/#4FAEE6 in=fade dx=-45.0 dy=-43.3
+> z3 dx=-0.9 dy=-0.8 sec=1.6 at=0.64
+> z3 dx=0 dy=0 sec=1.4 at=2.80
++ z4 dot 95 106 4.6 #9FE3FF/#4FAEE6 in=fade dx=6.6 dy=-27.1
+> z4 dx=3.9 dy=-10.9 sec=1.6 at=0.72
+> z4 dx=0 dy=0 sec=1.4 at=2.80
++ z5 dot 105 106 4.6 #9FE3FF/#4FAEE6 in=fade dx=12.8 dy=-67.0
+> z5 dx=9.7 dy=0.9 sec=1.6 at=0.80
+> z5 dx=0 dy=0 sec=1.4 at=2.80
++ z6 dot 55 96 4.6 #9FE3FF/#4FAEE6 in=fade dx=45.9 dy=5.2
+> z6 dx=-19.1 dy=-10.4 sec=1.6 at=0.40
+> z6 dx=0 dy=0 sec=1.4 at=2.95
++ z7 dot 65 96 4.6 #9FE3FF/#4FAEE6 in=fade dx=-9.0 dy=-52.6
+> z7 dx=-9.9 dy=-9.9 sec=1.6 at=0.48
+> z7 dx=0 dy=0 sec=1.4 at=2.95
++ z8 dot 75 96 4.6 #9FE3FF/#4FAEE6 in=fade dx=15.4 dy=-18.3
+> z8 dx=-6.0 dy=0.6 sec=1.6 at=0.56
+> z8 dx=0 dy=0 sec=1.4 at=2.95
++ z9 dot 85 96 4.6 #9FE3FF/#4FAEE6 in=fade dx=-45.5 dy=-69.9
+> z9 dx=1.0 dy=-10.8 sec=1.6 at=0.64
+> z9 dx=0 dy=0 sec=1.4 at=2.95
++ z10 dot 95 96 4.6 #9FE3FF/#4FAEE6 in=fade dx=8.5 dy=-56.8
+> z10 dx=8.8 dy=9.4 sec=1.6 at=0.72
+> z10 dx=0 dy=0 sec=1.4 at=2.95
++ z11 dot 105 96 4.6 #9FE3FF/#4FAEE6 in=fade dx=-32.4 dy=-56.1
+> z11 dx=13.8 dy=-0.1 sec=1.6 at=0.80
+> z11 dx=0 dy=0 sec=1.4 at=2.95
++ z12 dot 55 86 4.6 #9FE3FF/#4FAEE6 in=fade dx=-0.8 dy=-63.7
+> z12 dx=-14.0 dy=9.1 sec=1.6 at=0.40
+> z12 dx=0 dy=0 sec=1.4 at=3.10
++ z13 dot 65 86 4.6 #9FE3FF/#4FAEE6 in=fade dx=4.6 dy=-65.9
+> z13 dx=-9.3 dy=19.7 sec=1.6 at=0.48
+> z13 dx=0 dy=0 sec=1.4 at=3.10
++ z14 dot 75 86 4.6 #9FE3FF/#4FAEE6 in=fade dx=29.5 dy=-64.3
+> z14 dx=-0.7 dy=19.9 sec=1.6 at=0.56
+> z14 dx=0 dy=0 sec=1.4 at=3.10
++ z15 dot 85 86 4.6 #9FE3FF/#4FAEE6 in=fade dx=-10.2 dy=10.4
+> z15 dx=4.3 dy=9.7 sec=1.6 at=0.64
+> z15 dx=0 dy=0 sec=1.4 at=3.10
++ z16 dot 95 86 4.6 #9FE3FF/#4FAEE6 in=fade dx=-7.9 dy=-60.3
+> z16 dx=8.9 dy=-0.0 sec=1.6 at=0.72
+> z16 dx=0 dy=0 sec=1.4 at=3.10
++ z17 dot 105 86 4.6 #9FE3FF/#4FAEE6 in=fade dx=-33.3 dy=-4.5
+> z17 dx=19.4 dy=19.8 sec=1.6 at=0.80
+> z17 dx=0 dy=0 sec=1.4 at=3.10
++ z18 dot 55 76 4.6 #9FE3FF/#4FAEE6 in=fade dx=31.0 dy=-12.6
+> z18 dx=-8.9 dy=29.1 sec=1.6 at=0.40
+> z18 dx=0 dy=0 sec=1.4 at=3.25
++ z19 dot 65 76 4.6 #9FE3FF/#4FAEE6 in=fade dx=53.0 dy=3.5
+> z19 dx=-6.1 dy=19.2 sec=1.6 at=0.48
+> z19 dx=0 dy=0 sec=1.4 at=3.25
++ z20 dot 75 76 4.6 #9FE3FF/#4FAEE6 in=fade dx=41.1 dy=-52.7
+> z20 dx=0.7 dy=9.6 sec=1.6 at=0.56
+> z20 dx=0 dy=0 sec=1.4 at=3.25
++ z21 dot 85 76 4.6 #9FE3FF/#4FAEE6 in=fade dx=-41.5 dy=-35.9
+> z21 dx=9.6 dy=10.5 sec=1.6 at=0.64
+> z21 dx=0 dy=0 sec=1.4 at=3.25
++ z22 dot 95 76 4.6 #9FE3FF/#4FAEE6 in=fade dx=-52.8 dy=1.1
+> z22 dx=12.7 dy=19.4 sec=1.6 at=0.72
+> z22 dx=0 dy=0 sec=1.4 at=3.25
++ z23 dot 105 76 4.6 #9FE3FF/#4FAEE6 in=fade dx=-1.8 dy=-14.1
+> z23 dx=19.7 dy=10.1 sec=1.6 at=0.80
+> z23 dx=0 dy=0 sec=1.4 at=3.25
++ z24 dot 55 66 4.6 #9FE3FF/#4FAEE6 in=fade dx=2.7 dy=31.5
+> z24 dx=-8.6 dy=20.4 sec=1.6 at=0.40
+> z24 dx=0 dy=0 sec=1.4 at=3.40
++ z25 dot 65 66 4.6 #9FE3FF/#4FAEE6 in=fade dx=54.1 dy=37.9
+> z25 dx=-0.5 dy=40.0 sec=1.6 at=0.48
+> z25 dx=0 dy=0 sec=1.4 at=3.40
++ z26 dot 75 66 4.6 #9FE3FF/#4FAEE6 in=fade dx=-32.4 dy=33.4
+> z26 dx=3.6 dy=30.2 sec=1.6 at=0.56
+> z26 dx=0 dy=0 sec=1.4 at=3.40
++ z27 dot 85 66 4.6 #9FE3FF/#4FAEE6 in=fade dx=33.3 dy=-4.8
+> z27 dx=9.6 dy=40.7 sec=1.6 at=0.64
+> z27 dx=0 dy=0 sec=1.4 at=3.40
++ z28 dot 95 66 4.6 #9FE3FF/#4FAEE6 in=fade dx=-4.3 dy=30.0
+> z28 dx=18.5 dy=20.3 sec=1.6 at=0.72
+> z28 dx=0 dy=0 sec=1.4 at=3.40
++ z29 dot 105 66 4.6 #9FE3FF/#4FAEE6 in=fade dx=-30.6 dy=-0.2
+> z29 dx=22.8 dy=30.2 sec=1.6 at=0.80
+> z29 dx=0 dy=0 sec=1.4 at=3.40
++ flake rays 15 56 0 9 6 w=1.6 #BFEFFF
+* flake spin=8
+? In which state do particles only vibrate in fixed places? | Solid | Liquid | Gas | Steam | = In a solid the particles are held in a pattern.
+? At what temperature does water boil at sea level? | 100 °C | 0 °C | 50 °C | 37 °C | = Higher up, the air pressure is lower and water boils at less than 100 °C.
+? What is it called when a gas turns into a liquid? | Condensing | Melting | Boiling | Freezing | = Water vapour condenses on a cold window.
+? Why can a gas be squashed easily? | Its particles are far apart | Its particles do not move | Its particles are very soft | Its particles are stuck together | = There is a lot of space between the particles.
+= What is melting? | A solid changing into a liquid
+= What is freezing? | A liquid changing into a solid
+= What is condensing? | A gas changing into a liquid
+= How do particles move in a liquid? | They stay close and slide past each other
+= What happens to particles when you heat them? | They get more energy and move faster
+! Solid: fixed places. Liquid: sliding. Gas: far apart and fast.
+! Ice melts at 0 °C and water boils at 100 °C.
+! The particles stay the same. Only their movement and spacing change.
+
+# atom | Inside an atom | ⚛️
+@bg #1A1440 #07061A
+@about A tiny nucleus in the middle, electrons around it, and lots of space.
+@poster 6
+Everything around you is made of tiny particles called atoms.
++ st stars 40 seed=3 #FFFFFF a=0.45
++ atom group 80 68
++ d0 dot 36 30 7.5 #8E7BFF/#5A46C8 at=0.96
+* d0 float=-1.5,1.3
++ d1 dot 53 30 7.5 #8E7BFF/#5A46C8 at=0.36
+* d1 float=-1.5,1.9
++ d2 dot 70 30 7.5 #8E7BFF/#5A46C8 at=0.67
+* d2 float=1.5,1.5
++ d3 dot 87 30 7.5 #8E7BFF/#5A46C8 at=0.21
+* d3 float=-1.5,1.8
++ d4 dot 104 30 7.5 #8E7BFF/#5A46C8 at=0.16
+* d4 float=1.5,1.8
++ d5 dot 121 30 7.5 #8E7BFF/#5A46C8 at=0.80
+* d5 float=1.5,1.7
++ d6 dot 44 49 7.5 #8E7BFF/#5A46C8 at=0.44
+* d6 float=1.5,2.1
++ d7 dot 61 49 7.5 #8E7BFF/#5A46C8 at=0.87
+* d7 float=1.5,1.7
++ d8 dot 78 49 7.5 #8E7BFF/#5A46C8 at=0.32
+* d8 float=1.5,1.6
++ d9 dot 95 49 7.5 #8E7BFF/#5A46C8 at=0.88
+* d9 float=-1.5,1.8
++ d10 dot 112 49 7.5 #8E7BFF/#5A46C8 at=0.24
+* d10 float=-1.5,1.4
++ d11 dot 129 49 7.5 #8E7BFF/#5A46C8 at=0.17
+* d11 float=1.5,2.2
++ d12 dot 36 68 7.5 #8E7BFF/#5A46C8 at=0.67
+* d12 float=-1.5,2.2
++ d13 dot 53 68 7.5 #8E7BFF/#5A46C8 at=0.45
+* d13 float=1.5,1.9
++ d14 dot 70 68 7.5 #8E7BFF/#5A46C8 at=0.91
+* d14 float=1.5,2.0
++ d15 dot 87 68 7.5 #8E7BFF/#5A46C8 at=0.35
+* d15 float=1.5,1.4
++ d16 dot 104 68 7.5 #8E7BFF/#5A46C8 at=0.75
+* d16 float=1.5,1.9
++ d17 dot 121 68 7.5 #8E7BFF/#5A46C8 at=0.25
+* d17 float=1.5,2.1
++ d18 dot 44 87 7.5 #8E7BFF/#5A46C8 at=0.50
+* d18 float=1.5,1.9
++ d19 dot 61 87 7.5 #8E7BFF/#5A46C8 at=0.45
+* d19 float=1.5,1.6
++ d20 dot 78 87 7.5 #8E7BFF/#5A46C8 at=0.73
+* d20 float=1.5,1.7
++ d21 dot 95 87 7.5 #8E7BFF/#5A46C8 at=0.22
+* d21 float=1.5,2.0
++ d22 dot 112 87 7.5 #8E7BFF/#5A46C8 at=0.84
+* d22 float=1.5,2.0
++ d23 dot 129 87 7.5 #8E7BFF/#5A46C8 at=0.48
+* d23 float=1.5,2.2
++ d24 dot 36 106 7.5 #8E7BFF/#5A46C8 at=0.71
+* d24 float=1.5,1.5
++ d25 dot 53 106 7.5 #8E7BFF/#5A46C8 at=0.21
+* d25 float=1.5,2.1
++ d26 dot 70 106 7.5 #8E7BFF/#5A46C8 at=0.62
+* d26 float=-1.5,2.0
++ d27 dot 87 106 7.5 #8E7BFF/#5A46C8 at=0.34
+* d27 float=-1.5,2.1
++ d28 dot 104 106 7.5 #8E7BFF/#5A46C8 at=0.19
+* d28 float=-1.5,1.3
++ d29 dot 121 106 7.5 #8E7BFF/#5A46C8 at=0.65
+* d29 float=1.5,1.8
++ al text 80 130 7.5 "atoms" #D8D0FF
+In the middle of an atom there is a very small centre, the nucleus.
+- d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 al
++ sh1 dot 80 68 30 #7FA8FF w=1 g=atom a=0.6
++ sh2 dot 80 68 56 #7FA8FF w=1 g=atom a=0.6
++ core dot 80 68 11 #FFB25E/#E2702A g=atom
+* core pulse=1.15,1.4
++ nl text 134 14 7.5 "nucleus" #FFD2A0
++ nll line 126 20 89 61 w=0.8 #FFD2A0
+It holds protons, with a positive charge, and neutrons, with no charge.
+- nl nll core
+> atom s=1
++ big dot 80 68 27 #2E2466 edge=#FFB25E w=1.2
++ q0 dot 80.0 61.0 6 #FF6B6B/#D93A52 at=0.0
++ qp0 text 80.0 61.0 8 "+" #FFFFFF at=0.0
++ q1 dot 86.1 71.5 6 #C9CEDD/#8D93AA at=0.1
++ q2 dot 73.9 71.5 6 #FF6B6B/#D93A52 at=0.2
++ qp2 text 73.9 71.5 8 "+" #FFFFFF at=0.2
++ q3 dot 85.8 52.0 6 #C9CEDD/#8D93AA at=0.3
++ q4 dot 94.7 59.5 6 #C9CEDD/#8D93AA at=0.4
++ q5 dot 96.7 71.0 6 #FF6B6B/#D93A52 at=0.5
++ qp5 text 96.7 71.0 8 "+" #FFFFFF at=0.5
++ q6 dot 90.9 81.0 6 #C9CEDD/#8D93AA at=0.6
++ q7 dot 80.0 85.0 6 #FF6B6B/#D93A52 at=0.7
++ qp7 text 80.0 85.0 8 "+" #FFFFFF at=0.7
++ q8 dot 69.1 81.0 6 #C9CEDD/#8D93AA at=0.8
++ q9 dot 63.3 71.0 6 #FF6B6B/#D93A52 at=0.9
++ qp9 text 63.3 71.0 8 "+" #FFFFFF at=0.9
++ q10 dot 65.3 59.5 6 #C9CEDD/#8D93AA at=1.0
++ q11 dot 74.2 52.0 6 #FF6B6B/#D93A52 at=1.1
++ qp11 text 74.2 52.0 8 "+" #FFFFFF at=1.1
++ pk dot 16 112 5 #FF6B6B/#D93A52
++ pkt text 24 112 7 "proton" #FFB3B3 align=l
++ nk dot 16 127 5 #C9CEDD/#8D93AA
++ nkt text 24 127 7 "neutron" #DDE1EE align=l
+Around the nucleus move electrons. They are very light and have a negative charge.
+- big pk pkt nk nkt q0 qp0 q1 q2 qp2 q3 q4 q5 qp5 q6 q7 qp7 q8 q9 qp9 q10 q11 qp11
++ core2 dot 80 68 11 #FFB25E/#E2702A
++ r1 group 80 68
++ r2 group 80 68
++ e1 dot 110.0 68.0 4.6 #5FE0FF/#2AA8E0 g=r1 at=0.3
++ e1m text 110.0 68.0 7 "−" #06263A g=r1 at=0.3
++ e2 dot 50.0 68.0 4.6 #5FE0FF/#2AA8E0 g=r1 at=0.4
++ e2m text 50.0 68.0 7 "−" #06263A g=r1 at=0.4
++ f0 dot 116.0 25.1 4.6 #5FE0FF/#2AA8E0 g=r2 at=0.5
++ f0m text 116.0 25.1 7 "−" #06263A g=r2 at=0.5
++ f1 dot 122.9 104.0 4.6 #5FE0FF/#2AA8E0 g=r2 at=0.6
++ f1m text 122.9 104.0 7 "−" #06263A g=r2 at=0.6
++ f2 dot 44.0 110.9 4.6 #5FE0FF/#2AA8E0 g=r2 at=0.7
++ f2m text 44.0 110.9 7 "−" #06263A g=r2 at=0.7
++ f3 dot 37.1 32.0 4.6 #5FE0FF/#2AA8E0 g=r2 at=0.8
++ f3m text 37.1 32.0 7 "−" #06263A g=r2 at=0.8
+* r1 spin=5
+* r2 spin=11
+* e1m,e2m spin=-5
+* f0m,f1m,f2m,f3m spin=-11
++ elt text 138 126 7.5 "electrons" #9FEBFF
+In school diagrams, electrons sit in shells. The first holds up to 2, the next up to 8.
+- elt
+> sh1 #FFE27A a=1
++ s1 text 26 16 7.5 "1st shell: 2" #FFE27A
++ s1l line 40 22 61 45 w=0.8 #FFE27A
+> sh2 #7CF2A0 a=1 at=2.2
++ s2 text 120 133 7.5 "2nd shell: up to 8" #7CF2A0 at=2.2
+This carbon atom has 6 electrons: 2 in the first shell and 4 in the second.
+- s1 s1l s2
+> sh1,sh2 #7FA8FF
++ cn text 22 16 16 "C" #FFFFFF
++ cn2 text 22 30 6.5 "carbon" #D8D0FF
++ two text 134 16 14 "2 + 4" #FFE27A
+The number of protons is the atomic number. It tells you which element it is.
+- two
++ an box 116 4 38 34 r=5 #FFF4DC
++ an1 text 135 16 17 "6" #3A2470
++ an2 text 135 31 6 "protons" #3A2470
+* an1 pulse=1.2,1
+It has as many electrons as protons, so the charges cancel out.
+- an an1 an2 cn cn2
+* r1 spin=8
+* r2 spin=16
+* e1m,e2m spin=-8
+* f0m,f1m,f2m,f3m spin=-16
++ b1 text 30 130 9 "6 +" #FF8C8C
++ b2 text 80 130 9 "and 6 −" #7FE6FF
++ b3 text 132 130 9 "= 0" #FFFFFF at=1
+Most of an atom is empty space. If the nucleus were a marble, the atom would be a stadium.
+- b1 b2 b3
+> r1,r2,sh1,sh2,core2 a=0 sec=0.8
++ stad oval 80 74 72 50 #4D4A78/#2C2A52 at=0.5
++ stand oval 80 74 58 38 #8A86B8 w=2 at=0.5
++ pitch oval 80 74 46 29 #4FAE5A/#2F8A45 at=0.6
++ mid line 80 46 80 102 w=0.8 #DFF5E0 at=0.8
++ circ oval 80 74 12 9 #DFF5E0 w=0.8 at=0.8
++ marble dot 80 74 2.6 #FFB25E at=1.2
++ ml text 80 12 7.5 "marble = nucleus" #FFD2A0 at=1.2
++ mll line 80 18 80 69 w=0.8 #FFD2A0 at=1.2
+* marble pulse=1.6,0.9
+? What is in the nucleus of an atom? | Protons and neutrons | Electrons and shells | Only electrons | Molecules of gas | = The electrons are outside the nucleus.
+? Which particle has a negative charge? | The electron | The proton | The neutron | The nucleus | = Protons are positive and neutrons have no charge.
+? What does the atomic number tell you? | The number of protons | The number of shells | The number of neutrons | The mass of one electron | = Each element has its own number of protons.
+? How many electrons can the first shell hold? | 2 | 8 | 4 | 10 | = The first shell is small and holds up to 2.
+= What charge does a proton have? | Positive
+= What charge does a neutron have? | No charge
+= What is the atomic number? | The number of protons in an atom
+= How are the electrons in carbon arranged? | 2 in the first shell, 4 in the second
+= Why does an atom have no overall charge? | It has equal numbers of protons and electrons
+! Nucleus: protons (+) and neutrons (no charge). Electrons (−) are around it.
+! The atomic number is the number of protons.
+! An atom is mostly empty space.
+
+# acids | Acids, alkalis and pH | 🧪
+@bg #202A44 #0D1222
+@about The pH scale tells you if a liquid is acidic, neutral or alkaline.
+@poster 6
+Lemon juice tastes sour and soapy water feels slippery. One is an acid, one an alkali.
++ table box -5 104 170 40 #7A5540/#4E342A
++ lem blob 18 78 30 62 52 60 66 76 54 94 30 96 #FFE75A/#F2C318
++ lemt poly 17 79 10 76 18 72 #F2C318
++ lemh curve 30 70 40 66 52 68 #FFF7B8 w=2
++ soap box 96 74 46 24 r=9 #9FE0E8/#5BB8CC
++ b1 dot 104 62 7 #E6FBFF a=0.7
++ b2 dot 118 52 10 #E6FBFF a=0.6
++ b3 dot 134 62 6 #E6FBFF a=0.7
++ b4 dot 128 36 5 #E6FBFF a=0.6
+* b1,b3 float=3,2
+* b2,b4 float=-4,2.6
++ n1 text 40 120 8.5 "acid" #FFE75A at=1.5
++ n2 text 119 120 8.5 "alkali" #9FE0E8 at=2
+The pH scale shows how acidic or alkaline a liquid is. It usually runs from 0 to 14.
+- lem lemt lemh soap b1 b2 b3 b4 n1 n2 table
++ c0 box 5 58 10 24 #D7191C at=0.0
++ v0 text 10 90 6 "0" #FFFFFF at=0.0
++ c1 box 15 58 10 24 #E8321F at=0.1
++ v1 text 20 90 6 "1" #FFFFFF at=0.1
++ c2 box 25 58 10 24 #F4551F at=0.2
++ v2 text 30 90 6 "2" #FFFFFF at=0.2
++ c3 box 35 58 10 24 #FB7A1F at=0.3
++ v3 text 40 90 6 "3" #FFFFFF at=0.3
++ c4 box 45 58 10 24 #FDA51F at=0.4
++ v4 text 50 90 6 "4" #FFFFFF at=0.4
++ c5 box 55 58 10 24 #FDCB25 at=0.5
++ v5 text 60 90 6 "5" #FFFFFF at=0.5
++ c6 box 65 58 10 24 #D8DE2B at=0.6
++ v6 text 70 90 6 "6" #FFFFFF at=0.6
++ c7 box 75 58 10 24 #4CB748 at=0.7
++ v7 text 80 90 6 "7" #FFFFFF at=0.7
++ c8 box 85 58 10 24 #1FA87A at=0.8
++ v8 text 90 90 6 "8" #FFFFFF at=0.8
++ c9 box 95 58 10 24 #1C9AA8 at=0.9
++ v9 text 100 90 6 "9" #FFFFFF at=0.9
++ c10 box 105 58 10 24 #2383C4 at=1.0
++ v10 text 110 90 6 "10" #FFFFFF at=1.0
++ c11 box 115 58 10 24 #2F66C0 at=1.1
++ v11 text 120 90 6 "11" #FFFFFF at=1.1
++ c12 box 125 58 10 24 #4A4DB0 at=1.2
++ v12 text 130 90 6 "12" #FFFFFF at=1.2
++ c13 box 135 58 10 24 #5F3A9E at=1.3
++ v13 text 140 90 6 "13" #FFFFFF at=1.3
++ c14 box 145 58 10 24 #6E2A8C at=1.4
++ v14 text 150 90 6 "14" #FFFFFF at=1.4
++ ph text 80 30 16 "pH" #FFFFFF
+Below 7 is an acid. The lower the number, the more acidic the liquid is.
+- ph
++ ac text 40 40 10 "acid" #FF9A6B
++ aar arrow 72 48 44 50 9 48 w=2.6 #FF9A6B
++ x1 text 25 108 7 "lemon juice" #FFE75A
++ x1l line 26 102 30 95 w=0.8 #FFE75A
+Above 7 is an alkali. The higher the number, the more alkaline it is.
++ al text 120 40 10 "alkali" #B9A4FF
++ aal arrow 88 48 116 50 151 48 w=2.6 #B9A4FF
++ x2 text 108 108 7 "soapy water" #9FE0E8
++ x2l line 106 102 100 95 w=0.8 #9FE0E8
+Exactly 7 is neutral. Pure water is neutral.
+- x1 x1l x2 x2l
++ ring box 74 55 12 30 r=2 #FFFFFF w=2
+* ring pulse=1.15,1
++ drop path "M 80 100 C 84 108 90 113 90 119 C 90 132 70 132 70 119 C 70 113 76 108 80 100 Z" #9FDCFF/#4FA8EE
++ nt text 80 20 9 "neutral" #9CF59A
++ wt text 116 120 7 "pure water" #BFE8FF
+Universal indicator changes colour: red in strong acid, green if neutral, purple in strong alkali.
+- ring drop nt wt ac al aar aal
++ tb1 path "M 11 6 L 29 6 L 29 40 C 29 52 11 52 11 40 Z" #E8F4FF a=0.25 at=0.3
++ tl1 path "M 13 22 L 27 22 L 27 40 C 27 49 13 49 13 40 Z" #D7191C at=0.7
++ tb2 path "M 71 6 L 89 6 L 89 40 C 89 52 71 52 71 40 Z" #E8F4FF a=0.25 at=0.9
++ tl2 path "M 73 22 L 87 22 L 87 40 C 87 49 73 49 73 40 Z" #4CB748 at=1.3
++ tb3 path "M 131 6 L 149 6 L 149 40 C 149 52 131 52 131 40 Z" #E8F4FF a=0.25 at=1.5
++ tl3 path "M 133 22 L 147 22 L 147 40 C 147 49 133 49 133 40 Z" #6E2A8C at=1.9
++ q1 text 25 108 7 "strong acid" #FF9A8A
++ q2 text 80 108 7 "neutral" #9CF59A
++ q3 text 133 108 7 "strong alkali" #D5B4FF
++ j1 line 20 98 20 100 w=1 #FF9A8A
++ j2 line 80 98 80 100 w=1 #9CF59A
++ j3 line 140 98 140 100 w=1 #D5B4FF
+Add an alkali to an acid, a drop at a time, and the pH moves up towards 7.
+- tb1 tl1 tb2 tl2 tb3 tl3 q1 q2 q3 j1 j2 j3 c0 v0 c1 v1 c2 v2 c3 v3 c4 v4 c5 v5 c6 v6 c7 v7 c8 v8 c9 v9 c10 v10 c11 v11 c12 v12 c13 v13 c14 v14
++ liq path "M 54 76 L 106 76 L 106 118 C 106 124 102 126 96 126 L 64 126 C 58 126 54 124 54 118 Z" #D7191C
++ beak line 48 54 54 62 54 118 56 124 64 126 96 126 104 124 106 118 106 62 112 54 w=2.4 #E8F4FF
++ pip path "M 74 6 L 86 6 L 86 30 L 82 44 L 78 44 L 74 30 Z" #E8F4FF a=0.35
++ pil path "M 76 16 L 84 16 L 84 30 L 81 41 L 79 41 L 76 30 Z" #6E2A8C
++ cap dot 80 6 5 #8A6FD0
++ drp flow 80 46 80 60 80 75 n=3 r=2.6 sec=1.2 #B784F0
++ al1 text 120 16 7 "alkali" #D5B4FF
++ ac1 text 30 100 7 "acid" #FF9A8A
++ ph1 text 134 96 16 "{v}" #FFFFFF v=1
++ ph2 text 134 112 7 "pH" #FFFFFF
+> liq #FB7A1F sec=0.8 at=0.8
+> liq #FDCB25 sec=0.8 at=1.9
+> liq #4CB748 sec=0.8 at=3.0
+> ph1 v=7 sec=3.6 at=0.4 ease=lin
+This is called neutralisation. It makes a salt and water.
+- drp pil pip cap al1 ac1
+* liq pulse=1.03,1.4
++ nz text 80 24 11 "neutralisation" #9CF59A
++ eq text 39 40 8 "acid + alkali" #FFFFFF at=0.6
++ eqa arrow 70 40 86 40 w=2 #FFFFFF at=0.8
++ eq2 text 119 40 8 "salt + water" #FFFFFF at=1
++ sa0 box 63.5 87.5 5 5 r=1 #FFFFFF a=0.85 at=1.2
+* sa0 float=-2,1.8
++ sa1 box 79.5 99.5 5 5 r=1 #FFFFFF a=0.85 at=1.4
+* sa1 float=2,1.8
++ sa2 box 93.5 85.5 5 5 r=1 #FFFFFF a=0.85 at=1.6
+* sa2 float=-2,1.8
++ sa3 box 67.5 111.5 5 5 r=1 #FFFFFF a=0.85 at=1.8
+* sa3 float=2,1.8
++ sa4 box 89.5 111.5 5 5 r=1 #FFFFFF a=0.85 at=2.0
+* sa4 float=-2,1.8
++ sa5 box 77.5 81.5 5 5 r=1 #FFFFFF a=0.85 at=2.2
+* sa5 float=2,1.8
+For example, hydrochloric acid and sodium hydroxide make sodium chloride and water.
+- eq eqa eq2 nz ph1 ph2 beak liq sa0 sa1 sa2 sa3 sa4 sa5
++ cd1 box 18 10 124 18 r=6 #FF9A8A at=0
++ ct1 text 80 19 8 "hydrochloric acid" #101830 at=0
++ pl1 text 80 36 12 "+" #FFFFFF at=0.5
++ cd2 box 18 45 124 18 r=6 #D5B4FF at=0.8
++ ct2 text 80 54 8 "sodium hydroxide" #101830 at=0.8
++ ar arrow 80 68 80 78 w=2.6 #FFFFFF at=1.8
++ cd3 box 18 86 124 18 r=6 #9CF59A at=2.4
++ ct3 text 80 95 8 "sodium chloride + water" #101830 at=2.4
++ salt text 80 116 7.5 "sodium chloride is table salt" #CFFBD0 at=3
+? What is the pH of a neutral liquid? | 7 | 0 | 14 | 1 | = Pure water has a pH of 7 at room temperature.
+? A liquid has a pH of 2. What is it? | Acidic | Alkaline | Neutral | Pure water | = Below 7 is acidic. The lower the number, the more acidic it is.
+? What colour is universal indicator in a neutral liquid? | Green | Red | Purple | Orange | = Green shows a pH of about 7.
+? What does neutralisation make? | A salt and water | An acid and a gas | Only an alkali | Sugar and oxygen | = The acid and the alkali react together.
+= What pH values are acids? | Below 7
+= What pH values are alkalis? | Above 7
+= What is universal indicator? | A dye that shows pH by its colour
+= Acid + alkali gives what? | A salt and water
+= Which salt comes from hydrochloric acid and sodium hydroxide? | Sodium chloride
+! Acid below 7, neutral 7, alkali above 7.
+! Acid + alkali give salt + water.
+! Universal indicator shows the pH by its colour.

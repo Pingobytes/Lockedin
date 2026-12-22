@@ -1,7 +1,5 @@
 package com.lockedin.morning.ui.video
 
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -81,11 +79,8 @@ import com.lockedin.morning.ui.theme.LockedInTheme
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Stage
 import com.lockedin.morning.ui.theme.Text
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 private enum class Now { Wait, Play, End }
 
@@ -109,6 +104,7 @@ internal fun Player(act: VideoActivity, list: List<Script.Video>, from: Int, loo
     val sun = remember(show) { Animatable(0f) }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
 
     fun jump(to: Int) { voice.stop(); if (to in list.indices) { at = to; run++ } }
 
@@ -126,7 +122,8 @@ internal fun Player(act: VideoActivity, list: List<Script.Video>, from: Int, loo
         director = d
         val t0 = System.currentTimeMillis()
         val n = v.steps.size.coerceAtLeast(1)
-        d.play(v.steps, { i ->
+        if (check && v.id.startsWith(Robot.ID)) Robot(d, show, density.density * SMALL).page(v.open)
+        else d.play(v.steps, { i ->
             step = i
             if (voiceOn && !check) voice.say(v.steps[i].say)
             scope.launch { sun.animateTo((i + 1f) / n, tween(maxOf(1200, Script.readMs(v.steps[i].say).toInt()), easing = LinearEasing)) }
@@ -210,32 +207,3 @@ internal fun Player(act: VideoActivity, list: List<Script.Video>, from: Int, loo
 
 /** The page that MainScaffold opens first. */
 private object MainActivityRoute { fun set(r: String) { com.lockedin.morning.ui.main.MainActivity.openRoute.value = r.takeUnless { it.isEmpty() || it.startsWith("scene/") } } }
-
-/** The voice of the phone reads the sentences. */
-private class Speaker(act: VideoActivity) {
-    private var ok = false
-    private var end: CompletableDeferred<Unit>? = null
-    private var first = ""
-    private val tts: TextToSpeech = TextToSpeech(act) { s -> ok = s == TextToSpeech.SUCCESS; if (ok) { setUp(); if (first.isNotEmpty()) say(first) } }
-
-    private fun setUp() {
-        tts.language = Locale.UK
-        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) {}
-            override fun onDone(id: String?) { end?.complete(Unit) }
-            @Deprecated("old") override fun onError(id: String?) { end?.complete(Unit) }
-        })
-    }
-
-    fun say(t: String) {
-        first = t
-        if (!ok || t.isEmpty()) return
-        first = ""
-        end?.complete(Unit); end = CompletableDeferred()
-        tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "say")
-    }
-    /** Waits until the sentence is over. */
-    suspend fun done() { withTimeoutOrNull(12_000) { end?.await() } }
-    fun stop() { end?.complete(Unit); try { tts.stop() } catch (_: Exception) {} }
-    fun close() { stop(); try { tts.shutdown() } catch (_: Exception) {} }
-}

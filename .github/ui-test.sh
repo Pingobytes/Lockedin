@@ -99,17 +99,26 @@ adb shell settings put secure accessibility_enabled 0
 SX=/data/data/$PKG/shared_prefs/settings.xml
 adb shell "grep -v 'name=\"seenBuild\"' $SX | sed 's#</map>#<int name=\"seenBuild\" value=\"999999\" /></map>#' > /data/local/tmp/s.xml; cat /data/local/tmp/s.xml > $SX"
 if [ "$AT" = 1 ]; then
-  adb shell am start -S -n $PKG/.ui.video.VideoActivity --esa ids wheel --es mode light >/dev/null 2>&1
-  for i in 1 2 3 4; do sleep 2; adb exec-out screencap -p > "$OUT/play-$i.png"; done
-  pages p videos add order compare filltable drawit verbs capsule guesstime studybingo teach today
+  # The new videos while they play.
+  for v in f-explainers f-boss f-bosses f-offline f-showme; do
+    adb shell am start -S -n $PKG/.ui.video.VideoActivity --esa ids $v --es mode light >/dev/null 2>&1
+    for i in 1 2 3 4 5 6 7 8; do sleep 2; adb exec-out screencap -p > "$OUT/play-$v-$i.png"; done
+  done
+  pages p explainers explainer/heart explainer/eclipse quiz/toon-heart bosses guide/f-water guide/coin review today
   # A small screen with large text.
   adb shell wm size 1080x2100; adb shell wm density 480; adb shell settings put system font_scale 1.3
-  pages big videos add order compare filltable drawit verbs capsule guesstime studybingo
+  pages big explainers explainer/heart quiz/toon-heart bosses guide/f-water review
   adb shell wm size reset; adb shell wm density reset; adb shell settings put system font_scale 1.0
 fi
 VC=$OUT/videos.txt; : > $VC
 if [ -s .github/videos.txt ]; then ids=$(grep -v '^#' .github/videos.txt | tr '\n' ' ')
 else ids=$(cat app/src/main/assets/videos/*.txt | grep '^# ' | sed 's/^# //; s/ *|.*//' | tr '\n' ' '); fi
+# The line "robot": the app opens every page and taps all its buttons (ui/video/Robot.kt). A tool has only its id in the scripts.
+if echo " $ids " | grep -q " robot "; then
+  SIZE=${VIDEO_PART:-60}
+  bots=$(cat app/src/main/assets/videos/*.txt | grep '^# ' | awk -F'|' '{ gsub(/[# ]/, "", $1); gsub(/ /, "", $3); r = NF < 3 ? "tool/" $1 : $3; if (r != "" && r !~ /^(scene|guide|@)/ && !seen[r]++) printf "robot@%s ", r }')
+  ids="$(echo " $ids " | sed 's/ robot / /') $bots"
+fi
 PARTS=$(( ($(echo $ids | wc -w) + SIZE - 1) / SIZE )); PART=$(( (AT - 1) % PARTS + 1 ))
 todo=$(echo $ids | tr ' ' '\n' | sed -n "$(( (PART - 1) * SIZE + 1 )),$(( PART * SIZE ))p" | tr '\n' ' ')
 end=$(( $(date +%s) + 1080 ))
@@ -123,16 +132,17 @@ while [ -n "$(echo $todo)" ] && [ $(date +%s) -lt $end ]; do
     grep -q "ALL DONE\|FATAL EXCEPTION" vc.log && break
     n=$(grep -c "Video *: \(OK\|BAD\)" vc.log); if [ "$n" = "$n0" ]; then still=$((still+1)); else still=0; fi; n0=$n; [ $still -ge 20 ] && break
   done
-  grep -o "Video *: .*" vc.log | sed 's/Video *: //' | grep -v "ALL DONE" >> $VC
+  grep -o "Video *: .*" vc.log | sed 's/Video *: //' > lines.txt; grep "^TAP" lines.txt >> $OUT/taps.txt; grep -v "ALL DONE\|^TAP" lines.txt >> $VC
+  last=$(grep "^TAP " lines.txt | tail -1)
   seen=" $(grep -o "\(OK\|BAD\) [^ :]*" vc.log | cut -d' ' -f2 | sort -u | tr '\n' ' ')"
   rest=""; for i in $todo; do case "$seen" in *" $i "*) ;; *) rest="$rest $i";; esac; done
   if ! grep -q "ALL DONE" vc.log && [ $(date +%s) -lt $end ]; then
-    set -- $rest; echo "CRASH $1: $(grep -A40 FATAL vc.log | grep "Exception\|Error\|at com.lockedin\|at [a-z0-9.]*(" | head -14 | sed 's/.*AndroidRuntime: //' | tr '\n' '|' | cut -c1-1500)" >> $VC; shift; rest="$*"
+    set -- $rest; echo "CRASH $1: [last $last] $(grep -A40 FATAL vc.log | grep "Exception\|Error\|at com.lockedin\|at [a-z0-9.]*(" | head -14 | sed 's/.*AndroidRuntime: //' | tr '\n' '|' | cut -c1-1500)" >> $VC; shift; rest="$*"
   fi
   todo=$rest
 done
 [ -n "$(echo $todo)" ] && echo "LEFT $todo" >> $VC
-echo "part $PART of $PARTS: ok $(grep -c '^OK' $VC), bad $(grep '^BAD' $VC | cut -d' ' -f2 | sort -u | wc -l), crash $(grep -c '^CRASH' $VC)" | tee -a $VC
+echo "part $PART of $PARTS: ok $(grep -c '^OK' $VC), bad $(grep '^BAD' $VC | cut -d' ' -f2 | sort -u | wc -l), crash $(grep -c '^CRASH' $VC), notes $(grep -c '^NOTE' $VC)" | tee -a $VC
 adb pull /data/data/$PKG/cache/shots $OUT/shots >/dev/null 2>&1
 set -x
 

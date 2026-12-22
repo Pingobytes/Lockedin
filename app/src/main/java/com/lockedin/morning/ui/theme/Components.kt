@@ -291,6 +291,7 @@ fun Thumb(videoId: String, modifier: Modifier = Modifier, corner: Dp = 14.dp) {
     Box(modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
         if (com.lockedin.morning.learn.Notes.isNote(videoId))
             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Description, null, Modifier.align(Alignment.Center).size(30.dp), tint = extra.muted)
+        else if (com.lockedin.morning.learn.Toons.isToon(videoId)) com.lockedin.morning.ui.main.ToonThumb(videoId)
         else if (com.lockedin.morning.core.Practice.on) com.lockedin.morning.ui.video.HeartPicture(Modifier.fillMaxSize())
         else if (videoId.isNotEmpty()) {
             val pic by androidx.compose.runtime.produceState(com.lockedin.morning.learn.Thumbs.ready(videoId), videoId) { value = com.lockedin.morning.learn.Thumbs.get(videoId) }

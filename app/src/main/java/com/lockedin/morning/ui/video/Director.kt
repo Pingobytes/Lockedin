@@ -2,7 +2,6 @@ package com.lockedin.morning.ui.video
 
 import android.os.SystemClock
 import android.view.MotionEvent
-import android.view.View
 import android.view.ViewGroup
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -14,7 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -47,12 +45,10 @@ class Hand {
  * glass. [fast] is for the check of all videos: no reading time and quick moves.
  */
 class Director(private val glass: ViewGroup, private val hand: Hand, private val fast: Boolean, private val go: (String) -> Unit, private val back: () -> Unit,
-               private val ask: suspend (String, String) -> Unit, private val note: (String, String) -> Unit) {
+               private val ask: suspend (String, String) -> Unit, private val note: (String, String) -> Unit) : Finder(glass) {
     var paused by mutableStateOf(false)
     /** What did not work, for the check of all videos. */
     val trouble = mutableListOf<String>()
-    private val w get() = glass.width.toFloat()
-    private val h get() = glass.height.toFloat()
 
     suspend fun nap(ms: Long, real: Boolean = false) {
         var left = if (fast && !real) ms / 8 else ms
@@ -100,48 +96,6 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
     }
 
     // ------------------------------------------------------------------ what is on the glass
-
-    private fun root(): ViewRootForTest? {
-        fun look(v: View): ViewRootForTest? = (v as? ViewRootForTest) ?: (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { look(g.getChildAt(it)) } }
-        return look(glass)
-    }
-
-    private fun flat(n: SemanticsNode, out: MutableList<SemanticsNode> = mutableListOf()): List<SemanticsNode> { out += n; n.children.forEach { flat(it, out) }; return out }
-
-    /** All parts of the page, or of the dialog that is on top of it. */
-    private fun parts(merged: Boolean): List<SemanticsNode> {
-        val o = root()?.semanticsOwner ?: return emptyList()
-        val all = flat(if (merged) o.rootSemanticsNode else o.unmergedRootSemanticsNode)
-        val top = all.lastOrNull { SemanticsProperties.IsDialog in it.config } ?: return all
-        return flat(top)
-    }
-
-    private fun words(n: SemanticsNode): List<String> = n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
-        n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
-
-    /** The place of a part, also if it is not on the screen. */
-    private fun full(n: SemanticsNode) = n.positionInRoot.let { Rect(it.x, it.y, it.x + n.size.width, it.y + n.size.height) }
-    private fun box(n: SemanticsNode) = n.boundsInRoot.takeIf { it.width > 1 && it.height > 1 } ?: full(n)
-
-    private fun match(what: String, nth: Int): SemanticsNode? {
-        val hits = parts(false).mapNotNull { n -> words(n).map { Script.fit(it, what) }.filter { it >= 0 }.minOrNull()?.let { n to it } }.filter { it.first.size.width > 0 }
-        val best = hits.minOfOrNull { it.second } ?: return null
-        return hits.filter { it.second == best }.map { it.first }.sortedWith(compareBy({ (full(it).top / 8).toInt() }, { full(it).left })).getOrNull(nth - 1)
-    }
-
-    private fun field(what: String, nth: Int): SemanticsNode? {
-        val all = parts(true).filter { SemanticsActions.SetText in it.config }
-        if (what.isEmpty()) return all.getOrNull(nth - 1)
-        val hits = all.mapNotNull { n -> (words(n) + n.config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()).map { Script.fit(it, what) }.filter { it >= 0 }.minOrNull()?.let { n to it } }
-        val best = hits.minOfOrNull { it.second } ?: return null
-        return hits.filter { it.second == best }.map { it.first }.getOrNull(nth - 1)
-    }
-
-    private fun seen(n: SemanticsNode): Boolean {
-        val f = full(n); val b = n.boundsInRoot
-        val tall = minOf(f.height, h * 0.5f); val wide = minOf(f.width, w * 0.5f)
-        return b.height >= tall * 0.95f && b.width >= wide * 0.95f && b.center.y in h * 0.1f..h * 0.93f
-    }
 
     /** Finds a part by its words. It waits a moment for a page that still loads, and scrolls if the part is further down. */
     private suspend fun find(a: Script.Act, scroll: Boolean = true, get: () -> SemanticsNode? = { match(a.what, a.n) }): SemanticsNode? {
@@ -196,8 +150,8 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
     }
 
     /** One page down ([part] of the height), or up. False if there is nothing more. */
-    private suspend fun swipe(part: Float, quick: Boolean = false): Boolean {
-        val n = parts(false).filter { SemanticsActions.ScrollBy in it.config && SemanticsProperties.VerticalScrollAxisRange in it.config }.maxByOrNull { it.size.height.toFloat() * it.size.width } ?: return false
+    internal suspend fun swipe(part: Float, quick: Boolean = false): Boolean {
+        val n = list() ?: return false
         val r = n.config[SemanticsProperties.VerticalScrollAxisRange]
         val by = h * part
         if (if (by > 0) r.maxValue() - r.value() < 1f else r.value() < 1f) return false
@@ -222,6 +176,9 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
         }
     }
 
+    /** The back key, or the dialog on top goes away. */
+    internal fun leave() = back()
+
     suspend fun wide() { hand.ring = null; if (!fast) hand.zoom.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
 
     private val glide = CubicBezierEasing(0.3f, 0f, 0.15f, 1f)
@@ -234,7 +191,7 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
         hand.at.animateTo(to, tween((260 + far * 0.32f).toInt().coerceAtMost(720), easing = glide))
     }
 
-    private suspend fun tap(p: Offset) = press(p, 70)
+    internal suspend fun tap(p: Offset) = press(p, 70)
 
     private suspend fun press(p: Offset, ms: Long) {
         move(p)
@@ -305,11 +262,7 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
 
     /** A slider: by its words, or "#2" for the second one. The value is 0 to 1. */
     private suspend fun slide(a: Script.Act) {
-        val get = {
-            val all = parts(true).filter { SemanticsActions.SetProgress in it.config }
-            if (a.what.isEmpty()) all.getOrNull(a.n - 1) else all.filter { x -> words(x).any { Script.fit(it, a.what) >= 0 } }.getOrNull(a.n - 1)
-        }
-        val n = find(a, get = get) ?: return
+        val n = find(a, get = { slider(a.what, a.n) }) ?: return
         val r = n.config[SemanticsProperties.ProgressBarRangeInfo]
         val b = box(n); val to = a.value.toFloatOrNull() ?: 0.5f
         val from = ((r.current - r.range.start) / (r.range.endInclusive - r.range.start)).coerceIn(0f, 1f)

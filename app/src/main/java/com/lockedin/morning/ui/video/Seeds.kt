@@ -106,6 +106,7 @@ internal object Seeds {
         s.studyPlans = Plans.write(listOf(Plans.Plan("p1", "The Hobbit", "book", 1, 310, 15, 90, ago(6))))
         s.studySubjects = "🧪 Chemistry"
         Subjects.setGoal("✏️ Maths", 120)
+        s.bossWon = "old1=${ago(33)}"
         s.texts = Texts.write(listOf(Texts.Text("t1", "The road not taken", "Two roads diverged in a yellow wood,\nAnd sorry I could not travel both\nAnd be one traveler, long I stood\nAnd looked down one as far as I could", 3)))
         Mistakes.add(BIO, "Mitosis or meiosis", "Mitosis makes two equal cells", Mistakes.Why.entries.first(), ago(4))
 

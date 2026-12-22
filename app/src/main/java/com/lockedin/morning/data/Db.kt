@@ -237,6 +237,8 @@ interface CardDao {
 }
 
 data class ReviewMark(val t: Long, val rating: Int)
+/** How many on one day. */
+data class DayCount(val day: String, val n: Int)
 
 @Dao
 interface ReviewDao {
@@ -245,6 +247,9 @@ interface ReviewDao {
     @Query("DELETE FROM reviews WHERE id = (SELECT id FROM reviews WHERE cardId = :cardId ORDER BY t DESC LIMIT 1)") suspend fun deleteLast(cardId: Long)
     @Query("SELECT COUNT(*) FROM reviews WHERE day >= :from") suspend fun countSince(from: String): Int
     @Query("SELECT COUNT(*) FROM reviews WHERE day >= :from AND rating > 1") suspend fun rightSince(from: String): Int
+    /** Right answers on each day, only for the cards of these notes. */
+    @Query("SELECT r.day AS day, COUNT(*) AS n FROM reviews r JOIN cards c ON c.id = r.cardId WHERE c.videoId IN (:notes) AND r.rating > 1 AND r.day >= :from GROUP BY r.day")
+    suspend fun rightByDay(notes: List<String>, from: String): List<DayCount>
 }
 
 @Dao

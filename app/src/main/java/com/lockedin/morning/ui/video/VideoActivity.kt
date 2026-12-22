@@ -98,8 +98,8 @@ class VideoActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val check = intent.getStringExtra(CHECK)
         val all = Videos.all(this)
-        val ids = if (check != null) check.split(',').flatMap { c -> all.filter { it.id == c || it.group == c || c == "all" }.map { it.id } } else intent.getStringArrayExtra(IDS)?.toList().orEmpty()
-        val list = ids.mapNotNull { id -> all.firstOrNull { it.id == id } }
+        val ids = if (check != null) check.split(',').flatMap { c -> if (c.startsWith(Robot.ID)) listOf(c) else all.filter { it.id == c || it.group == c || c == "all" }.map { it.id } } else intent.getStringArrayExtra(IDS)?.toList().orEmpty()
+        val list = ids.mapNotNull { id -> if (check != null && id.startsWith(Robot.ID)) Script.Video(id, id, id.removePrefix(Robot.ID), "", "", listOf(Script.Step("", emptyList()))) else all.firstOrNull { it.id == id } }
         if (list.isEmpty()) { finish(); return }
         val look = (intent.getStringExtra(MODE) ?: "light") to (intent.getStringExtra(ACCENT) ?: "dawn")
         setContent {
@@ -111,9 +111,9 @@ class VideoActivity : ComponentActivity() {
 
     override fun onDestroy() { Stage.now = null; super.onDestroy() }
 
-    /** "Try it": the same page in the real app. */
+    /** "Try it": the same page in the real app, and the hand points at your own buttons (Guide.kt). */
     fun tryIt(v: Script.Video) {
-        startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, v.open.takeUnless { it.startsWith("scene/") } ?: "today"))
+        startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, if (Script.canShow(v)) "guide/${v.id}" else v.open.takeUnless { it.startsWith("scene/") } ?: "today"))
         finish()
     }
 
@@ -156,7 +156,8 @@ internal class Show(val video: Script.Video) {
             App.settings.accent = look.second
             Seeds.fill()
             com.lockedin.morning.core.Listen.stop(); com.lockedin.morning.learn.Mine.incoming.value = null
-            Practice.guard = v.set["guard"] != "off"; Practice.quiz = v.set["quiz"] != "off"
+            Guide.stop()
+            Practice.guard = v.set["guard"] != "off"; Practice.quiz = v.set["quiz"] != "off"; Practice.net = v.set["net"] != "off"
             com.lockedin.morning.guard.Inbox.held.value = emptyList()
             File(App.instance.noBackupFilesDir, "crash.txt").run { if (v.set["crash"] == "on") writeText(com.lockedin.morning.core.Crash.text(IllegalStateException("Practice error"))) else delete() }
             // An exam that was yesterday, with no answer to "How did it go?".
@@ -166,7 +167,7 @@ internal class Show(val video: Script.Video) {
             }
             Server.reset(v.set["friends"] == "on")
             if (v.set["home"] == "on") App.settings.run { socialSecret = "practice"; homeSaved = Server.call("li_home", kotlinx.serialization.json.JsonObject(emptyMap())) }
-            (v.set - setOf("clock", "allow", "says", "friends", "home", "guard", "crash", "told", "quiz")).forEach { (k, x) ->
+            (v.set - setOf("clock", "allow", "says", "friends", "home", "guard", "crash", "told", "quiz", "net")).forEach { (k, x) ->
                 val e = (if (k.startsWith("lock.")) App.lock.sp else App.settings.sp).edit(); val key = k.removePrefix("lock.")
                 when { x == "true" || x == "false" -> e.putBoolean(key, x == "true"); x.endsWith("L") && x.dropLast(1).toLongOrNull() != null -> e.putLong(key, x.dropLast(1).toLong())
                     x.toIntOrNull() != null -> e.putInt(key, x.toInt()); else -> e.putString(key, x) }

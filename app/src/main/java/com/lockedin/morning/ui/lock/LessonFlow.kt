@@ -99,15 +99,18 @@ private fun Picking(onExit: () -> Unit) {
     val l = App.lock
     var error by remember { mutableStateOf<String?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    suspend fun begin(p: com.lockedin.morning.learn.YouTube.Picked) {
+        Lessons.start(p)
+        l.videoId = p.id; l.videoTitle = p.title; l.videoChannel = p.channel; l.videoDuration = p.lengthSec
+        l.positionSec = 0; l.watchedSec = 0; l.quizJson = ""; l.quizRound = 0
+        l.phase = Guard.PHASE_VIDEO
+    }
     LaunchedEffect(attempt) {
         error = null
         l.pickError = ""
         try {
-            val p = Lessons.pickNext()
-            Lessons.start(p)
-            l.videoId = p.id; l.videoTitle = p.title; l.videoChannel = p.channel; l.videoDuration = p.lengthSec
-            l.positionSec = 0; l.watchedSec = 0; l.quizJson = ""; l.quizRound = 0
-            l.phase = Guard.PHASE_VIDEO
+            begin(Lessons.pickNext())
         } catch (e: Exception) {
             error = e.message ?: "Something went wrong"
             l.pickError = error ?: ""
@@ -129,6 +132,11 @@ private fun Picking(onExit: () -> Unit) {
                     color = extra.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
                 Spacer(Modifier.height(24.dp))
                 BigButton("Try again") { attempt++ }
+                Spacer(Modifier.height(10.dp))
+                GhostButton("Watch short lessons with no internet") {
+                    scope.launch { Lessons.offline()?.let { begin(it) } }
+                }
+                Text("The app draws them. They count as your lesson, with a quiz at the end.", color = extra.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             }
         }
     }

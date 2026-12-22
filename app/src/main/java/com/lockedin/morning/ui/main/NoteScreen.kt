@@ -111,7 +111,7 @@ fun QuizScreen(id: String, onBack: () -> Unit) = GrowPage("Quiz", onBack) { pad 
     val scope = rememberCoroutineScope()
     var round by remember { mutableIntStateOf(0) }
     val qs = remember(id, round) {
-        Lessons.loadPack(id)?.questions?.shuffled()?.map { q -> val i = q.options.indices.shuffled(); q.copy(options = i.map { q.options[it] }, answer = i.indexOf(q.answer)) } ?: emptyList()
+        Lessons.loadPack(id)?.questions?.let { if (com.lockedin.morning.core.Practice.on) it else it.shuffled() }?.map { q -> val i = q.options.indices.shuffled(); q.copy(options = i.map { q.options[it] }, answer = i.indexOf(q.answer)) } ?: emptyList()
     }
     var index by remember(round) { mutableIntStateOf(0) }
     var picked by remember(round, index) { mutableIntStateOf(-1) }

@@ -70,6 +70,27 @@ object Script {
         "tap", "hold", "poke" -> 1000; "type" -> 700 + a.value.length * 55L; "slide", "drag", "scroll" -> 1200; "wait" -> span(a.what); "point" -> 1300; "ask" -> 2000; else -> 300
     }
 
+    /** One step of "Show me on my screen". With no [act] you only read. */
+    data class Move(val say: String, val act: Act?)
+    private val SHOWN = setOf("tap", "hold", "type", "slide", "point", "poke", "drag", "back", "open")
+
+    /** The same video as steps for your own finger. Waits and other film tricks are not in it. */
+    fun moves(v: Video): List<Move> = v.steps.flatMap { s ->
+        val acts = s.acts.filter { it.verb in SHOWN }
+        if (acts.isNotEmpty()) acts.map { Move(s.say, it) } else if (s.say.isEmpty()) emptyList() else listOf(Move(s.say, null))
+    }
+    /** The app can show it on your own page: it is a page of the app, and there is something to touch or to see. */
+    fun canShow(v: Video) = v.open.isNotEmpty() && !v.open.startsWith("scene/") && !v.open.startsWith("@") && v.steps.none { s -> s.acts.any { it.verb == "open" && it.what.startsWith("scene/") } } &&
+        moves(v).any { it.act != null && it.act.verb != "open" }
+
+    /** What your finger must do, in words. */
+    fun task(a: Act): String = when (a.verb) {
+        "tap" -> "Tap \u201C${a.what}\u201D."; "hold" -> "Hold your finger on \u201C${a.what}\u201D."
+        "type" -> if (a.value.isEmpty()) "Clear this field." else "Type here. For example: ${a.value.replace("\\n", ", ").take(60)}"
+        "slide" -> "Move this slider."; "poke" -> "Tap here."; "drag" -> "Draw with your finger."; "back" -> "Go back one page."
+        else -> ""
+    }
+
     private val EMOJI = Regex("[\\p{So}\\p{Cn}\\uFE0F\\u200D\\p{Cs}]")
     /** A text without pictures, spaces at the ends, and capitals. */
     fun plain(t: String) = t.replace(EMOJI, "").replace('’', '\'').replace('\u00A0', ' ').trim().lowercase()

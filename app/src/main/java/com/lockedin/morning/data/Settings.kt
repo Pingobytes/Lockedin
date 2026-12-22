@@ -153,6 +153,12 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var compares by str("")
     var fillTables by str("")
     var drawIts by str("")
+    /** The explainer videos that you watched, and if the voice of the phone reads them. */
+    var toonSeen by str("")
+    var toonVoice by bool(true)
+    /** Exam bosses: the life that you saw last, and the day that you beat one. A line is "exam=value". */
+    var bossSeen by str("")
+    var bossWon by str("")
     var verbDrills by str("")
     var capsules by str("")
     var guessTimes by str("")
