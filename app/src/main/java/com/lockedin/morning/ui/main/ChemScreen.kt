@@ -154,7 +154,7 @@ private fun Side(title: String, kinds: List<String>, n: List<Int>, locked: Boole
     Text(title, Modifier.padding(start = 16.dp, top = 10.dp), Color.White.copy(alpha = 0.72f), MaterialTheme.typography.labelLarge)
     BoxWithConstraints(Modifier.fillMaxWidth().height(116.dp).semantics { contentDescription = "$title: $say" }) {
         val high = (Toon.W * (maxHeight / maxWidth)).coerceAtMost(Toon.H)
-        PenPicture(BENCH, 0x14393D, Modifier.fillMaxSize(), crop = true) { Chem.drawSide(it, kinds.zip(n), high) }
+        PenPicture(0x14393D, 0x14393D, Modifier.fillMaxSize(), crop = true) { Chem.drawSide(it, kinds.zip(n), high) }
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp).padding(bottom = 6.dp)) {
         kinds.forEachIndexed { i, f ->

@@ -63,7 +63,7 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
-        Note(140, listOf(
+        Note(143, listOf(
             Item("🔬", "Science lab", "Study → Science lab. 8 experiments that move: a pendulum, waves, a lens, bulbs and a battery and more. Change them with sliders and do 3 tasks in each one.", "lab"),
             Item("🌍", "Map practice", "Study → Map practice. Find countries on a real map, name them, or know them by their capital or shape. The ones that you know turn green.", "atlas"),
             Item("👂", "Dictation", "Study → Dictation. Your phone says it and you write it: hard English words, sentences in 7 languages, or the list of your next test. You see each wrong letter, and your mistakes come back.", "dictation"),

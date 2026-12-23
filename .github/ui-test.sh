@@ -86,13 +86,30 @@ shot 10-gate-choice 12
 # 5. The mini videos: the app plays them fast and says which words it did not find. A run has time for one part of the
 #    list. "Re-run" of this job (attempt 2, 3, …) takes the next part and starts again after the last one. .github/videos.txt can name the ids to check.
 adb shell am force-stop $PKG
-# The emulator itself can die. Then every command waits for it until GitHub stops the job: stop here and say so.
-alive() { [ "$(timeout 40 adb get-state 2>/dev/null)" = device ] || { echo "EMULATOR GONE after $1" | tee -a $OUT/videos.txt; echo "::error::The emulator is gone after $1"; exit 1; }; }
+adb shell am force-stop com.android.chrome
+VC=$OUT/videos.txt; : > $VC
+# The emulator itself can die (builds 139, 140 and 142: in the first video, and never again after a restart).
+# alive <where>: starts it again and answers "no", so that the caller repeats its step. After the fourth time the job stops.
+GONE=0
+alive() {
+  [ "$(timeout 40 adb get-state 2>/dev/null)" = device ] && return 0
+  GONE=$((GONE + 1)); echo "EMULATOR GONE $GONE: $1" | tee -a $VC
+  [ $GONE -ge 4 ] && { echo "::error::The emulator died $GONE times, the last time at $1"; exit 1; }
+  pkill -9 -f qemu-system; sleep 3; rm -f "$ANDROID_AVD_HOME"/test.avd/*.lock
+  (nohup /usr/local/lib/android/sdk/emulator/emulator -port 5554 -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot > emu-$GONE.txt 2>&1 &)
+  timeout 120 adb wait-for-device
+  for i in $(seq 90); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+  timeout 20 adb root; sleep 4; timeout 60 adb wait-for-device; sleep 5
+  return 1
+}
 pages() { # pages <name> <route>…: a picture of each page
   local n=$1; shift
   for r in "$@"; do
-    adb shell am start -S -n $PKG/.ui.main.MainActivity --es open "$r" >/dev/null 2>&1
-    sleep 5; adb exec-out screencap -p > "$OUT/$n-$(echo $r | tr '/' '-').png"; alive "$n $r"
+    for try in 1 2; do
+      timeout 30 adb shell am start -S -n $PKG/.ui.main.MainActivity --es open "$r" >/dev/null 2>&1
+      sleep 5; timeout 45 adb exec-out screencap -p > "$OUT/$n-$(echo $r | tr '/' '-').png"; alive "the page $r" && break
+      [ $try = 2 ] && echo "BAD $r: the emulator died two times on this page" >> $VC
+    done
   done
 }
 AT=${GITHUB_RUN_ATTEMPT:-1}; SIZE=${VIDEO_PART:-120}
@@ -108,11 +125,14 @@ if [ "$AT" = 1 ]; then
   adb shell wm size reset; adb shell wm density reset; adb shell settings put system font_scale 1.0
   # The new videos while they play.
   for v in f-lab f-shapes; do
-    adb shell am start -S -n $PKG/.ui.video.VideoActivity --esa ids $v --es mode light >/dev/null 2>&1
-    for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; adb exec-out screencap -p > "$OUT/play-$v-$i.png"; alive "the video $v, picture $i"; done
+    for try in 1 2; do
+      timeout 30 adb shell am start -S -n $PKG/.ui.video.VideoActivity --esa ids $v --es mode light >/dev/null 2>&1; ok=1
+      for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; timeout 45 adb exec-out screencap -p > "$OUT/play-$v-$i.png"; alive "the video $v, picture $i" || { ok=0; break; }; done
+      [ $ok = 1 ] && break
+      [ $try = 2 ] && echo "BAD $v: the emulator died two times in this video" >> $VC
+    done
   done
 fi
-VC=$OUT/videos.txt; : > $VC
 if [ -s .github/videos.txt ]; then ids=$(grep -v '^#' .github/videos.txt | tr '\n' ' ')
 else ids=$(cat app/src/main/assets/videos/*.txt | grep '^# ' | sed 's/^# //; s/ *|.*//' | tr '\n' ' '); fi
 # The line "robot": the app opens every page and taps all its buttons (ui/video/Robot.kt). A tool has only its id in the scripts.
@@ -126,11 +146,11 @@ todo=$(echo $ids | tr ' ' '\n' | sed -n "$(( (PART - 1) * SIZE + 1 )),$(( PART *
 end=$(( $(date +%s) + 1080 ))
 set +x
 while [ -n "$(echo $todo)" ] && [ $(date +%s) -lt $end ]; do
-  alive "the check before $todo"; part=$(echo $todo | cut -d' ' -f1-30 | tr ' ' ',')
-  adb logcat -c; adb shell am start -S -n $PKG/.ui.video.VideoActivity --es check "$part" --es mode light >/dev/null 2>&1
-  n0=0; still=0
+  alive "before the check of $todo"; part=$(echo $todo | cut -d' ' -f1-30 | tr ' ' ',')
+  timeout 20 adb logcat -c; timeout 30 adb shell am start -S -n $PKG/.ui.video.VideoActivity --es check "$part" --es mode light >/dev/null 2>&1
+  n0=0; still=0; : > vc.log
   while [ $(date +%s) -lt $end ]; do
-    sleep 3; adb logcat -d -s Video:V AndroidRuntime:E > vc.log 2>/dev/null
+    sleep 3; timeout 20 adb logcat -d -s Video:V AndroidRuntime:E > vc.new 2>/dev/null && mv vc.new vc.log
     grep -q "ALL DONE\|FATAL EXCEPTION" vc.log && break
     n=$(grep -c "Video *: \(OK\|BAD\)" vc.log); if [ "$n" = "$n0" ]; then still=$((still+1)); else still=0; fi; n0=$n; [ $still -ge 20 ] && break
   done
@@ -138,7 +158,8 @@ while [ -n "$(echo $todo)" ] && [ $(date +%s) -lt $end ]; do
   last=$(grep "^TAP " lines.txt | tail -1)
   seen=" $(grep -o "\(OK\|BAD\) [^ :]*" vc.log | cut -d' ' -f2 | sort -u | tr '\n' ' ')"
   rest=""; for i in $todo; do case "$seen" in *" $i "*) ;; *) rest="$rest $i";; esac; done
-  if ! grep -q "ALL DONE" vc.log && [ $(date +%s) -lt $end ]; then
+  # After a restart of the emulator, the rest of the list runs again. That is no fault of the app.
+  if ! grep -q "ALL DONE" vc.log && [ $(date +%s) -lt $end ] && alive "the check of $rest"; then
     set -- $rest; echo "CRASH $1: [last $last] $(grep -A40 FATAL vc.log | grep "Exception\|Error\|at com.lockedin\|at [a-z0-9.]*(" | head -14 | sed 's/.*AndroidRuntime: //' | tr '\n' '|' | cut -c1-1500)" >> $VC; shift; rest="$*"
   fi
   todo=$rest
