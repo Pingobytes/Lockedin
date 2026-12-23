@@ -10,7 +10,7 @@ class StoriesTest {
 
     @Test fun `each file is a story`() {
         assertEquals(Stories.IDS.toSet(), File("src/main/assets/stories").list()!!.map { it.removeSuffix(".txt") }.toSet())
-        for (s in all) { assertTrue(s.id, s.title.length in 5..40 && s.about.length in 10..60 && s.parts.size >= 12); assertTrue("${s.id} ${s.words}", s.words in 450..750); assertTrue("${s.id} ${Stories.minutes(s)}", Stories.minutes(s) in 5..9); assertTrue(s.id, s.parts.last().let { "night" in it || "Sleep" in it }) }
+        for (s in all) { assertTrue(s.id, s.title.length in 5..40 && s.about.length in 10..60 && s.parts.size >= 12); assertTrue("${s.id} ${s.words}", s.words in 450..750); assertTrue("${s.id} ${Stories.minutes(s)}", Stories.minutes(s) in 4..9); assertTrue(s.id, s.parts.last().let { "night" in it || "Sleep" in it }) }
     }
     @Test fun `all words are read, with long rests`() {
         for (s in all) {

@@ -10,6 +10,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,6 +71,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -277,7 +279,7 @@ fun CastScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Study p
                             LineRow(null, v.title, "${TalkCoach.words(body(v))} words of notes", onClick = { lesson = v.id }, end = { Dot(on) }) }
                     }
                     else -> {
-                        OutlinedTextField(title, { title = it.take(80) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Title") })
+                        OutlinedTextField(title, { title = it.take(80) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Title") }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(text, { text = it.take(Cast.MAX_TEXT) }, Modifier.fillMaxWidth(), minLines = 5, maxLines = 10, label = { Text("Your notes") }, placeholder = { Text("Paste a page of your notes here", color = extra.muted) })
                         if (text.isNotEmpty() && text.length < Cast.MIN_TEXT) Text("${Cast.MIN_TEXT - text.length} more letters, then it is long enough.", Modifier.padding(top = 6.dp), extra.muted, MaterialTheme.typography.bodySmall)

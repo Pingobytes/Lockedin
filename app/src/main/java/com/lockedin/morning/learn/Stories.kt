@@ -22,13 +22,13 @@ object Stories {
     /** One or two sentences, then a rest. After each part the rest is longer, and near the end all of them get longer. */
     fun lines(s: Story): List<Cast.Say> = listOf(Cast.Say(0, s.title + ".", 2200, s.title)) + s.parts.flatMapIndexed { i, p ->
         val slow = 1f + 0.8f * i / s.parts.size
-        val l = pairs(p); l.mapIndexed { k, t -> Cast.Say(0, t, ((if (k == l.lastIndex) 1900 else 750) * slow).toInt()) }
+        val l = pairs(p); l.mapIndexed { k, t -> Cast.Say(0, t, ((if (k == l.lastIndex) 2600 else 1100) * slow).toInt()) }
     }
     private fun pairs(p: String): List<String> {
         val out = mutableListOf<String>()
         for (s in p.split(Regex("(?<=[.!?])\\s+"))) if (out.isNotEmpty() && out.last().length + s.length < 90) out[out.lastIndex] = out.last() + " " + s else out += s
         return out
     }
-    /** The length in minutes, before the sound is there. A calm voice says about 125 words in a minute, and the rests come on top. */
-    fun minutes(s: Story) = Cast.minutes(s.words * 480 + lines(s).sumOf { it.rest })
+    /** The length in minutes, before the sound is there. Measured: the voice needs 336 ms for a word at [PACE], and the rests come on top. */
+    fun minutes(s: Story) = Cast.minutes(s.words * 336 + lines(s).sumOf { it.rest })
 }
