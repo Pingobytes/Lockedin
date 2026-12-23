@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -150,22 +151,24 @@ private fun Step(icon: ImageVector, name: String, enabled: Boolean, onClick: () 
 @Composable
 private fun Side(title: String, kinds: List<String>, n: List<Int>, locked: Boolean, onSet: (Int, Int) -> Unit) = Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(BenchColour)) {
     val say = kinds.indices.joinToString(", ") { "${n[it]} ${kinds[it]}" }
-    BoxWithConstraints(Modifier.fillMaxWidth().height(128.dp).semantics { contentDescription = "$title: $say" }) {
+    Text(title, Modifier.padding(start = 16.dp, top = 10.dp), Color.White.copy(alpha = 0.72f), MaterialTheme.typography.labelLarge)
+    BoxWithConstraints(Modifier.fillMaxWidth().height(116.dp).semantics { contentDescription = "$title: $say" }) {
         val high = (Toon.W * (maxHeight / maxWidth)).coerceAtMost(Toon.H)
         PenPicture(BENCH, 0x14393D, Modifier.fillMaxSize(), crop = true) { Chem.drawSide(it, kinds.zip(n), high) }
-        Text(title, Modifier.padding(start = 16.dp, top = 10.dp), Color.White.copy(alpha = 0.72f), MaterialTheme.typography.labelLarge)
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp).padding(bottom = 6.dp)) {
         kinds.forEachIndexed { i, f ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(Chem.pretty(f), color = Color.White, style = if (f.length > 7) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium, maxLines = 1)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Three kinds in a row leave no place between the buttons: the number stands before the formula, as in a book.
+                    if (kinds.size > 2) Text("${n[i]}", Modifier.padding(end = 6.dp), Color.White, style = MaterialTheme.typography.headlineMedium)
+                    Text(Chem.pretty(f), color = Color.White, style = if (f.length > 7) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium, maxLines = 1)
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Step(Icons.Rounded.Remove, "One $f less", !locked && n[i] > 1) { onSet(i, n[i] - 1) }
                     if (kinds.size < 3) Text("${n[i]}", Modifier.widthIn(min = 34.dp), Color.White, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineMedium)
                     Step(Icons.Rounded.Add, "One $f more", !locked && n[i] < 20) { onSet(i, n[i] + 1) }
                 }
-                // Three kinds in a row leave no place between the buttons.
-                if (kinds.size > 2) Text("${n[i]}", color = Color.White, style = MaterialTheme.typography.headlineMedium)
             }
         }
     }
@@ -205,7 +208,7 @@ fun EquationScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                 }
             }
             if (won) { val i = Chem.EQUATIONS.indexOf(e); val then = Chem.EQUATIONS.getOrNull(i + 1); if (then != null) BigButton("Next: ${then.title.lowercase()}") { onOpen("chem/e/${then.id}") } else BigButton("All of Chemistry", onClick = onBack) }
-            else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { GhostButton("Start again", Modifier.weight(1f)) { n = e.all.map { 1 } }; GhostButton(if (help) "Hide the hint" else "Give me a hint", Modifier.weight(1f)) { help = !help } }
+            else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { GhostButton("Start again", Modifier.weight(1f)) { n = e.all.map { 1 } }; GhostButton(if (help) "Hide the hint" else "Hint", Modifier.weight(1f)) { help = !help } }
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
         }
     }
@@ -216,6 +219,7 @@ fun EquationScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
 private val TRAY = listOf("H", "C", "N", "O", "Cl")
 private val ORDER = listOf("no bond", "single bond", "double bond", "triple bond")
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MoleculeScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
     val m = Chem.molecule(id) ?: return GrowPage("Chemistry", onBack) { pad -> Text("This molecule is gone.", Modifier.padding(pad).padding(20.dp)) }
@@ -230,10 +234,17 @@ fun MoleculeScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
         fun change(x: Chem.Board) { if (x == b) return; past = past + b; b = x; Haptics.tick(ctx); if (!shown && Chem.judge(x, m) == null) first = Chem.did("m:${m.id}") }
         Column(Modifier.fillMaxSize().padding(pad).padding(horizontal = 20.dp)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(Chem.pretty(m.formula), Modifier.weight(1f), style = MaterialTheme.typography.displaySmall)
-                    m.board.formula().forEach { (e, n) -> val have = b.formula()[e] ?: 0; Atom(e, Modifier.padding(start = 12.dp).size(18.dp)); Text("$have of $n", Modifier.padding(start = 5.dp).semantics { contentDescription = "${Chem.ELEMENTS.getValue(e).name}: $have of $n" }, if (have == n) tone.Mint else if (have > n) tone.Rose else extra.muted, MaterialTheme.typography.labelLarge) }
+                val parts = m.board.formula(); val name = @Composable { Text(Chem.pretty(m.formula), style = MaterialTheme.typography.displaySmall, maxLines = 1) }
+                val count = @Composable { (e, n): Map.Entry<String, Int> ->
+                    val have = b.formula()[e] ?: 0
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Atom(e, Modifier.size(18.dp))
+                        Text("$have of $n", Modifier.padding(start = 5.dp).semantics { contentDescription = "${Chem.ELEMENTS.getValue(e).name}: $have of $n" }, if (have == n) tone.Mint else if (have > n) tone.Rose else extra.muted, MaterialTheme.typography.labelLarge)
+                    }
                 }
+                // Two kinds of atoms fit next to the formula. More of them, or large text, get their own line.
+                if (parts.size < 3 && LocalDensity.current.fontScale < 1.15f) Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Box(Modifier.weight(1f)) { name() }; parts.entries.forEach { count(it) } }
+                else Column(Modifier.padding(bottom = 12.dp)) { name(); FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { parts.entries.forEach { count(it) } } }
                 BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(Toon.W / Toon.H).clip(RoundedCornerShape(26.dp))) {
                     val w = maxWidth / Chem.COLS; val h = maxHeight / Chem.ROWS
                     PenPicture(BENCH, BENCH_LOW, Modifier.fillMaxSize()) { Chem.drawBoard(it, b, edit = !won) }

@@ -84,7 +84,7 @@ fun LabScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Science 
         item(key = "top") {
             Box(Modifier.fillMaxWidth().aspectRatio(1.24f).clip(RoundedCornerShape(26.dp)).clickable(role = Role.Button) { onOpen("lab/${next.id}") }) {
                 LabPicture(next, remember(next) { next.start() }, Modifier.fillMaxSize(), crop = true) { clock.value / 1000f }
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color(0xE6080C18))))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 0.86f to Color(0xF2080C18), 0.93f to Color(0xFF080C18))))
                 Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f)) {
                         Text(if (done.isEmpty()) "Start here" else if (done.size == Lab.ALL.sumOf { it.goals.size }) "You did all tasks" else "${done.size} of ${Lab.ALL.sumOf { it.goals.size }} tasks done", color = Color.White.copy(alpha = 0.86f), style = MaterialTheme.typography.bodySmall)
@@ -152,7 +152,7 @@ fun ExperimentScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                                 Text(k.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                                 if (k.names.isEmpty()) Text(k.show(v[i]).trim(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
                             }
-                            if (k.names.isEmpty()) Slider(v[i], { set(i, k.snap(it)) }, Modifier.fillMaxWidth().semantics { contentDescription = k.name; stateDescription = k.show(v[i]) }, valueRange = k.from..k.to, onValueChangeFinished = ::check)
+                            if (k.names.isEmpty()) Slider(v[i], { set(i, k.snap(it)) }, Modifier.fillMaxWidth().semantics { contentDescription = k.name; stateDescription = k.show(v[i]) }, valueRange = k.from..k.to, onValueChangeFinished = ::check, colors = calmSlider())
                             else FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 k.names.forEachIndexed { n, name -> SelectChip(name, v[i].toInt() == n) { set(i, n.toFloat()); check() } }
                             }

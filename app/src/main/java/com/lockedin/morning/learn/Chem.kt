@@ -191,7 +191,7 @@ urea;3;Urea;CH4N2O;Your body makes it, and it leaves with your urine. It is also
         if (a.size == 2 && one != null && list.size <= 4) {
             val e = a.keys.first { it != one }; val n = list.size - 1; val d = (r(one) + r(e)) * 0.7f
             val turn = when { f == "CO2" || r(one) > 1.09f && n == 2 -> listOf(0.0, 180.0); n == 2 -> listOf(38.0, 142.0); else -> listOf(90.0, 210.0, 330.0) }
-            return turn.map { Ball(e, (d * cos(it * PI / 180)).toFloat(), (d * sin(it * PI / 180)).toFloat()) }.let { l -> if (e == "H") l + Ball(one, 0f, 0f) else l.take(0) + Ball(one, 0f, 0f) + l }
+            return turn.map { Ball(e, (d * cos(it * PI / 180)).toFloat(), (d * sin(it * PI / 180)).toFloat()) }.let { l -> if (r(one) > r(e)) l + Ball(one, 0f, 0f) else listOf(Ball(one, 0f, 0f)) + l }
         }
         // All others: a tight heap, the big atoms in the middle.
         val spots = ArrayList<Pair<Float, Float>>(); for (y in -4..4) for (x in -4..4) spots += (x + if (y % 2 == 0) 0f else 0.5f) * 1.95f to y * 1.66f
@@ -201,9 +201,21 @@ urea;3;Urea;CH4N2O;Your body makes it, and it leaves with your urine. It is also
         return put.map { Ball(it.el, it.x - mx, it.y - my) }
     }
 
-    fun ball(s: Sketch, e: String, x: Float, y: Float, r: Float, letter: Boolean = true) {
+    /** [tx] and [ty] move the letter: a ball that lies behind another one shows it on the part that you see. */
+    fun ball(s: Sketch, e: String, x: Float, y: Float, r: Float, tx: Float = 0f, ty: Float = 0f) {
         val el = ELEMENTS.getValue(e); s.dot(x, y, r * 1.06f, 0x070D1A, a = 0.55f); s.dot(x, y, r, el.colour, el.low); s.dot(x - r * 0.32f, y - r * 0.4f, r * 0.26f, 0xFFFFFF, a = 0.5f, ry = r * 0.19f)
-        if (letter && r >= 3f) s.text(e, x, y + r * 0.34f, r * (if (e.length == 1) 1.15f else 0.95f), el.ink)
+        if (r >= 3f) s.text(e, x + tx, y + ty + r * 0.05f, r * (if (e.length == 1) 1.1f else 0.92f), el.ink)
+    }
+
+    /** From the middle of ball [i] to the middle of the part that you see: the balls after it are drawn over it. */
+    private fun free(l: List<Ball>, i: Int): Pair<Float, Float> {
+        val b = l[i]; val r = ELEMENTS.getValue(b.el).r; var tx = 0f; var ty = 0f
+        for (o in l.drop(i + 1)) {
+            val dx = o.x - b.x; val dy = o.y - b.y; val d = hypot(dx, dy); val hidden = r + ELEMENTS.getValue(o.el).r - d
+            if (hidden > 0 && d > 0) { tx -= dx / d * hidden / 2; ty -= dy / d * hidden / 2 }
+        }
+        val n = hypot(tx, ty); val most = r * 0.45f
+        return if (n > most) tx / n * most to ty / n * most else tx to ty
     }
 
     /** All molecules of one side, in rows. The picture shows the stage from y = 70 - [high]/2 to 70 + [high]/2. */
@@ -223,7 +235,7 @@ urea;3;Urea;CH4N2O;Your body makes it, and it leaves with your urine. It is also
             val h = r.maxOf { tall(shapes[it]) } * k + 3; fun gap(j: Int) = if (j > 0 && r[j] != r[j - 1]) 5f else 0f
             var x = 80f - r.indices.sumOf { (wide(shapes[r[it]]) * k + 5f + gap(it)).toDouble() }.toFloat() / 2
             r.forEachIndexed { j, i -> val w = wide(shapes[i]) * k; x += gap(j) + 2.5f; val l = shapes[i]; val mx = l.minOf { it.x - ELEMENTS.getValue(it.el).r }; val my = (l.minOf { it.y - ELEMENTS.getValue(it.el).r } + l.maxOf { it.y + ELEMENTS.getValue(it.el).r }) / 2
-                l.forEach { b -> ball(s, b.el, x + (b.x - mx) * k, y + h / 2 + (b.y - my) * k, ELEMENTS.getValue(b.el).r * k) }; x += w + 2.5f }
+                l.forEachIndexed { q, b -> val (tx, ty) = free(l, q); ball(s, b.el, x + (b.x - mx) * k, y + h / 2 + (b.y - my) * k, ELEMENTS.getValue(b.el).r * k, tx * k, ty * k) }; x += w + 2.5f }
             y += h
         }
     }

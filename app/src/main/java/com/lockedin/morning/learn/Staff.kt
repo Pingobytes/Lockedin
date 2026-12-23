@@ -22,7 +22,7 @@ object Staff {
     class Mode(val id: String, val group: String, val title: String, val about: String, val clef: Clef = Clef.TREBLE, val notes: IntRange = 0..0)
     val MODES = listOf(
         Mode("treble1", "Read", "First five", "C to G", Clef.TREBLE, 0..4), Mode("treble2", "Read", "The staff", "C to high G", Clef.TREBLE, 0..11), Mode("treble3", "Read", "Extra lines", "Low A to top C", Clef.TREBLE, -2..14),
-        Mode("bass1", "Read", "First five", "C to G", Clef.BASS, -7..-3), Mode("bass2", "Read", "The staff", "Low F to middle C", Clef.BASS, -11..0), Mode("bass3", "Read", "Extra lines", "Low C to E", Clef.BASS, -14..2),
+        Mode("bass1", "Read", "First five", "C to G", Clef.BASS, -7..-3), Mode("bass2", "Read", "The staff", "Low F to C", Clef.BASS, -11..0), Mode("bass3", "Read", "Extra lines", "Low C to E", Clef.BASS, -14..2),
         Mode("pitch", "Ear", "Up or down", "Is the second note higher or lower?"), Mode("jump", "Ear", "How big is the jump?", "Hear the distance between two notes"), Mode("chord", "Ear", "Major or minor", "Is the chord bright or dark?"))
     fun mode(id: String) = MODES.firstOrNull { it.id == id }
 

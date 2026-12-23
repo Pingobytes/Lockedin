@@ -71,6 +71,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
@@ -259,7 +260,7 @@ fun DictationRoundScreen(id: String, onBack: () -> Unit) {
                 if (r != null) Marked(r)
                 else InterceptPlatformTextInput(NoHints) {
                     BasicTextField(typed, { t -> if ('\n' in t) check() else typed = t.take(300) }, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Write what you hear" },
-                        textStyle = MaterialTheme.typography.bodyLarge.merge(pen).copy(lineHeight = with(androidx.compose.ui.platform.LocalDensity.current) { Sheet.row.toSp() }), cursorBrush = SolidColor(Sheet.ink),
+                        textStyle = MaterialTheme.typography.bodyLarge.merge(pen).copy(lineHeight = with(androidx.compose.ui.platform.LocalDensity.current) { Sheet.row.toSp() }, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)), cursorBrush = SolidColor(Sheet.ink),
                         keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { check() }),
                         decorationBox = { field -> if (typed.isEmpty()) Box(Modifier.height(Sheet.row), contentAlignment = Alignment.CenterStart) { Text(if (word) "Write the word" else "Write the sentence", color = Sheet.ink.copy(alpha = 0.45f), style = MaterialTheme.typography.titleMedium) }; field() })
                 }

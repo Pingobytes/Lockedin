@@ -26,7 +26,8 @@ object Atlas {
             var best = -1f; val p = floatArrayOf((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
             if (!dot) for (i in 1..11) for (k in 1..11) {
                 val px = box[0] + (box[2] - box[0]) * i / 12; val py = box[1] + (box[3] - box[1]) * k / 12
-                if (!has(px, py)) continue
+                // In the main area, and not only on an island: the widest place of Italy is on Sardinia.
+                if (!within(main, px, py) || !has(px, py)) continue
                 val d = room(px, py); if (d > best) { best = d; p[0] = px; p[1] = py }
             }
             p
@@ -50,8 +51,12 @@ object Atlas {
         /** True if the point is in the country. Holes count as outside. */
         fun has(px: Float, py: Float): Boolean {
             var odd = false
-            for (r in rings) { var j = r.size - 2
-                for (i in r.indices step 2) { if ((r[i + 1] > py) != (r[j + 1] > py) && px < (r[j] - r[i]) * (py - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) odd = !odd; j = i } }
+            for (r in rings) if (within(r, px, py)) odd = !odd
+            return odd
+        }
+        private fun within(r: FloatArray, px: Float, py: Float): Boolean {
+            var odd = false; var j = r.size - 2
+            for (i in r.indices step 2) { if ((r[i + 1] > py) != (r[j + 1] > py) && px < (r[j] - r[i]) * (py - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) odd = !odd; j = i }
             return odd
         }
         /** The capital is a fair question. Not for Singapore, Kuwait City and other names that give the answer. */

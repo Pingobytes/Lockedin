@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -54,6 +53,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -105,8 +105,7 @@ fun AbcScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Learn an
             item(key = a.id) {
                 val n = watch { Abc.known(a.id).size }; val c = inkOf(a.id)
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.copy(alpha = 0.15f)).clickable(role = Role.Button) { onOpen("abc/${a.id}") }) {
-                    // Two big letters that go over the edge of the card.
-                    Row(Modifier.align(Alignment.CenterEnd).offset(x = 14.dp)) { Sign(when (a.id) { "hiragana" -> "あ"; "katakana" -> "ネ"; "hangul" -> "한"; "cyrillic" -> "Яж"; else -> "Ωλ" }, 104.sp, c.copy(alpha = 0.85f), Modifier.semantics { contentDescription = "" }) }
+                    Row(Modifier.align(Alignment.CenterEnd).padding(end = 18.dp)) { Sign(when (a.id) { "hiragana" -> "あ"; "katakana" -> "ネ"; "hangul" -> "한"; "cyrillic" -> "Яж"; else -> "Ωλ" }, with(LocalDensity.current) { 78.dp.toSp() }, c.copy(alpha = 0.85f), Modifier.semantics { contentDescription = "" }) }
                     Column(Modifier.padding(18.dp).widthIn(max = 190.dp).heightIn(min = 104.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(a.name, style = MaterialTheme.typography.headlineMedium)
                         Text(a.about, color = extra.muted, style = MaterialTheme.typography.bodySmall)

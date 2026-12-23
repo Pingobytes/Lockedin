@@ -104,6 +104,14 @@ fun SwitchRow(title: String, checked: Boolean, desc: String? = null, onChange: (
     }
 }
 
+/** A slider in one colour, without dots on it. */
+@Composable
+internal fun calmSlider() = androidx.compose.material3.SliderDefaults.colors(
+    inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+    activeTickColor = androidx.compose.ui.graphics.Color.Transparent,
+    inactiveTickColor = androidx.compose.ui.graphics.Color.Transparent,
+)
+
 /** A labelled slider over whole numbers. Saves when you let go. */
 @Composable
 fun IntSlider(title: String, value: Int, range: IntRange, step: Int = 1, format: (Int) -> String = { it.toString() }, onChange: (Int) -> Unit) {
@@ -119,11 +127,7 @@ fun IntSlider(title: String, value: Int, range: IntRange, step: Int = 1, format:
             onValueChangeFinished = { onChange(snap(v, range, step)) },
             valueRange = range.first.toFloat()..range.last.toFloat(),
             steps = ((range.last - range.first) / step - 1).coerceAtLeast(0),
-            colors = androidx.compose.material3.SliderDefaults.colors(
-                inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                activeTickColor = androidx.compose.ui.graphics.Color.Transparent,
-                inactiveTickColor = androidx.compose.ui.graphics.Color.Transparent,
-            ),
+            colors = calmSlider(),
         )
     }
 }

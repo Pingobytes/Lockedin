@@ -263,12 +263,19 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
 
     /** A slider: by its words, or "#2" for the second one. The value is 0 to 1. */
     private suspend fun slide(a: Script.Act) {
-        val n = find(a, get = { slider(a.what, a.n) }) ?: return
-        val r = n.config[SemanticsProperties.ProgressBarRangeInfo]
-        val b = box(n); val to = a.value.toFloatOrNull() ?: 0.5f
-        val from = ((r.current - r.range.start) / (r.range.endInclusive - r.range.start)).coerceIn(0f, 1f)
-        val pad = b.width * 0.03f
-        fun x(p: Float) = b.left + pad + (b.width - 2 * pad) * p
-        line(listOf(Offset(x(from), b.center.y), Offset(x(to), b.center.y)), 700)
+        val to = a.value.toFloatOrNull() ?: 0.5f
+        fun now(n: SemanticsNode) = n.config[SemanticsProperties.ProgressBarRangeInfo].let { r -> ((r.current - r.range.start) / (r.range.endInclusive - r.range.start)).coerceIn(0f, 1f) }
+        // On a slow phone, the first touch can be lost while a page still moves in: then the finger does it again.
+        for (turn in 1..2) {
+            val n = (if (turn == 1) find(a, get = { slider(a.what, a.n) }) else slider(a.what, a.n)) ?: return
+            val from = now(n); val b = box(n); val pad = b.width * 0.03f
+            fun x(p: Float) = b.left + pad + (b.width - 2 * pad) * p
+            line(listOf(Offset(x(from), b.center.y), Offset(x(to), b.center.y)), 700)
+            val after = slider(a.what, a.n) ?: return
+            if (abs(to - from) < 0.1f || abs(now(after) - from) > 0.02f) return
+            android.util.Log.i("Video", "NOTE slide ${a.what}: the value stays at $from, turn $turn, ${b.left.toInt()} ${b.top.toInt()} ${b.right.toInt()} ${b.bottom.toInt()} on ${w.toInt()} x ${h.toInt()}")
+            nap(500, real = true)
+        }
+        trouble += "slide ${a.what}: the finger does not move it"
     }
 }

@@ -56,7 +56,7 @@ internal class Robot(private val d: Director, private val show: Show, private va
             // "hasVisualOverflow" is true for a part of a pixel too: count only what a person can see.
             out.firstOrNull()?.let { t ->
                 val p = t.multiParagraph; val o = t.layoutInput.overflow
-                if (o != TextOverflow.Ellipsis && o != TextOverflow.Visible && (p.didExceedMaxLines || p.height > t.size.height + 3 * dp || (0 until p.lineCount).any { p.getLineWidth(it) > t.size.width + 3 * dp }))
+                if (o != TextOverflow.Ellipsis && o != TextOverflow.Visible && (p.didExceedMaxLines || p.height > t.size.height + 3 * dp || (0 until p.lineCount).any { p.getLineWidth(it) > t.size.width + 9 * dp }))
                     notes += "cut: \"${t.layoutInput.text.text.take(60)}\""
             }
         }

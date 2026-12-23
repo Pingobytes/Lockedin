@@ -155,7 +155,7 @@ val f = mutableListOf<Float>(); val g = -0.35f + rock * 0.25f; fun at(a: Float, 
         val lx = 92f; val mid = 66f; val k = minOf(1.35f, 84f / v[0]); val ox = lx - v[0] * k; val f = v[1] * k; val high = 20f
         val pic = Lab.picture(v)?.toFloat(); val s = Lab.size(v)?.toFloat()
         lines(4f, mid, 156f, mid, w = 0.6f, c = PALE, a = 0.4f)
-        for (q in listOf(-2, -1, 1, 2)) { val x = lx + q * f; if (x in 5f..155f) { dot(x, mid, 1.4f, SKY); text(if (abs(q) == 1) "F" else "2F", x, mid + 7, 5.5f, SKY) } }
+        for (q in listOf(-2, -1, 1, 2)) { val x = lx + q * f; if (x in 5f..155f) { dot(x, mid, 1.4f, SKY); text(if (abs(q) == 1) "F" else "2F", if (q > 0) x + 4 else x, if (q > 0) mid - 6 else mid + 7, 5.5f, SKY) } }
         // The three rays that you draw at school.
         val ty = mid - high; val end = 158f
         fun ray(y1: Float, slope: Float, c: Int) {

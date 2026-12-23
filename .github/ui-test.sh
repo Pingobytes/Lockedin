@@ -100,14 +100,14 @@ SX=/data/data/$PKG/shared_prefs/settings.xml
 adb shell "grep -v 'name=\"seenBuild\"' $SX | sed 's#</map>#<int name=\"seenBuild\" value=\"999999\" /></map>#' > /data/local/tmp/s.xml; cat /data/local/tmp/s.xml > $SX"
 if [ "$AT" = 1 ]; then
   # The new videos while they play.
-  for v in f-chem f-code f-abc; do
+  for v in f-lab f-shapes; do
     adb shell am start -S -n $PKG/.ui.video.VideoActivity --esa ids $v --es mode light >/dev/null 2>&1
-    for i in 1 2 3 4 5 6 7 8; do sleep 2; adb exec-out screencap -p > "$OUT/play-$v-$i.png"; done
+    for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; adb exec-out screencap -p > "$OUT/play-$v-$i.png"; done
   done
-  pages p review lab lab/pendulum lab/lens atlas atlas/eu atlas/af/find dictation dictation/often abc abc/hangul abc/hiragana/3 readmusic readmusic/treble2 readmusic/chord code code/if owncode chem chem/m/ethanol chem/e/chalk chem/e/lighter
+  pages p lab lab/lens atlas atlas/eu atlas/af/find atlas/sa/shape dictation/often abc abc/greek/0 readmusic chem/m/ethanol chem/e/chalk chem/e/lighter
   # A small screen with large text.
   adb shell wm size 1080x2100; adb shell wm density 480; adb shell settings put system font_scale 1.3
-  pages big lab/circuit atlas/eu/name dictation/often abc/greek/2 readmusic/bass1 code/for owncode chem/m/urea chem/e/chalk
+  pages big lab atlas/eu/name abc chem chem/m/urea chem/e/chalk
   adb shell wm size reset; adb shell wm density reset; adb shell settings put system font_scale 1.0
 fi
 VC=$OUT/videos.txt; : > $VC
