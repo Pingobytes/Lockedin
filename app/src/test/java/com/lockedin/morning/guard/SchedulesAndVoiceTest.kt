@@ -32,31 +32,27 @@ class SchedulesAndVoiceTest {
         }
     }
 
+    /** Runs [test] with the clock of the app at this minute of the day. The real time of the PC does not matter. */
+    private fun at(minute: Int, test: (today: Int, yesterday: Int) -> Unit) {
+        val then = java.time.ZonedDateTime.now(Time.zone()).toLocalDate().atTime(minute / 60, minute % 60, 30).atZone(Time.zone()).toInstant().toEpochMilli()
+        Time.shift = then - System.currentTimeMillis()
+        try { assertEquals(minute, Time.minuteOfDay()); val d = Time.todayDate().dayOfWeek.value - 1; test(1 shl d, 1 shl ((d + 6) % 7)) } finally { Time.shift = 0L }
+    }
+
     @Test fun inRangeHandlesSameDayPastMidnightAndEmptyRange() {
-        val m = Time.minuteOfDay()
-        val dow = Time.todayDate().dayOfWeek.value - 1
-        val todayMask = 1 shl dow
-        val yesterdayMask = 1 shl ((dow + 6) % 7)
-        val otherMask = 0x7F xor todayMask
-
-        // Equal start and end is never active.
-        assertFalse(Schedules.inRange(m, m, 0x7F))
-
-        // Inside same-day range on today's bit vs wrong day.
-        if (m in 5..1430) {
-            assertTrue(Schedules.inRange(m - 5, m + 5, todayMask))
-            assertFalse(Schedules.inRange(m - 5, m + 5, otherMask))
-            assertFalse(Schedules.inRange(m + 1, m + 6, todayMask))
+        for (m in listOf(12, 720, 1427)) at(m) { today, _ ->
+            // Equal start and end is never active.
+            assertFalse(Schedules.inRange(m, m, 0x7F))
+            // The same day: the right day and the wrong days.
+            assertTrue(Schedules.inRange(m - 5, m + 5, today))
+            assertFalse(Schedules.inRange(m - 5, m + 5, 0x7F xor today))
+            assertFalse(Schedules.inRange(m + 1, m + 6, today)); assertFalse(Schedules.inRange(m - 6, m, today))
         }
-
-        // Cross-midnight range starting before now today.
-        if (m in 10..1438) {
-            assertTrue(Schedules.inRange(m - 5, (m - 10).coerceAtLeast(1), todayMask))
-            assertFalse(Schedules.inRange(m + 1, m - 5, todayMask))
-            // If yesterday's bit is set and end > m, it covers the early morning portion.
-            assertTrue(Schedules.inRange(1435, m + 1, yesterdayMask))
-            assertFalse(Schedules.inRange(1435, m, yesterdayMask))
-        }
+        // From 23:55 to 7:00. The day is the one on which it starts.
+        at(1436) { today, yesterday -> assertTrue(Schedules.inRange(1435, 420, today)); assertFalse(Schedules.inRange(1435, 420, yesterday)) }
+        at(3) { today, yesterday -> assertTrue(Schedules.inRange(1435, 420, yesterday)); assertFalse(Schedules.inRange(1435, 420, today)) }
+        at(420) { _, _ -> assertFalse(Schedules.inRange(1435, 420, 0x7F)) }
+        at(1434) { _, _ -> assertFalse(Schedules.inRange(1435, 420, 0x7F)) }
     }
 
     // ---- VoiceDetector
