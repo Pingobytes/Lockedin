@@ -64,9 +64,9 @@ import com.lockedin.morning.ui.theme.watch
 
 /** The drawing of an experiment. [t] is the time in seconds, and is read while it draws. */
 @Composable
-private fun LabPicture(e: Lab.Exp, v: FloatArray, modifier: Modifier, crop: Boolean = false, t: () -> Float) {
+private fun LabPicture(e: Lab.Exp, v: FloatArray, modifier: Modifier, crop: Boolean = false, still: Boolean = false, t: () -> Float) {
     val (top, low) = LabDraw.ground(e.id)
-    PenPicture(top, low, modifier, crop) { LabDraw.draw(e, v, t(), it) }
+    PenPicture(top, low, modifier, crop, still) { LabDraw.draw(e, v, t(), it) }
 }
 
 /** One dot for each task of an experiment. */
@@ -100,7 +100,7 @@ fun LabScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Science 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { e ->
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(extra.card).clickable(role = Role.Button) { onOpen("lab/${e.id}") }) {
-                            LabPicture(e, remember(e) { e.start() }, Modifier.fillMaxWidth().aspectRatio(Toon.W / Toon.H)) { 0.9f }
+                            LabPicture(e, remember(e) { e.start() }, Modifier.fillMaxWidth().aspectRatio(Toon.W / Toon.H), still = true) { 0.9f }
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(e.title, style = MaterialTheme.typography.titleSmall)
                                 Text(e.about, color = extra.muted, style = MaterialTheme.typography.bodySmall)

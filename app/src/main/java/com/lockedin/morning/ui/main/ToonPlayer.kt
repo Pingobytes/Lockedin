@@ -24,12 +24,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -63,6 +66,7 @@ import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Sans
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.video.Speaker
+import kotlin.math.ceil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -102,16 +106,25 @@ private class Brushes(private val d: DrawScope, private val m: TextMeasurer, pri
 @Composable
 internal fun ToonPicture(l: Toon.Lesson, modifier: Modifier = Modifier, crop: Boolean = false, at: () -> Long = { l.poster }) = PenPicture(l.top, l.low, modifier, crop) { Toon.draw(l, at(), it) }
 
-/** A picture on the stage of a lesson (160 × 140), on a ground that goes from [top] to [low]. */
+/**
+ * A picture on the stage of a lesson (160 × 140), on a ground that goes from [top] to [low].
+ * [still] = it does not move: it is painted one time and then only copied to the screen. Use it for small pictures next to one that moves.
+ */
 @Composable
-internal fun PenPicture(top: Int, low: Int, modifier: Modifier = Modifier, crop: Boolean = false, draw: (Toon.Pen) -> Unit) {
+internal fun PenPicture(top: Int, low: Int, modifier: Modifier = Modifier, crop: Boolean = false, still: Boolean = false, draw: (Toon.Pen) -> Unit) {
     val m = rememberTextMeasurer(24)
-    Canvas(modifier.clearAndSetSemantics {}) {
+    val paint: DrawScope.() -> Unit = {
         drawRect(Brush.verticalGradient(listOf(ink(top), ink(low))))
         val k = (size.width / Toon.W).let { w -> (size.height / Toon.H).let { h -> if (crop) maxOf(w, h) else minOf(w, h) } }
         val o = Offset((size.width - Toon.W * k) / 2, (size.height - Toon.H * k) / 2)
         clipRect(maxOf(0f, o.x), maxOf(0f, o.y), minOf(size.width, o.x + Toon.W * k), minOf(size.height, o.y + Toon.H * k)) { draw(Brushes(this, m, k, o)) }
     }
+    if (!still) Canvas(modifier.clearAndSetSemantics {}, paint)
+    else Spacer(modifier.clearAndSetSemantics {}.drawWithCache {
+        val image = ImageBitmap(ceil(size.width).toInt().coerceAtLeast(1), ceil(size.height).toInt().coerceAtLeast(1))
+        CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(image), size, paint)
+        onDrawBehind { drawImage(image) }
+    })
 }
 
 /** The small picture of a saved lesson, in a list of videos. */

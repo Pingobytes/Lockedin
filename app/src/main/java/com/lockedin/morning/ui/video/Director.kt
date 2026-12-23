@@ -268,7 +268,9 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
         // On a slow phone, the first touch can be lost while a page still moves in: then the finger does it again.
         for (turn in 1..2) {
             val n = (if (turn == 1) find(a, get = { slider(a.what, a.n) }) else slider(a.what, a.n)) ?: return
-            val from = now(n); val b = box(n); val pad = b.width * 0.03f
+            val from = now(n); val b = box(n)
+            // The slider says that it is 10 dp wider on each side than it is. The middle of its handle is 2 dp inside.
+            val pad = 12 * n.layoutInfo.density.density
             fun x(p: Float) = b.left + pad + (b.width - 2 * pad) * p
             line(listOf(Offset(x(from), b.center.y), Offset(x(to), b.center.y)), 700)
             val after = slider(a.what, a.n) ?: return
