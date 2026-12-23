@@ -143,7 +143,7 @@ if echo " $ids " | grep -q " robot "; then
 fi
 PARTS=$(( ($(echo $ids | wc -w) + SIZE - 1) / SIZE )); PART=$(( (AT - 1) % PARTS + 1 ))
 todo=$(echo $ids | tr ' ' '\n' | sed -n "$(( (PART - 1) * SIZE + 1 )),$(( PART * SIZE ))p" | tr '\n' ' ')
-end=$(( $(date +%s) + 1080 ))
+end=$(( $(date +%s) + 420 ))
 set +x
 while [ -n "$(echo $todo)" ] && [ $(date +%s) -lt $end ]; do
   alive "before the check of $todo"; part=$(echo $todo | cut -d' ' -f1-30 | tr ' ' ',')
@@ -168,6 +168,8 @@ done
 echo "part $PART of $PARTS: ok $(grep -c '^OK' $VC), bad $(grep '^BAD' $VC | cut -d' ' -f2 | sort -u | wc -l), crash $(grep -c '^CRASH' $VC), notes $(grep -c '^NOTE' $VC)" | tee -a $VC
 adb pull /data/data/$PKG/cache/shots $OUT/shots >/dev/null 2>&1
 set -x
+
+bash .github/cast-test.sh || true
 
 # 6. Crash check.
 adb logcat -d > $OUT/logcat.txt

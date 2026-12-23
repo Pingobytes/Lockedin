@@ -79,7 +79,7 @@ android {
         // Phones are ARM. The x86_64 copies (17 KB, 7 KB packed) are for the test emulator on GitHub and for Chromebooks.
         jniLibs.excludes += setOf("lib/x86/**",
             // The engine of the human voice is only for 64-bit ARM (7 MB packed). Old phones keep the voice of Android, see Human.can.
-            "lib/armeabi-v7a/libonnxruntime*.so", "lib/x86_64/libonnxruntime*.so")
+            "lib/armeabi-v7a/libonnxruntime*.so")
         jniLibs.useLegacyPackaging = true
     }
 }
