@@ -86,11 +86,13 @@ shot 10-gate-choice 12
 # 5. The mini videos: the app plays them fast and says which words it did not find. A run has time for one part of the
 #    list. "Re-run" of this job (attempt 2, 3, …) takes the next part and starts again after the last one. .github/videos.txt can name the ids to check.
 adb shell am force-stop $PKG
+# The emulator itself can die. Then every command waits for it until GitHub stops the job: stop here and say so.
+alive() { [ "$(timeout 40 adb get-state 2>/dev/null)" = device ] || { echo "EMULATOR GONE after $1" | tee -a $OUT/videos.txt; echo "::error::The emulator is gone after $1"; exit 1; }; }
 pages() { # pages <name> <route>…: a picture of each page
   local n=$1; shift
   for r in "$@"; do
     adb shell am start -S -n $PKG/.ui.main.MainActivity --es open "$r" >/dev/null 2>&1
-    sleep 5; adb exec-out screencap -p > "$OUT/$n-$(echo $r | tr '/' '-').png"
+    sleep 5; adb exec-out screencap -p > "$OUT/$n-$(echo $r | tr '/' '-').png"; alive "$n $r"
   done
 }
 AT=${GITHUB_RUN_ATTEMPT:-1}; SIZE=${VIDEO_PART:-120}
@@ -99,16 +101,16 @@ adb shell settings put secure accessibility_enabled 0
 SX=/data/data/$PKG/shared_prefs/settings.xml
 adb shell "grep -v 'name=\"seenBuild\"' $SX | sed 's#</map>#<int name=\"seenBuild\" value=\"999999\" /></map>#' > /data/local/tmp/s.xml; cat /data/local/tmp/s.xml > $SX"
 if [ "$AT" = 1 ]; then
-  # The new videos while they play.
-  for v in f-lab f-shapes; do
-    adb shell am start -S -n $PKG/.ui.video.VideoActivity --esa ids $v --es mode light >/dev/null 2>&1
-    for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; adb exec-out screencap -p > "$OUT/play-$v-$i.png"; done
-  done
   pages p lab lab/lens atlas atlas/eu atlas/af/find atlas/sa/shape dictation/often abc abc/greek/0 readmusic chem/m/ethanol chem/e/chalk chem/e/lighter
   # A small screen with large text.
   adb shell wm size 1080x2100; adb shell wm density 480; adb shell settings put system font_scale 1.3
   pages big lab atlas/eu/name abc chem chem/m/urea chem/e/chalk
   adb shell wm size reset; adb shell wm density reset; adb shell settings put system font_scale 1.0
+  # The new videos while they play.
+  for v in f-lab f-shapes; do
+    adb shell am start -S -n $PKG/.ui.video.VideoActivity --esa ids $v --es mode light >/dev/null 2>&1
+    for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; adb exec-out screencap -p > "$OUT/play-$v-$i.png"; alive "the video $v, picture $i"; done
+  done
 fi
 VC=$OUT/videos.txt; : > $VC
 if [ -s .github/videos.txt ]; then ids=$(grep -v '^#' .github/videos.txt | tr '\n' ' ')
@@ -124,7 +126,7 @@ todo=$(echo $ids | tr ' ' '\n' | sed -n "$(( (PART - 1) * SIZE + 1 )),$(( PART *
 end=$(( $(date +%s) + 1080 ))
 set +x
 while [ -n "$(echo $todo)" ] && [ $(date +%s) -lt $end ]; do
-  part=$(echo $todo | cut -d' ' -f1-30 | tr ' ' ',')
+  alive "the check before $todo"; part=$(echo $todo | cut -d' ' -f1-30 | tr ' ' ',')
   adb logcat -c; adb shell am start -S -n $PKG/.ui.video.VideoActivity --es check "$part" --es mode light >/dev/null 2>&1
   n0=0; still=0
   while [ $(date +%s) -lt $end ]; do
