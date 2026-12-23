@@ -94,10 +94,10 @@ import kotlinx.coroutines.withContext
 // ---------------------------------------------------------------------- the map
 
 /** The colours of the map. The sea is part of the picture, so it is blue in both themes. */
-private class Ink(val sea: Color, val land: Color, val far: Color, val line: Color, val word: Color)
+private class MapInk(val sea: Color, val land: Color, val far: Color, val line: Color, val word: Color)
 @Composable
-private fun mapInk() = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Ink(Color(0xFF0C2136), Color(0xFF3D5D78), Color(0xFF1C3650), Color(0xFF0C2136), Color(0xFFEDF2FA))
-    else Ink(Color(0xFFBFDCEE), Color(0xFFFFFFFF), Color(0xFFDDEAF2), Color(0xFF9DBDD2), Color(0xFF1B2A40))
+private fun mapInk() = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) MapInk(Color(0xFF0C2136), Color(0xFF3D5D78), Color(0xFF1C3650), Color(0xFF0C2136), Color(0xFFEDF2FA))
+    else MapInk(Color(0xFFBFDCEE), Color(0xFFFFFFFF), Color(0xFFDDEAF2), Color(0xFF9DBDD2), Color(0xFF1B2A40))
 
 private class Shape(val land: Atlas.Land, val path: Path)
 private var shapes: List<Shape> = emptyList()
@@ -139,7 +139,7 @@ private class View(val box: FloatArray) {
     }
 }
 
-private fun DrawScope.drawMap(v: View, ink: Ink, region: String, names: androidx.compose.ui.text.TextMeasurer?, colour: (Atlas.Land) -> Color?, ring: Atlas.Land?, gold: Color) {
+private fun DrawScope.drawMap(v: View, ink: MapInk, region: String, names: androidx.compose.ui.text.TextMeasurer?, colour: (Atlas.Land) -> Color?, ring: Atlas.Land?, gold: Color) {
     drawRect(ink.sea)
     v.w = size.width; v.h = size.height
     val k = v.k; val left = v.mapX(0f); val right = v.mapX(size.width); val top = v.mapY(0f); val low = v.mapY(size.height)

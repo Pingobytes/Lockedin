@@ -325,7 +325,7 @@ private fun Puzzle(p: Code.Puzzle, last: Boolean, onAnswer: (Boolean) -> Unit, o
 
 // ---------------------------------------------------------------------- your own program
 
-private val Paints = VisualTransformation { TransformedText(painted(it.text), OffsetMapping.Identity) }
+private val PyPaint = VisualTransformation { TransformedText(painted(it.text), OffsetMapping.Identity) }
 private val KEYS = listOf("Tab" to "    ", ":" to ":", "(" to "(", ")" to ")", "\"" to "\"", "=" to "=", "[" to "[", "]" to "]", "+" to "+", "-" to "-", "*" to "*", "/" to "/", "%" to "%", "<" to "<", ">" to ">", "#" to "# ")
 
 /** A new line starts with the same spaces as the line above, and with four more after a colon. Curly quotes become straight ones. */
@@ -366,7 +366,7 @@ fun OwnCodeScreen(onBack: () -> Unit) = GrowPage("Your own program", onBack) { p
                 Text((1..text.text.count { it == '\n' } + 1).joinToString("\n"), Modifier.width(34.dp).semantics { contentDescription = "Line numbers" }, NOTE, textAlign = androidx.compose.ui.text.style.TextAlign.End, style = mono(15f))
                 InterceptPlatformTextInput(NoHints) {
                     BasicTextField(text, { text = typed(text, it) }, Modifier.weight(1f).padding(start = 12.dp).horizontalScroll(rememberScrollState()).heightIn(min = 220.dp).widthIn(min = 260.dp).semantics { contentDescription = "Your program" },
-                        textStyle = mono(15f), cursorBrush = SolidColor(AMBER), visualTransformation = Paints, keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false))
+                        textStyle = mono(15f), cursorBrush = SolidColor(AMBER), visualTransformation = PyPaint, keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false))
                 }
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

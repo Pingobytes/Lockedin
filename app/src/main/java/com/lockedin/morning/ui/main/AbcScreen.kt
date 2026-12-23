@@ -157,7 +157,7 @@ fun AbcSetScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
 // ---------------------------------------------------------------------- write a letter
 
 /** The letter as the thin line that [Abc.check] needs, and the way to draw it big in the same place. */
-private class Glyph(val sign: String, tag: String) {
+private class Stencil(val sign: String, tag: String) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textLocale = Locale.forLanguageTag(tag); textSize = 1000f }
     private val r = Rect().also { paint.getTextBounds(sign, 0, sign.length, it) }
     /** The size of the font, if the side of the box is 1. A wide or high letter gets smaller, and a flat one stays flat. */
@@ -176,7 +176,7 @@ private class Glyph(val sign: String, tag: String) {
 
 /** The box to write in, with the thin cross of a school notebook. [grey] = the letter shows behind your line. */
 @Composable
-private fun WriteBox(g: Glyph, lines: MutableList<List<Offset>>, grey: Float, ink: Color, open: Boolean, name: String, onLift: () -> Unit) {
+private fun WriteBox(g: Stencil, lines: MutableList<List<Offset>>, grey: Float, ink: Color, open: Boolean, name: String, onLift: () -> Unit) {
     val lift by rememberUpdatedState(onLift); val shown by animateFloatAsState(grey, tween(300), label = "grey")
     val on = MaterialTheme.colorScheme.onSurface; val thin = extra.stroke
     val now = remember(g) { mutableStateListOf<Offset>() }
@@ -239,7 +239,7 @@ fun AbcLessonScreen(id: String, what: String, onBack: () -> Unit) {
 private fun androidx.compose.foundation.layout.ColumnScope.Draw(a: Abc.Set, step: Abc.Step, voice: Voice, mark: (Boolean) -> Unit, next: () -> Unit) {
     val l = step.letter; val forms = if (step.what == Do.TRACE) l.forms else listOf(l.sign)
     var form by remember { mutableIntStateOf(0) }
-    val g = remember(form) { Glyph(forms[form], a.tag) }
+    val g = remember(form) { Stencil(forms[form], a.tag) }
     val lines = remember(form) { mutableStateListOf<List<Offset>>() }
     // From memory: first without the grey letter. After a mistake, you trace it.
     var grey by remember(form) { mutableStateOf(step.what == Do.TRACE) }
@@ -247,7 +247,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Draw(a: Abc.Set, step
     var hint by remember(form) { mutableStateOf("") }
     LaunchedEffect(Unit) { if (step.what == Do.TRACE) { delay(350); voice.say(l.voice, a.tag) } }
     // To read what you wrote from memory, the app compares it with each letter of the alphabet.
-    val all by produceState<Map<String, Abc.Shape>?>(null) { if (step.what == Do.WRITE) value = withContext(Dispatchers.Default) { a.letters.associate { it.sign to Glyph(it.sign, a.tag).shape } } }
+    val all by produceState<Map<String, Abc.Shape>?>(null) { if (step.what == Do.WRITE) value = withContext(Dispatchers.Default) { a.letters.associate { it.sign to Stencil(it.sign, a.tag).shape } } }
     fun good() { good = true; hint = ""; if (form == forms.lastIndex) mark(true) }
     fun traced() { val r = Abc.check(g.shape, flat(lines)); if (Abc.traced(r)) good() else if (r.cover >= 0.9f) hint = "Stay on the grey letter. Tap Clear and try again." }
     fun written() {
