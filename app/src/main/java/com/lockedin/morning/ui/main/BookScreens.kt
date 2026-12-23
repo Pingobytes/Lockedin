@@ -58,6 +58,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Books
@@ -264,7 +265,7 @@ fun BookScreen(id: Long, onBack: () -> Unit) = LifePage("Book", onBack) {
         Text(if (b.finished.isEmpty()) "Finished · ${b.pages} pages" else "Finished ${date(b.finished)} · ${b.pages} pages")
         Row {
             for (n in 1..5) IconButton(onClick = { Books.change { Books.rate(it, b.id, n) } }) {
-                Icon(if (n <= b.rating) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (n == 1) "1 star" else "$n stars", Modifier.size(32.dp), tint = tone.Gold)
+                Icon(if (n <= b.rating) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (n == 1) "1 star" else "$n stars", Modifier.size(32.dp).semantics { selected = n <= b.rating }, tint = tone.Gold)
             }
         }
         GhostButton("Read it again") { Books.change { Books.startReading(it, b.id, Books.today()) } }

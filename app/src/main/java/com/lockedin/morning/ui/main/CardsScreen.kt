@@ -366,7 +366,7 @@ fun NewCardScreen(onBack: () -> Unit) = GrowPage("New card", onBack) { pad ->
                 Text("Ask both ways", style = MaterialTheme.typography.titleSmall)
                 Text("Also a card from the answer to the question. Good for words in another language.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
             }
-            androidx.compose.material3.Switch(both, { both = it })
+            androidx.compose.material3.Switch(both, { both = it }, Modifier.semantics { contentDescription = "Ask both ways" })
         }
         if (exams.isNotEmpty()) {
             Text("For an exam", style = MaterialTheme.typography.labelLarge, color = extra.muted, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))

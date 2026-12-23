@@ -63,7 +63,7 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
-        Note(135, listOf(
+        Note(136, listOf(
             Item("🎬", "Explainer videos", "Study → Explainer videos. 34 short lessons that the app draws itself: the heart, atoms, volcanoes, fractions, eclipses and more. Each one takes about a minute, ends with a quiz and gives you flashcards. They need no internet.", "explainers"),
             Item("📡", "A lesson with no internet", "No internet in the morning? The lock screen now has the button Watch short lessons with no internet. They count as your lesson."),
             Item("👆", "Show me on this page", "Tap the play button at the top of a page, then Show me on this page. A hand points at the buttons on your own page, and you tap them. Tap Try it for a first go on the Water page.", "water"),

@@ -125,7 +125,7 @@ fun DeskClockScreen(onBack: () -> Unit) {
         var shown by remember { androidx.compose.runtime.mutableStateOf(false) }
         LaunchedEffect(taps) { if (taps > 0) { shown = true; delay(4000); shown = false } }
         Clock(style, seconds, Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "Show the Close button") { taps++ })
+        Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "Show the Close button") { taps++ }.semantics { contentDescription = "Desk clock" })
         if (shown) Box(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.TopEnd) {
             Box(Modifier.clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button) { full = false }.padding(horizontal = 24.dp, vertical = 14.dp)) {
                 Text("Close", color = Color.White, style = MaterialTheme.typography.titleMedium)

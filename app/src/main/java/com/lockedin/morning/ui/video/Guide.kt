@@ -193,7 +193,8 @@ internal fun GuideLayer(run: Guide.Run, ownStage: Boolean, go: (String) -> Unit)
     Box(Modifier.fillMaxSize().semantics { this[GuideMark] = true }) {
         HandLayer(hand, Modifier.fillMaxSize())
         val low = (spot?.center?.y ?: 0f) < view.height * 0.5f
-        Card(run, m, lost, Modifier.align(if (low) Alignment.BottomCenter else Alignment.TopCenter).then(if (low) Modifier.imePadding().navigationBarsPadding() else Modifier.statusBarsPadding()))
+        // The bars of the phone and the keyboard stay free. This frame never changes: a card that gets its room when it moves would lie over the clock.
+        Box(Modifier.fillMaxSize().statusBarsPadding().imePadding().navigationBarsPadding()) { Card(run, m, lost, Modifier.align(if (low) Alignment.BottomCenter else Alignment.TopCenter)) }
     }
 }
 

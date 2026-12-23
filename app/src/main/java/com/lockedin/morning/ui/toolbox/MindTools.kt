@@ -95,13 +95,17 @@ internal fun ColumnScope.HabitTool() {
             }
         }
     }
-    if (removing in habits.indices) AlertDialog(
-        onDismissRequest = { removing = -1 },
-        title = { Text("Remove ${habits[removing].name}?") },
-        text = { Text("Its streak and history go away.") },
-        confirmButton = { TextButton({ save(Habits.remove(habits, removing)); removing = -1 }) { Text("Remove") } },
-        dismissButton = { TextButton({ removing = -1 }) { Text("Keep") } },
-    )
+    // The dialog keeps its own habit. If it read the number again while it closes, the number would be -1 and the app would stop.
+    val gone = removing
+    habits.getOrNull(gone)?.let { h ->
+        AlertDialog(
+            onDismissRequest = { removing = -1 },
+            title = { Text("Remove ${h.name}?") },
+            text = { Text("Its streak and history go away.") },
+            confirmButton = { TextButton({ save(Habits.remove(habits, gone)); removing = -1 }) { Text("Remove") } },
+            dismissButton = { TextButton({ removing = -1 }) { Text("Keep") } },
+        )
+    }
     MindNote("The dots show the last 14 days. A streak does not break until a whole day passes with no tick. The app keeps ${Habits.DAYS} days on this phone.")
 }
 

@@ -1,6 +1,12 @@
 # The ids that the next emulator check plays. Empty or no file = all, in parts. The line "robot" = tap every button on every page.
-f-offline
+# robot@route = tap every button on that one page.
 f-showme
 f-boss
-f-noquiz
-robot
+robot@tool/habit
+robot@deskclock
+robot@ritual
+robot@facedown
+robot@cards
+robot@newcard
+robot@book/21
+robot@water
