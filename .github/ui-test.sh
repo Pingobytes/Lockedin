@@ -118,13 +118,13 @@ adb shell settings put secure accessibility_enabled 0
 SX=/data/data/$PKG/shared_prefs/settings.xml
 adb shell "grep -v 'name=\"seenBuild\"' $SX | sed 's#</map>#<int name=\"seenBuild\" value=\"999999\" /></map>#' > /data/local/tmp/s.xml; cat /data/local/tmp/s.xml > $SX"
 if [ "$AT" = 1 ]; then
-  pages p lab lab/lens atlas atlas/eu atlas/af/find atlas/sa/shape dictation/often abc abc/greek/0 readmusic chem/m/ethanol chem/e/chalk chem/e/lighter
+  pages p podcast stories brief melody numbers numbers/es-ES/price numbers/fr-FR/time numbers/de-DE/phone talk winddown life study
   # A small screen with large text.
   adb shell wm size 1080x2100; adb shell wm density 480; adb shell settings put system font_scale 1.3
-  pages big lab atlas/eu/name abc chem chem/m/urea chem/e/chalk
+  pages big podcast stories brief melody numbers/es-ES/price talk
   adb shell wm size reset; adb shell wm density reset; adb shell settings put system font_scale 1.0
   # The new videos while they play.
-  for v in f-lab f-shapes; do
+  for v in f-podcast f-stories f-melody f-talk; do
     for try in 1 2; do
       timeout 30 adb shell am start -S -n $PKG/.ui.video.VideoActivity --esa ids $v --es mode light >/dev/null 2>&1; ok=1
       for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; timeout 45 adb exec-out screencap -p > "$OUT/play-$v-$i.png"; alive "the video $v, picture $i" || { ok=0; break; }; done

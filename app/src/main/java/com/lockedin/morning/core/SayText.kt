@@ -66,4 +66,27 @@ object SayText {
         val gain = minOf(0.16f / level, 0.95f / top, 4f).coerceAtLeast(0.1f); val fade = minOf(rate / 100, (end - start) / 2).coerceAtLeast(1)
         return ShortArray(end - start) { i -> (a[start + i] * gain * minOf(1f, i / fade.toFloat(), (end - start - 1 - i) / fade.toFloat()) * 32_767f).coerceIn(-32_767f, 32_767f).toInt().toShort() }
     }
+
+    /** The numbers of a WAV file, [rate] for each second. Null = it is not such a file. */
+    fun wav(b: ByteArray, rate: Int): ShortArray? {
+        fun int(at: Int) = (b[at].toInt() and 255) or ((b[at + 1].toInt() and 255) shl 8) or ((b[at + 2].toInt() and 255) shl 16) or (b[at + 3].toInt() shl 24)
+        fun short(at: Int) = ((b[at].toInt() and 255) or (b[at + 1].toInt() shl 8)).toShort()
+        if (b.size < 44 || String(b, 0, 4, Charsets.ISO_8859_1) != "RIFF") return null
+        var at = 12; var from = 0; var wide = 0; var ways = 0
+        while (at + 8 <= b.size) {
+            val name = String(b, at, 4, Charsets.ISO_8859_1); val size = int(at + 4)
+            if (name == "fmt ") { ways = short(at + 10).toInt(); from = int(at + 12); wide = short(at + 22).toInt() / 8 }
+            if (name == "data") {
+                if (from <= 0 || ways <= 0 || wide !in 1..2) return null
+                // Some voices do not write the right length.
+                val start = at + 8; val n = (if (size in 1..b.size - start) size else b.size - start) / (wide * ways)
+                fun value(i: Int) = (start + i.coerceIn(0, n - 1) * wide * ways).let { if (wide == 2) short(it).toFloat() else ((b[it].toInt() and 255) - 128) * 256f }
+                if (n == 0) return ShortArray(0)
+                return ShortArray((n.toLong() * rate / from).toInt()) { k -> val x = k * from.toDouble() / rate; val i = x.toInt(); val f = (x - i).toFloat(); (value(i) * (1 - f) + value(i + 1) * f).toInt().toShort() }
+            }
+            if (size < 0) return null
+            at += 8 + size + size % 2
+        }
+        return null
+    }
 }

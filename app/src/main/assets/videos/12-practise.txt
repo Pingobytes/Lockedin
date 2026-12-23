@@ -195,3 +195,64 @@ Now hydrogen is not the same. Add one H₂.
 All counts are the same: the equation is balanced.
 > scroll Balanced
 > wait 1.5
+
+# f-podcast | Study podcast | podcast | 🎧
+@in Study → Study podcast
+Two people talk about your cards. Choose the cards, and the time to think.
+> tap 10
+> tap 8 seconds
+Your phone makes the podcast. No text leaves it.
+> tap Make the podcast
+> wait 4
+One person asks. You think. Then the other one answers.
+> tap Play
+> wait 5
+Tap a line to hear it again. You can also save or share the sound file.
+> point Save to Music
+> wait 1
+
+# f-melody | Say it like them | melody | 🗣
+@in Study → Say it like them
+The gold line is the melody of the sentence. Listen to it first.
+> wait 0.6
+> tap Hear it
+> wait 2.2
+Now say it the same way. Your voice is the blue line.
+> tap Speak
+> wait 3.6
+You get three marks and one tip. Change that one thing, then try again.
+> point Rhythm
+> wait 1.5
+
+# f-numbers | Numbers by ear | numbers | 💯
+@in Study → Numbers by ear
+Choose a language and a kind of number.
+> tap Prices
+> wait 1
+Your phone says a price in Spanish. Type what you hear, then tap Check.
+> tap 2
+> tap 8
+> tap 8
+> tap 5
+> tap Check
+> wait 1.5
+The words come after your answer. Eight numbers are one round.
+> tap Next
+> wait 1
+
+# f-talk | Talk coach | talk | 💬
+@in Study → Talk coach
+Write what you want to say. An empty line starts a new card.
+> type Title = Bees
+> type What you want to say = Bees make honey for the winter. One hive has 50,000 bees.\n\nThey dance to show the way to flowers.
+> tap 1 min
+> tap Save
+Tap Start and speak. The ring shows your time.
+> tap Start
+> wait 2.5
+> tap Next card
+> wait 2.2
+> tap I am done
+You see each rest, your pace and how lively your voice is.
+> wait 1
+> scroll Voice

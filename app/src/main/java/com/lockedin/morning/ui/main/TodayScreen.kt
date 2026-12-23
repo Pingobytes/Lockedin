@@ -156,6 +156,9 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
     var telling by remember { mutableStateOf<com.lockedin.morning.learn.Exams.Exam?>(null) }
     val plan = planOf(sessions, min)
     val mine = watch { Yours.shown(Yours.Page.Today, App.settings.yoursOrder, App.settings.yoursHidden) }
+    val briefed = watch { App.settings.briefDay == Time.today() }
+    // The first time this morning, the app says the day by itself, if you want that.
+    LaunchedEffect(Unit) { if (briefNow(ctx)) { delay(700); if (briefNow(ctx)) onGrow("brief/now") } }
     val list = rememberLazyListState()
 
     // While the sky is behind the clock, the icons up there are white.
@@ -187,6 +190,7 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
             rereadDue.forEach { (e, n) -> part { Banner("Re-read for ${e.title}", if (n == 1) "1 chapter is due for another look." else "$n chapters are due for another look.", tone.Mint, "Re-read") { onGrow("reread/${e.id}") } } }
             redo?.let { (n, id) -> part { Banner("Redo today", if (n == 1) "1 mistake is ready for another try." else "$n mistakes are ready for another try.", tone.Iris, "Redo") { onGrow("mistakes/$id") } } }
             part(4) { NowStep(plan, min, today, onReview, onGrow) }
+            if (min in 240 until 720 && !briefed) part { BriefCard(onGrow) }
             if (yearNew) part { com.lockedin.morning.ui.theme.Group { YearRow { onGrow("year") } } }
             mine.forEach { p -> when (p.key) {
                 "add" -> part { AddBar { onGrow("add") } }

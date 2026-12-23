@@ -1,12 +1,22 @@
 # The ids that the next emulator check plays. Empty or no file = all, in parts. The line "robot" = tap every button on every page.
 # robot@route = tap every button on that one page.
+f-podcast
+f-stories
+f-brief
+f-melody
+f-numbers
+f-talk
 f-voice
-f-dictation
-f-explainers
-f-abc
-f-listen
 f-speak
+f-dictation
+f-listen
+robot@podcast
+robot@stories
+robot@brief
+robot@melody
+robot@numbers
+robot@talk
+robot@numbers/es-ES/price
+robot@winddown
 robot@settings/VOICE
-robot@dictation
 robot@speak
-robot@listen

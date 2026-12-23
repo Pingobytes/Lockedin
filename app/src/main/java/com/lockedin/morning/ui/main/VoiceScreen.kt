@@ -163,7 +163,7 @@ internal fun VoicePage() {
             }
         }
         Group(Modifier.padding(top = 8.dp)) {
-            Column(Modifier.padding(horizontal = 16.dp)) { SwitchRow("Human voice", on, "Dictation, lessons, mini videos, Read aloud and Speaking practice, in ${com.lockedin.morning.core.SayText.LANGS.size} languages.") { hush(); on = it; if (!play) Human.want(ctx, it) } }
+            Column(Modifier.padding(horizontal = 16.dp)) { SwitchRow("Human voice", on, "Podcasts, sleep stories, lessons, mini videos, Read aloud and the language pages, in ${com.lockedin.morning.core.SayText.LANGS.size} languages.") { hush(); on = it; if (!play) Human.want(ctx, it) } }
         }
         Spacer(Modifier.height(12.dp))
         GhostButton("Remove the voice ($mb MB)") { ask = "remove" }

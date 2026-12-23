@@ -380,6 +380,26 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var routine by str("")
     var sleepSound by str("")
     var sleepMin by int(30)
+
+    /** Podcasts and sleep stories (see learn/Cast.kt): the finished files as JSON, where you stopped ("id:ms,..."), the speed in percent, and the two people. */
+    var casts by str("[]")
+    var castAt by str("")
+    var castSpeed by int(100)
+    var castHosts by str("0,6")
+    var castThink by int(4)
+    var storyWho by int(9)
+    var storySound by str("rain")
+    var storyAfter by int(10)
+    /** Morning briefing: say it one time each morning when you open the app, and the last day it did. */
+    var briefAuto by bool(false)
+    var briefDay by str("")
+    /** Say it like them, numbers by ear, and the talk coach. */
+    var melodyLang by str("es-ES")
+    var melodyBest by int(0)
+    var melodyDone by int(0)
+    var numbersLang by str("es-ES")
+    var numbersBest by str("")
+    var talks by str("[]")
     var routineNotify by bool(false)
     var routineAt by int(21 * 60 + 30)
     /** Move (see learn/Water.kt, Intervals.kt, Outside.kt, Sitting.kt). The notices are off until you turn them on. */

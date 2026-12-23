@@ -182,15 +182,15 @@ object Human {
         return Engine(dir(ctx)).also { engine = it; Log.i("Human", "open in ${(System.nanoTime() - t0) / 1_000_000} ms"); if (before.isEmpty()) t.delete() else t.writeText(before) }
     }
 
-    /** The sound of one part, 44,100 numbers for each second. Only on the thread of [run]. Null = [stale] said stop, or it did not work (then [on] is false). */
-    fun sound(ctx: Context, part: String, lang: String, who: Int = who(ctx), stale: () -> Boolean = { false }): ShortArray? {
-        val key = "$who $lang $part"
+    /** The sound of one part, 44,100 numbers for each second. [pace]: see [PACE]. Only on the thread of [run]. Null = [stale] said stop, or it did not work (then [on] is false). */
+    fun sound(ctx: Context, part: String, lang: String, who: Int = who(ctx), pace: Float = PACE, stale: () -> Boolean = { false }): ShortArray? {
+        val key = "$who $lang $pace $part"
         sounds[key]?.let { return it }
         return try {
             val t0 = System.nanoTime()
             val e = open(ctx); val t = File(dir(ctx), "try")
             if (!proved) t.appendText("x")
-            val s = e.say(part, lang, who, stale)
+            val s = e.say(part, lang, who, pace, stale)
             if (!proved) { proved = true; t.delete() }
             if (s == null) return null
             val ms = (System.nanoTime() - t0) / 1_000_000
@@ -203,6 +203,8 @@ object Human {
     }
 
     const val RATE = 44_100
+    /** The normal speed of the voice. Less = slower. */
+    const val PACE = 1.05f
     private const val BLOCK = 512 * 6
     private const val DEEP = 24 * 6
 
@@ -219,7 +221,7 @@ object Human {
         /** More steps sound better. A slow phone gets fewer, so that it can keep up. */
         private var count = 8
 
-        fun say(part: String, lang: String, who: Int, stale: () -> Boolean): ShortArray? {
+        fun say(part: String, lang: String, who: Int, speed: Float, stale: () -> Boolean): ShortArray? {
             val open = mutableListOf<AutoCloseable>()
             fun <T : AutoCloseable> T.keep() = also { open += it }
             try {
@@ -229,7 +231,7 @@ object Human {
                 val mask = floats(FloatArray(ids.size) { 1f }, 1, 1, ids.size.toLong()).keep()
                 val style = floats(take(who * 12_800, 12_800), 1, 50, 256).keep()
                 val pace = floats(take(10 * 12_800 + who * 128, 128), 1, 8, 16).keep()
-                val sec = (long.run(mapOf("text_ids" to text, "style_dp" to pace, "text_mask" to mask)).keep()[0] as OnnxTensor).floatBuffer[0].coerceIn(0.2f, 40f) / 1.05f
+                val sec = (long.run(mapOf("text_ids" to text, "style_dp" to pace, "text_mask" to mask)).keep()[0] as OnnxTensor).floatBuffer[0].coerceIn(0.2f, 40f) / speed
                 val said = words.run(mapOf("text_ids" to text, "style_ttl" to style, "text_mask" to mask)).keep()[0] as OnnxTensor
                 val size = (sec * RATE).toInt(); val n = ceil(size / BLOCK.toFloat()).toInt()
                 // The same text always sounds the same.

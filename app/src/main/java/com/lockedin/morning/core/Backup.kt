@@ -40,7 +40,7 @@ object Backup {
                 zip.putNextEntry(ZipEntry(MARK)); zip.write("Locked In backup ${Time.today()} v1\n".toByteArray()); zip.closeEntry()
                 add("db/$DB", ctx.getDatabasePath(DB))
                 File(ctx.dataDir, "shared_prefs").listFiles()?.forEach { add("prefs/${it.name}", it) }
-                val skip = listOf(PictureFiles.DIR, "dayphotos", "recordings").map { File(ctx.filesDir, it) }
+                val skip = listOf(PictureFiles.DIR, "dayphotos", "recordings", "casts").map { File(ctx.filesDir, it) }
                 ctx.filesDir.walkTopDown().onEnter { pictures || it !in skip }.filter { it.isFile }.forEach { add("files/" + it.relativeTo(ctx.filesDir).path, it) }
             }
         }

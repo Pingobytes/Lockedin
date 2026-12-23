@@ -571,3 +571,30 @@ Make one for your Wi-Fi, so that guests do not type the password.
 Tap Scan to read a code. You see the address before you open it.
 > scroll top
 > point Scan
+
+# f-stories | Sleep stories | stories | 🌙
+@in Today → Life → Sleep stories
+@set clock=22:40
+Choose a story. The app tells you how long it is.
+> tap The lighthouse cat
+> scroll top
+Your phone reads it one time and keeps it. Then it starts by itself.
+> tap Read me this story
+> wait 5
+Turn off the screen. The story goes on.
+> wait 2.5
+The rain under it goes on for some minutes, and then it gets quiet.
+> scroll How long it goes on
+> point 30 min
+
+# f-brief | Morning briefing | brief | 🌅
+@in Today → Life → Morning briefing
+@set clock=07:10
+Your day waits here: classes, homework, cards and more.
+> wait 1
+Tap the button, and the app says it to you.
+> tap Say my day
+> wait 6
+Turn this on, and you hear it one time each morning.
+> tap Say it in the morning
+> wait 1

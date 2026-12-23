@@ -31,14 +31,14 @@ class YoursTest {
     @Test fun hideAndShow() {
         var h = Yours.set("life/calm/calm", false, emptySet())
         assertTrue(Yours.shown(Page.Life, "", h).any { it.key == "calm" })
-        h = Yours.set("life/calm/winddown", false, h)
+        h = Yours.set("life/calm/stories", false, Yours.set("life/calm/winddown", false, h))
         assertFalse(Yours.shown(Page.Life, "", h).any { it.key == "calm" })
-        assertEquals(2, Yours.count(Page.Life, h))
+        assertEquals(3, Yours.count(Page.Life, h))
         // The part is on again: its items come back.
         assertEquals(emptySet<String>(), Yours.set("life/calm", true, h))
         // One item of a hidden part: only this item comes back.
         val one = Yours.set("life/calm/calm", true, setOf("life/calm"))
-        assertEquals(setOf("life/calm/winddown"), one)
+        assertEquals(setOf("life/calm/winddown", "life/calm/stories"), one)
         assertEquals(Yours.PARTS.first { it.id == "study/tools" }.items.size, Yours.count(Page.Study, setOf("study/tools")))
     }
 

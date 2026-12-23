@@ -267,6 +267,16 @@ fun MainScaffold() {
                     composable("atlas") { AtlasScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
                     composable("atlas/{id}") { e -> RegionScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
                     composable("atlas/{id}/{way}") { e -> RoundScreen(e.arguments?.getString("id") ?: "", e.arguments?.getString("way") ?: "", onBack = { nav.popBackStack() }) }
+                    composable("podcast") { CastScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+                    composable("podcast/{id}") { e -> CastPlayerScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
+                    composable("stories") { StoriesScreen(onBack = { nav.popBackStack() }) }
+                    composable("brief") { BriefScreen(false, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+                    composable("brief/now") { BriefScreen(true, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+                    composable("melody") { MelodyScreen(onBack = { nav.popBackStack() }) }
+                    composable("numbers") { NumbersScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+                    composable("numbers/{tag}/{kind}") { e -> NumbersRoundScreen(e.arguments?.getString("tag") ?: "es-ES", e.arguments?.getString("kind") ?: "", onBack = { nav.popBackStack() }) }
+                    composable("talk") { TalkScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+                    composable("talk/{id}") { e -> TalkRunScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
                     composable("dictation") { DictationScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
                     composable("dictation/{id}") { e -> DictationRoundScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
                     composable("abc") { AbcScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }

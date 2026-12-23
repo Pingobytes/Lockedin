@@ -48,6 +48,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 
 /**
@@ -63,6 +68,14 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(154, listOf(
+            Item("🎧", "Study podcast", "Study → Study podcast. Two people talk about your cards, a lesson or your own notes. One asks, you think, the other one answers. Listen with the screen off, tap a line to go there, and save or share the sound file. Your phone makes it.", "podcast"),
+            Item("🌙", "Sleep stories", "Today → Life → Sleep stories. Six calm stories, read slowly, with rain or waves under them. The sound goes on after the story and gets quiet.", "stories"),
+            Item("🌅", "Morning briefing", "Today → Life → Morning briefing, or the card on Today in the morning. The app says your day: classes, homework, exams, calendar, cards and sleep. It can do that by itself when you open the app in the morning.", "brief"),
+            Item("🗣", "Say it like them", "Study → Say it like them. You see the melody of a sentence as a line. Say it, and your line lies over it. You get one tip at a time. 8 languages, or your own sentences.", "melody"),
+            Item("💯", "Numbers by ear", "Study → Numbers by ear. Hear a price, a time, a year or a phone number in 8 languages, and type it.", "numbers"),
+            Item("💬", "Talk coach", "Study → Talk coach. Practise a class talk with cards and a clock. Then see your time, your pace, your rests and how lively your voice is.", "talk"),
+        )),
         Note(153, listOf(
             Item("🗣", "Human voice", "The app no longer has to speak like a robot. Open Settings → Voice, tap Get the human voice (145 MB, one time, use Wi-Fi) and choose one of 10 people. It is free, it works without internet, and no text leaves your phone. It reads Dictation, the lessons, the mini videos, Read aloud and Speaking practice.", "settings/VOICE"),
         )),
@@ -496,6 +509,7 @@ object WhatsNew {
         )),
         Section("Remember it", listOf(
             Item("🎬", "Explainer videos", "Study → Explainer videos. 34 short lessons with moving drawings: biology, chemistry, physics, geography, maths and space. After each one you get a quiz, and its cards go to Review.", "explainers"),
+            Item("🎧", "Study podcast", "Study → Study podcast. Choose cards, a lesson or your own text, tap a name to change the person, then tap Make the podcast. In the player, tap a line to go there. Save to Music puts it in the Music folder of your phone.", "podcast"),
             Item("🔬", "Science lab", "Study → Science lab. Move a slider and see what changes. Each of the 8 experiments has 3 tasks, and tells you the rule behind it.", "lab"),
             Item("🌍", "Map practice", "Study → Map practice. Choose a part of the world and a way: find it, name it, by its capital, by its shape. A round starts with the countries that you do not know.", "atlas"),
             Item("👂", "Dictation", "Study → Dictation. Tap the speaker to hear it again, or Slowly. Paste your own list for a spelling test. A wrong word stays in Your mistakes until you write it right.", "dictation"),
@@ -515,6 +529,9 @@ object WhatsNew {
             Item("✏", "Maths practice", "Study → Maths practice. Pick your topics and type the answer. Tap Show a step when you are stuck. Three right answers in a row make a topic harder.", "maths"),
             Item("📝", "Essay planner", "Study → Essay planner. Type the question and your answer in one sentence. Add quotes, then fill each paragraph: point, quote, explain, link. Tap Write to start the clock.", "essays"),
             Item("🗣", "Speaking practice", "Study → Speaking practice. Choose the language, tap the speaker to hear the sentence, then tap the microphone and say it. Green words were clear. The speech app of your phone does the listening.", "speak"),
+            Item("🗣", "Say it like them", "Study → Say it like them. Tap Hear it, then the microphone. The gold line is their voice, the blue one is yours. Hear yourself plays what you said. Nothing is saved.", "melody"),
+            Item("💯", "Numbers by ear", "Study → Numbers by ear. Choose a language and a kind of number. Tap Slowly if it was too fast. The words come after your answer.", "numbers"),
+            Item("💬", "Talk coach", "Study → Talk coach. An empty line in your text starts a new card. Tap Start, speak, tap Next card. The red line in the result is the time that you wanted.", "talk"),
             Item("📐", "Mark my work", "Study → Mark my work. Type or photograph the question and your steps. Correct what the photo got wrong, then tap Check my steps. A red ring shows the first mistake, and you get a new question of the same kind. With no AI it checks equations with one letter, and sums.", "markwork"),
             Item("🧠", "Anki decks", "Study → Anki decks. Tap Open a deck file and pick an .apkg file. Choose the decks and the exam that they are for. Only words come over: no pictures and no sounds.", "anki"),
             Item("🟦", "Crossword", "Study → Crossword. It needs 5 cards with short answers, or tap Try an example. Tap a square twice to change the direction. Check marks wrong letters.", "crossword"),
@@ -540,6 +557,7 @@ object WhatsNew {
             Item("⚡", "XP and quests", "Get XP for lessons, reviews, focus and back-outs. Do 3 small quests each day. Set your daily XP goal in Settings → Review."),
         )),
         Section("Life", listOf(
+            Item("🌅", "Morning briefing", "Today → Life → Morning briefing. Tap Say my day. Turn on Say it in the morning, then the app does it one time each morning. It is quiet if your phone is on silent.", "brief"),
             Item("🛠", "Toolbox", "Today → Life → Show all → Toolbox. Small tools for each day. Tap a star to keep a tool at the top. Find anything finds them by name.", "toolbox"),
             Item("🔎", "Remember it tools", "Toolbox → Remember it. Note where things are, what you lent, your car's row and clothing sizes.", "toolbox"),
             Item("📝", "Lists and one line a day", "Toolbox → Remember it. Watch list, places, recipes, wishes, bucket list and a short line for each day with a mood dot.", "toolbox"),
@@ -712,6 +730,7 @@ object WhatsNew {
             Item("💡", "How to use", "Each tool has a How to use card at the top of its page. Tap it to open the steps. Each step is one short sentence.", "toolbox"),
         )),
         Section("Wind down", listOf(
+            Item("😴", "Sleep stories", "Today → Life → Sleep stories. The first time, your phone needs some minutes to read a story. Then it keeps it. Choose who reads, the sound under it and how long that sound goes on.", "stories"),
             Item("🌙", "Sleep sounds", "Today → Life → Wind down → Sleep sounds. The sound fades out and stops. Stop it from the notification. Your alarms are not changed.", "sleepsound"),
             Item("📝", "Empty your head", "Write one thing on each line and close the box. Find them in the parking lot.", "head"),
             Item("⭐", "Three good things", "Write up to three lines. Tap a gold day in the calendar to read it again.", "good"),
@@ -725,7 +744,7 @@ object WhatsNew {
             Item("🏆", "Leagues", "Each week you join a league of up to 20 people. Finish in the green zone to move up on Monday."),
             Item("☀️", "Morning challenge", "Tap a friend → Start a 7-day morning challenge. It starts the day after your friend accepts. Each of you sees the other's days."),
             Item("☀️", "Your year", "You → Your year in one picture. Your phone makes it. Your name is on it only if you want that.", "year"),
-            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. The human voice loads one time from Hugging Face and then runs on your phone. Your trips, dates, the explainer videos that you watched, your exam bosses, your practice in the Study games, your dictation list and your program, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, your mood log, favourite affirmations, your favourite idioms, saved dinner ideas and fridge foods with their dates, your writing goal and starred study words, your hours worked this week, typed exchange rates, subscriptions and net worth lines, your workout log and best plank time, your favourite story starters and names, your favourite team names, your star charts, reward jar, reading log and allowance, your travel journal, your priority lists, goals, decision journal and countdowns, your habits, values, strengths, self-care ticks and journal, and your brain game, typing and reading scores, your best tap score, your crosswords, mind maps, reader text, sums and graphs, your essays, maths and speaking scores, stickers, places, phone use per day, and sleep and steps stay on your phone and in your backups. The AI on the phone does not send your text. LockedIn on the PC talks only to your own PC. A shared home puts your name, emoji and its two lists on the server, for the people with the code. Quiet inbox and your phone calendar are read on the phone only, and the study film stays there. The photo in Mark my work goes to your AI only if you added a key. Your photos of the day and your class recordings stay on your phone and in a backup file, but not in the online backup. The level, compass and night sky read motion sensors and save no readings. Delete your data in Settings → Privacy."),
+            Item("🔐", "Privacy", "Your name, emoji, XP, streak and level go to the server, your finished mornings if you join a challenge, your timer when you study with a friend, and the cards in a card duel, which that friend gets and the server deletes after 30 days. Notices go through Google with no names in them. The human voice loads one time from Hugging Face and then runs on your phone. Your podcasts, sleep stories, talks and number scores stay on your phone. In Say it like them and Talk coach, your phone checks your voice and saves no sound. Your trips, dates, the explainer videos that you watched, your exam bosses, your practice in the Study games, your dictation list and your program, upkeep jobs and Toolbox lists (options, names, counters, decisions, the Remember it tools and the A better day tools) your gadget settings, scoreboard and world clock cities, your mood log, favourite affirmations, your favourite idioms, saved dinner ideas and fridge foods with their dates, your writing goal and starred study words, your hours worked this week, typed exchange rates, subscriptions and net worth lines, your workout log and best plank time, your favourite story starters and names, your favourite team names, your star charts, reward jar, reading log and allowance, your travel journal, your priority lists, goals, decision journal and countdowns, your habits, values, strengths, self-care ticks and journal, and your brain game, typing and reading scores, your best tap score, your crosswords, mind maps, reader text, sums and graphs, your essays, maths and speaking scores, stickers, places, phone use per day, and sleep and steps stay on your phone and in your backups. The AI on the phone does not send your text. LockedIn on the PC talks only to your own PC. A shared home puts your name, emoji and its two lists on the server, for the people with the code. Quiet inbox and your phone calendar are read on the phone only, and the study film stays there. The photo in Mark my work goes to your AI only if you added a key. Your photos of the day and your class recordings stay on your phone and in a backup file, but not in the online backup. The level, compass and night sky read motion sensors and save no readings. Delete your data in Settings → Privacy."),
         )),
         Section("Reminders", listOf(
             Item("🔥", "Streak at risk", "After 7 pm, if you have not kept your streak yet."),
@@ -775,6 +794,12 @@ fun WhatsNewDialog(notes: List<WhatsNew.Note>, tour: Boolean, onClose: () -> Uni
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val scroll = rememberScrollState()
         val go: (String) -> Unit = { r -> MainActivity.openRoute.value = r; onClose() }
+        // This popup is a window of its own, so it chooses the colour of the icons in the status bar itself: white on the sky, dark on a light page.
+        val view = LocalView.current; val light = MaterialTheme.colorScheme.background.luminance() > 0.5f; val low = scroll.value > 300
+        LaunchedEffect(light, low) {
+            val w = (view.parent as? DialogWindowProvider)?.window ?: return@LaunchedEffect
+            WindowCompat.getInsetsController(w, view).run { isAppearanceLightStatusBars = light && low; isAppearanceLightNavigationBars = light }
+        }
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
           Box(Modifier.weight(1f)) {
             Column(Modifier.fillMaxSize().verticalScroll(scroll)) {

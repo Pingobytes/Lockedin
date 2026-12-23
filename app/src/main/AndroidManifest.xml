@@ -366,6 +366,9 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Plays podcasts and sleep stories, also with the screen off, and makes them. -->
+        <service android:name=".core.CastService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+
         <!-- Sleep sounds with a timer, also with the screen off. -->
         <service
             android:name=".guard.SleepSoundService"

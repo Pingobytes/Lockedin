@@ -62,7 +62,7 @@ import java.time.YearMonth
 import java.util.Locale
 
 /** The drawn picture of one Life tile. */
-internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, Toolbox, Photo, Sky, Music, Code, DayTape, Sticker, Pin, Pc, Steps, Tray, Capsule, Hut, Family, All }
+internal enum class Glyph { Meals, Chores, Bag, Care, Move, Water, Wind, Calm, Money, Jar, Bills, Wait, Touch, Books, Hobby, Flag, Trip, Dates, Upkeep, Toolbox, Photo, Sky, Music, Code, DayTape, Sticker, Pin, Pc, Steps, Tray, Capsule, Story, Brief, Hut, Family, All }
 
 @Composable
 internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
@@ -98,6 +98,8 @@ internal fun LifeGlyph(g: Glyph, color: Color, modifier: Modifier = Modifier) {
             Glyph.Water -> { shape { m(24f, 5f); c(32f, 17f, 38f, 24f, 38f, 30f); c(38f, 49f, 10f, 49f, 10f, 30f); c(10f, 24f, 16f, 17f, 24f, 5f) } }
             Glyph.Wind -> { shape { m(30f, 7f); c(8f, 8f, 2f, 40f, 27f, 42f); c(33f, 42f, 39f, 38f, 41f, 33f); c(24f, 36f, 18f, 19f, 30f, 7f) }; stroke(34f, 13f, 40f, 13f); stroke(37f, 10f, 37f, 16f) }
             Glyph.Calm -> { ring(24f, 24f, 8f); drawCircle(color.copy(alpha = 0.6f), 14f * u, at(24f, 24f), style = Stroke(2f * u)); drawCircle(color.copy(alpha = 0.3f), 20f * u, at(24f, 24f), style = Stroke(2f * u)) }
+            Glyph.Story -> { shape { m(24f, 18f); c(18f, 13f, 10f, 13f, 5f, 15f); l(5f, 41f); c(10f, 39f, 18f, 39f, 24f, 43f); c(30f, 39f, 38f, 39f, 43f, 41f); l(43f, 15f); c(38f, 13f, 30f, 13f, 24f, 18f) }; stroke(24f, 18f, 24f, 42f); drawCircle(color, 2.4f * u, at(24f, 7f)); drawCircle(color, 1.8f * u, at(14f, 5f)); drawCircle(color, 1.8f * u, at(34f, 5f)) }
+            Glyph.Brief -> { shape { m(12f, 33f); c(12f, 17f, 36f, 17f, 36f, 33f) }; stroke(5f, 33f, 43f, 33f); stroke(24f, 6f, 24f, 11f); stroke(8f, 14f, 12f, 17f); stroke(40f, 14f, 36f, 17f); stroke(14f, 41f, 34f, 41f) }
             Glyph.Money -> { box(5f, 12f, 38f, 26f, 6f); ring(24f, 25f, 6f, false); stroke(11f, 19f, 12f, 19f); stroke(36f, 31f, 37f, 31f) }
             Glyph.Jar -> { box(12f, 13f, 24f, 30f, 8f, false); stroke(15f, 6f, 33f, 6f); drawRoundRect(soft, at(14f, 28f), Size(20f * u, 13f * u), CornerRadius(5f * u)); ring(20f, 34f, 4f, false); ring(29f, 29f, 4f, false) }
             Glyph.Bills -> { box(7f, 10f, 34f, 32f, 6f); stroke(8f, 19f, 40f, 19f); stroke(16f, 6f, 16f, 13f); stroke(32f, 6f, 32f, 13f); drawCircle(color, 4f * u, at(31f, 31f)) }
@@ -204,6 +206,7 @@ private fun sections(): List<Pair<String, List<Tile>>> {
             Tile(Glyph.Dates, "Dates to remember", when { dateSoon > 0 -> "$dateSoon coming up"; date != null -> "${date.name}: ${KeyDates.inWords(date.left(today))}"; else -> "Birthdays, renewals" }, "dates", rose, dateSoon > 0),
             Tile(Glyph.Upkeep, "Car and home", when { jobs > 0 -> "$jobs due now"; upkeep.isNotEmpty() -> "All up to date"; else -> "Upkeep that repeats" }, "upkeep", gold, jobs > 0),
             Tile(Glyph.Code, "QR codes", "Wi-Fi, links and cards", "qr", iris),
+            Tile(Glyph.Brief, "Morning briefing", "The app says your day", "brief", gold),
         ),
         "phone" to listOf(
             Tile(Glyph.DayTape, "Where my day went", if (phoneMin > 0) "${DayUse.time(phoneMin)} on the phone" else "Your day, hour by hour", "dayuse", flame),
@@ -220,6 +223,7 @@ private fun sections(): List<Pair<String, List<Tile>>> {
         ),
         "calm" to listOf(
             Tile(Glyph.Wind, "Wind down", "Sounds, worries, good things", "winddown", iris),
+            Tile(Glyph.Story, "Sleep stories", "Calm, slow, screen off", "stories", gold),
             Tile(Glyph.Calm, "Calm", "Breathing and check-in", "calm", sky),
         ),
         "money" to listOf(

@@ -56,4 +56,16 @@ class SayTextTest {
         assertEquals("b", Reader.best(listOf(one("a"), one("b"), one("c")), "b", "eng", "GBR")?.name)
         assertEquals(null, Reader.best(all, "old", "deu", "DEU"))
     }
+
+    private fun file(rate: Int, bits: Int, data: ByteArray, extra: Boolean = false, size: Int = data.size): ByteArray {
+        fun i(n: Int) = byteArrayOf(n.toByte(), (n shr 8).toByte(), (n shr 16).toByte(), (n shr 24).toByte())
+        return "RIFF".toByteArray() + i(0) + "WAVE".toByteArray() + (if (extra) "LIST".toByteArray() + i(3) + ByteArray(4) else ByteArray(0)) + "fmt ".toByteArray() + i(16) + byteArrayOf(1, 0, 1, 0) + i(rate) + i(rate * bits / 8) + byteArrayOf((bits / 8).toByte(), 0, bits.toByte(), 0) + "data".toByteArray() + i(size) + data
+    }
+    @Test fun `a wav file`() {
+        val two = byteArrayOf(0, 0, 0, 16, 0, 32, 0, 48) // 0, 4096, 8192, 12288
+        assertEquals(listOf(0, 4096, 8192, 12288), SayText.wav(file(1000, 16, two), 1000)!!.map { it.toInt() })
+        assertEquals(listOf(0, 2048, 4096, 6144, 8192, 10240, 12288, 12288), SayText.wav(file(1000, 16, two, true, -1), 2000)!!.map { it.toInt() })
+        assertEquals(listOf(-32768, 0, 32512), SayText.wav(file(8, 8, byteArrayOf(0, -128, -1)), 8)!!.map { it.toInt() })
+        org.junit.Assert.assertNull(SayText.wav("no".toByteArray(), 8)); org.junit.Assert.assertNull(SayText.wav(ByteArray(60), 8))
+    }
 }

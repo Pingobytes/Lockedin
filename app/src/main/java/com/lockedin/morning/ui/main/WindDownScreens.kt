@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.NightsStay
@@ -98,6 +99,8 @@ fun WindDownScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Win
     val tonight = good[WindDown.tonight().toString()] != null
     NightArt()
     Group {
+        LineRow(Icons.AutoMirrored.Rounded.MenuBook, "Sleep stories", "Six calm stories, read slowly", tint = tone.Gold, onClick = { onOpen("stories") }, end = { More() })
+        GroupLine()
         LineRow(Icons.Rounded.NightsStay, "Sleep sounds", if (playing != null) "Playing now" else "Rain or waves that fade out", tint = tone.Iris, onClick = { onOpen("sleepsound") }, end = { More() })
         GroupLine()
         LineRow(Icons.Rounded.Inventory2, "Empty your head", "Put worries in a box until morning", tint = tone.Sky, onClick = { onOpen("head") }, end = { More() })

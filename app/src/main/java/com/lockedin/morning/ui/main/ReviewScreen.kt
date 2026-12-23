@@ -102,6 +102,9 @@ import com.lockedin.morning.learn.Yours
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Podcasts
+import androidx.compose.material.icons.rounded.Dialpad
+import androidx.compose.material.icons.rounded.CoPresent
 import com.lockedin.morning.ui.review.ReviewSession
 import com.lockedin.morning.ui.theme.AppCard
 import com.lockedin.morning.ui.theme.BigButton
@@ -262,6 +265,9 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                     val n = watch { com.lockedin.morning.learn.Toons.seen().size }
                     LineRow(Icons.Rounded.Animation, "Explainer videos", if (n == 0) "Short drawn lessons, with a quiz and cards" else "$n watched. Each has a quiz and cards", onClick = { onOpen("explainers") }, end = { More() })
                 },
+                Entry("podcast") {
+                    LineRow(Icons.Rounded.Podcasts, "Study podcast", "Two people talk about your cards or notes", onClick = { onOpen("podcast") }, end = { More() })
+                },
                 Entry("bosses") {
                     val e = watch { com.lockedin.morning.learn.Exams.coming().firstOrNull() }
                     LineRow(Icons.Rounded.SportsMartialArts, "Exam boss", if (e == null) "Add an exam. Your study time beats its boss" else "${com.lockedin.morning.learn.Boss.form(e.title).boss} waits for you in ${e.title}", onClick = { onOpen("bosses") }, end = { More() })
@@ -288,6 +294,12 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 },
                 Entry("speak") {
                     LineRow(Icons.Rounded.Translate, "Speaking practice", "Say a sentence. Your phone shows which words were clear", onClick = { onOpen("speak") }, end = { More() })
+                },
+                Entry("melody") {
+                    LineRow(Icons.Rounded.GraphicEq, "Say it like them", "Copy the melody of a sentence. You see both voices", onClick = { onOpen("melody") }, end = { More() })
+                },
+                Entry("numbers") {
+                    LineRow(Icons.Rounded.Dialpad, "Numbers by ear", "Prices, times and phone numbers in 8 languages", onClick = { onOpen("numbers") }, end = { More() })
                 },
                 Entry("sprint") {
                     val best = watch { App.settings.sprintBest }
@@ -362,6 +374,9 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                     val n = watch { com.lockedin.morning.learn.Essays.all(App.settings.essays).size }
                     LineRow(Icons.Rounded.EditNote, "Essay planner", if (n == 0) "Your answer, your quotes, then write against the clock" else if (n == 1) "1 essay" else "$n essays",
                         onClick = { onOpen("essays") }, end = { More() })
+                },
+                Entry("talk") {
+                    LineRow(Icons.Rounded.CoPresent, "Talk coach", "Practise a class talk: time, pace, rests and voice", onClick = { onOpen("talk") }, end = { More() })
                 },
                 Entry("mindmaps") {
                     val maps = watch { com.lockedin.morning.learn.MindMap.all(App.settings.mindMaps).size }
