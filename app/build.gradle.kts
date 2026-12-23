@@ -77,7 +77,9 @@ android {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin",
             "/META-INF/*.version", "/META-INF/**/*.version", "/META-INF/*.kotlin_module", "**/*.kotlin_builtins", "**/*.kotlin_metadata", "/*.properties", "/META-INF/**/LICENSE*")
         // Phones are ARM. The x86_64 copies (17 KB, 7 KB packed) are for the test emulator on GitHub and for Chromebooks.
-        jniLibs.excludes += setOf("lib/x86/**")
+        jniLibs.excludes += setOf("lib/x86/**",
+            // The engine of the human voice is only for 64-bit ARM (7 MB packed). Old phones keep the voice of Android, see Human.can.
+            "lib/armeabi-v7a/libonnxruntime*.so", "lib/x86_64/libonnxruntime*.so")
         jniLibs.useLegacyPackaging = true
     }
 }
@@ -122,6 +124,8 @@ dependencies {
     implementation("androidx.room:room-ktx:2.7.1")
     ksp("androidx.room:room-compiler:2.7.1")
 
+    // Runs the speech model of the human voice on the phone (MIT licence).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
 

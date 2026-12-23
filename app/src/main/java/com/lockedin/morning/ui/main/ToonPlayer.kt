@@ -161,7 +161,7 @@ internal class ToonClock(val list: List<Toon.Lesson>, from: Long = 0) {
     fun tick(dt: Long) {
         if (!playing || over) return
         val (l, t) = spot(); val i = l.step(t); val key = "${l.id}$i"
-        if (key != said) { said = key; held = 0; voice?.say(l.says[i].text) }
+        if (key != said) { said = key; held = 0; voice?.say(l.says[i].text); l.says.getOrNull(i + 1)?.let { voice?.soon(it.text) } }
         if (voice?.busy == true && t + dt >= l.says[i].at + l.says[i].ms && held < 5000) { held += dt; return }
         at = (at + dt).coerceAtMost(ms)
     }

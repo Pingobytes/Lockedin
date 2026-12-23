@@ -20,7 +20,7 @@ While the timer runs, your phone checks the sound for voices. It looks at a shor
 
 ## Voice: read aloud and speech to text
 
-Read aloud gives the text of your cards to the voice app (text-to-speech) on your phone. Dictation and Learn an alphabet give it their words and letters. The microphone button in a text field opens the speech app on your phone, and Locked In gets only the words. These apps are not part of Locked In. They can use the internet, and they have their own privacy policies.
+Read aloud, Dictation, Learn an alphabet, Speaking practice, the lessons and the mini videos speak. If you get the human voice, it runs on your phone and no text leaves the phone. Your phone loads it one time from Hugging Face, and that site sees your internet address, the same as in a browser. Without the human voice, Locked In gives the words to the voice app (text-to-speech) on your phone, and it chooses a voice that works without internet if there is one. The microphone button in a text field opens the speech app on your phone, and Locked In gets only the words. The voice app and the speech app are not part of Locked In. They can use the internet, and they have their own privacy policies.
 
 ## Friends (off until you turn it on)
 

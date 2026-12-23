@@ -163,6 +163,7 @@ fun DictationScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Di
             // What this page does, in one picture.
             Paper(Modifier.semantics(true) {}) { Marked(remember { Dictate.check("It is necessary to sleep.", "It is neccesary to slep") }) }
             Text("Your phone says it. You write it. Each wrong letter gets a mark.", Modifier.padding(top = 12.dp), extra.muted, MaterialTheme.typography.bodyMedium)
+            VoiceHint(Modifier.padding(top = 14.dp))
         }
         if (miss.isNotEmpty()) item(key = "again") {
             Spacer(Modifier.height(16.dp))

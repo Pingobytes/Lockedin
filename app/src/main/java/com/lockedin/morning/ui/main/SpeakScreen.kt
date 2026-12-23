@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import android.speech.tts.TextToSpeech
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -58,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Practice
+import com.lockedin.morning.core.Reader
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.learn.Speak
@@ -90,33 +90,30 @@ internal class Voice(private val ctx: Context) {
     /** The last levels of your voice, 0 to 1. */
     val levels = mutableStateListOf<Float>()
     var problem by mutableStateOf("")
-    private var ready = false
-    private var waiting: (() -> Unit)? = null
-    private val tts: TextToSpeech = TextToSpeech(ctx) { ready = it == TextToSpeech.SUCCESS; if (ready) hearEnd(); if (ready) waiting?.invoke() else problem = "This phone has no voice to read aloud."; waiting = null }
+    private val reader = Reader(ctx)
     private var ear: SpeechRecognizer? = null
     val canHear = SpeechRecognizer.isRecognitionAvailable(ctx)
 
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
-    private fun hearEnd() = tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
-        override fun onStart(id: String?) {}
-        override fun onDone(id: String?) { ui.post { saying = false } }
-        @Deprecated("old") override fun onError(id: String?) { ui.post { saying = false } }
-    })
 
     fun say(text: String, tag: String, slow: Boolean = false) {
-        stop()
-        if (!ready) { waiting = { say(text, tag, slow) }; return }
-        val r = tts.setLanguage(Locale.forLanguageTag(tag))
-        problem = if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) "The voice for ${Locale.forLanguageTag(tag).getDisplayLanguage(Locale.UK)} is not on this phone. Add it in the phone settings: Text-to-speech." else ""
-        saying = problem.isEmpty()
-        if (Practice.on) ui.postDelayed({ saying = false }, 1600)
-        if (problem.isNotEmpty() || Practice.on) return
-        tts.setSpeechRate(if (slow) 0.6f else 0.95f)
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "speak")
+        stop(); problem = ""; saying = true
+        if (Practice.on) { ui.postDelayed({ saying = false }, 1600); return }
+        val my = ++count
+        reader.say(text, tag, if (slow) 0.65f else 0.95f) { e -> ui.post { if (my == count) {
+            saying = false
+            problem = when (e) {
+                Reader.End.DONE -> ""
+                Reader.End.NO_VOICE -> "This phone has no voice to read aloud."
+                Reader.End.NO_LANGUAGE -> "The voice for ${Locale.forLanguageTag(tag).getDisplayLanguage(Locale.UK)} is not on this phone. Add it in the phone settings: Text-to-speech."
+                Reader.End.FAILED -> "The voice of the phone did not answer. Try again."
+            }
+        } } }
     }
+    private var count = 0
 
     fun listen(tag: String, onHeard: (List<String>) -> Unit) {
-        tts.stop(); stop(); problem = ""; levels.clear()
+        hush(); stop(); problem = ""; levels.clear()
         if (Practice.on) {
             listening = true
             val ui = android.os.Handler(android.os.Looper.getMainLooper())
@@ -161,8 +158,8 @@ internal class Voice(private val ctx: Context) {
     /** You said all of it. */
     fun done() { try { ear?.stopListening() } catch (_: Exception) {} }
     fun stop() { ear?.let { try { it.destroy() } catch (_: Exception) {} }; ear = null; listening = false }
-    fun hush() { saying = false; try { tts.stop() } catch (_: Exception) {} }
-    fun close() { stop(); waiting = null; try { tts.stop(); tts.shutdown() } catch (_: Exception) {} }
+    fun hush() { saying = false; count++; reader.stop() }
+    fun close() { stop(); hush(); reader.close() }
 
     companion object { const val BARS = 36; private const val QUIET = "The phone did not hear words. Speak a little louder, near the phone." }
 }
@@ -180,6 +177,7 @@ fun SpeakScreen(onBack: () -> Unit) = GrowPage("Speaking practice", onBack) { pa
     val lines = watch { Speak.lines(tag, s.speakOwn) }
     Column(Modifier.fillMaxSize().padding(pad).imePadding().padding(horizontal = 20.dp)) {
         Tabs(listOf("Practice", "Sentences"), tab) { tab = it; voice.stop() }
+        VoiceHint(Modifier.padding(top = 12.dp))
         if (tab == 0) Say(voice, tag, lines, at.coerceIn(lines.indices)) { at = it } else Lines(tag, lines, { s.speakLang = it; at = 0 }) { at = it; tab = 0 }
     }
 }

@@ -125,7 +125,7 @@ internal fun Player(act: VideoActivity, list: List<Script.Video>, from: Int, loo
         if (check && v.id.startsWith(Robot.ID)) Robot(d, show, density.density * SMALL).page(v.open)
         else d.play(v.steps, { i ->
             step = i
-            if (voiceOn && !check) voice.say(v.steps[i].say)
+            if (voiceOn && !check) { voice.say(v.steps[i].say); v.steps.getOrNull(i + 1)?.let { voice.soon(it.say) } }
             scope.launch { sun.animateTo((i + 1f) / n, tween(maxOf(1200, Script.readMs(v.steps[i].say).toInt()), easing = LinearEasing)) }
         }, { if (voiceOn) voice.done() })
         if (check) {

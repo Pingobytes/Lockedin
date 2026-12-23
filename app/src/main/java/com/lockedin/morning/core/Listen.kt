@@ -20,10 +20,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
-import android.os.Bundle
 import android.os.PowerManager
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import com.lockedin.morning.App
 import com.lockedin.morning.R
 import com.lockedin.morning.data.Card
@@ -34,7 +31,6 @@ import com.lockedin.morning.learn.Lessons
 import com.lockedin.morning.learn.Texts
 import com.lockedin.morning.learn.Walk
 import com.lockedin.morning.ui.main.MainActivity
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -125,8 +121,7 @@ class ListenService : Service() {
 
     private val scope: CoroutineScope = MainScope()
     private var job: Job? = null
-    private var tts: TextToSpeech? = null
-    private var ready = CompletableDeferred<Boolean>()
+    private var reader: Reader? = null
     private var session: MediaSession? = null
     private var silence: AudioTrack? = null
     private var focus: AudioFocusRequest? = null
@@ -151,7 +146,7 @@ class ListenService : Service() {
             })
             isActive = true
         }
-        tts = TextToSpeech(this) { ready.complete(it == TextToSpeech.SUCCESS) }
+        reader = Reader(this, speech)
         registerReceiver(unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
     }
 
@@ -172,7 +167,7 @@ class ListenService : Service() {
     override fun onDestroy() {
         hush()
         scope.cancel()
-        tts?.shutdown()
+        reader?.close()
         session?.release()
         silence?.release()
         focus?.let { am?.abandonAudioFocusRequest(it) }
@@ -196,7 +191,7 @@ class ListenService : Service() {
 
     private fun hush() {
         job?.cancel(); job = null
-        tts?.stop()
+        reader?.stop()
         try { silence?.pause() } catch (_: Exception) {}
         if (wake?.isHeld == true) wake?.release()
         set { it.copy(playing = false) }
@@ -218,17 +213,19 @@ class ListenService : Service() {
         val n = Listen.now.value ?: return
         if (n.done || !takeFocus()) return
         job?.cancel()
-        tts?.stop()
+        reader?.stop()
         hold()
         set { it.copy(playing = true, error = null) }
         job = scope.launch {
-            if (!ready.await()) { hush(); set { it.copy(error = "Your phone has no voice for reading. Install “Speech Recognition & Synthesis” from Google.") }; stopSelf(); return@launch }
-            tts?.setAudioAttributes(speech)
-            tts?.setSpeechRate(App.settings.listenSpeed / 100f)
             while (true) {
                 val c = Listen.now.value?.card ?: break
                 set { it.copy(step = Listen.Step.ASK) }
-                if (!say(c.front)) { hush(); set { it.copy(error = "The voice of your phone does not answer. Check it in Android Settings → Text-to-speech.") }; stopSelf(); return@launch }
+                val e = say(c.front)
+                if (e != Reader.End.DONE) {
+                    hush(); set { it.copy(error = if (e == Reader.End.NO_VOICE) "Your phone has no voice for reading. Install “Speech Recognition & Synthesis” from Google." else "The voice of your phone does not answer. Check it in Android Settings → Text-to-speech.") }
+                    stopSelf(); return@launch
+                }
+                reader?.soon(words(Listen.answer(c)))
                 set { it.copy(step = Listen.Step.THINK) }
                 delay(Listen.thinkMs(c, App.settings.listenThink))
                 set { it.copy(step = Listen.Step.ANSWER) }
@@ -241,19 +238,9 @@ class ListenService : Service() {
         }
     }
 
-    private var count = 0
-    /** False = the voice gave an error. */
-    private suspend fun say(text: String): Boolean = suspendCancellableCoroutine { c ->
-        val id = "c${count++}"
-        fun end(u: String?, ok: Boolean) { if (u == id && c.isActive) c.resume(ok) }
-        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(u: String?) {}
-            override fun onDone(u: String?) = end(u, true)
-            @Deprecated("Deprecated in Java") override fun onError(u: String?) = end(u, false)
-            override fun onError(u: String?, code: Int) = end(u, false)
-        })
-        val words = Listen.speakable(text).ifEmpty { "Picture" }.take(TextToSpeech.getMaxSpeechInputLength() - 1)
-        if (tts?.speak(words, TextToSpeech.QUEUE_FLUSH, Bundle(), id) != TextToSpeech.SUCCESS) end(id, false)
+    private fun words(t: String) = Listen.speakable(t).ifEmpty { "Picture" }
+    private suspend fun say(text: String): Reader.End = suspendCancellableCoroutine { c ->
+        reader?.say(words(text), rate = App.settings.listenSpeed / 100f) { if (c.isActive) c.resume(it) }
     }
 
     private fun set(f: (Listen.Now) -> Listen.Now) {

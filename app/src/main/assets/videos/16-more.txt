@@ -391,3 +391,20 @@ Tap it to read the steps.
 > wait 2
 Tap Watch to see the video of the tool.
 > wait 1.5
+
+# f-voice | Human voice | settings/VOICE | 🗣
+@in Settings → Voice
+Does the voice sound like a robot? Change it here.
+> wait 1
+Get the human voice one time, on Wi-Fi. It is free.
+> tap Get the human voice
+> wait 3.5
+Choose who speaks. Tap a name to hear it.
+> tap Lily
+> wait 1.5
+> tap James
+> wait 1.5
+It needs no internet, and no text leaves your phone.
+> scroll Remove the voice
+> wait 1.5
+

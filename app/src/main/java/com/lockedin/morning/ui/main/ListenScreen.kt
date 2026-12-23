@@ -89,6 +89,7 @@ private fun ListenSetup(last: Listen.Now?, modifier: Modifier) {
     // The start button stays on the screen; the choices scroll above it.
     Column(modifier.fillMaxSize()) {
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        VoiceHint(Modifier.padding(bottom = 14.dp))
         last?.error?.let {
             Banner("No voice", it, tone.Rose, "Settings") { try { ctx.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
             Spacer(Modifier.height(14.dp))

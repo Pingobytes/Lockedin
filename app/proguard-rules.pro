@@ -17,3 +17,6 @@
 # Google's logging parts are left out (see build.gradle.kts).
 -dontwarn com.google.mlkit.**
 -dontwarn com.google.android.datatransport.**
+# The native part of the voice engine finds its Java classes by name.
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**

@@ -64,6 +64,7 @@ import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Shield
@@ -151,6 +152,7 @@ private fun live(): Settings {
 private enum class Sec(val title: String, val icon: ImageVector, val group: String, /** More words for the search. */ val words: String) {
     DAILY("Daily lesson", Icons.Rounded.School, "Learning", "video quiz ai key window alarm"),
     REVIEW("Review", Icons.Rounded.Style, "Learning", "cards xp goal new type typing answer"),
+    VOICE("Voice", Icons.Rounded.RecordVoiceOver, "Learning", "human robot speech read aloud sound person talk speak listen"),
     SCHED("Schedules", Icons.Rounded.EventAvailable, "Focus", "block bedtime work school quiet hours focus"),
     MORNING("Morning lock", Icons.Rounded.WbSunny, "Focus", "lock alarm wake steps barcode"),
     NIGHT("Night lock", Icons.Rounded.Bedtime, "Focus", "sleep bed lock"),
@@ -289,6 +291,7 @@ private fun summary(sec: Sec): Pair<String, Boolean?> {
     return when (sec) {
         Sec.DAILY -> (if (s.lessonLock) "${Time.hhmm(s.windowStartHour * 60)}–${Time.hhmm(s.windowEndHour * 60)}" else "Lock is off") to s.lessonLock
         Sec.REVIEW -> "${s.newCardsPerDay} new a day, ${s.dailyXpGoal} XP goal" to null
+        Sec.VOICE -> com.lockedin.morning.core.Human.let { h -> if (h.on(ctx)) h.PEOPLE[h.who(ctx)].name to true else (if (h.can(ctx) && !h.here(ctx)) "Get a human voice" else "The voice of Android") to null }
         Sec.SCHED -> {
             val list = Schedules.all().filter { it.on }
             val parts = list.map { it.name } + listOfNotNull("Quiet hours".takeIf { s.workEnabled })
@@ -343,6 +346,7 @@ private fun Detail(sec: Sec) {
             when (sec) {
                 Sec.DAILY -> { DailyPage(); SectionTitle("AI quiz (optional)", Modifier.padding(top = 8.dp, start = 4.dp)); AiPage() }
                 Sec.REVIEW -> ReviewPage()
+                Sec.VOICE -> VoicePage()
                 Sec.SCHED -> { SchedulesPage(); SectionTitle("Quiet hours", Modifier.padding(top = 8.dp, start = 4.dp)); WorkPage() }
                 Sec.STRICT -> StrictPage()
                 Sec.NOTIFS -> NotifsPage()
