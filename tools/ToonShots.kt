@@ -55,7 +55,7 @@ fun main(a: Array<String>) {
     }
 }
 
-private class Paint(val g: Graphics2D, val face: Font) : Toon.Pen {
+internal class Paint(val g: Graphics2D, val face: Font) : Toon.Pen {
     init { g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON); g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE); g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON) }
     private val boxes = mutableListOf<Pair<String, java.awt.geom.Rectangle2D.Float>>()
     fun check(say: (String) -> Unit) {
@@ -81,4 +81,17 @@ private class Paint(val g: Graphics2D, val face: Font) : Toon.Pen {
         g.drawString(t, when (align) { -1 -> 0f; 1 -> -w.toFloat(); else -> -w / 2f }, size * K * 0.35f)
         g.transform = old
     }
+}
+
+/** One picture for each word of [names], four in a row. [draw] draws it on the stage of a lesson. */
+internal fun sheet(out: File, names: List<String>, ground: (String) -> Pair<Int, Int> = { com.lockedin.morning.learn.LabDraw.ground(it.substringBefore('=').substringBefore('@')) }, draw: (String, Toon.Pen) -> Unit) {
+    val face = Font.createFont(Font.TRUETYPE_FONT, File("app/src/main/res/font").listFiles()!!.first { "sans" in it.name || "text" in it.name })
+    val w = (Toon.W * K).toInt(); val h = (Toon.H * K).toInt(); val cols = minOf(4, names.size)
+    val img = BufferedImage(cols * (w + 8), (names.size + cols - 1) / cols * (h + 8), BufferedImage.TYPE_INT_RGB); val g = img.createGraphics()
+    names.forEachIndexed { i, n ->
+        val s = g.create(i % cols * (w + 8), i / cols * (h + 8), w, h) as Graphics2D; val (top, low) = ground(n)
+        s.paint = GradientPaint(0f, 0f, Color(top), 0f, h.toFloat(), Color(low)); s.fillRect(0, 0, w, h)
+        val pen = Paint(s, face); draw(n, pen); pen.check { println("WARN $n: $it") }; s.dispose()
+    }
+    g.dispose(); ImageIO.write(img, "png", out)
 }

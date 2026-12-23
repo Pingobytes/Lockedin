@@ -21,6 +21,7 @@ class MiniVideosTest {
         assertEquals(Script.Act("tap", "Add", "", 2), v.steps[0].acts[0])
         assertEquals(Script.Act("type", "Name", "Tea = good"), v.steps[0].acts[1])
         assertEquals("Then this.", v.steps[1].say)
+        assertEquals(Script.Act("drag", "0.1 0.2 0.3 0.4 1.5"), Script.act("drag 0.1 0.2 0.3 0.4 1.5")); assertEquals(Script.Act("drag", "Write shi here", "0.1 0.2 0.3 0.4"), Script.act("drag Write shi here = 0.1 0.2 0.3 0.4"))
         assertEquals(25 * 60_000L, Script.span("25m")); assertEquals(1500L, Script.span("1.5"))
     }
 

@@ -82,7 +82,7 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
             "point" -> find(a)?.let { n -> val r = box(n); lookAt(r.center); hand.ring = r; nap(1300) }
             "until" -> { var t = 0; while (match(a.what, a.n) == null && t++ < 120) nap(80, real = true); if (t >= 120) trouble += "until ${a.what}" }
             "poke" -> a.what.split(' ').mapNotNull { it.toFloatOrNull() }.let { if (it.size == 2) tap(Offset(w * it[0], h * it[1])) }
-            "drag" -> drag(a.what)
+            "drag" -> drag(a)
             "wide" -> wide()
             "wait" -> nap(Script.span(a.what), real = true)
             "skip" -> { val ms = Script.span(a.what); Time.shift += ms; Time.jump += ms; nap(300, real = true) }
@@ -214,11 +214,12 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
     }
 
     /** "x y x y … [seconds]": parts of the width and of the height, 0 to 1. The finger stays on the glass. */
-    private suspend fun drag(path: String) {
+    private suspend fun drag(a: Script.Act) {
+        val path = a.value.ifEmpty { a.what }; val r = if (a.value.isEmpty()) Rect(0f, 0f, w, h) else box(find(a) ?: return)
         val v = path.split(' ').mapNotNull { it.toFloatOrNull() }
         if (v.size < 4) { trouble += "drag $path"; return }
         val sec = if (v.size % 2 == 1) v.last() else 0.7f
-        val pts = v.dropLast(v.size % 2).chunked(2).map { Offset(w * it[0], h * it[1]) }
+        val pts = v.dropLast(v.size % 2).chunked(2).map { Offset(r.left + r.width * it[0], r.top + r.height * it[1]) }
         line(pts, (sec * 1000).toLong())
     }
 

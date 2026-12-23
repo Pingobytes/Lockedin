@@ -159,6 +159,22 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     /** Exam bosses: the life that you saw last, and the day that you beat one. A line is "exam=value". */
     var bossSeen by str("")
     var bossWon by str("")
+    var labDone by str("")
+    /** Map practice: for each country, the ways that were right the last time. See Atlas.known. */
+    var atlas by str("")
+    /** Dictation: your own list, your mistakes (language, text, sentence), and how many you wrote. */
+    var dictOwn by str("")
+    var dictMiss by str("")
+    var dictDone by int(0)
+    /** Learn an alphabet: the letters that you know. See Abc.known. */
+    var abcKnown by str("")
+    /** Read music: the best round of each kind. See Staff.best. */
+    var musicBest by str("")
+    /** Code puzzles: the ones that you solved, and your own program. See Code.done. */
+    var codeDone by str("")
+    var codeOwn by str("")
+    /** Chemistry: the equations and molecules that you did. See Chem.done. */
+    var chemDone by str("")
     var verbDrills by str("")
     var capsules by str("")
     var guessTimes by str("")

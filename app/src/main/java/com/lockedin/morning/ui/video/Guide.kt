@@ -141,7 +141,9 @@ internal fun GuideLayer(run: Guide.Run, ownStage: Boolean, go: (String) -> Unit)
         if (a == null) { hand.shown.animateTo(0f, tween(200)); return@LaunchedEffect }
         if (a.verb == "open") { go(Guide.page(a.what).first); delay(600); next(at); return@LaunchedEffect }
         if (a.verb == "poke" || a.verb == "drag") {
-            val p = a.what.split(' ').mapNotNull { it.toFloatOrNull() }.chunked(2).filter { it.size == 2 }.map { Offset(view.width * it[0], view.height * it[1]) }
+            var r = Rect(0f, 0f, view.width.toFloat(), view.height.toFloat())
+            if (a.value.isNotEmpty()) { repeat(40) { if (find.target(a) == null) delay(150) }; r = find.target(a)?.let(find::box) ?: r }
+            val p = a.value.ifEmpty { a.what }.split(' ').mapNotNull { it.toFloatOrNull() }.chunked(2).filter { it.size == 2 }.map { Offset(r.left + r.width * it[0], r.top + r.height * it[1]) }
             p.firstOrNull()?.let { spot = Rect(it, 56f) }
             while (p.size > 1) for (q in p) { hand.shown.snapTo(1f); hand.at.animateTo(q, tween(520, easing = FastOutSlowInEasing)) }
             return@LaunchedEffect

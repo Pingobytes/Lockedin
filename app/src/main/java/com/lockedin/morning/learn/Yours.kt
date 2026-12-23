@@ -32,7 +32,7 @@ object Yours {
             "ask=Ask the teacher", "timetable=Timetable", "calendarplan=Plan until the exam", "hours=Best hours", "plan=Reading plans", "moves=Break moves",
             "guesstime=Guess the time", "facedown=Face down", "livetimer=Live timer", "ritual=Start ritual", "wallpaper=Countdown wallpaper")),
         Part(Page.Study, "ways", "Ways to learn", "Games, tests and practice", items(
-            "explainers=Explainer videos", "bosses=Exam boss", "markwork=Mark my work", "maths=Maths practice", "speak=Speaking practice", "sprint=Sprint", "match=Match", "crossword=Crossword", "palaces=Memory palace",
+            "explainers=Explainer videos", "bosses=Exam boss", "lab=Science lab", "atlas=Map practice", "dictation=Dictation", "abc=Learn an alphabet", "readmusic=Read music", "chem=Chemistry", "code=Code puzzles", "markwork=Mark my work", "maths=Maths practice", "speak=Speaking practice", "sprint=Sprint", "match=Match", "crossword=Crossword", "palaces=Memory palace",
             "mnemonic=Mnemonic maker", "order=Put in order", "compare=Compare two things", "filltable=Fill the table", "drawit=Draw it", "verbs=Verb drills", "pictures=Label the picture", "explain=Explain it back", "teach=Teach it back",
             "test=Practice test", "listen=Read aloud", "texts=Learn by heart", "photo=Cards from a book page", "studybingo=Study bingo")),
         Part(Page.Study, "tools", "Study tools", "Essays, maps, recorder", items(

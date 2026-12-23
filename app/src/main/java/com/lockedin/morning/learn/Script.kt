@@ -50,6 +50,8 @@ object Script {
         fun nth(t: String): Pair<String, Int> = NTH.matchEntire(t)?.let { it.groupValues[1] to it.groupValues[2].toInt() } ?: (t to 1)
         return when (verb) {
             "type", "slide", "ask", "note" -> { val (a, n) = nth(rest.substringBefore(" = ").removeSuffix(" =").trim()); Act(verb, a, rest.substringAfter(" = ", "").trim(), n) }
+            // "drag Words = 0.2 0.5 0.8 0.5": the numbers are parts of the thing with these words, not of the screen.
+            "drag" -> if (" = " in rest) nth(rest.substringBefore(" = ").trim()).let { (a, n) -> Act(verb, a, rest.substringAfter(" = ").trim(), n) } else Act(verb, rest)
             "tap", "hold", "point", "scroll", "until", "key" -> nth(rest).let { (a, n) -> Act(verb, a, "", n) }
             else -> Act(verb, rest)
         }

@@ -100,13 +100,17 @@ private class Brushes(private val d: DrawScope, private val m: TextMeasurer, pri
 
 /** The picture of a lesson at the moment [at]. [crop] fills a wide box, and the top and bottom are cut off. */
 @Composable
-internal fun ToonPicture(l: Toon.Lesson, modifier: Modifier = Modifier, crop: Boolean = false, at: () -> Long = { l.poster }) {
+internal fun ToonPicture(l: Toon.Lesson, modifier: Modifier = Modifier, crop: Boolean = false, at: () -> Long = { l.poster }) = PenPicture(l.top, l.low, modifier, crop) { Toon.draw(l, at(), it) }
+
+/** A picture on the stage of a lesson (160 × 140), on a ground that goes from [top] to [low]. */
+@Composable
+internal fun PenPicture(top: Int, low: Int, modifier: Modifier = Modifier, crop: Boolean = false, draw: (Toon.Pen) -> Unit) {
     val m = rememberTextMeasurer(24)
     Canvas(modifier.clearAndSetSemantics {}) {
-        drawRect(Brush.verticalGradient(listOf(ink(l.top), ink(l.low))))
+        drawRect(Brush.verticalGradient(listOf(ink(top), ink(low))))
         val k = (size.width / Toon.W).let { w -> (size.height / Toon.H).let { h -> if (crop) maxOf(w, h) else minOf(w, h) } }
         val o = Offset((size.width - Toon.W * k) / 2, (size.height - Toon.H * k) / 2)
-        clipRect(maxOf(0f, o.x), maxOf(0f, o.y), minOf(size.width, o.x + Toon.W * k), minOf(size.height, o.y + Toon.H * k)) { Toon.draw(l, at(), Brushes(this, m, k, o)) }
+        clipRect(maxOf(0f, o.x), maxOf(0f, o.y), minOf(size.width, o.x + Toon.W * k), minOf(size.height, o.y + Toon.H * k)) { draw(Brushes(this, m, k, o)) }
     }
 }
 

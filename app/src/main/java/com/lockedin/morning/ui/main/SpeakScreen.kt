@@ -82,23 +82,34 @@ import com.lockedin.morning.ui.theme.tone
 import com.lockedin.morning.ui.theme.watch
 import java.util.Locale
 
-/** Says a sentence, listens to you, and gives back what it heard. Only the page uses it, on the main thread. */
-private class Voice(private val ctx: Context) {
+/** Says a sentence, listens to you, and gives back what it heard. Speaking practice and Dictation use it, on the main thread. */
+internal class Voice(private val ctx: Context) {
     var listening by mutableStateOf(false)
+    /** The phone reads a sentence now. */
+    var saying by mutableStateOf(false)
     /** The last levels of your voice, 0 to 1. */
     val levels = mutableStateListOf<Float>()
     var problem by mutableStateOf("")
     private var ready = false
     private var waiting: (() -> Unit)? = null
-    private val tts: TextToSpeech = TextToSpeech(ctx) { ready = it == TextToSpeech.SUCCESS; if (ready) waiting?.invoke() else problem = "This phone has no voice to read aloud."; waiting = null }
+    private val tts: TextToSpeech = TextToSpeech(ctx) { ready = it == TextToSpeech.SUCCESS; if (ready) hearEnd(); if (ready) waiting?.invoke() else problem = "This phone has no voice to read aloud."; waiting = null }
     private var ear: SpeechRecognizer? = null
     val canHear = SpeechRecognizer.isRecognitionAvailable(ctx)
+
+    private val ui = android.os.Handler(android.os.Looper.getMainLooper())
+    private fun hearEnd() = tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+        override fun onStart(id: String?) {}
+        override fun onDone(id: String?) { ui.post { saying = false } }
+        @Deprecated("old") override fun onError(id: String?) { ui.post { saying = false } }
+    })
 
     fun say(text: String, tag: String, slow: Boolean = false) {
         stop()
         if (!ready) { waiting = { say(text, tag, slow) }; return }
         val r = tts.setLanguage(Locale.forLanguageTag(tag))
-        problem = if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) "The voice for ${Speak.language(tag).name} is not on this phone. Add it in the phone settings: Text-to-speech." else ""
+        problem = if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) "The voice for ${Locale.forLanguageTag(tag).getDisplayLanguage(Locale.UK)} is not on this phone. Add it in the phone settings: Text-to-speech." else ""
+        saying = problem.isEmpty()
+        if (Practice.on) ui.postDelayed({ saying = false }, 1600)
         if (problem.isNotEmpty() || Practice.on) return
         tts.setSpeechRate(if (slow) 0.6f else 0.95f)
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "speak")
@@ -150,6 +161,7 @@ private class Voice(private val ctx: Context) {
     /** You said all of it. */
     fun done() { try { ear?.stopListening() } catch (_: Exception) {} }
     fun stop() { ear?.let { try { it.destroy() } catch (_: Exception) {} }; ear = null; listening = false }
+    fun hush() { saying = false; try { tts.stop() } catch (_: Exception) {} }
     fun close() { stop(); waiting = null; try { tts.stop(); tts.shutdown() } catch (_: Exception) {} }
 
     companion object { const val BARS = 36; private const val QUIET = "The phone did not hear words. Speak a little louder, near the phone." }

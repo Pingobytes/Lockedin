@@ -1,0 +1,197 @@
+## Practise a skill
+# f-lab | Science lab | lab | 🔬
+@in Study → Science lab
+Each experiment has sliders and three tasks. Choose one.
+> tap Bulbs and a battery
+> wait 1
+Read the task. Then move a slider and see what changes.
+> slide Bulbs = 0.34
+> wait 1
+Two bulbs in a row are dark. Try them side by side.
+> tap Side by side
+> wait 1.2
+The task is done, and the app tells you why it works.
+> scroll What you found
+> wait 2
+
+# f-atlas | Map practice | atlas | 🌍
+@in Study → Map practice
+Choose a part of the world. The countries that you know turn green.
+> tap South America
+> wait 1
+Tap a country to see its capital and its neighbours.
+> tap Peru
+> wait 1.5
+Then choose a way to practise. This one asks you to find a country.
+> tap Find it
+> wait 1
+> tap Venezuela
+> wait 1.6
+A wrong tap tells you which country it was. You can try one more time.
+> tap Paraguay
+> wait 1
+> tap Bolivia
+> wait 1.5
+
+# f-shapes | Countries by their shape | atlas/sa/shape | 🌍
+@in Study → Map practice → a part of the world
+Do you know a country by its outline?
+> wait 1
+> tap Venezuela
+> wait 1.6
+Three other names from the same part of the world make it hard.
+> tap Bolivia
+> wait 1.6
+> tap Brazil
+> wait 1.6
+Seven right answers of ten give you points.
+> wait 1
+
+# f-dictation | Dictation | dictation | 👂
+@in Study → Dictation
+Choose a list. You can also paste the words of your next test.
+> tap Often wrong
+> wait 1
+Your phone says a word. Write it, with no help from the keyboard.
+> type Write what you hear = neccesary
+> tap Check
+> wait 2
+A line shows each letter that is wrong.
+> tap Next
+> type Write what you hear = separate
+> tap Check
+> wait 1
+Your mistakes come back until you write them right.
+> wait 1
+
+# f-abc | Learn an alphabet | abc | ✍️
+@in Study → Learn an alphabet
+Choose an alphabet: Japanese, Korean, Russian or Greek letters.
+> tap Hiragana
+> wait 0.8
+Learn five letters at a time, or tap one letter.
+> open abc/hiragana/11
+> wait 0.8
+Hear its sound, and trace it with your finger.
+> drag Write shi here = 0.28 0.20 0.28 0.36 0.26 0.53 0.28 0.72 0.32 0.78 0.43 0.80 0.53 0.78 0.64 0.74 1.6
+> wait 1
+Then the app asks you to read it, find it and write it from memory.
+> tap Next
+> wait 1
+
+# f-readmusic | Read music | readmusic | 🎹
+@in Study → Read music
+Start with five notes on the staff.
+> tap First five
+> wait 0.8
+Which note is it? Tap its key on the piano.
+> tap D
+> wait 1.6
+> tap G
+> wait 1.6
+After a mistake, you see where the note is.
+> tap C
+> wait 2
+
+# f-ear | Train your ear | readmusic/pitch | 👂
+@in Study → Read music → Train your ear
+Listen to two notes. Is the second one higher or lower?
+> wait 1.5
+> tap Higher
+> wait 2.4
+> tap Lower
+> wait 2.4
+There are rounds for the size of a jump, and for major and minor.
+> open readmusic/chord
+> wait 1.5
+> tap Minor
+> wait 2
+
+# f-code | Code puzzles | code | 💻
+@in Study → Code puzzles
+Choose a topic. The first one is about names and print.
+> tap Start with names and print
+Read the program. What does it print?
+> wait 1.5
+> tap 5
+You see if it is right, and why.
+> wait 1.5
+Tap Watch it run. Python goes line by line.
+> tap Watch it run
+> wait 0.8
+> tap Next step
+> wait 0.8
+> tap Next step
+The boxes show the names and their values.
+> wait 1.5
+
+# f-codebug | Find the mistake in a program | code/names | 🔎
+@in Study → Code puzzles
+@set codeDone=names:0,names:1,names:2,names:3
+This program must print 12, but it prints 7.
+> wait 2
+Tap the line with the mistake.
+> tap total = price + number
+> wait 2
+You see the repaired line, and what the program prints now.
+> scroll With line 3 repaired
+> wait 1.5
+
+# f-codeorder | Build a program | code/numbers | 💻
+@in Study → Code puzzles
+@set codeDone=numbers:0,numbers:1,numbers:2,numbers:3,numbers:4,numbers:5
+Read what the program must do. Then tap its lines in the right order.
+> tap minutes = 200
+> tap hours = minutes // 60
+> tap rest = minutes % 60
+> tap print(hours
+Your phone runs the program. Any order that works is right.
+> tap Run it
+> wait 2.5
+
+# f-owncode | Write your own program | owncode | 💻
+@in Study → Code puzzles → Write and run code
+Write a program. The row of keys has the signs that you need.
+> type Your program = for i in range(3):\n    print("Hi", i)
+Run it on your phone, with no internet.
+> tap Run it
+> wait 1.2
+Is it not right? Watch each line to find out why.
+> tap Watch it run
+> tap Next step
+> tap Next step
+> wait 1.5
+
+# f-chem | Chemistry | chem | 🧪
+@in Study → Chemistry
+Choose a molecule to build. Here it is water.
+> tap Water
+> wait 0.6
+Pick an atom and tap a place. Oxygen has two free bonds.
+> tap Empty: row 2, place 3
+> wait 0.6
+Put a hydrogen atom on each free bond.
+> tap Hydrogen, 1 bond
+> tap Empty: row 2, place 2
+> tap Empty: row 2, place 4
+> wait 1.5
+For a double bond, tap the bond between two atoms.
+> open chem/m/oxygen
+> tap Empty: row 2, place 2
+> tap Empty: row 2, place 3
+> tap Bond O and O
+> wait 1.5
+
+# f-equation | Balance an equation | chem/e/water | 🧪
+@in Study → Chemistry
+No atom is lost. So both sides need the same atoms.
+> wait 1.5
+Before, there are 2 oxygen atoms. After, there is only 1.
+> tap One H2O more
+> wait 1.2
+Now hydrogen is not the same. Add one H₂.
+> tap One H2 more
+> wait 1
+All counts are the same: the equation is balanced.
+> scroll Balanced
+> wait 1.5

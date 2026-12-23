@@ -1,0 +1,203 @@
+\f.c=2.63-;?-=.+:64:+ gH/I<0*+;+)NI61?/-6<04*@6gI6( TR)M).+Z,Y**?b)O) HY)c-9W)*?B5(11?*3);6?8O)6/ TZ)c4G?Q)7?*73A)3+W)2E) NS)S61^)5:/4O). fP)Y3=4A07.72 VN)U2=Z)?@/>,>-L) ^L)[-8*668>20(4/2+8 JN)g*4,*@7> HN)U)6.T))Z*, a2ZJ)())/ c2PJ)(c)I,*(O+M))/=._)c,(/5 Q=PB*8 O=`Bb*,,6::4`)`)R):\)6*4H)J),6-:(62@((>.( Ya,Pe)-(S*P)E8O*:=J).B[)8-H)W)F)< MK-XL*><(@K*BQ)V)?DK):C8;>Q)5M)=K)BC:M)4O)((L/(\, OX-L_*T*1f)9R)+J)8Z)6b)-d):J*2D7F00<D+L*K)\)B.EZ).64Z))d)7f*7^)-P)*^);_);P*/T+,J)0R)?T)<O)8B6X)*H),H)1P)=V),N*9f).b)(+@L)0f)5)M)BH)H)):P)Q)BU)8*T)X)D\)-P)9`)S)K);R*/(Q)^)H)X)A3EN)AR)DDL),T)`)+d)-\);,;E;D=-;U*C_)-O)43;O)I)19W)A_))G9)AW)+W)I)S)S)7G)U)d)-:M):E`)0R*9P)7F9Z)3R)7J*)T)+/I)4O)FU)d)M)F6>P);H*E<H*<V)D>D)BCJ)W)FV)R)7L)5f)D2L*1R)+H)2N)5X)=67N*+(I)4Y)N)-D?b)>N)T)B<H)K)\)[)T)W)7?^)=L)?f)1B38I)H)-87*S)C7E5I*5Y)GI*-]*0c)(Q))I)EY)9a)[)U)M)J)0H*\)\*J)d),L);M)C4Q)6E\);J*.P)T)*CB7Y)A_*?O)7S)CE*)J)N*J)I*)S)+ e[*V`)A>(^)94A-52EE3G599-3)+1Q*(c)(9/S)C++35M)(M))9-./,3)+[);Q)-U)=1(50+.*,06:>4>/L)/L)Q):.0-,3(/0)0/+1**,1,+2E4G6O)8M)6I)35(Y)2G+M)4Q).C*30->5((7[*(O,(O,(_+(_+(]+(a+(O)(]+(Y+( gP+JV*F:^)((/U)=C*12 ]K+Hc*U)>*6<*d*+L*=,1Q)(S)*S)-1* SL+\U*64:)2/7;9*14*, g\+`e*=7a)*W)4<:b)2J)583 Q]+dH+9(Q**34Z*)D--- e`+VJ+X)535a)/G296+8\)(@+ MV+He*g),Q+65>-<O)8Y*.U)468Z*)V)3V*(J)5/7V)/@1^))b))H*0Z*,H*+T)509?1c)/[),Y+-Y*( IS,^I+`)-53Q*3c)6H)4d), ]R,XJ+\)/Y)/I*(*.P)4>) WM*LH*=?AK)B6D/55J)3<2N)33ED0.=4?7K)9)C02J)3,U)I)?(D<M)2S)+S**-4@692J)BR)f)@@L)6:)/3 cP+TY*T)5V)3,9F*D3K)5e)2=:O)=_);5@])+J)<,F6N)F+.9>.>1 UJ+Vb*N)8`*;^);.7R*0R)AH+7L)7N)K)Q*;f*AH*/b)K)f)+3CM*U)Y):e)N)[)--=R)?^)9:1BO)5EY)4M+H)b)I)P)?05U+8[*>Y)<64c)<a)<*3[+-I)4BFT**Z*,566<\)P)3:54e)<W*6@2Q)@I),G4=3O*+Y,0[*4I*.G6R):a)(3R)FL)R)8N+2CAH)?L)H)N+8L*Q)-AX*4 K^+^d*\*)T*1c)K)W)/Q)EU)*AL)*<<8P)4 Ya,Lg*L*FZ*Bf)(^).-EE5M))Q*9g)-])0 cM-ZK*N)*3S)J)G7(?:5:;4/:*4<+ cK,LK+V*-V+5F989I*,I*6a**P)4W)0+8 Sb,\d);-I*<36K)6/2O)07>,0R)/@-N)+65<9P)98= e_,Je*b)/N+)N)3T)9Y)1I+CY)C(7Q+;;:e*<::DDJ)DM)@N,. _N,bf*J).R))09?;O,-K+9e)(+4Z*:[-+_).^)P)N)4X+5P*?N*+a)P)L)6R)+6;85 KM,Tc*T)9BM)4CJ*;P*9+9I*+B755O*.K*4U)+S*3M+-M*+=:])4K)-Y)H)B,f)0b))\).U*2]*+_)*=6f*8e)(M*2J)FD8R+@R)/;9`*4`);V)<L)3H)O)<8CR)L).P)- Ye+db*S)BX)<X)/N*,43M)9d)9-K)I*7M),C8K+F(6Z*- OM,Hd*^)*F1K)Ae)D6. Kc+dg*F9*;9EI*+S).*@I*+)H)R))d)6`)),, g_+`L+D4P),90f**Z)=L*/J*/H)AX)3_)3Q*EM*+[*.Q)8(6H)4O*)U)6?:D: WZ+TN+d)0V)(X*0b)6Z))R)3H)>\).P*.b+(>+Z+0`*+^*)R+)^*-R*1)3I+7g*/K)1^*(e*?g)3M*GY*-A/_+-^)+A/H)9M)5e)397_)3./L*((/Q+?O+2]+-c),S**+<R*2;D@*R+7])Bg).H)8N*246_)89<V+)H)+f)6a*.S,+M*6I)8U)416 ge*R\*A3U))1<:>L).H)3(7+- Q`+d^*@7?5])4I)+]):L)4D:R)3@-4/ [X*Rf)6,\)1P)7*/;([)4K): gW*bb)6;D-N)*;75+[):1684 e[*V`)05S)9O)5Q)3=?-1);6=8(+641)1C-9(E/9)?)G1b).4-_)3A(*,334(1ECE+2/*522=2-(757=G+*6D=6+J)/90?A.D5*M)4),5,O)?EQ)3A=;+;5-5S)A=9;?-C0C4I):E(7<U))C)71?3+9,/:50=L)9F-80B3>EJ)7.O)9/*9:A2U)-I).G+7-01)72//-7.5/E*E>I)-C2A+I)/K)EO)9=9/9)C*;05 Ua+RH)7(C0E43</D?>5@;DC8I))?GI)4;41>5>?:;456M*((7G(U*(c*Dc):,0[)+U)) UZ,^P)-<A>9.+4?*52K),1.->M)P)I)`)*294GJ)+H)=>0J)(J)5F8N).L),L)/^)3J)3<.0b)5<M)22-J)5H) OJ.LA0+.-25))5/5--/1.*4-6*,.0).*,*(8- gJ.fA++3+/2+*(,,*6+2- eK.XB)-=*,,<( YM.LC,)45))+*5(+2)*2, MO.`C(/++5.*,.,2) IX.XS*F+,7?-A0?2P)0 Yg-VP*D)83I);O)5;2-:L)6<. MK-XL*=8I)43J)[)J)=L)M),g)(U)4Y*R)M)0M*6_)+W*:U):U)12A=+W)/I)5S)/-@:P)R)412[)=CC_)CD;M)CQ)7O)517e)=59U)9C,K)3Q)5G3M*3-.T)<P)4R)>Z),<8^)@20F6.H)<>U)330=7A>375<O)7?(+@08A6[)/I):C2(>E:6@J)>6<H)*D-H)<D+H)4/:=0D8?(Q)13/G0_)+a)298Y)>`):b*<H)(-;\*(GBW)6E<M):])4>>N*(\):0<R)<N),T*:N)+d)>f)/D9:0L*))1d)-R),\*5T*+H)+\).f)3R)- ]^.`W*B/@,H)1P)-)+G/E050K)+1,*8 NU+Xe)EAI)+)O)=9U*6EO*;1W*7L)K*A3*= RL+f\)?.;6c),I**5+a)8=/-?I*6A-19 ^`*b\)=-])C7E7(1<[)(/J);(,P)W)FK*+W)-M)L)G8e)D/,M+?([, fM*\[);)CH)A2U)/93 \I*P\))228/6U)69L)=2)4P)+(FJ).L)-.P)-@O))I)2U)9M)/ Te)Hb);.,>ABE)I)D@F30H)T)R)=,DZ*T)H*(`*AV)9T):f)(\);44`))2:I*DP)</2N)4CB:6^,6:2L+6L):P*16O)R)2Z)5+=P)*L+N)73\)Gb*M+<>`)?b)2>-:?D/:7\).<A ^`*b\)4+I)AF5D2X)=Y)CG, ``*RZ)7)-40:[)/5A9=I)*19F10E=O) b\*VV)G0=( L[*^V)*@]):Q)<A:S)D;R)5.S))52-F[)>I)?I)3.=U)( PX-O+N*CR*=B;@=.=J*A2;M)+2CL)ABQ)>*)9H)/3-R)9+3A)12K),O).EB?>;L)[)8I)1?5,EE5?0O)* RX-S3)J,(J, bf-Y,65.;31/>1896=8E442>34/:187 Le-Q/=1;/=(G2?4,4L)->,.:.*,=>,46>6+@@(0-)=3A=)-3 VI.].4/<A:5+13+967B1F.,,3 RX-S3K)H)O)013[)(:H)@41R)9J)U*J)I),c)L)395+16(:E<R)6F)+4a)(7@K).9<^)2>6H*9.52g)R)?J)R)V)@L)(J)5F5R)/ Nd,K3,/*3 Td,_3AEI)/-,,6:@N)8 `O-[0+F060623(9=C T[,N-?K)FM)/9V)M)W)+3C(K)M)C(O)7c)-6U)97@C*;6W)75<A)I),-^);49J)-J),N)@B JQ,X*0AB?B2B+@<:,N)3H)2>^)666V)V)(L)- ^I-W+T)38EI)8I),=+C*2>X)* Zf,_,A0/8P)*2375 fg,^**;@+,7)K)=,-?:=3+7B3Z)0H)66 ^a,L)V)(N)F01GM)E/O)0I*)I)--EL)K)<:T*6+;9.7=K)7N)[)/5L)U)(A;376:J)M)714,6C@*N)A3,U)*a)A+924N)-N)7(5D:B,H)>d)08J)FF3\)+ T^,a4])DN)0>363+37( ^_,]2B,L)6-=c)3]).(6H)0B3 b[,U2B*27W)/A-=(6@>(2661 \O,g/,7V*+0:R*;8Ad)/X)=U)7S)8K))Q),K)0U)6E,7+Q*8-8M),DN)X))H)7:) VJ,S)0C6=D+<?1Y))e)S)(I)H)Y)J)9@EH);FE`)K)J)3J)5FK)B;J)E>Q)T)+>B)f)/J)O)H)A>9N)Q)P)(J)C@I)F97G>56) a]*aI*89<E\)?`)19;M));6 ][*[L*?*S)((`* gO*_M)3G1Q)(O)//+A IQ*SR))=\)I)-C@7);M)[)c);W*1S),2=1E0=?5O)+O)651,O)D3>44;M)3GA-O)/=M)(G;3EP)EN)/5K)U)=AU)M)77;6O)B?7* ]]*SI*M).g*.9>*FA)76)T)F84B+<>J)6^)+@:.-89068981V)80-X)0R)4L)@63N)(N)FB)J)@N)(N)1.;N*BP)+P)6L)BN)D@3804(L*R):6R)+2 c[*UDJ)L)\)1>C8H)V))./ SV*aCR*I*H)-Z)CP)7.9M)c)P)3T)-H).L)H).J) QL*MH)<0<=(GI)=A9U)M)[)]) ][*[L*57I)3;(?,C4Q).Y)>Q)>])T)H)/`)A^)5<:6BL):D- g^*g=<A.E<73M)>U)6])F, ]]*SI*K)(;1K)5-M)9(S)4U)DY)@3@2@;B+N*8N)R)Fc)4N)L)6J*T)5>Z*C43Y)A,6b)4R*<D3N)+V):*@H*DH*8d)/d)4H)-Z)@X)0V*4Z*4b*)J*/`) e_*e><22< VN)U27,])-1-3?09-W)-O)4-D72.,Q)E(9>5:E,1>?5G.5:?,;()45( dE]59,?-9(1+*X)38+@.@/8(@Y)(,6;()-A)1?-1=.3-C)5<163@/D]+*7-1*9- T7[/+4 P7O/2,(:0260 P8g-2+68>(*38->@@<24)J):N):<B<.6(606)>,L)0@4>*@ J?T,,D8<<6J)5B7D+F-4@.*:+T)<8/6*.06,F+B(4, NJ)Z.BI):+2.:)>029L)A ZN)T,+U)8-35715=19)G/7(E HM)])31)?-+)= RL)Y+29*W) H\)K*?J)(Z,J)T) R\)d,46@(L)D\)*Z+`+ Ne)P64*<.<,<46(*1+?(;/53S);S)?[)I)a)I)U)W)])O)Gc)O)K)ES)W)1=/1 TR)M)(R)48:D8D9V)+<;D XR)R-@@DB LT)d.<-(=65D(Z)I)6(0(2+B+4:L)885D( H\)K*C7177)-E37/A75 ^FR2E854)4.:(8=@-: ZDf5*274(>/85),628+:44/22@:FL)+)H- bEX@(8V)((X* PGXCH-(d,(f,( JV)XC6O)1-.Q)8W)61>5 HX)X>;=E/33+A9c).7 ZU)H:/I)7M)?;7G+7;13Q)*K) XR)d2)F-**<-6;6+F,F9*)1A)21,?==;E;+I)@7/+3;/)/O)(+0E*5/1,=@-2E-191K)5-3-B5 ZDf5?/=7CQ)M);M)*3),5;597Y)712-(/1G+ L;P1.45D+89.?@0:<+2,>(=L)*B)B7B L:J8,<A((B768^)\)N)*\)8X*0:76)4521f) Z:ZDP)>H-S*H-S* [a*\@,=+51/23(1 [a*Z>A.;)?*9-=4,4L)+F+609:(8?.02@)L)- [a*\@,0H)(@32*05>()3:(<777909(5*//5)-25-7C1.)4 P]+RM+^*0V*;d*M)1K)_*-W+4I*8ED])0P+D ZH,LK+L+?17I/7P*^)J),F) ZU-Ng*P+)Z,=GE[,*I*1U*B<D^)0 Pa-Nf*N+1U)7g),S*626R*- bV-^c*N)8Z),b)7,1c)(Y*,/* J`)`L+V*.d)*03@2N).b)/5-])-K))--U)/S)2>4_** VDfK*Q*)Y). Z@JL*28^)6 ZBHM*R)/:-+1,1 dJ*Nd*H+L)1:`*<L,BN,0L*6V*.D7A3U,;a+;c+M)c)M)g)O)0GV*I)?)I,,3:O*2->R)2)>X*J)M), \Z-LK*6M)(O)8O)P)M*a)4Aa)P)O))CE@AG/J),P)+R)2F*^)?P),^)L):7<:,2A XK-`\)-0 RK-H])(<<*.V)1J)J)6X)-BN)6T)88<L)I*3I)7c)(7N)W)DM*45P)5@7:?P)K)6c)4[)(Y)/G;>1(==3K)Q)(9_)AW)8 dY,Tf)W)+=6?,a)C[)-M)1Y).M)(?<M):O).[)-K)-a)8/FU)2K).U)8O)Q)8?O)Aa)2O)(A<Q)(I)4e)9S*K)Q)- ^U+\e)7+ Te)Hb)9?M)-O)Q)L)M)+AT)W) `d)P\)?7/19*AB3( Hb)R\)?258K)0?-/0]):c)0G.-+ fY)R^)Y)J)U)6I)@D.J)J)?8d)8)0K)- `W)db)*:<4P)*.61>:<)4a)6?)?<G-Y)6*.7:G*)420A@Q)+3*115* `O)LI*1B140,H)(8032A0*.70AB04):O)2=-+2Q)2 PK)NN*5@+<90 LJ)bO*863L)F@-0 HK)TR*T)>Q): JK)\S*^*\)N)>6<a)D8BK)FBJ)U)V)N)Fe)B.D `K)R^*H),L*8 dN)f^*R)6H*?V+1`,S)F;,AU)=g)1[-FC+H*E,9*Q)\)3F1.<?8B8H+AJ)2CFf*P)L)+N)5@DI)@<@E@X+3>=Y)-(=H)5f)22@\*<R,J)F)M)?Z)+D6R*(d):V)?V)BQ)><6^+3`)3X,U)D<Q)>(0W),4<=F(6R*L)BL)F0R+10?M)G@36C1_)T)?7AU*a)T)-88T)24<J):?@<BS)*1@H)P)[)H)P*B1F<(>=7M)R)/9DL*8Z**R*=K)J)+R)N*0H+)^*.G<V)BV)*V*<R+,64P+,J)1`*>R*(48N):f*8L*5])/b*/49L)0^+(b*;H)51;S)3Q+=E3Z)-b)1L)0>A82H*.J,-0;P--*H)^*/H*(H*;:A?7Z)GH*7N)R)H*9L*2V*3F4H*-CL)\):R3AJ)?P+EJ-0X*/J)7-EZ)1^)0N*(T*/T*.N*K)X)4GB::H,3Z*,\+;OH69J+EP+O))?B1/DT+-V*K)O)9I*+(O)7/M)*E6])2/:O).U)+=606W)1:9=7HJ6)[)7[)*L);@I):1.911S*0W+EI)+e)Ca)?59a)BO+E96M)7]),5AW)M)*7V)1-a)K))9G89M*;5U)a)13O)a)M)7D7b)=b*:^)J)@*<f)0P*Z)L*R)P*H)H)`)W)+?GM+S)GX)O+3K+K*J)?a*1e)+,De).Y);a+0K,3I,U*_,e*f)-<?N)1B<T))b)S)*I)GO)+W)9g)c)a)5C])U)])U)A?[)?A(?<])E-5 gH/Ta*.*J)(`)3)+Q)1[))\H6)-4UH68 `S)Na)(+<1R)*/5S)-])?=00<S)40.N)6-, _J+XI)<*B(*1S)/+8 OI+bI)H)9-C/,(>98(, _I+XG4)6G(?1)1@520B WT*aH*X)@J)1@8H)935])396I)9;: f:ZK+66d)*Z)5L,EK+7?CI)/;I)W))]*BL)6c)2U*J)EH)T+6>5b)( `K)R^*8DY)8e)3;EM)9S)2[))S)<?1 bAT^*?)-AS*.1=O)(ACO)S)e)_)6557M)(AK)*])B;5W)I)A7? b5ZQ*C@U*U)])/_)<5R)3d*L)BR+J)X*R)P*`)H+T*L*FV+Z)`*:H*)f)J)P*)P*0f+E[)1T)A PJ)JL+a)=]++[+./4a)(S):d+4b)1P)4N+1V*5 dFRI+_*7M*2B2?4\*085`)1 Ub)RO+N,@T,)\)6T,,H2-b/EQ*7_,)_.+</V,.`+5V*4J)5S)?N+6J.8`+/>7K-C=1g+-d*)U)EGA*S)X)Ag))I*3R*=2I)Q)+\)I)a*+V)735_)-_)(Z)A(9W*8;1^)1\)A8GO*/E8Y)@6CU);P+)`))S+K)S+G[+5U)(O)5_)Q)]*CC)[)1a)1I)?)C;Ag)G8G9I)=M)_))a)H)W*(O)>AP)M*Z);B-L)])L)6FA6N)V)d)8882H)U)7=+K)-Y)4)D8<L)*Z*3K*BK)6O)-I)2V)N)A6EDY)R)Y)8(8Q+@]*,Q+)I++U)6M*@P+4Z*,S-2a*8.8`,:Z,<86S+6J)8R,Db),7:f*4d+.b+(T)3R+>H+7`))\*5g*>.: Nd,K3.2J)0D*4.8-71O)9I)3 V<_K):<8109:)@/>,L)<(\, d@eF2-@M)+A25D,<:<42<:2:-:1J))@0,60:>,464BL)Fb)F bL)[C8(:-6,>+ HO)aC:_)4C/U),5 bO)QH);03++117(5@=>,0: JP)UI)H)( JQ)UI)1C-I)19C;--9;3;=EU)O)C?E;Q)5;)+3A.9/S)0?+9*O)7I)-A79(765(9:(--4(>3D4.)H)AL);J)C\) PL)ML)94;/;7=AFE6,04>0.44<34 Ua+RH)7I)-E+[));.=4;0EBE2?89R)387L)2F.F.B0B80>,J).4D2R)2L))@,2/);=?/?./-71G12/( SV+L?/(5?/,+)(- UW+P>K)(M)((=9(658/,1.)(5[)(;G./+/)3 Q[+N:S)R)=6G2=)G7;+C2E0M):E.U):G<12?,O)47:S)>;B1<6,+224(45:+85<I)P)O)H);@I):/2.@;2?:1D=,=<;<(4=F5H)(6C85)?4-70;,E47FC0/.+,50*0A4107B;4K)4949*=<)8969)-77/(1BA>C<=2*D->;4A:-+12?2?>*,:)66*:GF=27B5B9H)9L) gO*_M)@,R)G6*R)AF=@C994= ]J*MR)9AU)=C0=+M)8A(A> QL*MH)0@.@(>5.7-5*+8+L)/4A29/Q)0,^)3> ]P*OA42+>4:.H)1@=4+6.@S**7V)4((:/4)>?4?(94A076S)0S)L),B-8,F[)/;5K)7/3=)E, e^*]5=-9,*d)G?K)*5>C*28=B9L)4.(:@2+>26*:V)DH)0..L)) S_*S-:V+*:/>76(F>.0+*8?,(@V*(46450=., [[*Z)>=H),04F28.,8F4)0I),-B*B92.,F-H)142D.V)866-4 eS*X.>*01+76/0915-I)2;*9@;<),06*:042>+2* ]N*T*>+,0-0,48+:,@/ KL*d*8/442).3:*884F@L) YH*N-6*2=>M*>-(CEI)43P*-(O)H)BZ)5J*?<?/=X)4V*;b)*d)I)\)S)F3J))636[).?7I*;A_)_)AS)CK)1(3E*Q*1e)+A57-])Q)[)-Q)G71?S)(e)7C9S)3W)GI)O)-C.?-O)19C=S)O*K)GA99M)A= ]P*OA)6K)<M)(M*39I))=7W) g^*g=BT)9J)26/68<(J)*D26K)H* e_*e>Q)@)8W*P)O*T)E@7J).2I)^)O)P*M)X*7:3FGBC84:9N)4DH)B SL+O,,711(78,:+8;>80D@J)X)8T)R)4B+F Mf*-2,B;69:1@Q)D->48/@,F9AQ)4(<= Mf*-92;43-G.1:/)O)@ YJ+`)-48*)<08<*:@6>520>1N)22/J)7< SI+H1.<4)04/>,. ]H+b2<(FD:,(4.J)@<@(,0H))F<80<<6)23/3 Ma*`6?/3;5335-C1?<).901,7-5*12)25\),>-DI)8,F)>,6--=15)C0A23*1;;6/254O) SI+H1341>221,-4;49)/5711)+/<=3-+-;)-@--3*/89,1,7()1+. ]O+P2*0*2(...1,(:8* MO+f365(/8),,21<*:2@064>))+>):-4383 ]O+P2=2/0,0)012705,)430,3/1143,-0(4.43.20 KS+d5.,B12.4+./4)20 YP+^52=87:9 KS+d554;8/674;:,..-,, KU+P84*,0.((<2*0)044/,,0.62(0,(.2,(.-0)0.2(6..,6( eO+`:++)/,7/5+7)7*3*9/+)7*1/3*1.- KU+P8/43, _U+`8,8-,/*9+).3./03* ]W+H:04+.,0:4<8 OV+^;,)0.4*,+.*:+:*6,,,4)2)2(0,:-0(4/416-21 _U+`8+1?(5,70=*32 [X+N9*.62.,),2* UW+P>(G+S)4( MW+d;6/,.4+ [X+N9;.A*90=8 SV+L?(-0((1/9,-+5*++;/3/(/5 Ma*`6(1?-69);7?6G:,0D36)FZ):-:646CD(B=*5L)(R),@9F+>4*2X)*X)(I)369H)+F90G<(81 ]R*V2G=+7651/?-(913BE ]R*V2B5@A*;6)>;85 UO*V/-K)?1*//=:C4(.?@I) UO*V/X)/,0H),T)3 UK*N/=I),C8?/7)919 UK*N/6+D1T)I).7 `/be):1b)/;A-E R1Xc)1-9,(1C=);<069 Z0Xa))345532G>++9 R1\^)K)=W*2a)5+? `+J])U)+U):5/Q*:76 S*P^)<@0X*Q)R)C<e)8+F\)0L*15V)N)9f*H)4H)J)0 L+fg).5:(<7D;<,L)9 L/fe)0+4( f2R])B6.I)3E901B08 SL+O,>F1:5;?:04/L)6.0@8B+8>2D8 cZ*L?>)./11E(?))8..H)( eH+L?B+>1.1C)3-=.?8.08*2( aN+HEJ)+H)(L)585N),6/J)AB94(@/)1D)F7+1A-C)A,a)+B>72A,54/>?)K)430[).5062O)*C=7(-1;+7,<406:2>0F,2, bL)[CA:G.1B(69,U)T)3@/.7H) ZGM>V)+4+6(>BJ)J)8*,6>8F. bM)S;,7H)*</01<+<3([)/A)E.3+?-+1CQ)U) d@eF(\+P)*(V,F*f)689@84(@2 TGI>.+ V<_K)EH)7D/P)1D5f)(X)->78;J);X)1@GP))F ^6[=:0@.B(@9.*J-*D;J+-P*: HEc=J)0B)81() c<H99F988.<D2> Y<N<64<+:2>(<3B1@EDC M7P:*?.?81,7)3 S6Z7-)=*++/(C2;( K9`7Q**1-5*=- c<X7-F I=V8L)(2,0*60:/8(:0/45-3(723)11Q)( M7P:400@4(D1>08+.2H-(2D/.9T-;T-f)( K.NGN,]*N,_*29B3:-(AT), R-f?(c*=A)AK)-])+75?( 8^:A)10=-M)7/3E9-17/;,3/-CEI)(517*? _.f47-1+-83+-*/3E(3.-+ I2`434*4+,/+(60278+410/*/-5-1/9*14/(1+-()6 c2PJ)`,I+ Y<N<+<4<,N)+P)-<,<1:;: T+b/I)+ R*^/1D*d*/0)<3652.> L)`56,0:<,04 ^*f6646(F? X,Z6)32?/7,3;?33/A*A)g) L:J83)(3 `9\7/)CT)/*G=E4=*3-?*?9;(W)<91=(58O)6S)+1/-?17+K) ^*f6*DW)0(<=B-:,< R-f?b):Z+V*R,T* H7REH*7>=D6 `9\787-/)5I)E1A-;/1/C=7-;/7+7C5=87(??1(;M)1E \2f-Q)55*7/G(=B3DCBG(I)( L;P1;O)1-+G,7)3:=,56;:5*9,3 H<b*);G0G4Y)( T8b*-*?+?.9+ L6b*I** J4d*.F7D9./:1.(2 R*^/G/ R)V//63@)<0L)18+F(F7<*4 (`5L)( R)V/e)?=5K)3K)4 Y+P.*89J)2V):H)3b) Y+J4+F(>N**:)4.:+ _.f4:/.5:/62<*B1 Y+P.9(C0A)W)-C3M)5/( [1V-*J),,(89:3*320:+<*4 Y2\1.(,8+0,.6.1H)/8*60* Y2\11(171(/2*87@1+1) a4X21)(6-4*21:16G(1/3(-1+1=9 Y8L39@583,10+:-23. e:b5:<4)400(.,+6.,(6 e:b5;89,/2(.30+2 [1V-3(O)<K)FI)>CB Q6X024*4:>:: Q6X01*E8;>-6-F J?T,A*A0?==M) ^FR2>7(5D;892?F7.3 P8g-763-79 d6Q.GR) d5g,F>5D42D,,:<;L)(4:.B-H)9@:V)10E+3>,8 d5g,Q)R)AH)?R)*4062D0F d3P)6*b)((X) d3P)/.6V) fP)Y3<92I)/1/G0I)353K)<1 XQ)U9_+I)*C HEc=A@AH)*H,Z*()6.6/<,:+4 NS)S61G2[)6*65:C*[)7/3CA@+D0<)8721+?< TZ)c409)O),K)*e)0;3C7CA?K)7U);S)Q)7/CC71+C<E.?*3.*(M)/;2--777I)3W)=97,72))= JP)UI)):-: P7O/3F ^6[=+B.J)4L),:4L)28>B6:,F)>383@/@*0483N)/B;B*0 RL)Y+@)4><) \T)dP)-3 VT)XP)5./C0+1-(1:. PT)TO)(7;g) \S)dL)+2=b) bR)HO)46)*2:0H).2*( fS)TQ)4(,.2* `T)\Q)*9-- fS)TQ)6H)<D(* HU)RS):).7=71; fe)Y7292A.W)4;+9/35@/30E)731)I)7U);_)?S*7_)9U)G1K)7=2G63>)L)5F+F0D:0(4<H)*@/</@+N)6>.B<(>26.:(@@H)@4<-::->D(@6:67 VT)XP)(?-3 I=V8.: d3dM)9P*?8(2I)@)F@>2J)/N)0< X2NV)T)8D+(=J)8*/;;(961-I)A;0=<)298- T6VQ))G;135C5,9+791 a2ZJ)(X)H*FP).H)28<V)8*F@*:8\)..8105R))B5@ ]*fS)N)>R)0B8N)4L*0J**<-N)8T)(8/B* d3dM)4K)*9-G*9+=*A77@E*76=:.H)9:A \T)dP)V)7V*T) XX)`Q)8Y) HY)NP)/-W*;P)O)5--5E-1593S). ^S)^L)). XH*RF.**3H)0H))@)DDFB@@ JN*ZH)05 RN*LH).E XN*NG;)+A0+9/(739)7 HM*TD//_+<7P)(2 Xg)fF)F2<4,43(?/= PH*bF3+30 Hd)XM)09+14E Xd)^K)C(1:K), Nb)TL)FN)D) XX)`Q)`*P)8Z)+D>2<B f\)ZV):.V)-61:. f_)VV)BU)D3*?;51GDM)Z)=<E-C4((=>; ^d)VM)=* Nb)TL)Q*,W+X*c)DW)2 XN*NG:C>5F-@/:=256+(15?-1955A9*/1/;.C++9(A7+9//A(71(793=,C59) TJ*b<3DGJ* HI*`?`+P)BX*9D JN*ZH)46.++7-/ HY.c;B=5-3:(2 XX.Y;-2(F:3.G1./) PH,P71X)BJ)\).L)- XK,b9J)5:BL)5 PN,`90A+W)K*G:?Q))I)7 VJ,L5I).7<;R) PH,P7K):I)(.FK)(+S);a)5K)*CB):K).I)>?@+>= ^g+`/57A+)<I):-/ Le+J078/<;>;<-?/>,@4P) Nc+V4<P)>N)7L)(:+@AF1<606L)7BAD9L)80:R)D*@:>0 Le+XA:3*?D)1Q)(K)R)@4-@(06F)FG,O)H)K))I)59 Le+XA28J)B Xf+bB*1>)-V)<. ^g+JD@E:M)Z)(6I)?335X)?J)U)@K)FC2C-O) Nc+V4+F4F3@*R)7>3X)/Z)9J)A;U)E=,?26Z)/L)GV),8=,EH) V[+bA)J)6/(F b[+ZC<2+826*R)F1:H)*<>J)(>Z)DF-+@60)6 ^a+RK)>,6?:1(E)I)M)G+W)R).2K)B/3I)F58/F4*7 ^g+JD>2H)(P),J)>:5L)/-?<7P)1 JO,fB])I)GM)1CH)Q)L)[)L)?BG:Q*-O*I)AU)AGGY)M)5B4BE@ XK-`\)7,9535*C;1/-53C-73)9++8->9 VH-PX)-17)E)599*)+ `e,NW);0-/1+)01,3.4:0,)02>+.=,;4 Rc,fY)J)@T)>BD<3J))->f)88@B? VH-PX)J)U)2A(U)5=K)/G7K)+->0F9R)F.AJ) dY,Tf);ECO)27>,P)-F6H)3L)C+5G,a)-C1CAe)7O)=O)0?,;A4703C5E=U)5c)(g)5W)=94W)(a)@O).])-Y*2S)(?>9N)?,W)B]),W)0586X)AH)a)6I)>1D b[+ZC;H*3)-?=<4>:,<J)?.M)(M),)D;*G:5CF;A7/5@1-?6E.I) RW+ZC-5C(W)/*E=?a)AS)W)EAO)A(9;1K)59)5E2[)*I)9M)(K*;)9E45K)15C73M)N)9`)7P)5<=N)1Z)-@K)`)9V*3Z)(X)-N)c)?C.[)X)<638U)J) P]*\EBB`*(/J)=<-H)A:T)R)X)+P)R)BR)N)P)(DJ)>G<5D5J)<:d)1T).P)J) RI+TT)R)W)+G8;(;E,4S)N)?`)C TM+`M)?97M)N)7N)9\)?^)+@;F+Z)1H)(,8+B*: LV+dJ)B0*G HW+LJ)*/L)7@0J)+J)**@74 \Z+^J)H).L)FV)BJ)1D8<?59T)- V[+bA1>)</<9>K)*,75=70-/3,5, HW+LJ)DF<2F1<(:3 TM+`M)80J)3P)A>-69F/H)9V)1V)) P]*\EE23DGFO*-I*)_)+ dT*TG8V)`)<):;0(J)O):7@;> JT*RM)L*=P).@+00D+\):*J)>>F(,4F,8+64)@:@@25BN)(26)8<8+<18@:R)0V).>.>. fe*VV)F;4EJ*7 b\*VV)4-D66/4:@(...886>1+34)+I)8360:,@:D+R)( `e*`V).1 JT*RM)N)L)+BE.+B3H)8>7.2D8Z) XT*ZT)R)7F.0:H).>40H)J)0.6:14) ``*RZ)53S).+=T)*Z)3T*. Ld*RY)2M)4,@/(7.? RL+f\)-1e);57[)-5?S),A/O)9.11/ XT*ZT)+J)C*U)J)G,S)>E*7-C(C=K)/ TK*XV)-D.R)G62DA*0J)N)1L)4E@3>G1+C3B f_)VV)=H)063V)D2 H`)\Y).5<;D+ ^a)VX)6( Lb)VX)X)F6,435;B=2* Le)dW)4CN)1D;`)-H*2*2 dT*TGS*4S)0S).9X)90G/O)9W)4O)H)O)2AN)E^);-A475 HU)RS)+F28 NU)`T)2240*>4/T)4>/H)(X)8<)V)0 ^a)VX)7>(.9(34/) H`)\Y)74E2,<-6 X^)T[)^). N`)Z[)216//1>533:1:/(C bAT^*^);f)A(e)67 dEXZ*K*3O)A.Ae)GU*I)E_)FCN)=M)U)O)17I*=M)Y),=GU))5N)GV)E`) `O)LI*I))51);7,K))127-5,G*S)2O)*G(=39( VEXH*)83<@0(816): TETK*N)(T)80>J)4+: LI)XM*@0T)6 `W)db)G+A3M))I)7*; bQ)Va)-.e)2+6K)+5=GE HM)\`)9.9-90 RK)d`)2,.644+00*,+@)4*/.*,54-85.*6927*E4A+1- PI)Pd)7(1/E+5-92A(?,9/ TDdc))2=2 \CXd)0:22 NDTe)2)3:N)H):..2;L) NDTe)M)6C+;,?1;67+)* Z?de)9<E*+4C,-1;0*4E,;4 `:dg)7B,61>76421< \9NK*D4f):Z)6P)-,1N)( VDfK*<-23 P=Ld)+7=(0/5A P<Zb)/-I));/I)* P9Lb)_)216O)-+/?. J5\b);(90.2). H4Tc)4,<3.2J))F0:)6/,0-B6,6< H9Le)F5>86,H)3:*:/ N=`d))-,5 TDdc)?19AACG- PA^a)?(E1 Z?Ta)7-G0E:5, ^<Lb)/6-( P=Ld)<16+J).,08(:.,)<.204*R)32, RK)d`)/:,8(:?@3:523, HM)\`)*1;13,3W) ^K)\^)?,C8W)1;1a)*E.7+3: RDR_)/.201,3/?2):A0+6=8 ZBHM*/J) RBJN*V)4L*+N),./>)N); RBJN**F<@L)6H)EH)*0F TFPP*J).:+J)5J)) TFPP*.@7-?6+@Z)2Z).T)-R)* `:dg)9+1,1-C/71C1.3,7>1>7 H4Tc)S)6/1I)( `/be)*:/2 Z/^f),B ^/Xg)-R)@(282L)/6 \0dJ*00J)*./D:18(> ^2^L*F+@. T4`L**7P)1(5P)0>2V)5:5 ^K)\^);75C4? HK)X\)I).Q)3 \H)R\)(;K)+C6G3E* ^D^[))B;4 HDd\)..+..484;:+622 dH)LT)-3a)+*0Y)008>5H),D+(->, \H)R\)<33?1- ZH)H[)?*=,W)1D?;-=(=>-10?<971@9:3*=M)24;?+6K)A(I):5H)/B5:=@)4 NAZY)::*66.(2 PBJ[)B,80>(..0* NU)`T)5<66?+I)2A?e)+G>S)*/9C+M)>S))?P)E><H)A:V)N)d)*:FT*+X)BV)2J**N*Cb)7V).J)+X)> f[)f[)R)*P); HK)X\),7L)3/1W))73I)=3:(0 NAZY)-*)0=6+<,B.4/0 N@T\))4:<*/2, JAP])230+,5 `AR\)-5.781 Z?Ta)076177 `?J`)92C)I)09)1/52/9<903:78/67L)7 N?R])+- J?L])M)6=6M)4GF0*;:(6A.3936*6 L9d`)D)006/8()46,,8H)2 J5\b)+79/C.179)/.=5;(70 L/fe),>2* L+fg)H)0 L,NH*F+L)0B7>1 L,NH*>2J)d)`)8H)( Q3T\)828.2;@(.,@(2;93(E/-(;9)8?1C41+375,5 Q1TV)71=.;-.H)+@9,18,B86*82@):/6)6 Q3T\)*D7:`)DZ)/^)(R)-J)*H*) `+J])*=M)A[)1+3??7G8==91AE/CGY)(M)*A7759,741@M). _/RK*.CEK)M*?a).J)R)=R)^)FH)< U1fL*0=/=@(F/ PW.SBH)?<951=2E:?>CD+68(>5:563 \R.K545C*7@@10) LR.g3-/EL)/@4(8G8; JQ.Q47)?,/.*8B-6/.1 ZO.g125(/E:=676.,:1J)9 VL._085/)907:*.@7 Le.IZ)7=;CE7/27.@J)5>S)8*6D60F)B7D(.9:GJ)7D6,>=H)12K)FQ)(B:1.EH)5D)>6<+/K)5=E(13,9-- J\.U^)J)<B>8F82.>D:0729D847(75;CC;78;G(I)71A?O)E9;3M)*A4Q),/6>FZ)P)B.D8 \`-gZ)@)*W)55+G52CC/*?*?J)-B?L)*:B+N)5>.H)0 ^e,OP)Q)=K)/-=77I)(?+K)0C-C)?;3*;393E(C(Q)B;0(@<,.2(6,D+@=P)->*@7B)498+F=H)-::95N)<347)<;H))414,@02.<+@8D*E:BH)6<:F6:,4-H)8@,.02,>)R)4>:2>@<*8(>DJ):I)805:4<:1.H)>:08<0*2:+(2:.:.F;>=B)@)/><H):2-28>@6>+J)0)<E6>,B1>7J)14,@3@46+20:;1=775(.73;5;*3H)=F3>5D?4(<1.3N)5B60<0:.>4H)-<,4->.F00-62<.>*4684;*A2+*96;,=)56GB869:7+92I).;2+2I)+=6AR)=F9B9-1@?8S)82892..Q)DA:5H)G4G(?)?:I))K)-93K)*=/E9K)E;5E5;3I)5;1E-C*5?3S))K)7;7?9G:?0.<=/K)CI)2=.?,M)4A@/F/<;8O).6:1F;CI)-<>.>8<+FGI)A55GG8*>AF;6.2Y)@C(M)<O*+[)5U)5M), PN+T1-O)93I)1;H)-b):H*D=:C<Q) dP,`>I)4(J)::T)4@(0799/=I); Rc,fY)_)3C;S)1>:/8FB;>K)5S)CAAM));9<CJ)-(9H)3T)DL)5B).;_)39=O);;CT)=6M)BM)BE(EA12=@3-I)1E=+ES)G[)M)W)])K)_)I)U)-?956=;_);Q)-5Q)=)1D08])49- P`,XF?g)9I)=J)+F@P)H)F:3-? P9Lb)+;27 V9Ha)G.G5*;-36;N);<I)T)GF(2/1/L)5D3L)=,//5=<K).7AD5+=7)=I)7+(40>007@3<7,3:A078E*G:K)BC@3N);.G49+?;7) V:^W)F,5G.3/=E8;,_)<,>X)+P), d2L[)<4@C-[)9*7552)Z)1>>) ^2^L*9>(R).244J)*84H)4)=33,3>-153,CE29 V7LN*6;?GQ)>-:b)4 U1fL*H)(T)?=C c+`J*.@A@)(W)0128:54=;)N);>6P)H)J)H)+X),Q)S)P).T)(1I)K)K)P)),+L)W)B-BU)25Z)/-A;38;K)=])*K*390A9M),C7=0d)R)L)2g).18R)4=>.Bd)+ K:J[*1AV)A[)G[+AI)/[).W+4N):]*<N*0)4[*0DBd).f)Af)>Z)3J*>J*+ `d)P\)<;<E<(43I))-G/551*; N`)Z[)2.F3>)..;<2. f[)f[).81D=6?.54 J_,d7=FL)(673I)7< Pa,X422,B>*-CFP)+M)753A33?D04 Hf,X2,A*=5M)5R);;6E39W)>1F4:A<39;*C=/48J)B2>869F2.:D*)FH)9,;,7 L\,\3[)M):DFB@D<N)0GA==C f`,`>/76C1I)?3-G2G<-:.Z)=+=61+9G<5<35?@K)-;0*84430-5;>-:(N)83,f)4L)@(B344,3 Z`,P6-<@3@((997A3):,< dd,N74S)G2*32A;/)D3*-@@+(8AFP)(27 ^g+`/0)@?:C*A+9,5*?638I)(5E)M)DU)H)-<=D-H)5>,F/8 JQ,X*F5F00J):0X)0DH)<B `V,^-:=06<)*B*< RX,b.FD>F8*<=*7B3J)3+7A).9C5 `V,^-86J)> L9d`)2, JK)\S*O*+M*5I*/=>O)42P);L)<@L)@d*T)B0+:_): N=`d).0:(6,(,0**02*.04( HX)X>@U)2M)>9`)M)>?>=45<3 d])d7319, f\)^7547@9416I)8C*10?1?:3EU)0 TY-HY)M)Q)*O)7G.;;C[);M*)_)U)C8(FM*/W);U)(P)EAK*A7;62L)A47DN)4>BP)<DDX*4T)/P)N*D9b)P)@6@Z)-T)8BR)0>_)(G `\-f^)D:2U)c)1I)O)g)D=S)S))-P)<H)T)*2^)4H)X)Q)F5D/ VM-bQ)@@>+88F/,5=?74;/3?A4(: TJ*b<C1/9)5O)7g);I)C9)3*?7A/G)1)111+-1;(5+A*3>*>-4/F380*+:,0(: X])V<84+:4<832,V)*0+N)+8*25:.FR)L):\+8 Xd)^K)8I)<1.5D7*7+5.541,5.1 PH*bF07 X])V<-836+6;8=H)1J)CB90AN)-D*@=T)98=05>*21<327D?J);B;(.>*6,8 fP)fS)*(.2D)N)4C7,/ XR)bS)()O)9;.18<* O=`B*<626>+46D@B4.4@(>6@B6BR)*(<8L),H)D<2J)J)1Z)6J).<BDP):F8BR)4@F(@7N)*R)/:) PGXC(\,(V,3H)2@-:6: VGVO)^)*N)3P)1:/H)682L),D+2;24H)1F)<2 \S)dL)17/E3=1-349:Eb)++:Q)@O)Fe)6=6=L)S)//*AV)K)./ T6VQ)V)5:,H)/^)9:I)L)/`)9T);<4::1F6<D:D.^)/696(6/N)+25 LT)d.?T)92-8=:?,6><*04 f\)^75959,3(3>(2*2- X])^5178=6985J,W)J)( d])d703(7?1:3 f])R65; f])R64-09:7<(N)2T),L)6:*80>( HN)U)?3/, ZN)T,84B1H)2D(@: `?J`)6(19<5-;1) H@T^)-)51-= `AR\),(*0@.2* HCb\)4*<( HCb\))*,.,2+(/./*+./,-,-)-31+ RAX]),,703,-.3. N@T\)/*1690 RAX])// KU*V5@.0))EG+/,42)8
+AF|Afghanistan|Kabul|as|~68,404,405,~402,406,407
+AL|Albania|Tirana|eu|~481,486,487,488,489
+DZ|Algeria|Algiers|af|~11,337,338,~334,339,~278,~263,~268
+AD|Andorra|Andorra la Vella|eu|@1.52,42.51
+AO|Angola|Luanda|af|~105,319,~307;~103,~315,~253,320
+AG|Antigua and Barbuda|St John's|na|@-61.8,17.1
+AR|Argentina|Buenos Aires|sa|90,91;92,93,94,95,96,97
+AM|Armenia|Yerevan|as|~415,421,422,423,424
+AU|Australia|Canberra|oc|514;515
+AT|Austria|Vienna|eu|444,445,446,447,448,449,450
+AZ|Azerbaijan|Baku|as|~150,529,~416,~424,530;~414,~421
+BS|Bahamas|Nassau|na|163;164;165
+BH|Bahrain|Manama|as|@50.55,26.07
+BD|Bangladesh|Dhaka|as|~378,397,~389
+BB|Barbados|Bridgetown|na|@-59.55,13.18
+BY|Belarus|Minsk|eu|~154,427,428,429,430
+BE|Belgium|Brussels|eu|~468,~496,~240,497,498
+BZ|Belize|Belmopan|na|~184,226,~223
+BJ|Benin|Porto-Novo|af|270,271,272,273,274
+BT|Bhutan|Thimphu|as|~395,398
+BO|Bolivia|Sucre|sa|~190,198,~95,~99,199
+BA|Bosnia and Herzegovina|Sarajevo|eu|~491,573,574
+BW|Botswana|Gaborone|af|~176,250,251,~247
+BR|Brazil|Brasília|sa|~187,~97,189,190,191,192,193,194,195,196,197
+BN|Brunei|Bandar Seri Begawan|as|~541,543
+BG|Bulgaria|Sofia|eu|~458,473,474,475,476,477
+BF|Burkina Faso|Ouagadougou|af|~265,~277,~272,~289,~292,~293
+BI|Burundi|Gitega|af|~8,~111,321
+KH|Cambodia|Phnom Penh|as|365,366,367,368
+CM|Cameroon|Yaoundé|af|~128,282,283,284,285,286,~280,~275
+CA|Canada|Ottawa|na|15,16,17,18;19;20;21;22;23;24;25;26;27;28;29;30;31;32;33;34;35;36;37;38;39;40;41;42;43;44;45;46;47
+CV|Cape Verde|Praia|af|@-23.6,15.1
+CF|Central African Republic|Bangui|af|~107,305,~282,~127,~119,306
+TD|Chad|N'Djamena|af|~120,127,128,129,130
+CL|Chile|Santiago|sa|~91,98;99,~94,100,101
+CN|China|Beijing|as|517;~60,~148,~388,~146,~386,518,~381,~375,~380,~396,~398,~394,~399,~392,~403,~405,~409,~410
+CO|Colombia|Bogotá|sa|~192,~202,203,204,205,206,207
+KM|Comoros|Moroni|af|@43.3,-11.7
+CR|Costa Rica|San José|na|~209,211,212,213
+HR|Croatia|Zagreb|eu|~453,490,491,492,493,494
+CU|Cuba|Havana|na|246
+CY|Cyprus|Nicosia|eu|558,559
+CZ|Czechia|Prague|eu|~440,~546,~449,~465
+CD|DR Congo|Kinshasa|af|~7,102,103,104,105,106,107,108,109,110,111
+DK|Denmark|Copenhagen|eu|~471,524;525
+DJ|Djibouti|Djibouti|af|~548,568,569,~566
+DM|Dominica|Roseau|na|@-61.36,15.42
+DO|Dominican Republic|Santo Domingo|na|~131,133
+EC|Ecuador|Quito|sa|~201,243,~203
+EG|Egypt|Cairo|af|~122,561,562,~325,563
+SV|El Salvador|San Salvador|na|~218,221,222
+GQ|Equatorial Guinea||af|~285,~311,312
+ER|Eritrea|Asmara|af|~124,547,548,549
+EE|Estonia|Tallinn|eu|~156,~463,464
+SZ|Eswatini|Mbabane|af|~179,~318
+ET|Ethiopia|Addis Ababa|af|~113,~117,565,~125,~549,566,567
+FK|Falkland Islands|!A British territory. Argentina claims it|sa|166
+FJ|Fiji|Suva|oc|0;1
+FI|Finland|Helsinki|eu|~158,545,~425,~168
+FR|France|Paris|eu|~196,~232,233;234,235,236,237,238,239,240,241;242
+GA|Gabon|Libreville|af|~284,~309,310,311
+GM|Gambia|Banjul|af|~261,333
+GE|Georgia|Tbilisi|as|~151,~530,~423,~484,531
+DE|Germany|Berlin|eu|~441,465,~448,466,~234,467,468,469,470,471,472
+GH|Ghana|Accra|af|~288,290,291,292
+GR|Greece|Athens|eu|478;~475,479,480,481,482
+GL|Greenland|!A part of Denmark|na|173
+GD|Grenada|St George's|na|@-61.68,12.11
+GT|Guatemala|Guatemala City|na|~185,223,224,~219,~222,225
+GN|Guinea|Conakry|af|~258,~267,~296,297,298,299,300
+GW|Guinea-Bissau|Bissau|af|~259,~300,301
+GY|Guyana|Georgetown|sa|~194,~228,229,230
+HT|Haiti|Port-au-Prince|na|131,132
+HN|Honduras|Tegucigalpa|na|~215,217,218,219,220
+HU|Hungary|Budapest|eu|~436,451,452,453,454,~444,455
+IS|Iceland|Reykjavik|eu|528
+IN|India|New Delhi|as|~379,389,390,391,392,393,394,395,396
+ID|Indonesia|Jakarta|as|~71,75;76,77;78;79,80;81;82;83;84;85;86;87;88;89
+IR|Iran|Tehran|as|~356,413,414,415,416,417,~411,~406,~401,418
+IQ|Iraq|Baghdad|as|~341,354,355,356,357,~353,358
+IE|Ireland|Dublin|eu|504,505
+IL|Israel||as|322,323,324,325,326,327,328
+IT|Italy|Rome|eu|~446,520,521,~236,~495;522;523
+CI|Ivory Coast|Yamoussoukro|af|~266,293,~291,294,295,296
+JM|Jamaica|Kingston|na|245
+JP|Japan|Tokyo|as|550;551;552
+JO|Jordan|Amman|as|~322,340,341,342,343,~324,~332
+KZ|Kazakhstan|Astana|as|60,61,62,63,64,65
+KE|Kenya|Nairobi|af|~2,115,116,117,~112,118
+KI|Kiribati|Tarawa|oc|@173.0,1.4
+XK|Kosovo|Pristina|eu|~488,~580,~577,~575
+KW|Kuwait|Kuwait City|as|351,352,353
+KG|Kyrgyzstan|Bishkek|as|~61,410,~408,~66
+LA|Laos|Vientiane|as|~366,~373,374,375,376
+LV|Latvia|Riga|eu|~155,~430,~461,462,463
+LB|Lebanon|Beirut|as|~327,329,330
+LS|Lesotho|Maseru|af|~182
+LR|Liberia|Monrovia|af|~295,302,303,~297
+LY|Libya|Tripoli|af|~121,~130,~279,~339,~336,564,~561
+LI|Liechtenstein|Vaduz|eu|@9.55,47.16
+LT|Lithuania|Vilnius|eu|~429,~443,~142,460,461
+LU|Luxembourg|Luxembourg|eu|~467,~241,496
+MG|Madagascar|Antananarivo|af|331
+MW|Malawi|Lilongwe|af|~5,316,~313
+MY|Malaysia|Kuala Lumpur|as|~370,539;~80,540,541,542
+MV|Maldives|Malé|as|@73.5,4.2
+ML|Mali|Bamako|af|~257,262,263,264,265,266,267
+MT|Malta|Valletta|eu|@14.4,35.9
+MH|Marshall Islands|Majuro|oc|@171.2,7.1
+MR|Mauritania|Nouakchott|af|~12,268,~262,~256,269
+MU|Mauritius|Port Louis|af|@57.55,-20.28
+MX|Mexico|Mexico City|na|~49,183,184,185,186
+FM|Micronesia|Palikir|oc|@158.2,6.9
+MD|Moldova|Chișinău|eu|~434,456
+MC|Monaco|Monaco|eu|@7.42,43.74
+MN|Mongolia|Ulaanbaatar|as|~147,388
+ME|Montenegro|Podgorica|eu|~487,579,~492,~574,~578,580
+MA|Morocco|Rabat|af|~337,~14,560
+MZ|Mozambique|Maputo|af|~4,317,~180,318,~178,~249,~314,~316
+MM|Myanmar|Naypyidaw|as|~372,377,378,379,380,~374
+NA|Namibia|Windhoek|af|~175,252,253,254,~250
+NR|Nauru|Yaren|oc|@166.93,-0.53
+NP|Nepal|Kathmandu|as|~393,399
+NL|Netherlands|Amsterdam|eu|~469,~498,499
+NC|New Caledonia|!A part of France|oc|506
+NZ|New Zealand|Wellington|oc|512;513
+NI|Nicaragua|Managua|na|~212,214,215,216
+NE|Niger|Niamey|af|~129,275,276,~273,277,~264,278,279
+NG|Nigeria|Abuja|af|~274,~276,280,281
+KP|North Korea|Pyongyang|as|~145,383,384,385,386
+MK|North Macedonia|Skopje|eu|~476,~482,~489,575,576
+NO|Norway|Oslo|eu|167;~159,168,169,170;171;172
+OM|Oman|Muscat|as|~347,359,360,361;~345,362
+PK|Pakistan|Islamabad|as|~391,400,401,402,403
+PW|Palau|Ngerulmud|oc|@134.55,7.45
+PS|Palestine||as|~323,332
+PA|Panama|Panama City|na|~205,208,209,210
+PG|Papua New Guinea|Port Moresby|oc|70,71;72;73;74
+PY|Paraguay|Asunción|sa|~189,~96,~198
+PE|Peru|Lima|sa|~191,~199,~101,200,201,202
+PH|Philippines|Manila|as|532;533;534;535;536;537;538
+PL|Poland|Warsaw|eu|~428,~438,439,440,441,442,~140,443
+PT|Portugal|Lisbon|eu|500,501
+PR|Puerto Rico|!A part of the United States|na|244
+QA|Qatar|Doha|as|349,350
+CG|Republic of the Congo|Brazzaville|af|~106,307,308,309,~283,~305
+RO|Romania|Bucharest|eu|~433,457,458,459,~451,~435,~456
+RU|Russia|Moscow|eu|134;135;136;137;138;139;140,141,142;143;144;145,146,147,148,~65,149,150,151,152,153,154,155,156,157,158,159,160;161
+RW|Rwanda|Kigali|af|~9,~321,~110,~571
+KN|Saint Kitts and Nevis|Basseterre|na|@-62.75,17.33
+LC|Saint Lucia|Castries|na|@-60.98,13.9
+VC|Saint Vincent and the Grenadines|Kingstown|na|@-61.2,13.25
+WS|Samoa|Apia|oc|@-172.1,-13.8
+SM|San Marino|San Marino|eu|@12.46,43.94
+SA|Saudi Arabia|Riyadh|as|~342,~358,~352,555,~350,556,~348,~361,~554,557
+SN|Senegal|Dakar|af|255,256,257,258,259,260,261
+RS|Serbia|Belgrade|eu|~452,~459,~477,~576,577,578,~573,~490
+SC|Seychelles|Victoria|af|@55.45,-4.65
+SL|Sierra Leone|Freetown|af|~298,~303,304
+SG|Singapore|Singapore|as|@103.82,1.35
+SK|Slovakia|Bratislava|eu|~437,~455,~450,546,~439
+SI|Slovenia|Ljubljana|eu|~445,~454,~494,544,~520
+SB|Solomon Islands|Honiara|oc|507;508;509;510;511
+SO|Somalia|Mogadishu|af|112,113,~567,~569,570,114
+ZA|South Africa|Pretoria|af|175,176,177,178,179,180,181;182
+KR|South Korea|Seoul|as|~384,387
+SS|South Sudan|Juba|af|~108,~306,~126,~565,~116,~572
+ES|Spain|Madrid|eu|~500,502,~238,503
+LK|Sri Lanka|Sri Jayawardenepura Kotte|as|516
+SD|Sudan|Khartoum|af|119,120,121,122,123,124,125,126
+SR|Suriname|Paramaribo|sa|~195,~230,231,232
+SE|Sweden|Stockholm|eu|~169,425,426
+CH|Switzerland|Bern|eu|~447,495,~235,~466
+SY|Syria|Damascus|as|~328,~330,419,420,~354,~340
+ST|São Tomé and Príncipe|São Tomé|af|@6.6,0.25
+TW|Taiwan|Taipei|as|519
+TJ|Tajikistan|Dushanbe|as|~67,408,409,~404
+TZ|Tanzania|Dodoma|af|2,3,4,5,6,7,8,9,10
+TH|Thailand|Bangkok|as|~365,369,370,371,372,373
+TL|Timor-Leste|Dili|as|174,~76
+TG|Togo|Lomé|af|~271,287,288,289
+TO|Tonga|Nukuʻalofa|oc|@-175.2,-21.2
+TT|Trinidad and Tobago|Port of Spain|na|581
+TN|Tunisia|Tunis|af|334,335,336
+TR|Turkey|Ankara|as|~355,~420,483,484,~422,~413;~474,485,~479
+TM|Turkmenistan|Ashgabat|as|~63,~69,~407,411,412
+TV|Tuvalu|Funafuti|oc|@179.2,-8.52
+UG|Uganda|Kampala|af|~10,571,~109,572,~115
+UA|Ukraine|Kyiv|eu|~153,431,162,432,433,434,435,436,437,438,~427
+AE|United Arab Emirates|Abu Dhabi|as|344,345,346,347,348
+GB|United Kingdom|London|eu|~505,526;527
+US|United States|Washington, D.C.|na|~18,48,49,50;51;52;53;54;55;56;57;~16,58;59
+UY|Uruguay|Montevideo|sa|187,188,~92
+UZ|Uzbekistan|Tashkent|as|~62,66,67,68,69
+VU|Vanuatu|Port Vila|oc|363;364
+VA|Vatican City|Vatican City|eu|@12.45,41.9
+VE|Venezuela|Caracas|sa|~193,~207,227,228
+VN|Vietnam|Hanoi|as|~367,~376,381,382
+EH|Western Sahara|!An area that is in dispute|af|11,12,13,14
+YE|Yemen|Sana'a|as|~360,553,554
+ZM|Zambia|Lusaka|af|~6,313,314,~248,~251,~254,315,~102
+ZW|Zimbabwe|Harare|af|~177,247,248,249

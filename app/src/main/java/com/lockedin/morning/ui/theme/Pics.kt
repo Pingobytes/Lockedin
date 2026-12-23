@@ -41,6 +41,9 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.Hearing
+import androidx.compose.material.icons.rounded.Piano
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BlurOn
@@ -159,6 +162,7 @@ private val PICS: Map<String, ImageVector> = mapOf(
     "🌊" to Icons.Rounded.Waves, "🟤" to Icons.Rounded.GraphicEq, "⚪" to Icons.Rounded.BlurOn, "🔕" to Icons.Rounded.NotificationsOff,
     "💧" to Icons.Rounded.WaterDrop, "🛏" to Icons.Rounded.Hotel, "⚠" to Icons.Rounded.Warning, "👍" to Icons.Rounded.ThumbUp,
     "🧊" to Icons.Rounded.AcUnit,
+    "🌍" to Icons.Rounded.Public, "🎹" to Icons.Rounded.Piano, "👂" to Icons.Rounded.Hearing,
     "🎧" to Icons.Rounded.Headphones, "🛡" to Icons.Rounded.Shield, "🔔" to Icons.Rounded.Notifications, "🔋" to Icons.Rounded.BatteryFull,
     "🔒" to Icons.Rounded.Lock, "✍" to Icons.Rounded.Edit, "⏭" to Icons.Rounded.SkipNext, "🔎" to Icons.Rounded.Search,
     "🔍" to Icons.Rounded.Search, "🎚" to Icons.Rounded.Tune, "⚙" to Icons.Rounded.Settings, "↩" to Icons.AutoMirrored.Rounded.Undo,

@@ -1,5 +1,12 @@
 package com.lockedin.morning.ui.main
 
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.Piano
+import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.Hearing
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.SportsMartialArts
 import androidx.compose.material.icons.rounded.Videocam
@@ -235,6 +242,22 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
         "ways" -> item("ways") {
             SectionTitle("Ways to learn")
             Rows("study/ways", hidden, listOf(
+                Entry("lab") {
+                    val n = watch { com.lockedin.morning.learn.Lab.done().size }; val all = com.lockedin.morning.learn.Lab.ALL.sumOf { it.goals.size }
+                    LineRow(Icons.Rounded.Science, "Science lab", if (n == 0) "8 experiments that you change with sliders" else "$n of $all tasks done", onClick = { onOpen("lab") }, end = { More() })
+                },
+                Entry("atlas") {
+                    val n = watch { com.lockedin.morning.learn.Atlas.known().size }
+                    LineRow(Icons.Rounded.Public, "Map practice", if (n == 0) "Find the countries and capitals on a real map" else "You know $n countries", onClick = { onOpen("atlas") }, end = { More() })
+                },
+                Entry("chem") {
+                    val n = watch { com.lockedin.morning.learn.Chem.done().size }
+                    LineRow(Icons.Rounded.Hub, "Chemistry", if (n == 0) "Build molecules and balance equations" else "$n of ${com.lockedin.morning.learn.Chem.MOLECULES.size + com.lockedin.morning.learn.Chem.EQUATIONS.size} done", onClick = { onOpen("chem") }, end = { More() })
+                },
+                Entry("code") {
+                    val n = watch { com.lockedin.morning.learn.Code.done().size }
+                    LineRow(Icons.Rounded.Code, "Code puzzles", if (n == 0) "Read Python, and watch each line run" else "$n of ${com.lockedin.morning.learn.Code.ALL.sumOf { it.puzzles.size }} solved", onClick = { onOpen("code") }, end = { More() })
+                },
                 Entry("explainers") {
                     val n = watch { com.lockedin.morning.learn.Toons.seen().size }
                     LineRow(Icons.Rounded.Animation, "Explainer videos", if (n == 0) "Short drawn lessons, with a quiz and cards" else "$n watched. Each has a quiz and cards", onClick = { onOpen("explainers") }, end = { More() })
@@ -250,6 +273,18 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                     val m = watch { com.lockedin.morning.learn.Maths.read(App.settings.maths) }
                     LineRow(Icons.Rounded.Functions, "Maths practice", if (m.done == 0) "Endless questions, with every step explained" else "${m.right} of ${m.done} right so far",
                         onClick = { onOpen("maths") }, end = { More() })
+                },
+                Entry("abc") {
+                    val n = watch { com.lockedin.morning.learn.Abc.ALL.sumOf { com.lockedin.morning.learn.Abc.known(it.id).size } }
+                    LineRow(Icons.Rounded.Gesture, "Learn an alphabet", if (n == 0) "Trace Japanese, Korean, Russian or Greek letters" else "You know $n letters", onClick = { onOpen("abc") }, end = { More() })
+                },
+                Entry("readmusic") {
+                    val n = watch { com.lockedin.morning.learn.Staff.best().size }
+                    LineRow(Icons.Rounded.Piano, "Read music", if (n == 0) "Notes on a staff, and training for your ear" else "$n of ${com.lockedin.morning.learn.Staff.MODES.size} kinds of round played", onClick = { onOpen("readmusic") }, end = { More() })
+                },
+                Entry("dictation") {
+                    val n = watch { com.lockedin.morning.learn.Dictate.again().size }
+                    LineRow(Icons.Rounded.Hearing, "Dictation", if (n == 0) "Your phone says it, you write it, each letter is checked" else if (n == 1) "1 mistake to write again" else "$n mistakes to write again", onClick = { onOpen("dictation") }, end = { More() })
                 },
                 Entry("speak") {
                     LineRow(Icons.Rounded.Translate, "Speaking practice", "Say a sentence. Your phone shows which words were clear", onClick = { onOpen("speak") }, end = { More() })

@@ -96,7 +96,7 @@ private fun drawing(f: Boss.Form, m: Boss.Mood): Toon.Lesson? =
 
 /** Milliseconds since the page opened. It stops when the page is not on the screen. */
 @Composable
-private fun pageClock(): State<Long> {
+internal fun pageClock(): State<Long> {
     val t = remember { mutableLongStateOf(0) }
     val owner = LocalLifecycleOwner.current
     LaunchedEffect(Unit) {
