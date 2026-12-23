@@ -111,7 +111,7 @@ private fun DrawScope.thing(kind: Kind, digits: String) {
 private fun Thing(kind: Kind, digits: String, text: String, color: Color, modifier: Modifier, big: Boolean = true) = Box(modifier, contentAlignment = Alignment.Center) {
     Canvas(Modifier.fillMaxSize()) { thing(kind, digits) }
     val style = if (big) (if (kind == Kind.PHONE) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displaySmall) else MaterialTheme.typography.titleLarge
-    val u = if (big) 1.6f else 0.9f
+    val u = if (big) 1.6f else 0.78f
     Text(text, Modifier.padding(start = when (kind) { Kind.PRICE -> 26 * u; Kind.TIME -> 92 * u; else -> 0f }.dp, top = when (kind) { Kind.YEAR -> 22 * u; Kind.PHONE -> 17 * u; else -> 0f }.dp), if (kind == Kind.TIME && color == INK) Color(0xFFFFD27A) else color, fontWeight = FontWeight.Black, maxLines = 1, style = style)
 }
 
@@ -127,7 +127,7 @@ fun NumbersScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Numb
     Kind.entries.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { k ->
         val b = best["$tag/${k.id}"]
         Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(extra.card).clickable(role = Role.Button) { onOpen("numbers/$tag/${k.id}") }.padding(horizontal = 12.dp, vertical = 12.dp)) {
-            Thing(k, SAMPLE.getValue(k), if (k == Kind.PHONE) "555 0142" else if (k == Kind.PRICE && tag != "ja-JP") "12.50" else SAMPLE.getValue(k).let { if (k == Kind.TIME) "10:15" else it }, INK, Modifier.fillMaxWidth().height(92.dp).semantics(true) {}, false)
+            Thing(k, SAMPLE.getValue(k), if (k == Kind.PHONE) "555 0142" else if (k == Kind.PRICE && tag != "ja-JP") "12.50" else SAMPLE.getValue(k).let { if (k == Kind.TIME) "10:15" else it }, INK, Modifier.fillMaxWidth().height(78.dp).semantics(true) {}, false)
             Text(k.title, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
             Text(if (b == null) k.about else "Best: $b of ${NumberWords.ROUND}", color = if (b == NumberWords.ROUND) tone.Mint else extra.muted, style = MaterialTheme.typography.bodySmall)
         }
@@ -163,7 +163,7 @@ fun NumbersRoundScreen(tag: String, kindId: String, onBack: () -> Unit) {
             if (ask == null) { Done(kind, tag, asks, marks) { asks = deal(); at = 0; marks = emptyList() }; return@Column }
             Loud(voice.saying) { voice.say(ask.say, tag) }
             Text("Slowly", Modifier.clip(CircleShape).clickable(role = Role.Button) { voice.say(ask.say, tag, slow = true) }.padding(horizontal = 22.dp, vertical = 10.dp), MaterialTheme.colorScheme.primary, MaterialTheme.typography.labelLarge)
-            if (voice.problem.isNotEmpty()) Text(voice.problem, Modifier.padding(vertical = 6.dp), tone.Gold, MaterialTheme.typography.bodyMedium)
+            if (voice.problem.isNotEmpty()) Text(voice.problem, Modifier.padding(top = 6.dp, bottom = 16.dp), tone.Gold, MaterialTheme.typography.bodyMedium)
             val r = right
             Thing(kind, if (r == null) typed else ask.answer, NumberWords.show(kind, if (r == null) typed else ask.answer, tag), when (r) { true -> Color(0xFF0B7A4F); false -> Color(0xFFC8323A); null -> INK }, Modifier.fillMaxWidth().height(160.dp))
             Column(Modifier.fillMaxWidth().heightIn(min = 66.dp).semantics(true) { liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally) {

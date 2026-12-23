@@ -68,7 +68,7 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
-        Note(154, listOf(
+        Note(156, listOf(
             Item("🎧", "Study podcast", "Study → Study podcast. Two people talk about your cards, a lesson or your own notes. One asks, you think, the other one answers. Listen with the screen off, tap a line to go there, and save or share the sound file. Your phone makes it.", "podcast"),
             Item("🌙", "Sleep stories", "Today → Life → Sleep stories. Six calm stories, read slowly, with rain or waves under them. The sound goes on after the story and gets quiet.", "stories"),
             Item("🌅", "Morning briefing", "Today → Life → Morning briefing, or the card on Today in the morning. The app says your day: classes, homework, exams, calendar, cards and sleep. It can do that by itself when you open the app in the morning.", "brief"),

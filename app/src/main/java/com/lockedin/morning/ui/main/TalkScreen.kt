@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.main
 
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
@@ -116,7 +118,7 @@ fun TalkScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Talk co
 private fun TalkEdit(old: TalkCoach.Talk?, onDone: (TalkCoach.Talk?) -> Unit) = Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     val s = App.settings
     var title by rememberSaveable { mutableStateOf(old?.title.orEmpty()) }; var text by rememberSaveable { mutableStateOf(old?.text.orEmpty()) }; var min by rememberSaveable { mutableIntStateOf(old?.min ?: 3) }
-    OutlinedTextField(title, { title = it.take(80) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Title") })
+    OutlinedTextField(title, { title = it.take(80) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Title") }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
     OutlinedTextField(text, { text = it.take(TalkCoach.MAX_TEXT) }, Modifier.fillMaxWidth(), minLines = 5, maxLines = 12, label = { Text("What you want to say") }, placeholder = { Text("An empty line starts a new card.", color = extra.muted) })
     val words = TalkCoach.words(text)
     if (words > 0) Text("$words words. At a calm pace, that is ${TalkCoach.clock(TalkCoach.seconds(words))}.", color = extra.muted, style = MaterialTheme.typography.bodySmall)
