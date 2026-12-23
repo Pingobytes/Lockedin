@@ -2,7 +2,7 @@
 # Only on a test branch: the real human voice makes a podcast and a sleep story on the emulator.
 set -x
 OUT=screens; PKG=com.lockedin.morning; D=/data/data/$PKG; S=$OUT/steps.txt; : > $S
-( pip install -q --break-system-packages faster-whisper > pip.txt 2>&1; echo "pip $?" >> pip.txt ) &
+( pip install -q --break-system-packages faster-whisper "av<13" > pip.txt 2>&1; echo "pip $?" >> pip.txt ) &
 shot() { sleep "${2:-2}"; timeout 40 adb exec-out screencap -p > "$OUT/$1.png"; }
 dump() { timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
 # press <text or content-desc pattern>
@@ -19,9 +19,9 @@ adb push talks.txt /data/local/tmp/t.txt; adb shell "sed 's#</map>##' $X > /data
 open settings/VOICE 8; press "Get the human voice"; sleep 1; press "Get it now"
 for i in $(seq 60); do adb shell ls $D/no_backup/voice/ready 2>/dev/null | grep -q ready && break; sleep 3; done; echo "voice ready after $((i*3)) s" >> $S
 adb logcat -c
-open podcast; press "Your text"; sleep 1; press "Title"; adb shell input text "The%sheart"; press "Your notes"; sleep 1
+open podcast; press "Your text"; sleep 1; press "Title"; adb shell input text "The%sheart"; adb shell input keyevent 4; sleep 2; press "Your notes"; sleep 1
 adb shell input text "The%sheart%sis%sa%spump%swith%sfour%schambers.%sIt%sbeats%sabout%s100,000%stimes%sa%sday.%sThe%sright%sside%ssends%sblood%sto%sthe%slungs.%sThere%sthe%sblood%stakes%soxygen.%sThe%sleft%sside%ssends%sthe%sblood%sto%sthe%swhole%sbody.%sValves%sstop%sthe%sblood%sfrom%sgoing%sback.%sWhen%syou%srun,%syour%smuscles%sneed%smore%soxygen,%sso%sthe%sheart%sbeats%sfaster."
-sleep 1; adb shell input keyevent 111; shot c1-text 1; adb shell input swipe 540 1700 540 900 300; sleep 1; press "Make the podcast[^\"]*"; t0=$(date +%s)
+sleep 1; adb shell input keyevent 4; sleep 1; shot c1-text 1; adb shell input swipe 540 1700 540 700 300; sleep 2; press "Make the podcast[^\"]*"; t0=$(date +%s)
 shot c2-making 3; adb shell input swipe 540 700 540 1700 300; shot c3-making 1; adb shell cmd statusbar expand-notifications; shot c4-note 2; adb shell cmd statusbar collapse
 for i in $(seq 80); do [ "$(files)" -ge 1 ] && break; sleep 3; done; echo "podcast after $(( $(date +%s) - t0 )) s" >> $S
 shot c5-ready 4; press "Play"; shot c6-play 4; shot c7-play 7
@@ -32,6 +32,7 @@ for i in $(seq 110); do [ "$(files)" -ge 2 ] && break; sleep 3; done; echo "stor
 shot s2-play 6; shot s3-play 6
 adb shell dumpsys media.audio_flinger | grep -iE "active tracks|Standby: no" | head >> $S
 press "Stop"
+open numbers; adb shell input swipe 540 1700 540 700 300; shot n1 2; open stories 9; shot s4-list 0
 open brief/now 2; shot b1-say 0; shot b2-say 5; shot b3-say 6
 open melody 9; shot m1 0; press "Hear it"; shot m2 1; press "Speak"; shot m3 2; shot m4 9
 open talk/1; press "Start"; shot t1 3; press "Next card"; sleep 5; press "I am done"; shot t2 3
