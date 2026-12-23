@@ -232,8 +232,10 @@ class Director(private val glass: ViewGroup, private val hand: Hand, private val
         val long = pts.zipWithNext { a, b -> (b - a).let { hypot(it.x, it.y) } }
         val all = long.sum().coerceAtLeast(1f)
         val start = SystemClock.uptimeMillis(); val time = if (fast) minOf(ms, 350) else ms
+        // A slow phone misses moments. At least 24 points for each way, else a letter that the finger writes loses its corners.
+        var points = 0
         while (true) {
-            val part = ((SystemClock.uptimeMillis() - start) / time.toFloat()).coerceAtMost(1f)
+            val part = minOf((SystemClock.uptimeMillis() - start) / time.toFloat(), ++points / 24f, 1f)
             var left = all * FastOutSlowInEasing.transform(part); var i = 0
             while (i < long.size - 1 && left > long[i]) left -= long[i++]
             val p = pts[i] + (pts[i + 1] - pts[i]) * (if (long[i] == 0f) 1f else (left / long[i]).coerceAtMost(1f))

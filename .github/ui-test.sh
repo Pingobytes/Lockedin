@@ -88,7 +88,7 @@ shot 10-gate-choice 12
 adb shell am force-stop $PKG
 adb shell am force-stop com.android.chrome
 VC=$OUT/videos.txt; : > $VC
-# The emulator itself can die (builds 139, 140 and 142: in the first video, and never again after a restart).
+# The emulator itself can die: a shade (gradient) with four colour steps did that in builds 139 to 146, with an empty shader cache.
 # alive <where>: starts it again and answers "no", so that the caller repeats its step. After the fourth time the job stops.
 GONE=0
 alive() {

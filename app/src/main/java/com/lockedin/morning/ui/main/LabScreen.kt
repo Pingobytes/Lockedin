@@ -84,7 +84,12 @@ fun LabScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Science 
         item(key = "top") {
             Box(Modifier.fillMaxWidth().aspectRatio(1.24f).clip(RoundedCornerShape(26.dp)).clickable(role = Role.Button) { onOpen("lab/${next.id}") }) {
                 LabPicture(next, remember(next) { next.start() }, Modifier.fillMaxSize(), crop = true) { clock.value / 1000f }
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 0.86f to Color(0xF2080C18), 0.93f to Color(0xFF080C18))))
+                // Two colours only: one shade with four steps stops the Android emulator (a fault in its graphics).
+                Column(Modifier.fillMaxSize()) {
+                    Spacer(Modifier.weight(0.42f))
+                    Spacer(Modifier.fillMaxWidth().weight(0.46f).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF080C18)))))
+                    Spacer(Modifier.fillMaxWidth().weight(0.12f).background(Color(0xFF080C18)))
+                }
                 Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f)) {
                         Text(if (done.isEmpty()) "Start here" else if (done.size == Lab.ALL.sumOf { it.goals.size }) "You did all tasks" else "${done.size} of ${Lab.ALL.sumOf { it.goals.size }} tasks done", color = Color.White.copy(alpha = 0.86f), style = MaterialTheme.typography.bodySmall)
