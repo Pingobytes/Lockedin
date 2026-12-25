@@ -50,15 +50,27 @@ object YouTube {
 
     /** Unwatched videos from [channels] in the length range, taking turns between channels. */
     fun candidates(channels: List<String>, minSec: Int, maxSec: Int, seen: Set<String>, count: Int): List<Candidate> {
-        val all = loadPool().filter { c -> channels.isEmpty() || channels.any { Genres.matches(c.channel, it) } }
-            .filter { it.lengthSec == 0 || it.lengthSec in minSec..maxSec }
-        if (all.isEmpty()) return emptyList()
-        var fresh = all.filter { it.id !in seen }
-        if (fresh.isEmpty()) fresh = all
+        if (channels.isEmpty()) return emptyList()
+        val pool = loadPool(); val s = com.lockedin.morning.learn.film.Series; val rules = ChannelRules.current()
+        val calm = pool.filter { s.inLimits(s.state.copy(share = 0), s.recent, it.channel, it.title) }
+        // The share of one creator is a wish: when nobody else has a video, that creator can still teach. The theme limit is strict.
+        return select(calm.filter { s.inLimits(s.state, s.recent, it.channel, it.title) }, channels, minSec, maxSec, seen, count, rules)
+            .ifEmpty { select(calm, channels, minSec, maxSec, seen, count, rules) }
+    }
+
+    internal fun select(pool: List<Candidate>, channels: List<String>, minSec: Int, maxSec: Int,
+                        seen: Set<String>, count: Int, rules: ChannelRules): List<Candidate> {
+        val sources = rules.sources(channels)
+        val fresh = pool.filter { c ->
+            c.id !in seen && rules.allows(c.channel) &&
+                (c.lengthSec == 0 || c.lengthSec in minSec..maxSec) &&
+                sources.any { Genres.matches(c.channel, it) }
+        }.distinctBy { it.id }
         val byChannel = fresh.shuffled()
             .sortedBy { if (it.lengthSec > 0 && it.title.isNotEmpty()) 0 else 1 }
             .groupBy { it.channel.lowercase().ifEmpty { "?" } }
-            .values.shuffled().map { it.toMutableList() }
+            .values.shuffled().sortedByDescending { rules.choice(it.first().channel) == ChannelChoice.PREFER }
+            .map { it.toMutableList() }
         val out = mutableListOf<Candidate>()
         while (out.size < count && byChannel.any { it.isNotEmpty() }) {
             for (list in byChannel) if (list.isNotEmpty() && out.size < count) out.add(list.removeAt(0))
@@ -84,13 +96,15 @@ object YouTube {
 
     /** First usable video from your channels. Prefers ones with a transcript. */
     fun pick(channels: List<String>, minSec: Int, maxSec: Int, seen: Set<String>): Picked {
+        val rules = ChannelRules.current()
         val list = candidates(channels, minSec, maxSec, seen, 16)
-        if (list.isEmpty()) throw Exception("No videos found for your channels at ${minSec / 60}–${maxSec / 60} min")
+        if (list.isEmpty()) throw Lessons.NoMatch("No new videos found at ${minSec / 60}–${maxSec / 60} min. Try offline lessons or adjust the range in Learn → Genres.")
         var problem = "no candidate worked"
         var fallback: Picked? = null
         for (c in list) {
             try {
                 val v = verify(c, minSec, maxSec)
+                if (!rules.allows(v.channel)) continue
                 if (v.transcript.length >= 1500) return v
                 if (fallback == null) fallback = v
             } catch (e: Exception) {
@@ -146,7 +160,8 @@ object YouTube {
         val sp = App.settings.sp
         val s = App.settings
         if (sp.getInt("poolVer", 0) < POOL_VER) sp.edit().putInt("poolVer", POOL_VER).putLong("poolAt", 0L).apply()
-        val key = Genres.channelNames().joinToString("|") + "#${s.minMinutes}-${s.maxMinutes}"
+        val range = VideoRange.current()
+        val key = Genres.channelNames().joinToString("|") + "#${range.min}-${range.max}"
         val cachedJson = sp.getString("poolJson", "") ?: ""
         val fresh = !force && System.currentTimeMillis() - sp.getLong("poolAt", 0L) < POOL_TTL && sp.getString("poolKey", "") == key
         if (fresh && cachedJson.isNotEmpty()) parsePool(cachedJson).takeIf { it.isNotEmpty() }?.let { return it }
@@ -225,10 +240,10 @@ object YouTube {
     )
 
     private fun searchVideos(name: String, deep: Boolean): List<Candidate> {
-        val s = App.settings
+        val range = VideoRange.current()
         val filters = buildList {
-            if (s.minMinutes < 20) add("EgQQARgD") // 4–20 minutes
-            if (s.maxMinutes > 20) add("EgQQARgC") // over 20 minutes
+            if (range.min <= 20) add("EgQQARgD") // 4–20 minutes
+            if (range.max >= 20) add("EgQQARgC") // over 20 minutes
         }.ifEmpty { listOf("EgQQARgC") }
         val words = if (deep) listOf(name, "$name podcast", "$name full", "$name interview") else listOf(name)
         val out = mutableListOf<Candidate>()
@@ -248,6 +263,23 @@ object YouTube {
             }
         }
         return out
+    }
+
+    /** The videos of a public playlist, in the order of the creator (the first 100). */
+    fun playlist(id: String): Pair<String, List<Candidate>> {
+        val body = JSONObject()
+            .put("context", JSONObject().put("client", JSONObject().put("clientName", "WEB").put("clientVersion", WEB_VERSION).put("hl", "en").put("gl", "US")))
+            .put("browseId", "VL" + id.removePrefix("VL"))
+        return readPlaylist(JSONObject(Http.post("https://www.youtube.com/youtubei/v1/browse?prettyPrint=false", body.toString(), webHeaders())))
+    }
+
+    internal fun readPlaylist(j: JSONObject): Pair<String, List<Candidate>> {
+        val rows = mutableListOf<JSONObject>(); collect(j, "playlistVideoRenderer", rows)
+        val new = mutableListOf<JSONObject>(); if (rows.isEmpty()) collect(j, "lockupViewModel", new)
+        val name = j.optJSONObject("metadata")?.optJSONObject("playlistMetadataRenderer")?.optString("title").orEmpty()
+        return name to (rows.map { r -> Candidate(r.optString("videoId"), text(r.optJSONObject("title")), text(r.optJSONObject("shortBylineText")), r.optString("lengthSeconds").toIntOrNull() ?: 0) } +
+            new.filter { it.optString("contentType").endsWith("VIDEO") }.map { r -> Candidate(r.optString("contentId"), r.optJSONObject("metadata")?.optJSONObject("lockupMetadataViewModel")?.optJSONObject("title")?.optString("content").orEmpty(), "", 0) })
+            .filter { it.id.length == 11 && it.title.isNotBlank() }.distinctBy { it.id }
     }
 
     /** Any videos for a topic search (learning paths). Known educational channels come first. */
@@ -344,7 +376,12 @@ object YouTube {
     }
 
     /** Transcript as text with a [mm:ss] marker about every 30 seconds, or null. */
-    fun transcript(player: JSONObject): String? {
+    fun transcript(player: JSONObject): String? = track(player)?.let { (base, headers) -> read(base, headers) }
+
+    /** Captions with a time for each short line, for the captions of this app over the video. */
+    fun fine(player: JSONObject): String? = track(player)?.let { (base, headers) -> try { fromJson3(JSONObject(Http.get("$base&fmt=json3", headers)), 0).takeIf { it.length > 60 } } catch (_: Exception) { null } }
+
+    private fun track(player: JSONObject): Pair<String, Map<String, String>>? {
         val tracks = player.optJSONObject("captions")?.optJSONObject("playerCaptionsTracklistRenderer")
             ?.optJSONArray("captionTracks") ?: return null
         var best: JSONObject? = null
@@ -356,7 +393,10 @@ object YouTube {
         }
         val base = best?.optString("baseUrl")?.takeIf { it.isNotEmpty() } ?: return null
         val cleaned = base.replace(Regex("&fmt=[^&]*"), "")
-        val headers = mapOf("User-Agent" to player.optString("_ua", WEB_UA), "Cookie" to "SOCS=CAI")
+        return cleaned to mapOf("User-Agent" to player.optString("_ua", WEB_UA), "Cookie" to "SOCS=CAI")
+    }
+
+    private fun read(cleaned: String, headers: Map<String, String>): String? {
         try {
             val out = fromJson3(JSONObject(Http.get("$cleaned&fmt=json3", headers)))
             if (out.length > 200) return out
@@ -368,7 +408,7 @@ object YouTube {
         return null
     }
 
-    private fun fromJson3(j: JSONObject): String {
+    private fun fromJson3(j: JSONObject, gap: Long = 30_000): String {
         val events = j.optJSONArray("events") ?: return ""
         val sb = StringBuilder()
         var lastStamp = -30_000L
@@ -380,7 +420,7 @@ object YouTube {
             for (k in 0 until segs.length()) piece.append(segs.optJSONObject(k)?.optString("utf8") ?: "")
             val s = piece.toString().replace("\n", " ").trim()
             if (s.isEmpty()) continue
-            if (t - lastStamp >= 30_000) { sb.append("\n[").append(clock((t / 1000).toInt())).append("] "); lastStamp = t }
+            if (t - lastStamp >= gap || (t > lastStamp && sb.lastOrNull { !it.isWhitespace() } in listOf('.','?','!'))) { sb.append("\n[").append(clock((t / 1000).toInt())).append("] "); lastStamp = t }
             sb.append(s).append(' ')
         }
         return sb.toString().trim()
@@ -396,7 +436,7 @@ object YouTube {
                 ?: Regex("\\bt=\"([0-9]+)\"").find(attrs)?.groupValues?.get(1)?.toDoubleOrNull()?.div(1000.0) ?: 0.0
             val s = decode(decode(m.groupValues[3].replace(Regex("<[^>]+>"), ""))).replace("\n", " ").trim()
             if (s.isEmpty()) continue
-            if (start - lastStamp >= 30) { sb.append("\n[").append(clock(start.toInt())).append("] "); lastStamp = start }
+            if (start - lastStamp >= 30 || (start.toLong()>lastStamp.toLong() && sb.lastOrNull { !it.isWhitespace() } in listOf('.','?','!'))) { sb.append("\n[").append(clock(start.toInt())).append("] "); lastStamp = start }
             sb.append(s).append(' ')
         }
         return sb.toString().trim()

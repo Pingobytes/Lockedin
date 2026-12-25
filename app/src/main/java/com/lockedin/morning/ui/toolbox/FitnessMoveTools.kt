@@ -312,7 +312,7 @@ private fun StretchFigure(step: Stretches.Step, modifier: Modifier) {
     val s = Stretches.ALL[step.index]
     val a = if (step.side == 2) Stretches.mirror(s.a) else s.a
     val b = if (step.side == 2) Stretches.mirror(s.b) else s.b
-    val t by rememberInfiniteTransition(label = "stretch").animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "t")
+    val t by com.lockedin.morning.ui.ease.steady(0f, 1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), 1f)
     val body = MaterialTheme.colorScheme.onSurface
     val mint = tone.Mint
     val floor = extra.stroke

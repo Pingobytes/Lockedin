@@ -215,6 +215,7 @@ fun CompareScreen(onBack: () -> Unit) {
             }
         } else if (mode == CMP_VIEW && duo != null) LifePage(duo.title, ::back) {
             Venn(duo, part) { part = it; error = "" }
+            com.lockedin.morning.ui.ease.PartsList((Compare.FIRST..Compare.SECOND).map { k -> com.lockedin.morning.learn.ease.Parts.Part("${duo.name(k)}, ${duo.count(k)} points", when (k) { Compare.FIRST -> .2f; Compare.SECOND -> .8f; else -> .5f }, .5f) })
             SectionTitle(if (part == Compare.BOTH) "Both have" else "Only ${duo.name(part)}")
             val here = duo.points.filter { it.part == part }
             if (here.isEmpty()) Text("No points here yet. Add one below, or tap another part.", color = extra.muted)

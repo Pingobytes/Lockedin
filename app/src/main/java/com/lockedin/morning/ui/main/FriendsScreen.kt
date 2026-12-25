@@ -113,6 +113,7 @@ private fun JoinPane(pad: PaddingValues) {
                 OutlinedTextField(name, { name = it.take(24) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("A name friends know") },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
+                com.lockedin.morning.ui.share.NicknameWarning(name)
                 Spacer(Modifier.height(14.dp))
                 Text("Your emoji", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
@@ -196,7 +197,7 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
             }
         }
         error?.let { e ->
-            item { AppCard(Modifier.fillMaxWidth(), color = tone.Rose.copy(alpha = 0.15f)) { Text(e, color = tone.Rose) } }
+            item { AppCard(Modifier.fillMaxWidth(), color = tone.Rose.copy(alpha = 0.15f)) { Text(e, color = tone.Rose); if (friends == null) OldFriends() } }
         }
         if (cheers.isNotEmpty()) item {
             AppCard(Modifier.fillMaxWidth(), color = tone.Gold.copy(alpha = 0.15f)) {
@@ -444,7 +445,7 @@ private fun CodeCard(code: String, onAdded: () -> Unit) {
                     })
             }
             Pill("Share", filled = true, modifier = Modifier.clickable {
-                ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
+                ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, Social.inviteText()), "Invite a friend"))
             })
         }
@@ -544,7 +545,7 @@ private fun GroupHeader(g: Social.Group) {
             Text("Code ${g.code}, ${g.members.size} ${if (g.members.size == 1) "person" else "people"}, this week", style = MaterialTheme.typography.bodySmall, color = extra.muted)
         }
         TextButton(onClick = {
-            ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
+            ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, Social.groupInviteText(g)), "Invite to ${g.name}"))
         }) { Text("Invite") }
         TextButton(onClick = { leaving = true }) { Text("Leave", color = tone.Rose) }
@@ -555,7 +556,7 @@ private fun GroupHeader(g: Social.Group) {
     if (leaving) AlertDialog(
         onDismissRequest = { leaving = false },
         title = { Text("Leave ${g.name}?") },
-        text = { Text("You can join again later with the code ${g.code}.") },
+        text = { Text("Other members can no longer see your name, your streak or your study time in this group.\n\nWhat stays: friends that you added still see you on their own list, and people keep what you already sent them, such as duel cards.\n\nYou can join again later with the code ${g.code}.") },
         confirmButton = { TextButton(onClick = {
             leaving = false
             scope.launch { try { Social.leaveGroup(g.id) } catch (e: Exception) { toast(ctx, e.message) } }

@@ -70,7 +70,7 @@ object Widget {
             clear = s.widgetStyle == "clear" && com.lockedin.morning.core.Pro.active,
             studyMin = Study.todaySec() / 60, studyGoal = if (s.studyDaily) s.studyMin else 0,
             studySubject = Study.label(chosenSubject()), studyOn = App.lock.studyOn,
-            exam = Exams.coming().firstOrNull()?.let { "${it.title} ${Exams.inDays(it.daysLeft(Time.todayDate()))}" } ?: "",
+            exam = Exams.coming().firstOrNull()?.let { "${it.title} ${Exams.inDays(it.daysLeft(Time.todayDate()))}" } ?: com.lockedin.morning.learn.world.Prizes.shelf.load().let { b -> b.prizes.find { it.id == b.widget }?.let { p -> "★ " + p.own.ifEmpty { p.title } } }.orEmpty(),
         ).also { state.value = it }
     }
 

@@ -129,7 +129,7 @@
             android:launchMode="singleTask"
             android:screenOrientation="nosensor"
             android:stateNotNeeded="true"
-            android:taskAffinity="com.lockedin.morning.home"
+            android:taskAffinity="${applicationId}.home"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -167,7 +167,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
-            android:taskAffinity="com.lockedin.morning.lock"
+            android:taskAffinity="${applicationId}.lock"
             android:theme="@style/Theme.LockedIn.Lock"
             android:windowSoftInputMode="adjustResize" />
 
@@ -236,6 +236,8 @@
         <service android:name=".core.Jobs" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- The buttons of the live timer. -->
+        <receiver android:name=".guard.ReleaseReceiver" android:exported="false" />
+        <activity android:name=".guard.PauseActivity" android:exported="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Dialog.NoActionBar" />
         <receiver android:name=".guard.TimerReceiver" android:exported="false" />
 
         <!-- Quiet inbox: holds notifications back while you study. Off until you allow it in the phone settings. -->

@@ -42,6 +42,7 @@ import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -97,12 +98,18 @@ import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
+import androidx.lifecycle.compose.currentStateAsState
 
 /** "Now" that ticks every second, for timers and status that isn't stored in a flow. */
 @Composable
 fun rememberNow(periodMs: Long = 1000): Long {
     var now by remember { mutableLongStateOf(Time.now()) }
-    LaunchedEffect(Unit) { while (true) { delay(periodMs); now = Time.now() } }
+    val state by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    LaunchedEffect(periodMs, state) {
+        if (state.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+            while (true) { now = Time.now(); delay(periodMs) }
+        }
+    }
     return now
 }
 
@@ -116,19 +123,22 @@ private class Step(val title: String, val text: String, val button: String, val 
 @Composable
 fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit, onLearn: () -> Unit, onGrow: (String) -> Unit = {}) {
     val ctx = LocalContext.current
-    val now = rememberNow()
-    val min = minute()
+    val simple=watch { App.settings.oneCard }
+    val recovery=watch(App.lock){App.lock.recoveryReason}
+    val now = rememberNow(10_000)
+    val min = remember(now) { Time.minuteOfDay() }
     val waits = waits()
-    val today by App.db.days().watch(Time.today()).collectAsState(null)
+    val day = Time.dayOf(now)
+    val today by remember(day) { App.db.days().watch(day) }.collectAsState(null)
     val streak by produceState<Progress.Streak?>(null, today) { value = Progress.streak().also { Progress.noteStreak(it.days) } }
     val season = Year.season(Time.todayDate())
     val yearNew = watch { season != null && App.settings.yearSeen < season }
-    val paused = watch { App.settings.isPaused() }
+    val paused = watch { App.settings.pausedUntil } > now
     val quiet = remember(now / 30000, paused) { Guard.inWorkHours() }
     val focusUntil = watch(App.lock) { App.lock.focusUntil }
-    val guardOn = remember(now / 3000) { GuardService.isRunning() }
-    val waitingFor = remember(now / 3000) { com.lockedin.morning.guard.Morning.run { if (GuardService.isRunning() && waiting()) nextAlarm() else 0L } }
-    val sessions by App.db.study().all().collectAsState(emptyList())
+    val guardOn = remember(now) { GuardService.isRunning() }
+    val waitingFor = remember(now) { com.lockedin.morning.guard.Morning.run { if (guardOn && waiting()) nextAlarm() else 0L } }
+    val sessions by remember(day) { App.db.study().since(Time.format(Time.weekStart())) }.collectAsState(emptyList())
     val examToday = watch { com.lockedin.morning.learn.Exams.today() }
     val examTomorrow = watch { com.lockedin.morning.learn.Exams.tomorrow() }
     val kitLeft = watch {
@@ -171,6 +181,7 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
         LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = pad.calculateBottomPadding() + 28.dp)) {
             item { Top(min, streak, plan, onSettings) { onGrow("timetable") } }
             fun part(top: Int = 14, content: @Composable () -> Unit) = item { Box(Modifier.padding(start = 20.dp, end = 20.dp, top = top.dp)) { content() } }
+            part { AppCard(Modifier.fillMaxWidth()) { NowStep(plan, min, today, onReview, onGrow) } }
             if (!guardOn) part { Banner("Locked In is off", "Turn on the accessibility service, so that the lesson, the pause and focus work.", tone.Rose, "Turn on") { openAccessibility(ctx) } }
             if (paused) part {
                 Banner("Paused", "No lock, pause or blocking for another ${Time.hm(((App.settings.pausedUntil - now) / 1000).coerceAtLeast(60))}.", tone.Gold, "Resume") { Guard.resume() }
@@ -179,6 +190,19 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
                 val t = java.time.Instant.ofEpochMilli(waitingFor).atZone(Time.zone())
                 Banner("Morning lock is waiting", "You have another alarm at ${Time.hhmm(t.hour * 60 + t.minute)}. The lock starts after it.", tone.Gold, null) {}
             }
+            if (com.lockedin.morning.guard.RecoveryLog.zoneChanged()) part {
+                Banner("Time zone changed", "Morning lessons won’t lock until you confirm "+Time.zone().id,tone.Gold,"Confirm"){
+                    com.lockedin.morning.guard.RecoveryLog.acceptZone()
+                    App.lock.recoveryReason="New time zone confirmed"
+                }
+            }
+            if (recovery.isNotBlank() && App.settings.showRecovery) part {
+                Banner("Lesson released",recovery + if(!App.settings.enabled) ". Restrictions are off." else "",tone.Mint,"Dismiss"){App.lock.recoveryReason=""}
+            }
+            part(8) { DeskBar(simple,onGrow,onLearn) }
+            if (simple) return@LazyColumn
+            part(10) { StudioLink(onGrow) }
+            part(10) { DiscoveryBar(onGrow) }
             if (waits.any) part { RoomCards(waits) }
             examTell.firstOrNull()?.let { e -> part { Banner("How did ${e.title} go?", "Tell the app in 10 seconds. Your next exam goes better.", tone.Sky, "Tell") { telling = e } } }
             if (calmDue) part { Banner("Exams soon. How do you feel?", "Tell the app in 5 seconds. A short breathing session can help.", tone.Sky, "Check in") { onGrow("calm") } }
@@ -189,16 +213,16 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
             if (tired && nextExam != null) part { Banner("${nextExam.title} is near", "Your last nights were poor. Plan an earlier night.", tone.Iris, "See") { onGrow("sleep") } }
             rereadDue.forEach { (e, n) -> part { Banner("Re-read for ${e.title}", if (n == 1) "1 chapter is due for another look." else "$n chapters are due for another look.", tone.Mint, "Re-read") { onGrow("reread/${e.id}") } } }
             redo?.let { (n, id) -> part { Banner("Redo today", if (n == 1) "1 mistake is ready for another try." else "$n mistakes are ready for another try.", tone.Iris, "Redo") { onGrow("mistakes/$id") } } }
-            part(4) { NowStep(plan, min, today, onReview, onGrow) }
+
             if (min in 240 until 720 && !briefed) part { BriefCard(onGrow) }
             if (yearNew) part { com.lockedin.morning.ui.theme.Group { YearRow { onGrow("year") } } }
             mine.forEach { p -> when (p.key) {
                 "add" -> part { AddBar { onGrow("add") } }
-                "day" -> part { DayList(plan, sessions.filter { it.day == Time.today() }.sumOf { it.sec } / 60, today, onReview, onLearn, onGrow) }
+                "day" -> part { DayList(plan, remember(sessions, day) { sessions.sumOf { if (it.day == day) it.sec else 0 } / 60 }, today, onReview, onLearn, onGrow) }
                 "life" -> part { LifeGroup(onGrow) }
                 "score" -> part { Score(today) }
                 "idea" -> part { IdeaCard() }
-                "focus" -> part { FocusCard(focusUntil, now) }
+                "focus" -> part { FocusCard(focusUntil, if (focusUntil > now) rememberNow() else now) }
                 "quests" -> part { Quests(today) }
                 "video" -> part { com.lockedin.morning.ui.video.VideoOfDay { onGrow("videos") } }
             } }
@@ -249,7 +273,7 @@ private fun Top(min: Int, streak: Progress.Streak?, plan: Timetable.Plan, onSett
     val mine = classes.filter { it.on(dow) }.sortedBy { it.start }
     val spans = mine.map { Span(it.start, it.end, tint(it.name, classes), true) } + plan.blocks.map { Span(it.start, it.end, tint(it.need.name.substringAfter(' ').substringBefore(':'), classes), false) }
     val words = (mine.filter { it.start > min }.map { it.start to it.name } + plan.blocks.filter { it.start > min }.map { it.start to it.need.name.substringAfter(' ') }).minByOrNull { it.first }
-    SkyScene(min, spans, Modifier.fillMaxWidth().height(330.dp).clickable(onClick = onPlan).semantics { contentDescription = "Your day. " + (words?.let { "Next: ${it.second} at ${Time.hhmm(it.first)}" } ?: "") }) {
+    SkyScene(min, spans, Modifier.fillMaxWidth().height(if (words == null) 252.dp else 284.dp).clickable(onClick = onPlan).semantics { contentDescription = "Your day. " + (words?.let { "Next: ${it.second} at ${Time.hhmm(it.first)}" } ?: "") }) {
         Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(Time.todayDate().format(DateTimeFormatter.ofPattern("EEEE d MMMM")), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.9f), modifier = Modifier.weight(1f))
@@ -278,12 +302,16 @@ private fun NowStep(plan: Timetable.Plan, min: Int, today: DayStat?, onReview: (
     val s = App.settings
     val (doneToday, active) = watch(App.lock) { (App.lock.completedDay == Time.today()) to App.lock.active }
     val studyOn = watch(App.lock) { App.lock.studyOn }
-    val lockOn = watch { s.lessonLock }
-    val minM = watch { s.minMinutes }; val maxM = watch { s.maxMinutes }
-    val queue by App.db.videos().queue().collectAsState(emptyList())
+    val lockOn = key(min) { watch { Guard.canLockLesson() } }
+    val range = key(min) { watch { com.lockedin.morning.learn.Workflows.range() } }
+    val queue by remember { App.db.videos().queue() }.collectAsState(emptyList())
+    val nextVideo by produceState<com.lockedin.morning.data.Video?>(null,queue,min) {
+        value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){com.lockedin.morning.learn.QueuePlan.next(emptySet())}
+    }
+    val saved = savedLessons().firstOrNull{ it.returnOn==null || it.returnOn<=Time.todayDate() }
     val t0 = remember(min) { Time.now() }
     val due by remember(t0) { App.db.cards().dueCount(t0) }.collectAsState(0)
-    val fresh by App.db.cards().newCount().collectAsState(0)
+    val fresh by remember { App.db.cards().newCount() }.collectAsState(0)
     val daily = watch { s.studyDaily }
     val leftSec = watch(App.lock) { Study.remainingSec() }
     var confirm by remember { mutableStateOf(false) }
@@ -295,11 +323,14 @@ private fun NowStep(plan: Timetable.Plan, min: Int, today: DayStat?, onReview: (
         fun block(b: Timetable.Block) = Step(b.need.name.substringAfter(' '), "${b.min} min. ${b.need.why}.", "Study now") { pick(b.need.key, b.min); onGrow("study") }
         if (studyOn) add(Step("You study now", "The timer is on.", "Back to the timer") { Guard.open(ctx, Guard.SCREEN_STUDY) })
         if (active) add(Step("Your lesson is open", "Finish the video and the quiz.", "Continue lesson") { Guard.open(ctx, Guard.SCREEN_LESSON) })
+        if (!active && saved != null) add(Step("Continue watching", "${saved.video.title} · Unlocked", saved.action) {
+            Guard.resumeVideo(ctx, saved.video)
+        })
         if (b != null && b.start <= min + 5) add(block(b))
-        if (!passed && !active && !doneToday) add(Step("Today’s lesson", queue.firstOrNull()?.let { "Next in your queue: ${it.title}" } ?: "A video of $minM to $maxM min, then a short quiz.", "Start lesson") { if (lockOn) confirm = true else Guard.startLesson(ctx) })
+        if (!passed && !active && !doneToday) add(Step("Today’s lesson", nextVideo?.let { "Next in your queue: ${it.title}" } ?: "A video of ${range.label}, then a short quiz.", "Start lesson") { if (lockOn) confirm = true else Guard.startLesson(ctx) })
         if (due > 0) add(Step(if (due == 1) "1 card is due" else "$due cards are due", "You are about to forget them. ${maxOf(1, minOf(due, 30) / 5)} min keeps them.", "Review cards", onReview))
         if (daily && leftSec > 0 && b == null) add(Step("Study ${(leftSec + 59) / 60} min", Study.label(chosenSubject()).substringAfter(' '), "Study now") { pick(chosenSubject(), 0); onGrow("study") })
-        if (!passed && !active && doneToday) add(Step("You skipped the lesson", "It still counts if you do it today.", "Do it now") { Guard.startLesson(ctx, locking = false) })
+        if (!passed && !active && doneToday && saved == null) add(Step("You skipped the lesson", "It still counts if you do it today.", "Do it now") { Guard.startLesson(ctx, locking = false) })
         if (b != null && b.start > min + 5) add(block(b).let { Step(it.title, "Planned at ${Time.hhmm(b.start)}. You can start early.", "Start early", it.go) })
         if (fresh > 0 && due == 0) add(Step(if (fresh == 1) "1 new card" else "$fresh new cards", "See them once today, and they come back at the right time.", "Learn new cards", onReview))
     }
@@ -344,14 +375,14 @@ private fun DayList(plan: Timetable.Plan, studied: Int, today: DayStat?, onRevie
     val day = Time.today()
     val date = Time.todayDate()
     val lesson = (today?.lessons ?: 0) > 0
-    val videos by App.db.videos().done().collectAsState(emptyList())
-    val latest = videos.firstOrNull { !Recall.isStudy(it.id) }?.takeIf { Time.dayOf(it.completedAt) == day }
+    val lastLesson by remember { App.db.videos().latestLesson() }.collectAsState(null)
+    val latest = lastLesson?.takeIf { Time.dayOf(it.completedAt) == day }
     val t0 = remember(today?.reviews) { Time.now() }
     val due by remember(t0) { App.db.cards().dueCount(t0) }.collectAsState(0)
     val reviews = today?.reviews ?: 0
     val tasks = watch { Homework.all() }.filter { it.open && it.daysLeft(date) <= 2 || it.done == day }.sortedBy { it.due }
     val exams = watch { Exams.coming() }.filter { it.daysLeft(date) <= 14 }
-    val habits by App.db.grow().habits().collectAsState(emptyList())
+    val habits by remember { App.db.grow().habits() }.collectAsState(emptyList())
     val marks by remember(day) { App.db.grow().marks(day) }.collectAsState(emptyList())
     val goal = watch { Grow.goal() }
     val exp = watch { Grow.experiment() }

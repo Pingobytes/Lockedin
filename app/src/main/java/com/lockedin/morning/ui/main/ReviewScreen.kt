@@ -105,7 +105,6 @@ import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.CoPresent
-import com.lockedin.morning.ui.review.ReviewSession
 import com.lockedin.morning.ui.theme.AppCard
 import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.GhostButton
@@ -129,7 +128,7 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
     if (running) {
         BackHandler { running = false }
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(bottom = pad.calculateBottomPadding())) {
-            ReviewSession(limit = 30) { n, right ->
+            com.lockedin.morning.ui.review.Reviewing { n, right ->
                 running = false
                 result = n to right
                 session++
@@ -139,10 +138,10 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
     }
 
     val now = remember(session) { Time.now() }
-    val due by App.db.cards().dueCount(now).collectAsState(0)
-    val fresh by App.db.cards().newCount().collectAsState(0)
-    val total by App.db.cards().total().collectAsState(0)
-    val mature by App.db.cards().mature().collectAsState(0)
+    val due by remember(now) { App.db.cards().dueCount(now) }.collectAsState(0)
+    val fresh by remember { App.db.cards().newCount() }.collectAsState(0)
+    val total by remember { App.db.cards().total() }.collectAsState(0)
+    val mature by remember { App.db.cards().mature() }.collectAsState(0)
     val retention by produceState<Int?>(null, session) {
         val from = Time.daysAgo(30)
         val n = App.db.reviews().countSince(from)
@@ -154,7 +153,7 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
     val tasks = watch { Homework.open() }
     val texts = watch { Texts.all() }
     val plans = watch { Plans.all().filter { !it.done } }
-    val sessions by App.db.study().all().collectAsState(emptyList())
+    val sessions by remember(date) { App.db.study().since(Time.format(Time.weekStart())) }.collectAsState(emptyList())
     val plan = planOf(sessions, minute())
     val done = watch(App.lock) { Study.todaySec() / 60 }
     val studyOn = watch(App.lock) { App.lock.studyOn }

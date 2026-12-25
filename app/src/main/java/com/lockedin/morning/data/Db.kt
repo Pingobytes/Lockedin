@@ -179,19 +179,43 @@ data class StudySession(
 
 // ====================================================================== DAOs
 
+data class NoteTitle(val id: String, val title: String)
+
 @Dao
 interface VideoDao {
+    @Query("SELECT * FROM videos WHERE status IN (0,2) AND id NOT GLOB 'study-*' ORDER BY addedAt DESC LIMIT 500")
+    suspend fun forActions(): List<Video>
+    @Query("SELECT * FROM videos WHERE status IN (0,1,2) ORDER BY addedAt DESC")
+    suspend fun readiness(): List<Video>
+    @Query("SELECT id, title FROM videos WHERE TRIM(notes) != '' ORDER BY completedAt DESC LIMIT 100")
+    suspend fun recentNoteTitles(): List<NoteTitle>
+    @Query("SELECT id,title FROM videos WHERE id IN (SELECT DISTINCT videoId FROM cards)")
+    suspend fun cardTitles(): List<NoteTitle>
     @Query("SELECT * FROM videos WHERE id = :id") suspend fun get(id: String): Video?
     @Query("SELECT * FROM videos WHERE id = :id") fun watch(id: String): Flow<Video?>
     @Upsert suspend fun upsert(v: Video)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertIgnore(v: Video): Long
     @Update suspend fun update(v: Video)
     @Query("DELETE FROM videos WHERE id = :id") suspend fun delete(id: String)
+    @Query("SELECT * FROM videos WHERE status = 2 AND id NOT LIKE 'study-%' ORDER BY completedAt DESC LIMIT 1")
+    fun latestLesson(): Flow<Video?>
     @Query("SELECT * FROM videos WHERE status = 2 ORDER BY completedAt DESC") fun done(): Flow<List<Video>>
     @Query("SELECT * FROM videos WHERE status = 2 ORDER BY completedAt DESC") suspend fun doneNow(): List<Video>
-    @Query("SELECT * FROM videos WHERE status = 0 ORDER BY addedAt ASC") fun queue(): Flow<List<Video>>
-    @Query("SELECT * FROM videos WHERE status = 0 ORDER BY addedAt ASC LIMIT 1") suspend fun nextQueued(): Video?
-    @Query("SELECT id FROM videos WHERE status IN (2,3)") suspend fun seenIds(): List<String>
+    @Query("SELECT * FROM videos WHERE status = 0 ORDER BY addedAt, id LIMIT 1") fun watchNext(): Flow<Video?>
+    @Query("SELECT * FROM videos WHERE status = 0 ORDER BY addedAt, id") fun queue(): Flow<List<Video>>
+    @Query("SELECT * FROM videos WHERE status = 0 ORDER BY addedAt, id LIMIT 1") suspend fun nextQueued(): Video?
+    @Query("SELECT * FROM videos WHERE status = 1 ORDER BY addedAt DESC, id") fun unfinished(): Flow<List<Video>>
+    @Query("UPDATE videos SET addedAt = (SELECT MIN(addedAt) - 1 FROM videos WHERE status = 0) WHERE id = :id AND status = 0")
+    suspend fun moveFirst(id: String)
+    @Query("UPDATE videos SET addedAt = (SELECT MAX(addedAt) + 1 FROM videos WHERE status = 0) WHERE id = :id AND status = 0")
+    suspend fun moveLast(id: String)
+    @Query("UPDATE videos SET status = CASE WHEN completedAt > 0 THEN 2 ELSE 3 END WHERE id = :id AND status IN (0, 1)")
+    suspend fun dismiss(id: String)
+    @Query("UPDATE videos SET summary = :summary, takeaways = :takeaways WHERE id = :id")
+    suspend fun saveMaterial(id: String, summary: String, takeaways: String)
+    @Query("UPDATE videos SET notes = :text WHERE id = :id")
+    suspend fun saveNotes(id: String, text: String)
+    @Query("SELECT id FROM videos WHERE status IN (1,2,3)") suspend fun seenIds(): List<String>
     /** Notes from study sessions are not lessons. */
     @Query("SELECT COUNT(*) FROM videos WHERE status = 2 AND id NOT LIKE 'study-%'") fun doneCount(): Flow<Int>
     @Query("SELECT id FROM videos WHERE id LIKE 'study-%'") fun studyNotes(): Flow<List<String>>
@@ -199,6 +223,16 @@ interface VideoDao {
 
 @Dao
 interface CardDao {
+    @Query("SELECT DISTINCT videoId FROM cards WHERE lastReview >= :from AND lastReview < :until")
+    suspend fun studiedSources(from: Long, until: Long): List<String>
+    @Query("UPDATE cards SET due = :next WHERE id = :id AND due = :before AND suspended = 0 AND state != 0")
+    suspend fun defer(id: Long, before: Long, next: Long): Int
+    @Query("UPDATE cards SET due = :next WHERE id IN (:ids) AND due >= :from AND due < :until AND suspended = 0 AND state != 0")
+    suspend fun moveDue(ids: List<Long>, from: Long, until: Long, next: Long): Int
+    @Query("UPDATE cards SET suspended = :pause WHERE videoId = :source AND id IN (:ids)")
+    suspend fun pauseBatch(source: String, ids: List<Long>, pause: Boolean)
+    @Query("SELECT * FROM cards ORDER BY createdAt DESC, id DESC LIMIT 3000")
+    suspend fun forActions(): List<Card>
     @Insert suspend fun insertAll(cards: List<Card>)
     @Update suspend fun update(c: Card)
     @Query("DELETE FROM cards WHERE id = :id") suspend fun delete(id: Long)
@@ -242,6 +276,8 @@ data class DayCount(val day: String, val n: Int)
 
 @Dao
 interface ReviewDao {
+    @Query("SELECT * FROM reviews WHERE day >= :from ORDER BY t DESC, id DESC LIMIT 3000")
+    suspend fun forActions(from: String): List<ReviewLog>
     @Query("SELECT t, rating FROM reviews WHERE t >= :from") suspend fun marks(from: Long): List<ReviewMark>
     @Insert suspend fun insert(r: ReviewLog)
     @Query("DELETE FROM reviews WHERE id = (SELECT id FROM reviews WHERE cardId = :cardId ORDER BY t DESC LIMIT 1)") suspend fun deleteLast(cardId: Long)
@@ -254,6 +290,8 @@ interface ReviewDao {
 
 @Dao
 interface DayDao {
+    @Query("UPDATE days SET exits = 0 WHERE exits != 0")
+    suspend fun clearExits()
     @Query("SELECT * FROM days WHERE day = :day") suspend fun get(day: String): DayStat?
     @Query("SELECT * FROM days WHERE day = :day") fun watch(day: String): Flow<DayStat?>
     @Upsert suspend fun upsert(d: DayStat)
@@ -269,6 +307,8 @@ interface DayDao {
 
 @Dao
 interface EventDao {
+    @Query("DELETE FROM events WHERE kind = 'exit' OR (kind = 'lesson_exit' AND text = 'Emergency exit')")
+    suspend fun clearExits()
     @Insert suspend fun insert(e: Event)
     @Query("SELECT * FROM events WHERE kind != 'gate_open' ORDER BY t DESC LIMIT :limit") fun recent(limit: Int): Flow<List<Event>>
     @Query("SELECT * FROM events WHERE kind = :kind AND t >= :from") suspend fun since(kind: String, from: Long): List<Event>
@@ -348,6 +388,22 @@ abstract class AppDb : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `study` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `day` TEXT NOT NULL, `t` INTEGER NOT NULL, " +
                     "`subject` TEXT NOT NULL, `kind` TEXT NOT NULL, `sec` INTEGER NOT NULL, `stops` INTEGER NOT NULL, `reached` INTEGER NOT NULL)")
             }
+        }
+
+        /** Open a disposable copy with the same Room migrations before touching the live DB. */
+        fun verifyBackup(ctx: Context, file: java.io.File) {
+            val name = "verify-" + java.util.UUID.randomUUID() + ".db"
+            try {
+                file.copyTo(ctx.getDatabasePath(name))
+                val candidate=Room.databaseBuilder(ctx.applicationContext, AppDb::class.java, name)
+                    .addMigrations(ADD_GROW,ADD_STUDY).build()
+                try {
+                    val db=candidate.openHelper.writableDatabase
+                    require(db.isDatabaseIntegrityOk) { "The backup database failed its integrity check." }
+                    db.query("SELECT videoId, front FROM cards LIMIT 1").close()
+                    db.query("SELECT id, title FROM videos LIMIT 1").close()
+                } finally { candidate.close() }
+            } finally { ctx.deleteDatabase(name) }
         }
 
         fun build(ctx: Context): AppDb =

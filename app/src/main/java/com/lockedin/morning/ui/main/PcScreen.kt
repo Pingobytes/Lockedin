@@ -115,7 +115,7 @@ private fun Connect(tell: PcLink.Tell) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GhostButton("Copy", Modifier.weight(1f)) { clip.setText(AnnotatedString(INSTALL)) }
                     GhostButton("Send", Modifier.weight(1f)) {
-                        try { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, INSTALL), "Send to the PC")) } catch (_: Exception) {}
+                        try { ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, INSTALL), "Send to the PC")) } catch (_: Exception) {}
                     }
                 }
             }
@@ -192,7 +192,7 @@ private fun Words() {
 private fun Desk(linked: Boolean, on: Boolean) {
     val ink = MaterialTheme.colorScheme.onSurface; val main = MaterialTheme.colorScheme.primary; val soft = extra.stroke; val card = extra.card; val high = extra.cardHigh
     val rose = tone.Rose; val gold = tone.Gold
-    val run by rememberInfiniteTransition(label = "pulse").animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "pulse")
+    val run by com.lockedin.morning.ui.ease.steady(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), 0.5f)
     val down by animateFloatAsState(if (on) 1f else 0f, tween(700), label = "down")
     Canvas(Modifier.fillMaxWidth().height(176.dp).padding(vertical = 8.dp).semantics { contentDescription = if (on) "The PC is quiet" else if (linked) "The phone and the PC are connected" else "The phone and the PC are not connected" }) {
         val u = size.height / 160f

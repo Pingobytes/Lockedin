@@ -15,6 +15,7 @@ object Http {
         request("POST", url, body, headers, timeoutSec)
 
     private fun request(method: String, url: String, body: String?, headers: Map<String, String>, timeoutSec: Int): String {
+        Vault.gate()
         val conn = URL(url).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method

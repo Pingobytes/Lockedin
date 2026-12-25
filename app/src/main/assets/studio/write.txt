@@ -1,0 +1,110 @@
+#Study
+Mistake diagnosis|What I wrote|Where my reasoning broke|How to catch it next time
+Concept bridge|New concept|Something I already know|Where the analogy fails
+Teach a beginner|Plain explanation|Everyday example|Check question
+Lesson exit ticket|Main insight|Unresolved question|Next experiment
+Reading log|Passage and page|My interpretation|Connection to another text
+Chapter map|Central argument|Supporting ideas|Missing evidence
+Lab notebook|What I changed|What I observed|What to try next
+Revision contract|Topic and target|Practice method|Proof of improvement
+Tutor question|Task I attempted|What I tried|Exact point of confusion
+Flashcard draft|Prompt|Answer|Memory cue
+#Critical thinking
+Claim review|Claim|Best evidence|Strongest objection
+Bias check|First impression|What shaped it|Alternative reading
+Source comparison|Where they agree|Where they differ|Which evidence matters
+Assumption test|Working assumption|Prediction|Result that would disprove it
+Cause map|Observed change|Possible causes|How to separate them
+Argument steelman|Opposing view|Best supporting case|My considered response
+Decision record|Options considered|Trade-off|Decision and review date
+Estimate log|Rough answer|Reasonable range|How to verify
+Research gap|What we know|What remains unclear|Feasible research question
+Ethical reflection|Who is affected|Competing values|Possible safeguard
+#Creative writing
+Character sketch|What they want|What they hide|How they change
+World rule|Rule of this world|Unexpected consequence|Someone who breaks it
+Plot twist|What readers expect|Clue they overlook|The reveal
+Scene outline|Starting image|Turning point|Last line
+Dialogue tension|Speaker A wants|Speaker B wants|What goes unsaid
+Setting palette|Light and colour|Sounds and texture|Sign of recent activity
+Story pitch|Protagonist|Obstacle|Stakes
+Mystery seed|Puzzle|Misleading clue|Real explanation
+Personal essay|A moment I remember|What it meant then|What I see now
+Poetry sketch|Central image|Repeated sound|Final shift
+#Communication
+Extension request|Assignment and date|Reason and progress|Proposed new deadline
+Thank-you note|What you did|Why it mattered|What I will carry forward
+Feedback request|What I made|Where I am uncertain|Question for the reviewer
+Apology draft|What happened|Impact I recognise|Repair I can offer
+Boundary message|Situation|Limit I need|Alternative I can offer
+Invitation|Occasion|Time and place|How to reply
+Introduction|Who I am|Shared interest|Reason for reaching out
+Follow-up email|Earlier conversation|What changed|Next step requested
+Meeting request|Purpose|Proposed times|Preparation needed
+Clarification note|My understanding|Unclear detail|Example to confirm
+#Projects
+Project charter|Outcome|Scope boundaries|Success measure
+Milestone brief|Deliverable|Owner and deadline|Dependencies
+Risk register|Possible problem|Early warning|Fallback plan
+Experiment plan|Hypothesis|What stays constant|Measurement
+Team agreement|Shared goal|Working rules|How to resolve disagreements
+Status report|Completed|In progress|Needs support
+Change proposal|Current friction|Proposed change|How to evaluate
+Retrospective note|Keep doing|Stop doing|Start doing
+Scope cut|Must ship|Can wait|Reason for the cut
+Handover memo|Current status|Where files live|Next decision
+#Career
+Skill inventory|Skill|Example of use|Next stretch
+Interview answer|Situation and goal|Action I took|Result and lesson
+Role comparison|What attracts me|What concerns me|What to ask
+Achievement bullet|Action verb and task|How I did it|Measurable impact
+Portfolio case|Problem|Design process|Outcome
+Mentor agenda|Current goal|Obstacle|Advice I need
+Learning roadmap|Target capability|Practice projects|Review milestones
+Networking log|Person and context|Shared topics|Follow-up idea
+Personal statement|Motivation|Evidence|Future direction
+First month plan|People to meet|Systems to learn|Early contribution
+#Reflection
+Small win|What I finished|What helped|How to repeat it
+Focus journal|When I focused|What interrupted|Adjustment for tomorrow
+Energy audit|High point|Low point|Schedule change
+Habit trigger|Cue|Action|Reward
+Gratitude detail|Specific moment|Who contributed|How to acknowledge it
+Weekly intention|Theme|Action to protect|Distraction to avoid
+Learning surprise|Old belief|Unexpected evidence|New belief
+Setback review|What was controllable|What was outside my control|Next small step
+Future self letter|Where I am now|What I hope changes|Question for later
+Values check|Value I care about|Where I practised it|Next opportunity
+#Design
+Product hypothesis|Audience|Need|Testable outcome
+User story|As a|I want to|So that
+Usability observation|Task attempted|Observed difficulty|Design implication
+Interface copy|Action|Consequence|Recovery text
+Empty screen draft|Why it is empty|What belongs here|First action
+Persona card|Context|Primary goal|Constraint
+Brand voice|Three qualities|Example phrase|Phrases to avoid
+Video outline|Visual hook|Key demonstration|Closing takeaway
+Photo caption|What is visible|Context|Why it matters
+Accessibility note|Barrier|Who encounters it|Proposed alternative
+#Computing
+Function contract|Inputs|Expected return|Failure cases
+Bug investigation|Symptom|Smallest example|Suspected cause
+Test scenario|Given|When|Then
+Architecture record|Context|Decision|Consequences
+API example|Request|Response|Possible error
+Release summary|What changed|Who benefits|How to try it
+Code review note|Location|Observed risk|Suggested improvement
+Performance finding|Baseline|Change made|Measured effect
+Data dictionary|Field and type|What it means|Valid examples
+Incident timeline|First symptom|Recovery actions|Prevention task
+#Everyday
+Shopping comparison|Options|Must-have criteria|Best fit and reason
+Travel itinerary|Morning plan|Afternoon plan|Backup route
+Recipe journal|Ingredients changed|Result|Next adjustment
+Book recommendation|Who would like it|What stands out|Spoiler-free example
+Film review|Premise|Memorable technique|Final judgement
+Match analysis|Key moment|Tactical choice|Training priority
+Training log|Skill practised|Observation|Next target
+Volunteer reflection|Contribution|Community impact|What I learned
+Gift shortlist|Recipient interests|Ideas|Personal touch
+Event recap|Highlights|What surprised me|What to change next time

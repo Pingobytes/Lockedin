@@ -23,11 +23,13 @@ class Jobs : JobService() {
         val kind = p.extras.getString("k")
         running[p.jobId] = App.scope.launch {
             try {
-                if (kind == null) ReminderWorker(applicationContext).doWork() else Push.handle(applicationContext, kind)
+                if (kind == null) ReminderWorker(applicationContext).doWork() else if (kind == "fetch") { Fetch.runAll(applicationContext) { running[p.jobId]?.isActive == true && Fetch.may(applicationContext) }; Fetch.plan(applicationContext) } else Push.handle(applicationContext, kind)
+                note(applicationContext, kind ?: "hourly", null)
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 Log.w("LockedIn", "job ${kind ?: "hourly"}", e)
-                if (kind != null) push(applicationContext, kind, p.extras.getInt("n") + 1)
+                note(applicationContext, kind ?: "hourly", e)
+                if (kind != null && kind != "fetch") push(applicationContext, kind, p.extras.getInt("n") + 1)
             }
             jobFinished(p, false)
         }
@@ -40,7 +42,17 @@ class Jobs : JobService() {
     companion object {
         private const val HOURLY = 7001
         private const val PUSH = 7100
-        private const val TRIES = 5
+
+        data class Row(val name: String, val fails: Int, val why: String, val at: Long)
+        private fun box(ctx: Context) = ctx.getSharedPreferences("jobs", Context.MODE_PRIVATE)
+        /** Remembers failed tries in a row. A good run removes them. */
+        @Synchronized private fun note(ctx: Context, name: String, e: Exception?) {
+            val n = box(ctx).getString(name, "").orEmpty().substringBefore('|').toIntOrNull() ?: 0
+            box(ctx).edit().apply { if (e == null) remove(name) else putString(name, "${n + 1}|${Time.now()}|${(e.message ?: e.javaClass.simpleName).take(120)}") }.apply()
+        }
+        fun rows(ctx: Context): List<Row> = box(ctx).all.mapNotNull { (k, v) -> v.toString().split('|', limit = 3).takeIf { it.size == 3 }?.let { Row(k, it[0].toIntOrNull() ?: 0, it[2], it[1].toLongOrNull() ?: 0) } }.sortedByDescending { it.at }
+        /** Starts a failed job from its first try. */
+        fun again(ctx: Context, name: String) { box(ctx).edit().remove(name).apply(); if (name == "hourly") App.scope.launch { try { ReminderWorker(ctx.applicationContext).doWork() } catch (e: CancellationException) { throw e } catch (e: Exception) { note(ctx, name, e) } } else push(ctx, name) }
 
         private fun info(ctx: Context, id: Int) = JobInfo.Builder(id, ComponentName(ctx, Jobs::class.java))
 
@@ -53,7 +65,7 @@ class Jobs : JobService() {
 
         /** Gets the news for [kind] when there is internet. It waits longer after each failed try. */
         fun push(ctx: Context, kind: String, tried: Int = 0) {
-            if (tried >= TRIES) return
+            if (tried >= com.lockedin.morning.guard.Safety.state.tries) return
             ctx.getSystemService(JobScheduler::class.java)?.schedule(info(ctx, PUSH + (kind.hashCode() and 0xFFF))
                 .setExtras(PersistableBundle().apply { putString("k", kind); putInt("n", tried) })
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)

@@ -106,18 +106,19 @@ object Social {
     val challenges = MutableStateFlow<List<Challenge>>(emptyList())
     val duels = MutableStateFlow<List<Duel.Info>?>(null)
 
-    val on get() = App.settings.socialOn && App.settings.socialSecret.isNotEmpty()
+    val on get() = !Vault.closed && !Profiles.temp && App.settings.socialOn && App.settings.socialSecret.isNotEmpty()
 
     fun call(fn: String, args: JsonObject): String {
         // The mini videos have their own friends.
         if (Practice.on) return com.lockedin.morning.ui.video.Server.call(fn, args)
+        if (Profiles.temp) throw SocialError("This is not possible in a temporary session.")
         try {
             return Http.post(URL + fn, args.toString(), mapOf("apikey" to KEY, "Content-Type" to "application/json"), timeoutSec = 20)
         } catch (e: Http.HttpError) {
             val msg = Regex("\"message\"\\s*:\\s*\"([^\"]+)\"").find(e.message ?: "")?.groupValues?.get(1)
             throw SocialError(msg ?: "The server did not answer. Try again.")
         } catch (e: java.io.IOException) {
-            throw SocialError("No internet connection.")
+            throw SocialError(if (e is Vault.Closed) e.message!! else "No internet connection.")
         }
     }
 
@@ -185,18 +186,21 @@ object Social {
     /** Send today's numbers. Runs at most once every 3 minutes unless [force]. */
     suspend fun syncNow(force: Boolean = false) = withContext(Dispatchers.IO) {
         if (!on) return@withContext
-        if (!force && Time.now() - lastSync < 3 * 60_000) return@withContext
+        if (!force && (Time.now() - lastSync < 3 * 60_000 || !Vault.syncMay())) return@withContext
         lastSync = Time.now()
         val days = App.db.days()
-        val week = days.sinceNow(Time.format(Time.weekStart(0))).sumOf { it.xp }
+        // XP from the morning and night locks do not count here: a challenge must not depend on your restrictions.
+        val locks = com.lockedin.morning.guard.Safety.state.lockXp
+        val week = days.sinceNow(Time.format(Time.weekStart(0))).sumOf { com.lockedin.morning.guard.Safety.fair(it.xp, locks[it.day] ?: 0) }
         val total = days.totalXpNow()
         val today = days.get(Time.today())
         val streak = try { Progress.streak().days } catch (_: Exception) { 0 }
-        call("li_sync", args(
+        try { call("li_sync", args(
             "p_week_xp" to week, "p_streak" to streak, "p_level" to Progress.level(total).level,
-            "p_total_xp" to total.toLong(), "p_today_xp" to (today?.xp ?: 0),
+            "p_total_xp" to total.toLong(), "p_today_xp" to com.lockedin.morning.guard.Safety.fair(today?.xp ?: 0, locks[Time.today()] ?: 0),
             "p_lesson_today" to (App.lock.completedDay == Time.today() || (today?.lessons ?: 0) > 0),
-        ))
+        )) } catch (e: SocialError) { Vault.syncFailed(); throw e }
+        Vault.syncDone(Vault.Sent(Time.now(), week, streak, total))
     }
 
     private var job: kotlinx.coroutines.Job? = null
@@ -211,6 +215,9 @@ object Social {
         }
     }
 
+    /** The friends that the server sent the last time, and when. */
+    internal fun lastFriends(): Pair<List<Person>, Long>? = Vault.state.takeIf { it.peopleAt > 0 }?.let { s -> runCatching { json.decodeFromString<List<Person>>(s.people) to s.peopleAt }.getOrNull() }
+
     /** Sync, then load friends and the league. */
     suspend fun refresh() = withContext(Dispatchers.IO) {
         if (!on) return@withContext
@@ -219,7 +226,7 @@ object Social {
             if (e.message != "not registered") throw e
             join(App.settings.socialName.ifBlank { App.settings.name.ifBlank { "Learner" } }, App.settings.socialEmoji)
         }
-        friends.value = json.decodeFromString<List<Person>>(call("li_friends", args()))
+        friends.value = call("li_friends", args()).let { t -> Vault.edit { it.copy(people = t, peopleAt = Time.now()) }; json.decodeFromString<List<Person>>(t) }
         league.value = json.decodeFromString<League>(call("li_league", args()))
         try { loadGroups() } catch (_: SocialError) {}
         try { loadChallenges() } catch (_: SocialError) {}

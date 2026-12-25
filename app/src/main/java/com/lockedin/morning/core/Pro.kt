@@ -114,6 +114,7 @@ object Pro {
 
     /** POST (or GET with body = null) to li-license. Server refusals throw LicenceError; network problems throw IOException. */
     private fun http(path: String, body: JsonObject?): JsonObject {
+        Vault.gate()
         val c = (java.net.URL(LIC_URL + path).openConnection() as java.net.HttpURLConnection).apply {
             connectTimeout = 15_000; readTimeout = 20_000
             setRequestProperty("Content-Type", "application/json")
@@ -168,6 +169,7 @@ object Pro {
     data class Plan(val plan: String, val label: String, val price: String, val note: String?, val url: String)
 
     suspend fun plans(): List<Plan> = withContext(Dispatchers.IO) {
+        Vault.gate()
         val c = (java.net.URL("$LIC_URL/config").openConnection() as java.net.HttpURLConnection).apply { connectTimeout = 15_000; readTimeout = 20_000 }
         try {
             val o = json.parseToJsonElement(c.inputStream.bufferedReader().use { it.readText() }).jsonObject
@@ -233,6 +235,7 @@ object Pro {
         val zip = ByteArrayOutputStream().also { Backup.export(App.ctx, it, pictures = false) }.toByteArray()
         val blob = Base64.getEncoder().encodeToString(encrypt(zip, s.proKey))
         call("li_backup_put", buildJsonObject { put("p_key", s.proKey); put("p_blob", blob) })
+        Vault.saw("Online backup", "Library without pictures")
         s.cloudBackupAt = Time.now()
         s.cloudBackupOn = true
         blob.length / 1024
@@ -261,7 +264,7 @@ object Pro {
 
     /** Daily from the reminder worker. Never throws. */
     suspend fun autoBackup() {
-        if (!active || !s.cloudBackupOn || Time.now() - s.cloudBackupAt < 20 * 3_600_000L) return
+        if (Vault.closed || Profiles.id.isNotEmpty() || !active || !s.cloudBackupOn || Time.now() - s.cloudBackupAt < 20 * 3_600_000L) return
         try { cloudBackup() } catch (_: Exception) {}
     }
 

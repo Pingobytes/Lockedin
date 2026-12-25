@@ -1,0 +1,110 @@
+#Focus
+Beat the blank page|Open a blank document|Write without correcting|Underline the strongest line
+Phone parking|List reasons to check|Work with the phone away|Check only the list
+Single tab|Choose one page|Read without opening links|Save useful links for later
+Clear the backlog|List loose tasks|Finish the smallest one|Schedule the longest one
+Procrastination reset|Name the resistance|Do the first visible step|Record what got easier
+Deep work entry|Define the deliverable|Build one rough version|Write a restart note
+Noise audit|Count interruptions|Remove one noise source|Compare the next interval
+Inbox batch|Sort messages by urgency|Reply to time sensitive ones|Archive finished threads
+Context switch|Save the current state|Set up the next task|Write its first action
+Finish line|Name the missing piece|Complete only that piece|Send it to your review pile
+#Memory
+Blank sheet recall|Choose a chapter|Draw it from memory|Fill gaps in another colour
+Formula retrieval|Pick five formulas|Write without notes|Check units and signs
+Name chain|Read the list of names|Link each pair with an image|Recite the chain
+Picture recall|Study a diagram|Draw it unseen|Compare missing labels
+Dates drill|Read a timeline|Rebuild it backwards|Correct misplaced events
+Definition swap|Collect five terms|Explain using plain words|Restore the technical words
+Memory route|Choose landmarks|Place ideas along the path|Walk the route mentally
+Free association|Write a core term|Branch into related ideas|Circle unsupported links
+Closed book recap|Close the textbook|Summarise out loud|Verify your final claim
+Review rescue|Pick three failed cards|Invent better cues|Retry in shuffled order
+#Reading
+Chapter preview|Read headings|Predict the argument|Write three questions
+Dense paragraph|Mark unfamiliar terms|Translate each sentence|Compress into one line
+Evidence hunt|Choose a claim|Find supporting passages|Note the page numbers
+Read against the author|Name their strongest point|Build a counterexample|Revise your position
+Character tracking|Pick a character|Mark choices and motives|Describe a turning point
+Poem close read|Read aloud|Trace repeated images|Explain one contrast
+Reference trail|Pick a citation|Trace its original context|Compare the two uses
+Long article|Scan section lengths|Read the central section|Decide what needs rereading
+Compare sources|Ask one question|Read both answers|List points of agreement
+Glossary pass|Flag unknown words|Infer meanings in context|Verify with a dictionary
+#Writing
+Thesis builder|Name the question|Draft three possible claims|Keep the most specific
+Paragraph repair|Find the main sentence|Reorder supporting details|Remove repetition
+Dialogue pass|Name each speaker’s goal|Write a tense exchange|Read the lines aloud
+Opening hook|Describe the audience|Draft different first lines|Test the strongest aloud
+Cut a quarter|Count the words|Remove filler and duplication|Check meaning survived
+Conclusion drill|Recall the claim|Explain why it matters|End on a concrete image
+Headline workshop|Write a literal title|Generate short alternatives|Check each for accuracy
+Scene setting|Choose a location|Write sensory details|Keep three vivid ones
+Proofread backwards|Start at the last line|Check one sentence at a time|Read normally for flow
+Abstract sprint|State the purpose|Summarise method and finding|Cut background details
+#Exams
+Question triage|Read the instructions|Sort by marks and effort|Assign a start order
+Timed essay skeleton|Decode the command verb|Outline three paragraphs|Check the whole prompt
+Calculation rehearsal|List known values|Solve showing working|Estimate to verify
+Multiple choice elimination|Predict an answer|Eliminate weak choices|Explain the last two
+Practice paper review|Sort lost marks|Redo the biggest loss|Write a prevention rule
+Open book navigation|Choose a likely question|Find the relevant section|Record the fastest route
+Oral exam rehearsal|Choose a random prompt|Answer standing up|Repeat more concisely
+Diagram under pressure|Read the task|Draw essential features|Add units and labels
+Mark scheme translation|Read the criteria|Rewrite as actions|Score one sample
+Exam warm start|Recall a familiar topic|Solve one easy problem|Prepare a harder one
+#Languages
+Shadow a speaker|Listen to a short passage|Repeat with the speaker|Try it alone
+Object naming|Choose a room|Name visible objects|Look up missing words
+Verb ladder|Select a verb|Use it in different tenses|Check each ending
+Translation return|Translate a sentence|Translate back without looking|Compare the meanings
+Listening gaps|Choose a short clip|Transcribe what you hear|Check against captions
+Travel dialogue|Pick a destination|Act both sides of a conversation|Repair one awkward line
+Sound contrast|Choose two similar sounds|Alternate example words|Use each in a sentence
+Story retell|Read a short story|Retell in the target language|Replace repeated words
+Question practice|Choose a subject|Ask five different questions|Answer each briefly
+Idiom in context|Pick an expression|Invent a situation for it|Explain the literal meaning
+#Programming
+Bug isolation|Describe the failure|Reduce to one failing case|Write a regression test
+Refactor pass|Choose one long function|Extract a clear operation|Run the original tests
+Algorithm trace|Choose tiny input|Trace variable changes|Check the output
+Interface sketch|List user actions|Draw the happy path|Add an empty state
+Test design|Read the contract|List boundary cases|Write the smallest test
+Code review|Read the change summary|Inspect the highest risk branch|Leave one actionable note
+Naming cleanup|Identify ambiguous names|Rename consistently|Read the call sites
+Performance baseline|Choose a repeatable action|Measure repeated runs|Record the middle value
+Data modelling|Name the entities|Connect keys and fields|Test a sample record
+Documentation run|Start from a clean example|Follow the written steps|Fix the first ambiguity
+#Creativity
+Thumbnail grid|Choose a subject|Sketch small compositions|Enlarge the clearest
+Colour study|Choose a base colour|Try contrasting accents|Check in greyscale
+Logo silhouettes|Write three brand traits|Draw black shapes|Test at tiny size
+Animation blocking|Mark the start pose|Draw key poses|Check timing and spacing
+Photo walk|Pick a visual theme|Find different viewpoints|Select the strongest frame
+Storyboard|Name the ending|Sketch the action beats|Remove a redundant shot
+Paper prototype|Choose one interaction|Make paper screens|Walk through the taps
+Pattern design|Draw a basic motif|Repeat with small variations|Check the joins
+Poster hierarchy|Pick the main message|Arrange text by importance|Check from a distance
+Observation sketch|Measure proportions|Draw the large forms|Correct one boundary
+#Teamwork
+Stand-up rehearsal|Recall progress|Describe the next outcome|Name a blocker
+Meeting reset|Write the decision needed|List options and evidence|Assign the follow-up
+Peer feedback|Read the work fully|Mark a strength and a gap|Draft one suggestion
+Debate opening|Define the motion|Present two arguments|Anticipate a rebuttal
+Group project split|List deliverables|Match owners to work|Check dependencies
+Pitch practice|Name the audience|Deliver the short pitch|Sharpen the ask
+Interview story|Choose a real example|Describe choices and results|Summarise the lesson
+Mentoring prep|Name the learner’s goal|Build a worked example|Plan a check question
+Handover rehearsal|List work in progress|Explain the next steps|Identify missing context
+Retrospective|Recall a recent project|Compare plan and outcome|Choose one change
+#Daily routines
+Morning setup|Read the calendar|Prepare the first workspace|Choose one priority
+Desk reset|Remove unrelated items|Sort the papers|Lay out tomorrow’s tools
+Bag refresh|Empty the bag|Pack for tomorrow|Check the timetable
+Weekly review|Collect unfinished tasks|Plan realistic work blocks|Protect one free evening
+Files sweep|Choose a crowded folder|Group related documents|Name the working copy
+Photo shortlist|Choose an album|Flag the strongest images|Pick one favourite
+Shopping plan|Check existing supplies|List missing items|Group by shop section
+Project restart|Read your last notes|Recreate the working setup|Complete a tiny task
+Evening shutdown|Record open questions|Save and close the work|Write tomorrow’s first step
+Weekend planning|List commitments|Allocate personal time|Check travel gaps

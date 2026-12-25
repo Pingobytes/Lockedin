@@ -66,7 +66,7 @@ import com.lockedin.morning.ui.theme.watch
 @Composable
 internal fun StoryPicture(id: String, live: Boolean, modifier: Modifier) {
     var t by remember { mutableFloatStateOf(3f) }
-    LaunchedEffect(live) { if (live) { var last = 0L; while (true) withFrameNanos { n -> if (last != 0L) t += (n - last) / 1e9f; last = n } } }
+    LaunchedEffect(live) { if (live && com.lockedin.morning.core.Vault.state.previews) { var last = 0L; while (true) { withFrameNanos { n -> if (last != 0L) t += (n - last) / 1e9f; last = n }; kotlinx.coroutines.delay(com.lockedin.morning.core.Vault.pause()) } } }
     Canvas(modifier) { storyScene(id, t) }
 }
 

@@ -37,14 +37,14 @@ object Ai {
     fun hasCloud() = !hasGemini() && com.lockedin.morning.core.Pro.active
     private fun geminiReady() = hasGemini() || hasCloud()
     private fun geminiName() = if (hasGemini()) "Gemini" else "Locked In AI"
-    private fun online() = geminiReady() || hasGroq() || hasOpenRouter() || hasClaude()
+    private fun online() = !com.lockedin.morning.core.Vault.closed && (geminiReady() || hasGroq() || hasOpenRouter() || hasClaude())
     fun configured() = online() || Nano.on
     /** Only the AI on the phone: nothing goes to the internet. */
     fun stays() = Nano.on && !online()
     /** For the texts that say where your words go. */
     fun where(what: String) = if (stays()) "The AI on this phone reads $what. It does not leave the phone" else "$what goes to your AI (${providerNames().first()})".replaceFirstChar { it.uppercase() }
 
-    fun providerNames(): List<String> = buildList {
+    fun providerNames(): List<String> = if (com.lockedin.morning.core.Vault.closed) listOfNotNull(Nano.NAME.takeIf { Nano.on }) else buildList {
         if (hasGemini()) add("Gemini")
         if (hasCloud()) add("Locked In AI")
         if (hasGroq()) add("Groq")
@@ -58,7 +58,11 @@ object Ai {
     /** Blocking. Throws if nothing worked. */
     fun makePack(title: String, channel: String, videoId: String, transcript: String, questions: Int): Pack {
         val errors = mutableListOf<String>()
+        rest = videoId to title
         val note = Notes.isNote(videoId)
+        com.lockedin.morning.core.Vault.saw(providerNames().firstOrNull() ?: "Built-in quiz", title)
+        // Your own text goes out only as you allow it. If you say no, the quiz of this app does the work.
+        val transcript = if (note && online()) try { com.lockedin.morning.core.Outbox.check(providerNames(), transcript) } catch (e: com.lockedin.morning.core.Vault.Closed) { return builtIn(transcript, questions, true) ?: throw e } else transcript
         val hasT = transcript.length >= 400
         if (note && !hasT) throw Exception("The text is too short")
         if (geminiReady() && (hasT || videoId.isNotEmpty())) {
@@ -115,6 +119,8 @@ object Ai {
         append("\"flashcards\":[{\"front\":\"\",\"back\":\"\",\"at\":\"\"}],\"explain_prompt\":\"\"}")
     }
 
+    @Volatile private var rest = "" to ""
+
     private fun parsePack(raw: String, by: String): Pack {
         val j = json(raw)
         val qs = mutableListOf<Mcq>()
@@ -127,7 +133,10 @@ object Ai {
             if (list.size < 2 || ans !in list.indices || o.optString("q").isBlank()) continue
             qs.add(shuffle(Mcq(o.optString("q"), list, ans, o.optString("explain"), o.optString("at"))))
         }
-        if (qs.size < 3) throw Exception("quiz came back too short")
+        if (qs.size < 3) {
+            if (qs.isNotEmpty()) Rest.shelf.save((Rest.shelf.load() + qs.map { Rest.Q(rest.first, rest.second, it.q, it.options, it.answer, it.explain, it.at) }).takeLast(40))
+            throw Exception("quiz came back too short")
+        }
         val fc = mutableListOf<Flash>()
         val fa = j.optJSONArray("flashcards") ?: JSONArray()
         for (i in 0 until fa.length()) {
@@ -162,6 +171,7 @@ object Ai {
 
     /** Text-only request through the first provider that works. */
     fun ask(prompt: String): String {
+        val prompt = com.lockedin.morning.core.Outbox.check(providerNames(), prompt)
         val errors = mutableListOf<String>()
         if (geminiReady()) try { return gemini(prompt, null) } catch (e: Exception) { errors.add("${geminiName()}: ${e.message}") }
         if (hasGroq()) try { return openAi(GROQ, s.groqKey, s.groqModel, prompt) } catch (e: Exception) { errors.add("Groq: ${e.message}") }
@@ -177,6 +187,7 @@ object Ai {
 
     /** A request about one picture ([jpeg], under 1 MB), through the first provider that can look at it. Blocking. */
     fun look(prompt: String, jpeg: ByteArray): String {
+        val prompt = com.lockedin.morning.core.Outbox.check(seers(), prompt, picture = true)
         val errors = mutableListOf<String>()
         val b64 by lazy { android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP) }
         if (geminiReady()) try { return gemini(prompt, null, b64) } catch (e: Exception) { errors.add("${geminiName()}: ${e.message}") }

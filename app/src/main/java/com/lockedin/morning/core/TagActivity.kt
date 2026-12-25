@@ -43,6 +43,10 @@ object Stickers {
         val locked = Guard.lessonHolding() || Morning.holding() || Night.holding()
         when (t.does) {
             Tags.Does.UP -> if (Morning.holding()) { Morning.proved(); say("Good morning. The phone is open.") } else say("The morning lock is not on now.")
+            Tags.Does.MORNING -> if (Morning.holding() || Night.holding()) say("The phone is locked now. Try it later.") else {
+                val plan = com.lockedin.morning.learn.MorningRoster.load(); val day = Time.todayDate()
+                if (plan.pending(day)) { say("First: " + plan.note(day)); open(ctx, "today") } else if (Guard.lessonActive()) Guard.open(ctx, Guard.SCREEN_LESSON) else if (App.lock.completedDay == Time.today()) say("Today’s lesson is done.") else Guard.startLesson(ctx, locking = false)
+            }
             Tags.Does.WATER -> { Water.save(Water.add(Water.state(), Time.today(), 1)); Water.state().let { say("Glass ${it.on(Time.today())} of ${it.goal}") } }
             Tags.Does.NIGHT -> if (!locked) open(ctx, "winddown")
             Tags.Does.FOCUS -> when {

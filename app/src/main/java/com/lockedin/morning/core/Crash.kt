@@ -20,6 +20,8 @@ object Crash {
     fun install(ctx: Context) {
         val old = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            runCatching { com.lockedin.morning.guard.Rescue.crash() }
+            com.lockedin.morning.guard.Safety.crashed()
             try { file(ctx).writeText(text(e)) } catch (_: Throwable) {}
             old?.uncaughtException(t, e)
         }

@@ -66,6 +66,11 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     // ---------- General
     var onboarded by bool(false)
     /** The build whose "What's new" popup was last closed. 0 = never. */
+    var smartMorning by bool(false)
+    var leaveBy by int(8 * 60)
+    var adaptLibrary by bool(true)
+    var lowMotion by bool(false)
+    var checkPurpose by bool(false)
     var seenBuild by int(0)
 
     // Pro (see core/Pro.kt). proUntil: 0 = none, Long.MAX_VALUE = lifetime.
@@ -90,6 +95,18 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var accent by str("dawn")
     var name by str("")
     /** Master switch. Off = no lesson lock, no gate, no focus blocking. */
+    var returnDates by str("")
+    var ruleReview by str("")
+    var previousRules by str("")
+    var changedRules by str("")
+    var observeUntil by long(0L)
+    var observedOpens by int(0)
+    var holidayUntil by long(0L)
+    var confirmNight by bool(false)
+    var consentNight by long(0L)
+    var travel by bool(false)
+    var tempThrough by long(0L)
+    var tempEssentials by strSet("")
     var enabled by bool(true)
     /** "Pause Locked In" until this time. */
     var pausedUntil by long(0L)
@@ -187,6 +204,11 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var alarmBufferMin by int(120)
     var minMinutes by int(15)
     var maxMinutes by int(30)
+    var weekendLength by bool(false)
+    var weekendMin by int(5)
+    var weekendMax by int(15)
+    var preferredChannels by strSet("")
+    var mutedChannels by strSet("")
     var videosPerSession by int(1)
     var quizQuestions by int(6)
     var passPercent by int(70)
@@ -579,6 +601,17 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var yearSeen by int(0)
 
     // ---------- Emergency exit strictness: hold | type | wait
+    var workspace by str("Learner")
+    var deskPins by strSet("")
+    var hiddenTabs by strSet("")
+    var lastTab by str("today")
+    var privateRecents by bool(false)
+    var tapExit by bool(false)
+    var essentialApps by strSet("")
+    var exitLeft by bool(false)
+    var stallSeconds by int(45)
+    var showRecovery by bool(true)
+    var oneCard by bool(false)
     var exitMode by str("hold")
     var exitWaitMin by int(10)
 
@@ -643,7 +676,7 @@ class Settings(ctx: Context) : KvStore(ctx, "settings") {
     var desiredRetention by int(90)
     var newCardsPerDay by int(20)
 
-    fun isPaused() = pausedUntil > System.currentTimeMillis()
+    fun isPaused() = maxOf(pausedUntil, observeUntil) > System.currentTimeMillis()
 
     companion object {
         const val DEFAULT_GATED =
@@ -673,7 +706,17 @@ class LockState(ctx: Context) : KvStore(ctx, "lock") {
     var positionSec by int(0)
     var watchedSec by int(0)
     var videosDone by int(0)
+    var offlineRequested by bool(false)
+    var requestedVideo by str("")
+    var fromQueue by bool(false)
+    var deferredQueueIds by strSet("")
+    var lessonBookmarks by str("")
     var pickError by str("")
+    // The first Smart mornings deadline is fixed for the whole session, even on retry.
+    var releaseAt by long(0L)
+    var bootId by int(-1)
+    var recoveryReason by str("")
+    var lessonUntil by long(0L)
     var lockedSec by int(0)
     var breakUsedMin by int(0)
     var breakUntil by long(0L)
@@ -788,6 +831,8 @@ class LockState(ctx: Context) : KvStore(ctx, "lock") {
     var limitPassUntil by long(0L)
 
     // Gate: an app you let through, and until when.
+    var passPurpose by str("")
+    var checkAt by long(0L)
     var passApp by str("")
     var passUntil by long(0L)
     var passStartedAt by long(0L)

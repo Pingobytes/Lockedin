@@ -176,7 +176,7 @@ private fun RoomCard(r: Social.Room) {
                 DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
                 FlowRowButtons {
                     TextButton(onClick = {
-                        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Social.roomInviteText(r.sec / 60)), "Tell ${r.name}"))
+                        ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Social.roomInviteText(r.sec / 60)), "Tell ${r.name}"))
                     }) { Text("Send them a message") }
                     TextButton(onClick = { no() }, enabled = !busy) { Text("Take it back", color = extra.muted) }
                 }

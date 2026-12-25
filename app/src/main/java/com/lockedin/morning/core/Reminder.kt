@@ -29,6 +29,9 @@ class ReminderWorker(private val applicationContext: Context) {
         try { Usage.refresh(applicationContext) } catch (e: Exception) { android.util.Log.w("LockedIn", "usage", e) }
         Pro.refresh()
         Pro.autoBackup()
+        try { com.lockedin.morning.learn.film.Series.daily(applicationContext) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("LockedIn", "series", e) }
+        runCatching { com.lockedin.morning.learn.coach.Order.rehearse(applicationContext) }
+        try { com.lockedin.morning.core.Hourly.run(applicationContext) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("LockedIn", "upkeep", e) }
         com.lockedin.morning.learn.Lessons.prefetchAsync()
         if (!s.onboarded || !s.eveningReminder || s.isPaused() || com.lockedin.morning.guard.Guard.inWorkHours() || Time.hour() < 19) return
         if (s.sp.getString("remindedDay", "") == Time.today()) return
@@ -215,17 +218,26 @@ class ReminderWorker(private val applicationContext: Context) {
             Jobs.hourly(ctx)
         }
 
-        fun notify(ctx: Context, title: String, text: String, open: String? = null, id: Int = 11, /** On top of the app you use now. */ loud: Boolean = false) {
+        fun notify(ctx: Context, title: String, text: String, open: String? = null, id: Int = 11, /** On top of the app you use now. */ loud: Boolean = false, actions: List<Pair<String, PendingIntent>> = emptyList()) {
+            if (!com.lockedin.morning.guard.Safety.may(id)) return
             if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
-            val ch = if (loud) "invites" else CHANNEL
-            nm.createNotificationChannel(if (loud) NotificationChannel(ch, "Study invites", NotificationManager.IMPORTANCE_HIGH) else NotificationChannel(ch, "Reminders", NotificationManager.IMPORTANCE_DEFAULT))
+            com.lockedin.morning.learn.focus.Slips.mark(title.filter { it.isLetter() || it == ' ' }.trim().split(' ').take(3).joinToString(" "))
+            val ch = if (loud) "invites" else if (com.lockedin.morning.guard.Safety.isLockNote(id)) "locks" else CHANNEL
+            nm.createNotificationChannel(if (loud) NotificationChannel(ch, "Study invites", NotificationManager.IMPORTANCE_HIGH) else if (ch == "locks") NotificationChannel(ch, "Notices about locks", NotificationManager.IMPORTANCE_DEFAULT) else NotificationChannel(ch, "Reminders", NotificationManager.IMPORTANCE_DEFAULT))
             val pi = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .apply { if (open != null) putExtra(MainActivity.EXTRA_OPEN, open) },
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             nm.notify(id, NotificationCompat.Builder(ctx, ch).setSmallIcon(com.lockedin.morning.R.drawable.ic_stat)
                 .setContentTitle(title).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                .setContentIntent(pi).setAutoCancel(true).build())
+                .setContentIntent(pi).setAutoCancel(true).apply {
+                    actions.forEach { (t, p) -> addAction(0, t, p) }
+                    // The first reminder of a morning can switch the day to a public holiday.
+                    val safe = com.lockedin.morning.guard.Safety
+                    if (actions.isEmpty() && !loud && Time.hour() in 4..11 && com.lockedin.morning.App.settings.lessonLock && !safe.isHoliday() && com.lockedin.morning.App.settings.sp.getString("firstNote", "") != Time.today()) {
+                        com.lockedin.morning.App.settings.sp.edit().putString("firstNote", Time.today()).apply(); addAction(0, "Public holiday today", safe.act("holiday", id))
+                    }
+                }.build())
         }
     }
 }

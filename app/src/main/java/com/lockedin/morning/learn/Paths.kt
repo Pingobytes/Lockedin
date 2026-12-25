@@ -170,14 +170,15 @@ object Paths {
     fun pick(minSec: Int, maxSec: Int, seen: Set<String>): Pair<YouTube.Picked, String>? {
         val p = current() ?: return null
         val u = p.units.getOrNull(s.pathUnit) ?: return null
-        // Accept a little more length range: topic videos vary more than a channel's.
-        val lo = (minSec * 2 / 3).coerceAtLeast(180)
-        val hi = maxSec + maxSec / 2
-        val list = YouTube.searchTopic(u.query, lo, hi).filter { it.id !in seen }.take(10)
+        val rules = ChannelRules.current()
+        val list = YouTube.searchTopic(u.query, minSec, maxSec)
+            .filter { it.id !in seen && rules.allows(it.channel) }
+            .sortedByDescending { rules.choice(it.channel) == ChannelChoice.PREFER }.take(10)
         var fallback: YouTube.Picked? = null
         for (c in list) {
             try {
-                val v = YouTube.verify(c, lo, hi)
+                val v = YouTube.verify(c, minSec, maxSec)
+                if (!rules.allows(v.channel)) continue
                 if (v.transcript.length >= 1500) return v to tag(p, s.pathUnit)
                 if (fallback == null) fallback = v
             } catch (_: Exception) {}

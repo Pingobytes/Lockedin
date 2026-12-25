@@ -75,7 +75,7 @@ internal fun DrawScope.stickFigure(p: Moves.Pose, body: Color, hands: Color) {
 @Composable
 internal fun MovingFigure(i: Int, modifier: Modifier = Modifier) {
     val move = Moves.ALL[i]
-    val t by rememberInfiniteTransition(label = "move").animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "t")
+    val t by com.lockedin.morning.ui.ease.steady(0f, 1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), 1f)
     val body = MaterialTheme.colorScheme.onSurface
     val mint = tone.Mint
     val floor = extra.stroke

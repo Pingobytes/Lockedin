@@ -145,7 +145,7 @@ fun TouchScreen(onBack: () -> Unit) = LifePage("Keep in touch", onBack) {
                 GhostButton("Done", Modifier.weight(1f), color = tone.Mint) { Touch.done(p.id) }
                 // The share sheet: you pick the app and the person, and you press send.
                 GhostButton("Message", Modifier.weight(1f)) {
-                    ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Hi ${p.name}, how are you?"), "Message ${p.name}"))
+                    ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Hi ${p.name}, how are you?"), "Message ${p.name}"))
                 }
             }
         }

@@ -125,6 +125,7 @@ object Human {
         if (t.length() > p.size) t.delete()
         if (t.length() == p.size) return
         val from = t.length()
+        Vault.gate()
         val c = URL(FROM + p.name).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 15_000; c.readTimeout = 20_000

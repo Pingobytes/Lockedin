@@ -22,7 +22,7 @@ object Practice {
     /** True in the process of the mini videos. */
     val on: Boolean by lazy { process().endsWith(":video") }
 
-    private fun process(): String = if (Build.VERSION.SDK_INT >= 28) Application.getProcessName()
+    internal fun process(): String = if (Build.VERSION.SDK_INT >= 28) Application.getProcessName()
         else try { File("/proc/self/cmdline").readText().trim('\u0000') } catch (_: Exception) { "" }
 
     private val BLOCKED = setOf(Context.NOTIFICATION_SERVICE, Context.ALARM_SERVICE, Context.JOB_SCHEDULER_SERVICE, Context.DOWNLOAD_SERVICE,

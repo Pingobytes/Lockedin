@@ -29,10 +29,26 @@ class MainActivity : ComponentActivity() {
         val openRoute = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     }
 
+    override fun dispatchKeyEvent(event:android.view.KeyEvent):Boolean {
+        if(event.isCtrlPressed && event.action==android.view.KeyEvent.ACTION_DOWN && event.repeatCount==0){
+            when(event.keyCode){
+                android.view.KeyEvent.KEYCODE_H->{com.lockedin.morning.learn.ease.Ease.hints++;return true}
+                android.view.KeyEvent.KEYCODE_K->{openRoute.value="find";return true}
+                android.view.KeyEvent.KEYCODE_BACKSLASH->{openRoute.value=App.settings.lastTab;return true}
+            }
+        }
+        if(event.keyCode==android.view.KeyEvent.KEYCODE_F12 && event.action==android.view.KeyEvent.ACTION_DOWN) {
+            com.lockedin.morning.guard.RecoveryLog.keyTest.value=android.os.SystemClock.elapsedRealtime()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         handleShare(intent)
+        if(android.os.Build.VERSION.SDK_INT>=33) setRecentsScreenshotEnabled(!App.settings.privateRecents)
         // Chores that are not needed for the first frame: run them after it, off the main thread.
         window.decorView.post {
             App.scope.launch {
@@ -133,6 +149,7 @@ class MainActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             val n = Lessons.enqueue(text)
+            if (n > 0) com.lockedin.morning.ui.film.Reason.ask.value = YouTube.idsIn(text)
             toast(this@MainActivity, if (n > 0) "Added to your lesson queue" else "No new YouTube video found in that link")
         }
     }

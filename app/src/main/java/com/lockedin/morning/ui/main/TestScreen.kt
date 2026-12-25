@@ -65,6 +65,7 @@ import kotlinx.coroutines.launch
 /** A practice test: choose the length, answer, and then see the score. [exam] is empty for a test from all cards. */
 @Composable
 fun TestScreen(exam: String, onBack: () -> Unit, onReview: () -> Unit) {
+    com.lockedin.morning.ui.ease.Assessment()
     var pool by remember { mutableStateOf<List<Card>?>(null) }
     var titles by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var test by remember { mutableStateOf<List<Practice.Q>?>(null) }

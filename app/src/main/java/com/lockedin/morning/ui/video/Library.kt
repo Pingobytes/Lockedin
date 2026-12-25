@@ -191,7 +191,12 @@ fun VideosScreen(onBack: () -> Unit) = GrowPage("Mini videos", onBack) { pad ->
         if (all.isEmpty()) return@LazyColumn
         item(key = "top") {
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (words.isEmpty()) Progress(all, seen) { play(all, it) }
+                if (words.isEmpty()) {
+                    Progress(all, seen) { play(all, it) }
+                    com.lockedin.morning.ui.main.DLink("Studio videos", "500 silent activity walkthroughs") {
+                        com.lockedin.morning.ui.main.MainActivity.openRoute.value = "studio-videos"
+                    }
+                }
                 OutlinedTextField(q, { q = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Search the videos") }, leadingIcon = { Icon(Icons.Rounded.Search, null) })
             }
         }

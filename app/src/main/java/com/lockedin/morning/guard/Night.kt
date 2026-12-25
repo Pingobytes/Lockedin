@@ -54,6 +54,7 @@ object Night {
         if (!ready() || Guard.lessonHolding() || Study.on()) return false
         val now = Time.now()
         val n = current() ?: return false
+        if(s.confirmNight && s.consentNight!=n.start)return false
         return l.nightSkipUntil <= now && !lastAlarmRang(now, n, l.mornNext, l.mornRang)
     }
 
@@ -78,6 +79,9 @@ object Night {
     }
 
     /** A change made during the night starts the next night, so it never locks you out of Settings. */
+    fun skipCurrent(){s.consentNight=0L;skipThis()}
+    fun awaiting():Span? = current()?.takeIf{ready() && s.confirmNight && s.consentNight!=it.start && l.nightSkipUntil<=Time.now() && !lastAlarmRang(Time.now(),it,l.mornNext,l.mornRang)}
+    fun confirm(){awaiting()?.let{s.consentNight=it.start}}
     private fun skipThis() { l.nightSkipUntil = current()?.end ?: 0L }
 
     fun setOn(on: Boolean) { s.nightLock = on; if (on) skipThis() else { l.nightLive = false } }
@@ -98,7 +102,7 @@ object Night {
             l.nightLive = false
             // Once open, it stays open: a new alarm for the bus does not lock the phone again.
             current()?.let { l.nightSkipUntil = it.end }
-            Progress.award(XP)
+            Progress.award(XP); Safety.lockXp(XP)
             Progress.log("night", "Night lock done", "${l.nightLooks} looks at the phone")
             return Change.ENDED
         }

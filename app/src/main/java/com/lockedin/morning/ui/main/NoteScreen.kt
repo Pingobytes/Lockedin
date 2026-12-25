@@ -93,6 +93,10 @@ fun NoteScreen(onBack: () -> Unit, onDone: (String) -> Unit) = GrowPage("From yo
         }, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
         error?.let { Text(it, color = tone.Rose, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 10.dp)) }
         Spacer(Modifier.height(14.dp))
+        if (text.isNotBlank() && text.length < 1500 && link == null) {
+            val errand = com.lockedin.morning.learn.Dawn.errand(text)
+            GhostButton("Errand for tomorrow morning: ${errand.take(50)}") { com.lockedin.morning.learn.Dawn.add(com.lockedin.morning.core.Time.todayDate().plusDays(1), errand); com.lockedin.morning.core.toast(ctx, "It is the first task of tomorrow"); onBack() }
+        }
         BigButton(busy ?: if (link != null) "Read the page" else "Make my lesson", enabled = busy == null && (link != null || text.length >= Notes.MIN_CHARS)) {
             if (link != null) run("Reading the page…") { take(Notes.fromLink(link)) }
             else run("Writing your lesson…") { onDone(Notes.make(Notes.Draft(title, text, from))) }

@@ -99,7 +99,7 @@ private val DAY_NAMES = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Fr
 fun GrowCard(onOpen: (String) -> Unit) {
     val day = Time.today()
     val goal = watch { Grow.goal() }
-    val habits by App.db.grow().habits().collectAsState(null)
+    val habits by remember { App.db.grow().habits() }.collectAsState(null)
     val marks by remember(day) { App.db.grow().marks(day) }.collectAsState(emptyList())
     val exp = watch { Grow.experiment() }
     val ideaDay = watch { App.settings.ideaDay }
@@ -355,7 +355,7 @@ private fun <T> Choices(all: List<T>, value: T, label: (T) -> String, onPick: (T
 @Composable
 private fun HabitsSection() {
     val day = Time.today()
-    val habits by App.db.grow().habits().collectAsState(emptyList())
+    val habits by remember { App.db.grow().habits() }.collectAsState(emptyList())
     val marks by remember(day) { App.db.grow().marks(Time.daysAgo(400)) }.collectAsState(emptyList())
     var edit by remember { mutableStateOf<Habit?>(null) }
     val new = Habit(name = "", createdDay = day)
@@ -380,6 +380,7 @@ private fun HabitsSection() {
             HabitRow(h, mine.any { it.day == day }, sub) { edit = h }
             HabitWeek(h, mine)
         }
+        CombinedHabitCue(habits, marks, Time.todayDate())
     }
     edit?.let { HabitDialog(it) { edit = null } }
 }

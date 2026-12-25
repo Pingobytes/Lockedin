@@ -223,7 +223,7 @@ object CheatSheet {
             .putExtra(Intent.EXTRA_STREAM, uri)
             .putExtra(Intent.EXTRA_SUBJECT, "${e.title} cheat sheet")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        val chooser = Intent.createChooser(send, "Share cheat sheet")
+        val chooser = com.lockedin.morning.learn.kit.Trail.chooser(send, "Share cheat sheet")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, com.lockedin.morning.ui.main.MainActivity::class.java)))
         ctx.startActivity(chooser)

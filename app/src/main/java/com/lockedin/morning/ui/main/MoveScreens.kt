@@ -217,7 +217,7 @@ fun IntervalScreen(onBack: () -> Unit) = LifePage("Interval timer", onBack) {
                 runCatching {
                     beeper?.startTone(when (a.kind) { Intervals.Kind.Work -> ToneGenerator.TONE_PROP_BEEP2; Intervals.Kind.Done -> ToneGenerator.TONE_PROP_ACK; else -> ToneGenerator.TONE_PROP_BEEP }, 400)
                 }
-                Haptics.notice(ctx)
+                Haptics.notice(ctx); com.lockedin.morning.core.Cue.play("Timer ends")
             }
             tick = Time.elapsed()
             if (a.kind == Intervals.Kind.Done) break

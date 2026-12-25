@@ -30,7 +30,7 @@ class Reader(private val ctx: Context, private val sound: AudioAttributes = SPEE
 
     /** [rate] 1 = normal, 0.6 = slowly. [who] = one of [Human.PEOPLE], or null = the person that you chose. */
     fun say(text: String, tag: String = "en-GB", rate: Float = 1f, who: Int? = null, end: (End) -> Unit = {}) {
-        val lang = tag.substringBefore('-'); val clean = SayText.clean(text, lang); halt(clean)
+        val lang = tag.substringBefore('-'); val clean = SayText.clean(com.lockedin.morning.learn.ease.Ease.spoken(text), lang); halt(clean)
         val my = turn.get()
         fun live() = turn.get() == my
         // The model needs a word. It says one letter badly, and the voice of Android says it well.

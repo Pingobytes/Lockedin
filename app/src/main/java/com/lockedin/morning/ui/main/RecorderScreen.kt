@@ -115,7 +115,7 @@ private class Row1(val e: Recordings.Entry, val bytes: Long, val broken: Boolean
 private class Orphan(val name: String, val bytes: Long)
 private class TapeList(val rows: List<Row1>, val orphans: List<Orphan>)
 
-private fun dir(ctx: Context) = File(ctx.filesDir, Recordings.DIR)
+private fun dir(ctx: Context) = File(ctx.applicationContext.filesDir, Recordings.DIR)
 private fun file(ctx: Context, id: Long) = File(dir(ctx), Recordings.fileName(id))
 private fun date(ms: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(ms))
 
@@ -345,7 +345,7 @@ private suspend fun share(ctx: Context, id: Long, title: String) {
         val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
         val i = Intent(Intent.ACTION_SEND).setType("audio/mp4").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         i.clipData = ClipData.newRawUri("", uri)
-        ctx.startActivity(Intent.createChooser(i, "Share the recording").putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, MainActivity::class.java))))
+        ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(i, "Share the recording").putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, MainActivity::class.java))))
     } catch (x: Exception) {
         toast(ctx, "Could not share: ${x.message}")
     }
@@ -410,6 +410,7 @@ private fun Player(e: Recordings.Entry, onBack: () -> Unit, makeCards: () -> Uni
         if (!ok) { p.release(); broken = true; return@LaunchedEffect }
         p.setOnCompletionListener { playing = false; at = 0; audio?.abandonAudioFocusRequest(focus) }
         total = p.duration.toLong().coerceAtLeast(0)
+        com.lockedin.morning.core.Vault.saw("Recorder", e.title)
         player = p
         seek(at)
     }

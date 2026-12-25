@@ -97,8 +97,8 @@ fun MorningBlock(onClose: () -> Unit, onExit: () -> Unit) {
 /** Your morning habits. When all are ticked, the lock ends a few minutes early. */
 @Composable
 private fun Routine() {
-    val habits by App.db.grow().habits().collectAsState(initial = emptyList())
-    val marks by App.db.grow().marks(Time.today()).collectAsState(initial = null)
+    val habits by remember { App.db.grow().habits() }.collectAsState(initial = emptyList())
+    val marks by remember(Time.today()) { App.db.grow().marks(Time.today()) }.collectAsState(initial = null)
     val picked = App.settings.routineHabits
     val due = habits.filter { Grow.dueOn(it, Time.todayDate()) }.let { l -> if (picked.isEmpty()) l.take(3) else l.filter { it.id.toString() in picked } }
     val done = marks?.filter { it.done && it.day == Time.today() }?.map { it.habitId }?.toSet() ?: return

@@ -105,6 +105,9 @@ fun SprintScreen(onBack: () -> Unit) = GrowPage("Sprint", onBack) { pad ->
         phase = RUN
     }
 
+    // With "wait for the voice", the clock starts after the question is read.
+    val read = com.lockedin.morning.ui.ease.heard(if (phase == RUN) deck.getOrNull(at)?.let { cards?.get(it)?.front }.orEmpty() else "")
+    val canRun by androidx.compose.runtime.rememberUpdatedState(read)
     // The clock runs only while this page is in front of you. Leave the page, and it stops.
     val owner = LocalLifecycleOwner.current
     val ready = cards != null
@@ -115,7 +118,7 @@ fun SprintScreen(onBack: () -> Unit) = GrowPage("Sprint", onBack) { pad ->
             while (phase == RUN) {
                 delay(100)
                 val now = Time.elapsed()
-                leftMs = Sprint.tick(leftMs, now - last)
+                if (canRun) leftMs = Sprint.tick(leftMs, now - last)
                 last = now
                 if (leftMs <= 0) finish()
             }

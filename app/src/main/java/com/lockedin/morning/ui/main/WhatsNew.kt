@@ -68,6 +68,14 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
+        Note(157, listOf(
+            Item("🧰", "Study desk", "Study desk is one place for all new tools. Search it with a few words, or say what you want to do.", "desk/home"),
+            Item("🚪", "Safer exits", "Each lock has a button to leave. Locks and safety shows why a lock is on, its history and a place to try the exit.", "desk/safety"),
+            Item("🧩", "Puzzle room", "Short puzzles that need thinking: broken machines, fair debates, bridges and more.", "desk/games"),
+            Item("🔁", "Card order and ideas", "Choose how your cards mix, speak your answers and see why a card comes now.", "desk/reviewlab"),
+            Item("🔒", "Privacy and storage", "See what leaves the phone. Make profiles, exports and a temporary session.", "desk/vault"),
+            Item("👁", "Comfort and access", "Text size, reading ruler, vibration, simple words and buttons in reach of your thumb.", "desk/comfort"),
+        ), tour = true),
         Note(156, listOf(
             Item("🎧", "Study podcast", "Study → Study podcast. Two people talk about your cards, a lesson or your own notes. One asks, you think, the other one answers. Listen with the screen off, tap a line to go there, and save or share the sound file. Your phone makes it.", "podcast"),
             Item("🌙", "Sleep stories", "Today → Life → Sleep stories. Six calm stories, read slowly, with rain or waves under them. The sound goes on after the story and gets quiet.", "stories"),

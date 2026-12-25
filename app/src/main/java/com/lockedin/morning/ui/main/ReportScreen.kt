@@ -72,7 +72,7 @@ fun ReportScreen(onBack: () -> Unit) {
                     com.lockedin.morning.ui.video.PageVideo()
                     week?.let { w ->
                         IconButton(onClick = {
-                            ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND)
+                            ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(android.content.Intent(android.content.Intent.ACTION_SEND)
                                 .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, Report.shareText(w)), null))
                         }) { Icon(Icons.Rounded.Share, "Share") }
                     }

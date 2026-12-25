@@ -87,12 +87,12 @@ fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit =
     val backOuts by days.totalBackOuts().collectAsState(0)
     val focus by days.totalFocus().collectAsState(0)
     val reviews by days.totalReviews().collectAsState(0)
-    val lessons by App.db.videos().doneCount().collectAsState(0)
+    val lessons by remember { App.db.videos().doneCount() }.collectAsState(0)
     val from112 = remember { Time.daysAgo(7L * 16 - 1) }
     val history by days.since(from112).collectAsState(emptyList())
     val from7 = remember { Time.daysAgo(6) }
-    val appTimes by App.db.appTime().since(from7).collectAsState(emptyList())
-    val events by App.db.events().recent(30).collectAsState(emptyList())
+    val appTimes by remember { App.db.appTime().since(from7) }.collectAsState(emptyList())
+    val events by remember { App.db.events().recent(30) }.collectAsState(emptyList())
     val today = history.lastOrNull { it.day == Time.today() }
     val streak by produceState<Progress.Streak?>(null, today) { value = Progress.streak().also { Progress.noteStreak(it.days) } }
     val league by produceState<Progress.League?>(null, today) { value = Progress.league() }

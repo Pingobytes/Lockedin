@@ -191,6 +191,7 @@ fun DrawItScreen(onBack: () -> Unit) {
     key(mode) {
         when (mode) {
             DRAW_GO -> GrowPage("Draw it", ::back) { pad ->
+                com.lockedin.morning.ui.ease.DrawingPage()
                 Column(Modifier.fillMaxSize().padding(pad).padding(horizontal = 16.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         SandTimer(left / (DrawIt.SECONDS * 1000f), Modifier.size(width = 32.dp, height = 48.dp))

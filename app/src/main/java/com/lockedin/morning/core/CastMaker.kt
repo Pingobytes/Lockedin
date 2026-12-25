@@ -33,7 +33,7 @@ object CastMaker {
     @Volatile var watched = false
     private var job: Job? = null
 
-    fun dir(ctx: Context) = File(ctx.filesDir, "casts").apply { mkdirs() }
+    fun dir(ctx: Context) = File(ctx.applicationContext.filesDir, "casts").apply { mkdirs() }
     fun file(ctx: Context, id: Long) = File(dir(ctx), Cast.fileName(id))
     private fun words(ctx: Context, id: Long) = File(dir(ctx), "$id.json")
     fun turns(ctx: Context, id: Long): List<Cast.Turn> = try { Cast.readTurns(words(ctx, id).readText()) } catch (_: Exception) { emptyList() }

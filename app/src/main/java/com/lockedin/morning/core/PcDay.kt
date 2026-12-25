@@ -92,7 +92,8 @@ object PcDay {
                     }
                     "tick" -> tick(o.getString("id"), o.getBoolean("on"))
                     // The number first: the start wakes this link again.
-                    "start" -> { s.pcGot = o.getLong("i"); start(o.optString("key"), o.getInt("min")) }
+                    "start" -> { s.pcGot = o.getLong("i"); if (com.lockedin.morning.guard.Safety.stale(o.optLong("at"), com.lockedin.morning.guard.Safety.state.ended)) said = Time.now() to "You ended the session on the phone. Start it again on the PC if you want it."
+                        else start(o.optString("key"), o.getInt("min")) }
                 }
             } catch (e: Exception) { android.util.Log.w("LockedIn", "pc", e) }
             s.pcGot = todo[end - 1].getLong("i")

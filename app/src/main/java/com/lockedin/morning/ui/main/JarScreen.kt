@@ -153,7 +153,7 @@ fun JarRow(sessions: List<com.lockedin.morning.data.StudySession>, onOpen: () ->
 fun JarScreen(onBack: () -> Unit, onStudy: () -> Unit) = GrowPage("Reward jar", onBack) { pad ->
     val ctx = LocalContext.current
     val state = watch { Jar.state() }
-    val sessions by App.db.study().all().collectAsState(emptyList())
+    val sessions by remember { App.db.study().all() }.collectAsState(emptyList())
     var editing by rememberSaveable { mutableStateOf(false) }
     var claimed by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {

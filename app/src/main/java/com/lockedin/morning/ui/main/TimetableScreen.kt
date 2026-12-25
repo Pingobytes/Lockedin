@@ -93,7 +93,7 @@ internal fun planOf(all: List<StudySession>, min: Int): Timetable.Plan {
 fun TimetableScreen(onBack: () -> Unit, onStudy: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Timetable", onBack) { pad ->
     val s = App.settings
     val classes = watch { Timetable.all() }
-    val all by App.db.study().all().collectAsState(emptyList())
+    val all by remember { App.db.study().all() }.collectAsState(emptyList())
     val min = minute()
     val plan = planOf(all, min)
     var edit by remember { mutableStateOf<Timetable.Lesson?>(null) }

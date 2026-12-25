@@ -111,6 +111,9 @@ import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.theme.extra
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.collectAsState
+import com.lockedin.morning.learn.Workflows
 import kotlinx.coroutines.withContext
 
 /** Rows of one group before "Show all". */
@@ -170,55 +173,115 @@ private fun icon(k: Find.Kind): ImageVector = when (k) {
 }
 
 /** All your own things as one list. Each route is the screen that shows that thing. */
-private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
-    val s = App.settings
-    buildList {
-        fun put(kind: Find.Kind, title: String, body: String, route: String) = add(Find.Item(kind, title, body, route))
+private val staticIndex by lazy {
+    buildList<Find.Item> {
+        deskPages.forEach{(key,v)-> add(Find.Item(Find.Kind.Tool,v.first,v.second,"desk/$key"))}
+        com.lockedin.morning.ui.puzzle.puzzles.forEach { add(Find.Item(Find.Kind.Tool, it.name, it.goal, "desk/games-${it.id}")) }
+        Sec.entries.forEach{sec-> add(Find.Item(Find.Kind.Tool,sec.title,"Settings · ${sec.group} ${sec.words}","settings/${sec.name}"))}
+        com.lockedin.morning.actions.Actions.list.forEach{a->add(Find.Item(Find.Kind.Tool,a.title,"Actions · ${a.group}","actions/${a.id}"))}
+    }
+}
+private val studioIndex = kotlinx.coroutines.sync.Mutex()
+@Volatile private var cachedTools: List<Find.Item>?=null
+private suspend fun toolIndex():List<Find.Item>{
+    cachedTools?.let{return it}
+    studioIndex.lock()
+    try {
+        return cachedTools ?: (staticIndex+com.lockedin.morning.learn.Studio.load().tools.map{tool->
+            Find.Item(Find.Kind.Tool,tool.title,"Studio · ${tool.kind.title} · ${tool.topic} · ${tool.summary}","studio/${tool.id}")
+        }).also{cachedTools=it}
+    }finally{studioIndex.unlock()}
+}
+
+/** One part of the index. The part is made again only if its [mark] changed. */
+private class FindPart(val name: String, val mark: suspend () -> Any, val make: suspend MutableList<Find.Item>.() -> Unit)
+
+private fun MutableList<Find.Item>.put(kind: Find.Kind, title: String, body: String, route: String) = add(Find.Item(kind, title, body, route))
+
+private val parts = listOf(
+    FindPart("tools", { 0 }) {
+        val s = App.settings
         // All pages of Study and Life, also the ones that you hid on the page "Make it yours".
         com.lockedin.morning.learn.Yours.PARTS.forEach { p -> p.items.forEach { put(Find.Kind.Tool, it.name, "${p.page.title}, ${p.name}", it.key) } }
+        com.lockedin.morning.learn.Discovery.tools.forEach {
+            put(Find.Kind.Tool, it.title, it.detail, com.lockedin.morning.learn.Discovery.route(it.id))
+        }
+        put(Find.Kind.Tool, "Actions", "Local tools for your own data and notes", "actions")
+        put(Find.Kind.Tool, "Studio", "Calculators, timers, checklists, templates and quizzes", "studio")
+        addAll(toolIndex())
         put(Find.Kind.Tool, "Make it yours", "Choose and order what the pages show. Hide", "yours/today")
         put(Find.Kind.Tool, "Mini videos", "How each feature works. Tutorials, help", "videos")
         com.lockedin.morning.ui.video.Videos.all(App.ctx).forEach { put(Find.Kind.Video, it.title, it.place, "play/${it.id}") }
         com.lockedin.morning.ui.toolbox.Toolbox.ALL.forEach { put(Find.Kind.Tool, it.title, it.line, "tool/${it.id}") }
+    },
+    FindPart("cards", { App.db.cards().all().hashCode() }) {
+        val s = App.settings
         App.db.cards().all().forEach { put(Find.Kind.Card, it.front, Hard.answer(it), "card/${it.id}") }
+    },
+    FindPart("exams", { App.settings.changes.value to Workflows.stamp() }) {
+        val s = App.settings
         Exams.all().forEach { e ->
             put(Find.Kind.Exam, e.title, (e.chapters.map { it.name } + e.lesson).joinToString(", "), "exam/${e.id}")
             Mistakes.list(s.mistakes, e.id).forEach { put(Find.Kind.Mistake, it.topic, it.note, "mistakes/${e.id}") }
             CheatSheet.notesOf(s.cheatSheets, e.id).forEach { put(Find.Kind.Cheat, it.title.ifEmpty { it.body }, it.body, "cheatsheet/${e.id}") }
         }
+    },
+    FindPart("videos", { App.db.videos().doneNow().hashCode() }) {
+        val s = App.settings
         App.db.videos().doneNow()
             // Sets that only hold cards have nothing to read.
             .filter { !it.id.startsWith(Mine.PREFIX) && (it.durationSec > 0 || (it.summary + it.takeaways + it.notes).isNotBlank()) }
             .forEach { put(Find.Kind.Note, it.title, listOf(it.summary, it.takeaways, it.notes).filter { t -> t.isNotBlank() }.joinToString("\n"), "video/${it.id}") }
+    },
+    FindPart("tasks", { App.settings.changes.value to Workflows.stamp() }) {
+        val s = App.settings
         Homework.all().forEach { put(Find.Kind.Homework, it.title, it.subject, "homework") }
         // Only the open ones: the parking lot does not show the others.
         Parking.open().forEach { put(Find.Kind.Thought, it.text, "", "parking") }
         val exams = Exams.all().map { it.id }.toSet()
         Ask.all().forEach { put(Find.Kind.Question, it.text, it.answer, if (it.exam in exams) "ask/${it.exam}" else "ask") }
+    },
+    FindPart("texts", { App.settings.changes.value to Workflows.stamp() }) {
+        val s = App.settings
         Texts.all().forEach { put(Find.Kind.Text, it.title, it.text, "text/${it.id}") }
         Plans.all().forEach { put(Find.Kind.Plan, it.title, "", "study") }
         Palace.all().forEach { h -> put(Find.Kind.Palace, h.name, h.items.joinToString(", ") { "${it.text} ${it.note}".trim() }, "palace/${h.id}") }
         Mnemonic.saved().forEach { put(Find.Kind.Mnemonic, it.sentence, it.items.joinToString(", "), "mnemonic") }
         Pictures.all().forEach { d -> put(Find.Kind.Picture, d.name.ifBlank { "Picture" }, d.boxes.map { it.word }.filter { it.isNotBlank() }.joinToString(", "), "picture/${d.id}") }
+    },
+    FindPart("people", { App.settings.changes.value to Workflows.stamp() }) {
+        val s = App.settings
         Letter.clean(s.letter).takeIf { it.isNotEmpty() }?.let { put(Find.Kind.Letter, "Your letter", it, "letter") }
         WaitBuy.state().items.forEach { put(Find.Kind.Buy, it.name, "", "waitbuy") }
         Touch.all().forEach { put(Find.Kind.Person, it.name, it.every.label, "touch") }
         Bag.state().days.forEach { (d, l) -> put(Find.Kind.Bag, d.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH), l.joinToString(", "), "bag") }
+    },
+    FindPart("meals", { App.settings.changes.value to Workflows.stamp() }) {
+        val s = App.settings
         val meals = com.lockedin.morning.learn.Meals.state()
         meals.meals.forEach { put(Find.Kind.Meal, it.name, it.ingredients.joinToString(", "), "mymeals") }
         meals.week.forEach { (d, name) -> put(Find.Kind.Meal, name, "Dinner $d", "meals") }
         meals.shop.forEach { put(Find.Kind.Shopping, it.name, if (it.done) "Ticked" else "", "shopping") }
         com.lockedin.morning.learn.Chores.all().forEach { put(Find.Kind.Chore, it.name, "", "chores") }
+    },
+    FindPart("books", { App.settings.changes.value to Workflows.stamp() }) {
+        val s = App.settings
         com.lockedin.morning.learn.Books.state().books.forEach { b ->
             put(Find.Kind.Book, b.title, "${b.author} · ${b.shelf.label}", "book/${b.id}")
             b.quotes.forEach { put(Find.Kind.Quote, it.text, b.title, "book/${b.id}") }
         }
         com.lockedin.morning.learn.Challenges.all().forEach { put(Find.Kind.Challenge, it.text, "${it.length} days", "challenges") }
+    },
+    FindPart("money", { App.settings.changes.value to Workflows.stamp() }) {
+        val s = App.settings
         val money = com.lockedin.morning.learn.Money.state()
         val locale = java.util.Locale.getDefault()
         money.spends.asReversed().forEach { put(Find.Kind.Spend, it.note.ifEmpty { it.category }, "${it.category} · ${WaitBuy.money(it.amount, locale)} · ${it.day}", "money") }
         money.goals.forEach { put(Find.Kind.Goal, it.name, "", "savings") }
         money.bills.forEach { put(Find.Kind.Bill, it.name, "Day ${it.day} of the month", "bills") }
+    },
+    FindPart("life", { App.settings.changes.value to Workflows.stamp() }) {
+        val s = App.settings
         com.lockedin.morning.learn.Care.all().forEach { o -> put(Find.Kind.Care, o.name, (listOf(o.kind.label) + o.tasks.map { it.name }).joinToString(", "), "care") }
         com.lockedin.morning.learn.Hobbies.state().hobbies.forEach { put(Find.Kind.Hobby, it.name, it.kind.label, "hobbies") }
         com.lockedin.morning.learn.Trips.all().forEach { t -> put(Find.Kind.Trip, t.name, (listOf(t.type.label, t.start) + (t.pack + t.before).map { it.name }).joinToString(", "), "trips") }
@@ -227,7 +290,38 @@ private suspend fun index(): List<Find.Item> = withContext(Dispatchers.IO) {
         com.lockedin.morning.learn.MindMap.all(App.settings.mindMaps).forEach { m -> put(Find.Kind.Map, m.title, m.nodes.joinToString(", ") { it.text }, "mindmap/${m.id}") }
         com.lockedin.morning.learn.Recordings.read(App.settings.recordings).list.forEach { r -> put(Find.Kind.Recording, r.title, r.marks.joinToString(", ") { it.text }, "recording/${r.id}") }
         com.lockedin.morning.learn.WindDown.good().forEach { (d, l) -> put(Find.Kind.Good, l.joinToString(", "), d, "good") }
+    },
+)
+
+/** One index for all screens. It stays in memory, and only the changed parts are made again. */
+internal object FindIndex {
+    class State(val items: List<Find.Item> = emptyList(), val done: Boolean = false, val part: Int = 0)
+    val state = kotlinx.coroutines.flow.MutableStateFlow(State())
+    /** How many parts the last run made again. */
+    @Volatile var fresh = 0
+        private set
+    private val gate = kotlinx.coroutines.sync.Mutex()
+    private val marks = HashMap<String, Any>()
+    private val store = LinkedHashMap<String, List<Find.Item>>()
+
+    /** Lets the quiz of a lesson go first. */
+    private suspend fun polite() { while (App.lock.active && App.lock.phase == com.lockedin.morning.guard.Guard.PHASE_QUIZ) kotlinx.coroutines.delay(1000) }
+
+    suspend fun update() = withContext(Dispatchers.IO) {
+        gate.lock()
+        try {
+            var n = 0
+            if (store.isEmpty()) state.value = State(staticIndex)
+            parts.forEachIndexed { i, p ->
+                polite()
+                val m = p.mark()
+                if (marks[p.name] != m) { store[p.name] = buildList { p.make(this) }; marks[p.name] = m; n++; if (!state.value.done) state.value = State(store.values.flatten(), false, i + 1) }
+            }
+            fresh = n
+            if (n > 0 || !state.value.done) state.value = State(store.values.flatten(), true, parts.size)
+        } finally { gate.unlock() }
     }
+    val size get() = parts.size
 }
 
 /** A magnifying glass over a few sheets. */
@@ -250,11 +344,34 @@ private fun FindArt() {
 }
 
 @Composable
-fun FindScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Find anything", onBack) { pad ->
-    var q by rememberSaveable { mutableStateOf("") }
+fun FindScreen(onBack: () -> Unit, onOpen: (String) -> Unit, initial:String="") = GrowPage("Find anything", onBack) { pad ->
+    var q by rememberSaveable { mutableStateOf(initial.take(60)) }
     var all by rememberSaveable { mutableStateOf("") } // The group that shows all its rows.
-    val items by produceState<List<Find.Item>?>(null) { value = index() }
-    val groups = remember(items, q) { Find.search(items.orEmpty(), q) }
+    var generation by remember {mutableStateOf(0)}
+    var issue by remember{mutableStateOf(false)}
+    LaunchedEffect(generation) {
+        issue=false
+        try {FindIndex.update()} catch(e:kotlinx.coroutines.CancellationException){throw e}
+        catch(_:Exception){issue=true}
+    }
+    val shared by FindIndex.state.collectAsState()
+    val items: List<Find.Item>? = shared.items.takeIf { it.isNotEmpty() }
+    var kind by rememberSaveable { mutableStateOf("") }
+    val off = com.lockedin.morning.learn.way.Way.now.off
+    val groups by produceState(emptyList<Find.Group>(), shared, q, off) {
+        val source = shared.items
+        val query = q
+        value = if (query.isBlank()) emptyList()
+            else withContext(Dispatchers.Default) {
+                val hits = Find.search(source, query).map { g -> Find.Group(g.kind, g.items.filter { com.lockedin.morning.learn.way.Way.allowed(it.route, off) }) }.filter { it.items.isNotEmpty() }
+                val wish = com.lockedin.morning.learn.way.Way.wish(query)
+                if (wish.isEmpty()) hits else listOf(Find.Group(Find.Kind.Tool, (wish + hits.firstOrNull { it.kind == Find.Kind.Tool }?.items.orEmpty()).distinctBy { it.route + it.title })) + hits.filter { it.kind != Find.Kind.Tool }
+            }
+    }
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    fun keep() { com.lockedin.morning.learn.way.Way.load(); com.lockedin.morning.learn.way.Way.put(com.lockedin.morning.learn.way.Way.now.copy(query = q, filter = kind, scroll = list.firstVisibleItemIndex)) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (q.isNotBlank()) keep() } }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     // The keyboard opens only for a new search, not when you come back from a result.
     LaunchedEffect(Unit) { if (q.isEmpty()) focus.requestFocus() }
@@ -265,7 +382,14 @@ fun FindScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Find an
             leadingIcon = { Icon(Icons.Rounded.Search, null) },
             trailingIcon = if (q.isEmpty()) null else ({ IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, "Clear") } }),
         )
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            item {
+                if(!shared.done || issue)TextButton(onClick={generation++}){Text(if(issue)"Search interrupted · retry" else "Reading your things, ${shared.part} of ${FindIndex.size}. You can search the pages now.")}
+                val way = com.lockedin.morning.learn.way.Way.now
+                if(q.isBlank() && way.query.isNotBlank()) TextButton(onClick={ q=way.query; kind=way.filter; scope.launch { kotlinx.coroutines.delay(500); list.scrollToItem(way.scroll) } }) { Text("Continue your last search: “${way.query}”" + if (way.filter.isEmpty()) "" else " in ${way.filter}") }
+                if(q.isNotBlank()) PinSearch(q)
+                if(groups.size>1 || kind.isNotEmpty()) Choices(listOf("All")+groups.map{it.kind.label}, kind.ifEmpty{"All"}) { kind = if (it=="All") "" else it }
+            }
             if (groups.isEmpty() && items != null) item {
                 Column(Modifier.fillMaxWidth().padding(top = 36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     FindArt()
@@ -274,14 +398,14 @@ fun FindScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Find an
                     Text(if (q.isBlank()) "Type a word to begin." else "Try a shorter word.", style = MaterialTheme.typography.bodyMedium, color = extra.muted, textAlign = TextAlign.Center)
                 }
             }
-            groups.forEach { g ->
+            groups.filter { kind.isEmpty() || it.kind.label == kind }.forEach { g ->
                 item(key = g.kind.name) {
                     val more = all == g.kind.name
                     SectionTitle("${g.kind.label} · ${g.items.size}")
                     Group {
                         g.items.take(if (more) MOST else FIRST).forEachIndexed { i, x ->
                             if (i > 0) GroupLine()
-                            LineRow(icon(g.kind), Find.snippet(x.title, q), Find.snippet(x.body, q).ifEmpty { null }, onClick = { onOpen(x.route) }, end = { More() })
+                            LineRow(icon(g.kind), Find.snippet(x.title, q), Find.snippet(x.body, q).ifEmpty { null }, onClick = { com.lockedin.morning.learn.way.Way.because = "Search for “$q”"; keep(); onOpen(x.route) }, end = { More() })
                         }
                     }
                     if (!more && g.items.size > FIRST) TextButton(onClick = { all = g.kind.name }) { Text("Show all ${g.items.size}") }

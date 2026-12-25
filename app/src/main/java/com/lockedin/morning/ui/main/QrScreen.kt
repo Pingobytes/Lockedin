@@ -204,7 +204,7 @@ private fun Make() {
 
 /** Black on white in both themes, with 4 light modules around it, on whole pixels. */
 @Composable
-private fun CodePicture(code: Qr.Code) {
+internal fun CodePicture(code: Qr.Code) {
     Canvas(Modifier.fillMaxWidth().aspectRatio(1f).semantics { contentDescription = "QR code" }) {
         drawRect(Color.White)
         val n = code.size
@@ -229,7 +229,7 @@ private fun bitmap(code: Qr.Code): Bitmap {
 
 /** Full brightness while a code shows. */
 @Composable
-private fun Bright() {
+internal fun Bright() {
     val window = (LocalContext.current as? Activity)?.window
     DisposableEffect(window) {
         val old = window?.attributes?.screenBrightness ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE

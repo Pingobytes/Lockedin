@@ -1,6 +1,8 @@
 package com.lockedin.morning.ui.theme
 
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -29,12 +31,12 @@ import androidx.compose.ui.unit.sp
 object Brand {
     val Iris = Color(0xFF8B8CF0)
     val Flame = Color(0xFFFF9152)
-    val Mint = Color(0xFF5FD6A2)
+    val Mint = Color(0xFF59DFC0)
     val Gold = Color(0xFFFFC765)
     val Rose = Color(0xFFFF7C82)
-    val Sky = Color(0xFF6DBBF5)
+    val Sky = Color(0xFF7FCBFA)
     /** The night: behind everything in dark mode. */
-    val Ink = Color(0xFF0F192B)
+    val Ink = Color(0xFF101629)
 }
 
 /** The same colours, as deep as the mode needs: text in them is easy to read on the page in light and in dark mode. */
@@ -43,6 +45,7 @@ data class Tone(val Iris: Color, val Flame: Color, val Mint: Color, val Gold: Co
 
 private val NightTone = Tone(Brand.Iris, Brand.Flame, Brand.Mint, Brand.Gold, Brand.Rose, Brand.Sky)
 private val DayTone = Tone(Color(0xFF4A4BB5), Color(0xFFB8470E), Color(0xFF0B7A4F), Color(0xFF8A5A00), Color(0xFFC02B3B), Color(0xFF1B6CAF))
+val LowMotion = staticCompositionLocalOf { false }
 val LocalTone = staticCompositionLocalOf { NightTone }
 val tone: Tone @Composable get() = LocalTone.current
 
@@ -61,21 +64,21 @@ private val Dark = darkColorScheme(
     background = Brand.Ink, onBackground = Color(0xFFEDF2FA),
     surface = Brand.Ink, onSurface = Color(0xFFEDF2FA),
     surfaceVariant = Color(0xFF22314C), onSurfaceVariant = Color(0xFFA3B1CA),
-    surfaceContainerLowest = Color(0xFF0B1322), surfaceContainerLow = Color(0xFF142037), surfaceContainer = Color(0xFF18253C),
+    surfaceContainerLowest = Color(0xFF0B1322), surfaceContainerLow = Color(0xFF151E35), surfaceContainer = Color(0xFF1B2440),
     surfaceContainerHigh = Color(0xFF1D2B45), surfaceContainerHighest = Color(0xFF2A3A57),
     outline = Color(0xFF4A5C7C), outlineVariant = Color(0xFF2C3C59), error = Brand.Rose, onError = Color(0xFF3A060B),
 )
 
 private val Light = lightColorScheme(
-    primary = Color(0xFF1F4E96), onPrimary = Color.White, primaryContainer = Color(0xFFD9E6F8), onPrimaryContainer = Color(0xFF0C2850),
+    primary = Color(0xFF4146AB), onPrimary = Color.White, primaryContainer = Color(0xFFD9E6F8), onPrimaryContainer = Color(0xFF0C2850),
     secondary = Color(0xFFB8470E), onSecondary = Color.White, secondaryContainer = Color(0xFFFFE2CF), onSecondaryContainer = Color(0xFF3A1A00),
     tertiary = Color(0xFF0B7A4F), onTertiary = Color.White, tertiaryContainer = Color(0xFFCDEFDF), onTertiaryContainer = Color(0xFF00321F),
-    background = Color(0xFFEFF4FA), onBackground = Color(0xFF14213A),
-    surface = Color(0xFFEFF4FA), onSurface = Color(0xFF14213A),
-    surfaceVariant = Color(0xFFE0E8F3), onSurfaceVariant = Color(0xFF53627B),
+    background = Color(0xFFF3F5FC), onBackground = Color(0xFF14213A),
+    surface = Color(0xFFF3F5FC), onSurface = Color(0xFF14213A),
+    surfaceVariant = Color(0xFFE0E8F3), onSurfaceVariant = Color(0xFF505D76),
     surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF8FAFD), surfaceContainer = Color(0xFFE9EFF8),
     surfaceContainerHigh = Color(0xFFE3EBF6), surfaceContainerHighest = Color(0xFFD9E3F1),
-    outline = Color(0xFFAEBCD1), outlineVariant = Color(0xFFD3DDEB), error = Color(0xFFC02B3B), onError = Color.White,
+    outline = Color(0xFFAEBCD1), outlineVariant = Color(0xFFDAE0F0), error = Color(0xFFC02B3B), onError = Color.White,
 )
 
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
@@ -92,7 +95,7 @@ private fun sans(size: Int, line: Int, weight: Int = 400) = TextStyle(fontFamily
 
 val AppType = Typography(
     displayLarge = tall(104, 100), displayMedium = tall(76, 76), displaySmall = tall(54, 54),
-    headlineLarge = tall(44, 46), headlineMedium = tall(36, 38), headlineSmall = tall(29, 32),
+    headlineLarge = tall(40, 44), headlineMedium = tall(33, 37), headlineSmall = tall(29, 32),
     titleLarge = sans(20, 26, 700), titleMedium = sans(16, 22, 600), titleSmall = sans(14, 20, 600),
     bodyLarge = sans(16, 24), bodyMedium = sans(14, 21), bodySmall = sans(13, 18),
     labelLarge = sans(15, 20, 600), labelMedium = sans(12, 16, 600), labelSmall = sans(11, 14, 600),
@@ -100,7 +103,7 @@ val AppType = Typography(
 
 val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp), extraLarge = RoundedCornerShape(28.dp),
+    large = RoundedCornerShape(23.dp), extraLarge = RoundedCornerShape(30.dp),
 )
 
 /** A colour theme: the accent used in dark mode, the deeper accent used in light mode, and a hero gradient. */
@@ -108,7 +111,7 @@ data class Accent(val id: String, val name: String, val dark: Color, val light: 
 
 object Themes {
     val ACCENTS = listOf(
-        Accent("dawn", "First light", Brand.Gold, Color(0xFF1F4E96), Color(0xFFF3A65E), Color(0xFF2F66B3)),
+        Accent("dawn", "First light", Brand.Gold, Color(0xFF4146AB), Color(0xFFF3A65E), Color(0xFF2F66B3)),
         Accent("iris", "Iris", Color(0xFF8B6CFF), Color(0xFF5A3CE8), Color(0xFF7B5CFA), Color(0xFF3A23B8)),
         Accent("ocean", "Ocean", Color(0xFF5B9BFF), Color(0xFF1F5FD6), Color(0xFF3B82F6), Color(0xFF1E3A8A)),
         Accent("forest", "Forest", Color(0xFF3DD68C), Color(0xFF15803D), Color(0xFF22A060), Color(0xFF0B4D2E)),
@@ -174,19 +177,23 @@ private fun buildScheme(ctx: android.content.Context, accentId: String, dark: Bo
 @Composable
 fun LockedInTheme(forceDark: Boolean = false, content: @Composable () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val tick by com.lockedin.morning.App.settings.changes.collectAsState()
-    val mode = androidx.compose.runtime.remember(tick) { com.lockedin.morning.App.settings.themeMode }
-    val accentId = androidx.compose.runtime.remember(tick) { com.lockedin.morning.App.settings.accent }
+    val settings = com.lockedin.morning.App.settings
+    val appearance = androidx.compose.runtime.remember(settings) {
+        settings.changes.map { Triple(settings.themeMode, settings.accent, settings.lowMotion) }.distinctUntilChanged()
+    }
+    val selection by appearance.collectAsState(Triple(settings.themeMode, settings.accent, settings.lowMotion))
+    val mode = selection.first
+    val accentId = selection.second
     val systemDark = isSystemInDarkTheme()
     val dark = forceDark || when (mode) { "light" -> false; "dark", "black" -> true; else -> systemDark }
     val black = mode == "black"
     val scheme = androidx.compose.runtime.remember(accentId, dark, black) { buildScheme(ctx, accentId, dark, black) }
     val hero = if (accentId == Themes.DYNAMIC) listOf(scheme.primary, scheme.primary.copy(alpha = 0.75f).compositeOver(Color.Black))
         else Themes.accent(accentId).let { listOf(it.heroA, it.heroB) }
-    val card = if (dark) (if (black) Color(0xFF101319) else Color(0xFF18253C)) else Color.White
-    val cardHigh = if (dark) (if (black) Color(0xFF191D26) else Color(0xFF23324D)) else Color(0xFFE4ECF7)
+    val card = if (dark) (if (black) Color(0xFF101319) else Color(0xFF1B2440)) else Color.White
+    val cardHigh = if (dark) (if (black) Color(0xFF191D26) else Color(0xFF293555)) else Color(0xFFE8ECFA)
     val extra = if (dark) Extra(Brand.Mint, Brand.Gold, Brand.Flame, Brand.Gold, Color(0xFF9DACC7), card, cardHigh, if (black) Color(0xFF262B36) else Color(0xFF2E3E5C))
-    else Extra(DayTone.Mint, DayTone.Gold, DayTone.Flame, DayTone.Gold, Color(0xFF53627B), card, cardHigh, Color(0xFFD3DDEB))
+    else Extra(DayTone.Mint, DayTone.Gold, DayTone.Flame, DayTone.Gold, Color(0xFF505D76), card, cardHigh, Color(0xFFDAE0F0))
     val sky = SkyBar.value
     // Status and navigation bar icons follow the app's mode, not the phone's.
     val view = androidx.compose.ui.platform.LocalView.current
@@ -203,6 +210,7 @@ fun LockedInTheme(forceDark: Boolean = false, content: @Composable () -> Unit) {
         // Text drawn outside a Surface takes LocalContentColor. Set it here so no screen
         // falls back to black (that made text unreadable in dark mode).
         androidx.compose.runtime.CompositionLocalProvider(
+            LowMotion provides (selection.third || com.lockedin.morning.learn.ease.Ease.now.calm || !android.animation.ValueAnimator.areAnimatorsEnabled()),
             LocalExtra provides extra,
             LocalHero provides hero,
             LocalTone provides if (dark) NightTone else DayTone,

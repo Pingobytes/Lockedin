@@ -50,6 +50,11 @@ class GuardService : AccessibilityService() {
 
         private const val CHANNEL = "guard"
         private const val NOTIF_TIMER = 7
+        fun clearExpired(ctx:android.content.Context):Boolean {
+            if(Guard.blockingFocus() || Guard.onBreak() && App.lock.active)return false
+            ctx.getSystemService(NotificationManager::class.java)?.cancel(NOTIF_TIMER)
+            return true
+        }
 
         private val ALWAYS_ALLOWED = setOf(
             "com.android.phone", "com.android.server.telecom", "com.android.emergency", "com.google.android.apps.safetyhub",
@@ -153,7 +158,11 @@ class GuardService : AccessibilityService() {
     }
 
     override fun onDestroy() {
-        instance = null
+        if (instance === this) {
+            instance = null
+            if(App.lock.active && App.lock.locking)Rescue.release(App.lock.startedAt,"Accessibility service disconnected")
+            runCatching { GateTrials.check() }
+        }
         ui.removeCallbacksAndMessages(null)
         if (registered) {
             try { unregisterReceiver(unlockReceiver) } catch (_: Exception) {}
@@ -171,6 +180,7 @@ class GuardService : AccessibilityService() {
         if (ignorable(pkg)) return
         val changed = pkg != currentPkg
         currentPkg = pkg
+        if(changed) RuleCheck.observe(pkg)
         if (changed && pkg in App.settings.gatedApps) pendingOpens[pkg] = (pendingOpens[pkg] ?: 0) + 1
         try { enforce() } catch (_: Exception) {}
     }
@@ -184,7 +194,10 @@ class GuardService : AccessibilityService() {
     }
 
     private fun onUnlock() {
+        val prefs=App.settings.sp
+        if(Time.now()-prefs.getLong("guardSeen",0)>RuleCheck.DAY)prefs.edit().putLong("guardSeen",Time.now()).apply()
         if (!screenOn()) return
+        if(Guard.inPhoneCall()){Guard.checkInterruption();return}
         refreshIme()
         Genres.refreshAsync()
         if (!Guard.lessonActive()) YouTube.warmUpAsync()
@@ -201,6 +214,7 @@ class GuardService : AccessibilityService() {
         val dt = if (lastTick == 0L) 0.0 else ((now - lastTick) / 1000.0).coerceAtMost(3.0)
         lastTick = now
         val on = screenOn()
+        if(App.lock.active)Guard.checkInterruption()
         if (now - lastObserve > 5000) { lastObserve = now; Morning.observe(this) }
         if (App.settings.nightLock || App.lock.nightLive) night(on)
         if (App.settings.morningLock) morning(on, dt)
@@ -208,6 +222,7 @@ class GuardService : AccessibilityService() {
         sit(on, now)
         Together.tick(this, on)
         Dates.tick(this)
+        Safety.tick()
         if (on) {
             val root = try { rootInActiveWindow } catch (_: Exception) { null }
             root?.packageName?.toString()?.let { if (!ignorable(it)) currentPkg = it }
@@ -219,6 +234,7 @@ class GuardService : AccessibilityService() {
         } else {
             lockAcc = 0.0
         }
+        Passes.tick(if(on)currentPkg else null,if(on)currentSite?.let{Guard.SITE+it} else null,dt)
         updateTimerNotification()
         if (now - lastFlush > 15_000) { flush(); headsUp(); Study.save() }
     }
@@ -297,6 +313,7 @@ class GuardService : AccessibilityService() {
             }
         }
         planHint()
+        val more = Extras.settle(Extras.rules, Time.todayDate()); if (more != Extras.rules) Extras.edit { more }
         val (f, min) = Schedules.startingSoon() ?: return
         val key = "${Time.today()}:${f.id}"
         if (s.sp.getString("headsUp", "") == key) return
@@ -328,10 +345,12 @@ class GuardService : AccessibilityService() {
         if (usedDay == Time.today()) usedToday.merge(key, dt, Double::plus)
     }
 
+    private var currentUrl = ""
+    private val launcher by lazy { runCatching { packageManager.resolveActivity(android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName }.getOrNull().orEmpty() }
     /** Reads the browser's address bar. Skips it while you are typing in it. */
     private fun readSite() {
         val ids = BROWSERS[currentPkg]
-        if (ids == null || !App.settings.siteBlocking) { currentSite = null; return }
+        if (ids == null || !App.settings.siteBlocking && Extras.rules.open == null) { currentSite = null; currentUrl = ""; return }
         val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return
         var url: String? = null
         for (id in ids) {
@@ -340,6 +359,7 @@ class GuardService : AccessibilityService() {
             url = n.text?.toString()
             if (!url.isNullOrBlank()) break
         }
+        currentUrl = url.orEmpty()
         val site = url?.let { Guard.siteFor(it) }
         if (site != null && site != currentSite) pendingOpens[Guard.SITE + site] = (pendingOpens[Guard.SITE + site] ?: 0) + 1
         currentSite = site
@@ -359,7 +379,8 @@ class GuardService : AccessibilityService() {
                 dao.upsert(cur.copy(sec = cur.sec + (secs[pkg] ?: 0.0).toInt(), opens = cur.opens + (opens[pkg] ?: 0)))
             }
             val total = secs.values.sum().toInt()
-            if (total > 0) Progress.bumpNow { it.copy(distractSec = it.distractSec + total, spentSec = it.spentSec + if (spend) total else 0) }
+            val paid = secs.filterKeys { Extras.paid(it, Time.now()) }.values.sum().toInt()
+            if (total > 0) Progress.bumpNow { it.copy(distractSec = it.distractSec + total, spentSec = it.spentSec + if (spend) total - paid else 0) }
         }
         if (force) kotlinx.coroutines.runBlocking { job.join() }
     }
@@ -378,8 +399,13 @@ class GuardService : AccessibilityService() {
     private fun enforce() {
         val pkg = currentPkg
         if (pkg.isEmpty() || pkg == packageName || !screenOn()) return
+        if(pkg in setOf("com.android.permissioncontroller","com.google.android.permissioncontroller",
+                "com.android.packageinstaller","com.google.android.packageinstaller")) return
+        if(pkg in App.settings.essentialApps || RuleCheck.temporary(pkg) || allowed(pkg)) return
         val s = App.settings
-        if (!s.enabled || s.isPaused()) return
+        // The apps of the work profile, and the free time for messages in the morning.
+        if (Safety.workOnly(this, pkg) || com.lockedin.morning.learn.Dawn.inboxNow()) return
+        if (!s.enabled || s.isPaused() || Guard.inPhoneCall()) return
 
         // 0. The morning or night lock: the whole phone, except calls, alarms and the apps you chose.
         val whole = if (Morning.holding()) Guard.SCREEN_MORNING else if (Night.holding()) Guard.SCREEN_NIGHT else if (Study.holding()) Guard.SCREEN_STUDY else null
@@ -413,11 +439,26 @@ class GuardService : AccessibilityService() {
 
         val site = if (pkg in BROWSERS) currentSite?.let { Guard.SITE + it } else null
 
+        val visits = Passes.access()
+        val visitTime = Time.now()
+        // These exceptions cover discretionary gates and focus only. They cannot bypass
+        // a lesson, a study block, the morning/night rules or the daily usage limit.
+        val focusException = visits.focusException(pkg, visitTime)
         // 2. Focus session or focus schedule: distracting apps and sites are off-limits.
         if (Guard.blockingFocus()) {
-            if (pkg in s.gatedApps) bounce(Guard.SCREEN_FOCUS, pkg, null)
+            if (pkg in s.gatedApps && !focusException) bounce(Guard.SCREEN_FOCUS, pkg, null)
             else if (site != null) bounce(Guard.SCREEN_FOCUS, site, null)
-            return
+            // A limit for changes between apps in one focus block.
+            val block = if (Guard.focusActive()) App.lock.focusStartedAt else Guard.blockEndsAt()
+            val free = pkg in s.studyAllowed || pkg in Extras.count.last.let { setOf(it) } || pkg == launcher
+            if (Extras.over(block, pkg, free)) { bounce(Guard.SCREEN_FOCUS, pkg, "You used your ${Extras.rules.switches} app changes for this focus block"); return }
+            if (!focusException || site != null) return
+        }
+        val link = Extras.rules.open
+        if (link != null) {
+            val page = if (pkg in BROWSERS) currentUrl else null
+            if (pkg in BROWSERS && Extras.strayed(link, page, visitTime)) { performGlobalAction(GLOBAL_ACTION_BACK); toast("Only the source page is open now. Change it in App passes → More."); currentUrl = ""; return }
+            if (Extras.allows(link, pkg, page, visitTime)) return
         }
 
         // 3. Daily limit used up: blocked until tomorrow.
@@ -432,12 +473,16 @@ class GuardService : AccessibilityService() {
         }
 
         // 4. Mindful gate for distracting apps and sites.
-        val key = when {
-            Guard.isGated(pkg) -> pkg
-            site != null && Guard.isGatedSite() -> site
-            else -> return
+        val appGate = pkg.takeIf { Guard.isGated(it) }
+        val siteGate = site?.takeIf { Guard.isGatedSite() }
+        if (appGate == null && siteGate == null) return
+        val key = PassPlan.gate(appGate, siteGate, visitTime, visits, Passes.config()) ?: return
+        if (Guard.hasPass(key)) {
+            if (App.settings.checkPurpose && App.lock.checkAt in 1..Time.now()) {
+                showGate(Guard.SCREEN_TIMES_UP, key)
+            }
+            return
         }
-        if (Guard.hasPass(key)) return
         if (App.lock.passApp == key && App.lock.passUntil in 1..Time.now()) {
             // The time you chose ran out while you were in the app.
             Guard.endPass()
@@ -486,11 +531,13 @@ class GuardService : AccessibilityService() {
             if (Guard.focusActive()) Guard.endFocus(false, alert = false)
             return
         }
+        if (LockActivity.current == null && currentPkg != launcher) Safety.before = currentPkg
         Guard.open(this, screen, pkg, msg)
     }
 
     /** Optional: leave YouTube Shorts / Instagram Reels as soon as they open. */
     private fun checkShorts() {
+        if(currentPkg in App.settings.essentialApps || RuleCheck.temporary(currentPkg)) return
         val s = App.settings
         val pkg = currentPkg
         if (!s.enabled || s.isPaused() || Guard.inWorkHours()) return

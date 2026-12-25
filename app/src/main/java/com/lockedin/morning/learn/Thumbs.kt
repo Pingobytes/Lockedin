@@ -42,6 +42,7 @@ object Thumbs {
     }
 
     private fun load(id: String, f: File) {
+        com.lockedin.morning.core.Vault.gate()
         val c = URL(YouTube.thumb(id)).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 10_000; c.readTimeout = 15_000

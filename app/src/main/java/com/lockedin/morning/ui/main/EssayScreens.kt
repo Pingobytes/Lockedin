@@ -281,7 +281,7 @@ private fun Checked(e: Essay, onWrite: () -> Unit) {
         }
         Text(Ai.where("the text of your essay") + ".", style = MaterialTheme.typography.bodySmall, color = extra.muted)
     }
-    GhostButton("Send the text to another app") { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Essays.text(e)), "Send the essay")) }
+    GhostButton("Send the text to another app") { ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Essays.text(e)), "Send the essay")) }
 }
 
 /** Only the text, the part that you write now, and the time. */

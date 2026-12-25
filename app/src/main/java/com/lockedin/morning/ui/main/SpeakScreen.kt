@@ -96,11 +96,11 @@ internal class Voice(private val ctx: Context) {
 
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
 
-    fun say(text: String, tag: String, slow: Boolean = false) {
+    fun say(text: String, tag: String, slow: Boolean = false, who: Int? = null) {
         stop(); problem = ""; saying = true
         if (Practice.on) { ui.postDelayed({ saying = false }, 1600); return }
         val my = ++count
-        reader.say(text, tag, if (slow) 0.65f else 0.95f) { e -> ui.post { if (my == count) {
+        reader.say(text, tag, if (slow) 0.65f else 0.95f, who) { e -> ui.post { if (my == count) {
             saying = false
             problem = when (e) {
                 Reader.End.DONE -> ""
@@ -133,7 +133,7 @@ internal class Voice(private val ctx: Context) {
             override fun onEndOfSpeech() {}
             override fun onPartialResults(b: Bundle?) { words(b).filter { it.isNotBlank() }.let { if (it.isNotEmpty()) best = it } }
             override fun onEvent(t: Int, b: Bundle?) {}
-            override fun onResults(b: Bundle?) { val w = words(b).ifEmpty { best }; if (ear === e) stop(); if (w.isEmpty()) problem = QUIET else onHeard(w) }
+            override fun onResults(b: Bundle?) { if (ear !== e) return; val w = words(b).ifEmpty { best }; if (ear === e) stop(); if (w.isEmpty()) problem = QUIET else onHeard(w) }
             override fun onError(code: Int) {
                 if (ear !== e) return
                 stop()

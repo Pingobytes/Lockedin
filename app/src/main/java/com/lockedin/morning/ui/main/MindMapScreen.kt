@@ -344,6 +344,12 @@ private fun Editor(map: MindMap.Map, modifier: Modifier, onBack: () -> Unit) {
                     TextButton(onClick = { save(old); undo = null }) { Text("Undo") }
                 }
             }
+            var list by rememberSaveable { mutableStateOf(false) }
+            com.lockedin.morning.ui.kit.Link(if (list) "Hide the parts" else "Read the map part by part") { list = !list }
+            if (list) {
+                val b = bounds(at, sizes)
+                com.lockedin.morning.ui.ease.PartsList(at.entries.sortedBy { it.key }.map { (k, v) -> com.lockedin.morning.learn.ease.Parts.Part(map.text(k), (v.x - b[0]) / (b[2] - b[0]).coerceAtLeast(1f), (v.y - b[1]) / (b[3] - b[1]).coerceAtLeast(1f)) }, open = true)
+            }
             Text(if (map.nodes.size >= MindMap.MAX_NODES) "This map is full (${MindMap.MAX_NODES} branches)." else "Selected: ${map.text(sel)}",
                 style = MaterialTheme.typography.labelLarge, color = extra.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

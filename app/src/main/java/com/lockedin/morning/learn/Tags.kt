@@ -12,6 +12,7 @@ object Tags {
     enum class Does(val id: String, val title: String, val sub: String) {
         STUDY("study", "Start to study", "Put it on your desk"),
         FOCUS("focus", "Focus on and off", "Put it where you work"),
+        MORNING("morning", "Start the morning", "Put it on your study desk"),
         UP("up", "End the morning lock", "Put it in the kitchen or the bathroom"),
         WATER("water", "Count a glass of water", "Put it on your bottle"),
         NIGHT("night", "Start the wind-down", "Put it next to your bed"),

@@ -1,0 +1,52 @@
+## Study desk
+# d-home | Study desk | desk/home | 🧰
+@in Today → Study desk
+All the new tools are in one list.
+> wait 2
+Type a word to find a tool.
+> type Find a tool = exam
+> wait 2
+
+# d-safety | Safer exits | desk/safety | 🚪
+@in Study desk → Locks and safety
+Here you see why a lock is on.
+> tap Why now
+The timeline shows what started and ended it.
+> tap Timeline
+Try the exit here. Nothing is locked.
+> tap Exit button
+> wait 2
+
+# d-games | Puzzle room | desk/games | 🧩
+@in Study desk → Puzzle room
+Each puzzle needs a different way to think.
+> wait 2
+Choose one and start.
+> tap Broken machine
+> wait 2
+
+# d-order | Card order and ideas | desk/reviewlab | 🔁
+@in Study desk → Card order and ideas
+Choose the rules for the order of your cards.
+> tap Mix by ideas
+See one idea as an equation, a picture and a text.
+> tap Three views
+> wait 2
+
+# d-vault | Privacy and storage | desk/vault | 🔒
+@in Study desk → Privacy and storage
+See what leaves the phone.
+> wait 2
+Give each person at home a profile.
+> tap Profiles
+See what uses the storage.
+> tap Storage
+> wait 2
+
+# d-comfort | Comfort and access | desk/comfort | 👁
+@in Study desk → Comfort and access
+Make the text larger, or use a reading ruler.
+> tap Reading ruler
+Choose a vibration for each sound.
+> tap Sound and touch
+> wait 2

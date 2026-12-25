@@ -1,6 +1,6 @@
 # Locked In privacy policy
 
-Last change: 23 December 2026
+Last change: 25 December 2026
 
 ## The short version
 
@@ -9,6 +9,60 @@ Locked In has no ads and no trackers. Your data stays on your phone. It goes to 
 ## What stays on your phone
 
 Your lessons, notes, cards, habits, goals, check-ins, study times, reading plans, exams and your marks, parked thoughts, your traffic lights, your questions for the teacher and their answers, your score guesses, your sleep answers and wake time, your letter to yourself, your picture cards, your memory palaces, your saved memory sentences, your best game scores, your reward jar and earned rewards, your start ritual list, your ordered lists, comparisons, tables and drawings, your verb drills, your time guesses, your study bingo cards, your time capsules, the mini videos that you watched, the explainer videos that you watched, the life of your exam bosses and the day that you beat them, the experiments, countries, letters, notes, puzzles, molecules and equations that you practised, your dictation list and mistakes, your podcasts and sleep stories, your talks and their results, your number scores, the program that you wrote, your face-down times, your list of things to do instead of scrolling and when you did them, your wait-to-buy list with prices, the names of the people in Keep in touch with how often and the last time, your bag lists, your planned dinners, saved meals and shopping list, your cook timers, your chores and when you did them, your books with your pages, reading time, ratings, yearly goal and saved quotes, your challenges and the days that you ticked, your three good things, your evening routine steps and sleep sound choice, your water counts, your spending log, budgets, savings goals, bills and subscriptions (you type them, and the app does not connect to a bank), your pets and plants with their care tasks, your hobbies and practice times, your trips with their lists, your dates to remember with gift ideas and renewal dates, your car and home upkeep jobs and when you did them, your Toolbox favourites, wheel options, team names, saved decisions, tally counters and stopwatch times, your Toolbox notes of where you put things, lent and borrowed items with names, where you parked, clothing sizes of you and others, watch list, places to try, recipes, wish list, bucket list and one line a day with mood, your wins, kindness cards that you drew and ticked, answers to the daily question, favourite words, riddle days, no-spend days and declutter counts, your Toolbox hours worked this week, typed exchange rates, subscriptions and net worth lines, your Toolbox brain game, typing and reading best scores and streaks, your best tap score, your gadget settings (metronome speed, level setting, lamp light, timer and game clock times), scoreboard names and scores and world clock cities, your mood log and favourite affirmations, your favourite idioms, saved dinner ideas and fridge foods with their dates, your writing goal and starred study words, your workout log and best plank time, your favourite story starters and names, your favourite team names, your star charts, reward jar, reading log and allowance, your travel journal, your priority lists, goals, decision journal and countdowns, your habits, values, strengths, self-care ticks and journal, your crosswords, mind maps, fast reader text, sums and graphs, your photos of the day with their lines, your class recordings with their marks, your night sky city, your maths results, essays with their quotes, own sentences and speaking scores, your stickers, the order of your pages, your focus music and desk clock choices, interval timer choices, outside times and sitting break setting, screen time, app list, settings and history. The text of a card leaves the phone only if you use it in a card duel, or with a feature below that needs it. Keep in touch does not read your contacts. Its Message button opens your share sheet with a short text that has the name, and you choose if you send it. When you share the shopping list, you choose where it goes. A quote picture has the quote, the book and the author. A challenge picture has the challenge text and your days, and no name. You choose where these pictures go. These lists are part of your backup file and of the Pro cloud backup. The spirit level, the compass and the night sky read the motion sensors of the phone only while their page is open, and save no readings. The night sky does not ask where you are: you pick a city. The page for QR codes does not save a Wi-Fi password. The date calculator and Morse flasher do not save what you type.
+
+## Lesson preferences
+
+The app stores weekday and weekend length settings and preferred and muted channel names with your settings. They can be included in backups. It applies these choices on the device when selecting videos. Fetching channel feeds and running searches still contacts YouTube.
+
+## Unfinished lessons
+
+Locked In stores the identifiers, playback positions, furthest watched positions and quiz stage of up to 20 recently interrupted lessons in local app preferences. The lesson library keeps unfinished video records. Dismissing a lesson from Learn → Queue clears its saved position and keeps its notes and cards.
+
+A return date is optional and stored locally. It changes when a lesson appears on Today. During lessons, Locked In can check the Android audio mode to detect a possible call. This check does not read call logs, phone numbers or conversation audio. A private exit skips the exit log and linked partner alert. Shared study participants can still see when you leave.
+
+## Study desk and projects
+
+Local records include saved drawings, planning and revision notes, project evidence, bookings, timers and handovers. A full ZIP backup can contain these records, including working notes and saved credentials. Keep this file private. Project records and Study desk drafts are excluded from the smaller cloud backup.
+
+Project files you select are copied to private app storage. They and archived submission copies are excluded from backups. Removing the app deletes these copies. Keep your originals. A portfolio includes the project title, completed milestone titles, skills and public evidence. Check the text preview before you choose a destination. The export omits private notes, mentor requests, file paths and photos. Your chosen file provider may sync the export.
+
+## Habit experiments
+
+The experiment stores effort times, steps, wake-time choices, outcomes and any details you add about your routine. Those details can include earlier activities, competing habits, workload, dismissed reminders and a private retirement note. Daily details come from your entries. The experiment does not read your notifications. These records can be included in a full ZIP backup and stay out of the smaller cloud backup.
+
+Shared cue suggestions in Grow use your last 30 days of habit check-ins. Accepting a suggestion changes the cue on both habits. Each keeps its existing schedule and history.
+
+## App passes and work sessions
+
+Gate questions, reminders, archived gates, saved tasks (up to ten per app or site), planned windows and trip choices are stored on your device. A paused pass is held in memory and can be resumed from the same gate that day while the app is still running. Temporary access is cleared during backup recovery.
+
+**App passes → Report** starts with pass history off. If you enable it, Locked In keeps your last 60 visits, including the app or site, purpose, optional project label, start time, planned and estimated foreground time, and how the visit ended. It also counts quick returns after backing out. You can turn off recording and erase the report separately. The ordinary activity log can still record which gate you opened and a preset reason. It uses “Single task” for a custom purpose.
+
+The report also stores labels you choose and up to 14 daily entries with estimates, event names and no-visit confirmations. Clearing pass records removes these entries. Reports cover the most recent 60 recorded passes. A day cut short by that limit is excluded from comparisons.
+
+**App passes → Experiment** is optional and runs independently of pass history. It saves daily decision counts by prompt order, total requested seconds, dates, the selected outcome, access status and any notes or exclusions you enter. The automatic counts omit app names and task text. It checks usage access status at setup and during the comparison without requesting usage access. It flags changes observed at a gate, when you open the experiment or when the accessibility service disconnects. A change between checks may go undetected. Use **Stop and delete experiment** to remove this record and turn off the extra question. The experiment and report may be in a full ZIP backup and are excluded from the smaller cloud backup.
+
+The work journal stores your current session, minimum times by activity and up to 40 reviews with your recorded steps, decisions and ratings. Thoughts sent to a project stay with that project and are left out of portfolio text. These journals, project records, pass settings and pass reports can be included in a full ZIP backup and are excluded from the smaller cloud backup.
+
+If you request a session extension with a connected calendar, Locked In checks timing and availability for visible timed events on your selected calendars. This check skips event titles and descriptions. The optional keyboard pause checks whether an external keyboard is connected while the session screen is open. It reads no keystrokes.
+
+## Actions
+
+Actions run on your device. A history action reads the relevant local records when you run it. It leaves them unchanged. The note picker lists up to 100 recent saved notes. Selecting one loads a copy into the editor. Inputs and results can be restored with the current screen and are not added to a permanent action log. The app stores the IDs of bookmarked actions locally. **Copy** places a result on the system clipboard and **Save file** writes it to the destination you choose, which may be a cloud provider.
+
+## Studio
+
+Studio stores your saved activities, completion history, most recently opened activity, checklist ticks, timer state, playback speed and any drafts you save in the app’s private storage on this device. Studio data is separate from the settings export. Delete a draft from its template with **Delete draft** and **Confirm delete**. Copying a draft or result puts it on the system clipboard. The silent walkthroughs run locally from bundled text and drawing code.
+
+## Explore
+
+The adaptive library remembers the last 40 visits to supported activities by screen name. Turn it off or clear these visits in Explore → Adaptive library. Challenge progress, saved curriculum topics, audiobook positions and bookmarks are stored with your settings and can be included in backups. Audiobook studio keeps the document text in memory while you use it. Personal radio can read private briefing and study information aloud.
+
+Study now and the illustrated feed store the date, card or question identifiers, answer choices or recall marks, retry progress and your preferred round length in local settings. These progress records contain no question or answer text. They can be included in settings backups. The app ignores previous days’ rounds and replaces saved progress as you practise.
+
+Search and curriculum matching run on the phone. If you request an AI answer, the question and up to five matching excerpts go to the configured AI. Other AI actions can include your conversation, the selected card or a short section of a podcast transcript. The app keeps practice conversations only while the page is open. The provider may have its own retention rules.
+
+Hands-free study listens for a command after each prompt while the feature is running. Say “stop”, tap Stop listening or leave the page to stop it. Android’s recognition service can process speech online. The distraction forecast uses existing gate opening times. Exit practice does not record an emergency exit.
 
 ## The accessibility service
 
@@ -65,6 +119,8 @@ With notification access, the app sees your new notifications while you study an
 ## Your phone calendar (off until you allow it)
 
 With calendar access, the app reads the times of your events to find free hours for study. The events stay in the memory of your phone, and no server and no AI gets them. If you tap the button to put your study plan in the calendar, the app adds its own study blocks there. It changes or deletes only the blocks that it made. If your calendar belongs to an online account, for example Google, that company also gets these blocks.
+
+Saving an exception in Morning fit stores the chosen date and time interval locally. The exception does not contain the appointment title or calendar account. It can be included in your full ZIP backup, along with the roster and first tasks you enter.
 
 ## Study film (off until you turn it on)
 

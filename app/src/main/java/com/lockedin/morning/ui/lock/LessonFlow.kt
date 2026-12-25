@@ -1,12 +1,18 @@
 package com.lockedin.morning.ui.lock
 
+import androidx.compose.foundation.layout.heightIn
 import com.lockedin.morning.ui.theme.tone
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import com.lockedin.morning.ui.film.FilmLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
@@ -73,6 +79,10 @@ import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.DisposableEffect
+import com.lockedin.morning.learn.Workflows
+import com.lockedin.morning.learn.quiz.MixUps
+import com.lockedin.morning.learn.quiz.Outside
 import kotlinx.coroutines.withContext
 
 /** The daily lesson: find a video → intro → watch → quiz → explain it back → done. */
@@ -80,12 +90,43 @@ import kotlinx.coroutines.withContext
 fun LessonFlow(onExit: () -> Unit, onDone: (DoneInfo) -> Unit) {
     val l = App.lock
     val phase = watch(l) { l.phase }
+    val deadline = watch(l) { l.lessonUntil }
+    val ctx = LocalContext.current
+    // Optional study also runs without an accessibility service.
+    LaunchedEffect(l) {
+        if (com.lockedin.morning.core.Practice.on) return@LaunchedEffect
+        val session = l.startedAt
+        while (l.active && l.startedAt == session) {
+            if (!com.lockedin.morning.guard.GuardService.isRunning()) Guard.checkInterruption()
+            delay(1000)
+        }
+    }
+    LaunchedEffect(deadline) {
+        if (deadline <= 0L || !l.locking) return@LaunchedEffect
+        while (Time.now() < deadline) delay((deadline - Time.now()).coerceIn(1L, 5000L))
+        if (l.active && l.lessonUntil == deadline && l.locking) {
+            l.locking = false
+            com.lockedin.morning.guard.Rescue.cancel()
+            com.lockedin.morning.core.toast(ctx, "Your lesson lock has ended. Keep studying or press Back to leave.", true)
+        }
+    }
+    fun release() {
+        Guard.finishLesson("Lesson unavailable", "Left during loading, playback or quiz preparation")
+        onDone(DoneInfo("🔓", "Unlocked", "This video wasn’t graded. You can try again later."))
+    }
+    fun leaveForDeadline() {
+        Guard.finishLesson("Not enough time", "A lesson and quiz wouldn’t fit before the deadline")
+        onDone(DoneInfo("🔓", "Unlocked", "Your queued videos are saved for later."))
+    }
+    LaunchedEffect(phase) { com.lockedin.morning.core.Cue.stage(when (phase) { Guard.PHASE_PICKING -> "Picking"; Guard.PHASE_VIDEO -> "Video"; Guard.PHASE_QUIZ -> "Quiz"; Guard.PHASE_EXPLAIN -> "Explain"; else -> "Done" }) }
     when (phase) {
-        Guard.PHASE_PICKING -> Picking(onExit)
-        Guard.PHASE_VIDEO -> VideoPhase(onExit)
-        Guard.PHASE_QUIZ -> QuizPhase(onExit, onDone)
+        Guard.PHASE_PICKING -> Picking(onExit, ::release, ::leaveForDeadline)
+        Guard.PHASE_VIDEO -> VideoPhase(onExit, ::release)
+        Guard.PHASE_QUIZ -> QuizPhase(onExit, ::release)
         Guard.PHASE_EXPLAIN -> ExplainPhase(onExit, onDone)
-        else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        else -> LockScaffold(onExit) {
+            BigButton("Leave this lesson", Modifier.align(Alignment.Center)) { onExit() }
+        }
     }
 }
 
@@ -95,46 +136,93 @@ data class DoneInfo(val emoji: String, val title: String, val message: String, v
 // ---------------------------------------------------------------------- picking
 
 @Composable
-private fun Picking(onExit: () -> Unit) {
+private fun Picking(onExit: () -> Unit, release: () -> Unit, leaveForDeadline: () -> Unit) {
     val l = App.lock
     var error by remember { mutableStateOf<String?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
-    val scope = rememberCoroutineScope()
+    var offline by remember { mutableStateOf(l.offlineRequested) }
+    var shortWindow by remember { mutableStateOf(false) }
+    var noMatch by remember(attempt) { mutableStateOf(false) }
+    var offerOffline by remember(attempt) { mutableStateOf(false) }
+    LaunchedEffect(attempt) {
+        if (!offline && !com.lockedin.morning.learn.Toons.isToon(l.requestedVideo)) {
+            delay(4500)
+            offerOffline = true
+        }
+    }
+    var slow by remember(attempt) { mutableStateOf(false) }
+    LaunchedEffect(attempt) { delay(18_000); slow = true }
+    if (slow && error!=null && l.locking) {
+        LaunchedEffect(error, attempt){
+            val session=l.startedAt
+            delay(App.settings.stallSeconds.coerceIn(20,180)*1000L)
+            com.lockedin.morning.guard.Rescue.release(session,"Lesson failed to load")
+        }
+    }
     suspend fun begin(p: com.lockedin.morning.learn.YouTube.Picked) {
-        Lessons.start(p)
+        if (!l.active) return
+        val queued = Lessons.start(p)
+        if (!l.active) return
+        l.fromQueue = queued
         l.videoId = p.id; l.videoTitle = p.title; l.videoChannel = p.channel; l.videoDuration = p.lengthSec
         l.positionSec = 0; l.watchedSec = 0; l.quizJson = ""; l.quizRound = 0
         l.phase = Guard.PHASE_VIDEO
     }
     LaunchedEffect(attempt) {
         error = null
+        shortWindow = false
+        l.offlineRequested = false
         l.pickError = ""
         try {
-            begin(Lessons.pickNext())
+            if (offline) {
+                begin(Lessons.offline() ?: throw java.io.IOException("No offline lessons available."))
+                return@LaunchedEffect
+            }
+            val picked = kotlinx.coroutines.withTimeoutOrNull(25_000) {
+                Lessons.pickNext()
+            } ?: throw java.io.IOException("The connection took too long.")
+            begin(picked)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
+            shortWindow = e is Lessons.NoTimeLeft
+            noMatch = e is Lessons.NoMatch
             error = e.message ?: "Something went wrong"
-            l.pickError = error ?: ""
+            l.pickError = if (shortWindow) "" else error.orEmpty()
         }
     }
     LockScaffold(onExit) {
-        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 72.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             if (error == null) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(20.dp))
                 Text("Finding today's lesson…", style = MaterialTheme.typography.titleLarge)
-                Text("Picking a fresh video from your channels.", color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+                Text(if (offline || l.lessonUntil > 0L) "Choosing a lesson that fits." else "Picking a fresh video from your channels.", color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+                if (slow) BigButton("Unlock now", onClick = release)
+                if (offerOffline) {
+                    Spacer(Modifier.height(12.dp))
+                    GhostButton("Use offline lessons now") { offline = true; attempt++ }
+                }
             } else {
+                if (shortWindow) {
+                    Text("Leave on time", style = MaterialTheme.typography.headlineSmall)
+                    Text("A lesson and quiz won’t fit before your deadline. Your queued videos are saved for later.",
+                        Modifier.padding(vertical = 16.dp), color = extra.muted)
+                    BigButton("Unlock now", onClick = leaveForDeadline)
+                    return@Column
+                }
                 com.lockedin.morning.ui.theme.Medal("📡")
                 Spacer(Modifier.height(12.dp))
                 Text("Couldn't find a video", style = MaterialTheme.typography.titleLarge)
                 Text(error!!, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
-                Text("Check your internet. Wi-Fi settings are unlocked while this screen shows.",
+                if (!noMatch) Text("Check your internet. Wi-Fi settings are unlocked while this screen shows.",
                     color = extra.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
                 Spacer(Modifier.height(24.dp))
-                BigButton("Try again") { attempt++ }
+                BigButton("Unlock now", onClick = release)
+                GhostButton("Try again") { offline = false; attempt++ }
                 Spacer(Modifier.height(10.dp))
                 GhostButton("Watch short lessons with no internet") {
-                    scope.launch { Lessons.offline()?.let { begin(it) } }
+                    offline = true; attempt++
                 }
                 Text("The app draws them. They count as your lesson, with a quiz at the end.", color = extra.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             }
@@ -145,20 +233,22 @@ private fun Picking(onExit: () -> Unit) {
 // ---------------------------------------------------------------------- video
 
 @Composable
-private fun VideoPhase(onExit: () -> Unit) {
+private fun VideoPhase(onExit: () -> Unit, release: () -> Unit) {
     val l = App.lock
     val videoId = l.videoId
     var started by remember(videoId) { mutableStateOf(l.watchedSec > 0) }
     val packState by Lessons.pack.collectAsState()
-    LaunchedEffect(videoId) { Lessons.prepareAsync(videoId) }
-
     if (!started) {
         Intro(onExit) { started = true }
         return
     }
 
-    val state = remember(videoId) { PlayerState(l.watchedSec, l.positionSec) }
-    var controls by remember { mutableStateOf(true) }
+    LaunchedEffect(videoId) { Lessons.prepareAsync(videoId) }
+    var failed by remember(videoId) { mutableStateOf(false) }
+    var attempt by remember(videoId) { mutableIntStateOf(0) }
+    val state = remember(videoId, attempt) { PlayerState(l.watchedSec, l.positionSec) }
+    val clean=Workflows.local.getBoolean("clearPlayer",false)
+    var controls by remember { mutableStateOf(!clean) }
     var breakDialog by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
 
@@ -169,6 +259,7 @@ private fun VideoPhase(onExit: () -> Unit) {
         if (!state.ended) return@LaunchedEffect
         val d = state.duration.coerceAtLeast(1)
         if (state.furthest >= d * 0.95) {
+            com.lockedin.morning.guard.RecoveryLog.restore(videoId)
             state.flush()
             l.watchedSec = state.furthest.toInt()
             l.phase = Guard.PHASE_QUIZ
@@ -178,19 +269,84 @@ private fun VideoPhase(onExit: () -> Unit) {
             state.play()
         }
     }
-    LaunchedEffect(state.error) {
-        if (state.error == 0) return@LaunchedEffect
-        // This video can't play embedded: skip it and pick another.
-        App.db.videos().get(videoId)?.let { App.db.videos().update(it.copy(status = com.lockedin.morning.data.VideoStatus.SKIPPED)) }
-        l.phase = Guard.PHASE_PICKING
+    LaunchedEffect(state, state.error, failed) {
+        if (failed) return@LaunchedEffect
+        var last = state.current
+        var moved = com.lockedin.morning.core.Time.elapsed()
+        while (state.error == 0 && !state.ended) {
+            delay(1000)
+            val now = com.lockedin.morning.core.Time.elapsed()
+            if (last != state.current || state.ready && !state.playing && !state.buffering) moved = now
+            last = state.current
+            if (com.lockedin.morning.learn.Discovery.stalled(now - moved, state.playing, state.ready, state.buffering)) break
+        }
+        if (!state.ended) {
+            state.pause()
+            com.lockedin.morning.guard.RecoveryLog.failed(videoId)
+            failed = true
+        }
+    }
+    if (failed) {
+        val transcript by androidx.compose.runtime.produceState("",videoId) {
+            value=withContext(Dispatchers.IO){ runCatching { Lessons.readTranscript(videoId) }.getOrDefault("") }
+        }
+        var reading by remember { mutableStateOf(false) }
+        val seconds = App.settings.stallSeconds.coerceIn(20,180)
+        DisposableEffect(l.startedAt,seconds) {
+            val session=l.startedAt
+            val task=App.scope.launch {
+                delay(seconds * 1000L)
+                com.lockedin.morning.guard.Rescue.release(session,"Playback unavailable")
+            }
+            onDispose { task.cancel() }
+        }
+        val queue by remember { App.db.videos().queue() }.collectAsState(emptyList())
+        val next by androidx.compose.runtime.produceState<com.lockedin.morning.data.Video?>(null,queue) {
+            value=withContext(Dispatchers.IO){com.lockedin.morning.learn.QueuePlan.next(l.deferredQueueIds)}
+        }
+        fun switch(offline: Boolean) {
+            Guard.rememberLesson()
+            l.offlineRequested = offline
+            if (!offline) l.requestedVideo = if (!l.locking) next?.id.orEmpty() else ""
+            l.phase = Guard.PHASE_PICKING
+        }
+        LockScaffold(onExit) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 76.dp),
+                verticalArrangement = Arrangement.Center) {
+                if (l.locking && !reading) Text("Automatic release in at most $seconds seconds.")
+                Text("Playback stopped", style = MaterialTheme.typography.headlineSmall)
+                Text("Your place is saved in Learn → Queue. Retry here or choose another lesson.")
+                BigButton("Unlock now", onClick = release)
+                GhostButton("Retry video") { attempt++; failed = false }
+                if (next != null) GhostButton("Try next queued video") { switch(false) }
+                GhostButton("Switch to offline") { switch(true) }
+                if(transcript.isNotBlank()){
+                    GhostButton("Read the saved transcript"){reading=true;l.locking=false;com.lockedin.morning.guard.Rescue.cancel()}
+                    if(reading){
+                        Text(transcript)
+                        BigButton("Go to quiz"){l.phase=Guard.PHASE_QUIZ}
+                    }
+                }
+            }
+        }
+        return
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    val film = com.lockedin.morning.ui.film.rememberFilm(videoId)
+    DisposableEffect(film) { onDispose { com.lockedin.morning.ui.film.leaveFilm(film, state.duration, l.videoTitle, l.videoChannel) } }
+    Column(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(Modifier.fillMaxWidth().weight(1f)) {
         YouTubePlayer(videoId, state, Modifier.fillMaxSize())
+        val cues=PlaybackSession(videoId,state){controls=true}
         // Tap layer: blocks YouTube's own controls; tap shows/hides ours.
-        Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { controls = !controls })
+        if(watch(l){l.locking} || !Workflows.local.getBoolean("doubleTap",false)){
+            Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { controls = !controls })
+        }else Box(Modifier.fillMaxSize().semantics{onClick("Toggle controls"){controls=!controls;true}}.pointerInput(state){
+            detectTapGestures(onTap={controls=!controls},onDoubleTap={state.step(it.x>size.width/2f);controls=true})
+        })
 
-        AnimatedVisibility(controls || !state.playing, enter = fadeIn(), exit = fadeOut()) {
+        FilmLayer(film, state, l.videoTitle, l.videoChannel, controls || !state.playing && !clean)
+        androidx.compose.animation.AnimatedVisibility(controls || (!state.playing && !clean), enter = fadeIn(), exit = fadeOut()) {
             Box(Modifier.fillMaxSize()) {
                 // Top bar: title + exit
                 Row(
@@ -198,12 +354,13 @@ private fun VideoPhase(onExit: () -> Unit) {
                         .lockSafeTop().padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if(App.settings.exitLeft) Spacer(Modifier.width(226.dp))
                     Column(Modifier.weight(1f)) {
                         Text(l.videoTitle, color = Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(l.videoChannel, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
                     Spacer(Modifier.width(10.dp))
-                    com.lockedin.morning.ui.theme.HoldToExit(onHeld = onExit)
+                    if(!App.settings.exitLeft) Spacer(Modifier.width(216.dp))
                 }
                 // Center play/pause
                 Box(
@@ -219,29 +376,44 @@ private fun VideoPhase(onExit: () -> Unit) {
                         .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
                         .lockSafeBottom().padding(horizontal = 16.dp, vertical = 12.dp),
                 ) {
-                    val d = state.duration.coerceAtLeast(1)
+                    val d = state.duration.takeIf { it > 0 } ?: l.videoDuration.coerceAtLeast(1)
                     Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f))) {
                         Box(Modifier.fillMaxWidth((state.furthest / d).toFloat().coerceIn(0f, 1f)).height(6.dp).background(Color.White.copy(alpha = 0.45f)))
                         Box(Modifier.fillMaxWidth((state.current / d).toFloat().coerceIn(0f, 1f)).height(6.dp).background(MaterialTheme.colorScheme.primary))
                     }
+                    com.lockedin.morning.ui.film.ChapterMarks(film, state, d)
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val behind = state.furthest - state.current > 5
                         Text(
                             if (behind) "${Time.clock(state.current.toInt())}, furthest ${Time.clock(state.furthest.toInt())}"
-                            else "${Time.clock(state.furthest.toInt())} / ${Time.clock(d)}, ${Time.clock((d - state.furthest.toInt()).coerceAtLeast(0))} left",
+                            else "${Time.clock(state.furthest.toInt())} / ${Time.clock(d)}, ${Time.clock(((d-state.current)/state.actualRate).toInt().coerceAtLeast(0))} left",
                             color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f),
                         )
                         PackBadge(packState.first == videoId, packState.second)
                     }
-                    Spacer(Modifier.height(10.dp))
+                    PlaybackTools(videoId,state,cues,film)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ControlButton(Icons.Filled.Replay10, "Back 10s", Modifier.weight(1f)) { state.rewind(10); controls = true }
                         ControlButton(Icons.Filled.FastForward, "To furthest", Modifier.weight(1f), enabled = state.furthest - state.current > 5) { state.jumpToFurthest() }
-                        ControlButton(Icons.Filled.Coffee, "Break (${Guard.breakMinutesLeft()}m)", Modifier.weight(1f), enabled = Guard.breakMinutesLeft() >= 5) { breakDialog = true }
+                        if (watch(l) { l.locking }) {
+                            ControlButton(Icons.Filled.Coffee, "Break (${Guard.breakMinutesLeft()}m)", Modifier.weight(1f), enabled = Guard.breakMinutesLeft() >= 5) { breakDialog = true }
+                        } else {
+                            ControlButton(Icons.Filled.Pause, "Save & exit", Modifier.weight(1f)) {
+                                state.pause()
+                                onExit()
+                            }
+                        }
                     }
                 }
             }
+        }
+        Box(Modifier.fillMaxSize().lockSafeTop()) { SafetyStrip(onExit) }
+    }
+        // An exercise below the video. It starts with the words of the last minute.
+        if (film.beside && !watch(l) { l.locking }) {
+            val words = remember(film.beside) { film.recent(state.current) }
+            Box(Modifier.fillMaxWidth().weight(1.2f).background(MaterialTheme.colorScheme.background)) { com.lockedin.morning.ui.main.ActionsScreen(null, words) { film.beside = false } }
         }
     }
 
@@ -295,6 +467,12 @@ private fun ControlButton(icon: androidx.compose.ui.graphics.vector.ImageVector,
 private fun Intro(onExit: () -> Unit, onStart: () -> Unit) {
     val l = App.lock
     val s = App.settings
+    val scope = rememberCoroutineScope()
+    val id = l.videoId
+    var swapping by remember(id) { mutableStateOf(false) }
+    val ctx = LocalContext.current
+    val canSwap = !com.lockedin.morning.core.Practice.on && l.requestedVideo.isBlank() &&
+        !com.lockedin.morning.learn.Toons.isToon(id)
     LockScaffold(onExit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(72.dp))
@@ -306,23 +484,68 @@ private fun Intro(onExit: () -> Unit, onStart: () -> Unit) {
                     "${p.title}, unit ${i + 1} of ${p.units.size}"
                 }
             }
-            Text(unit ?: if (l.videosDone > 0) "Next video, ${l.videosDone + 1} of ${s.videosPerSession}" else "Today's lesson",
+            val source = when {
+                l.fromQueue -> "From your queue"
+                unit != null -> unit
+                com.lockedin.morning.learn.Toons.isToon(id) -> "Offline lesson"
+                else -> com.lockedin.morning.data.Genres.all().find { it.id == genre }?.name ?: "Your channels"
+            }
+            Text(if (l.videosDone > 0) "$source · ${l.videosDone + 1} of ${s.videosPerSession}" else source,
                 style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(14.dp))
             Thumb(l.videoId, Modifier.fillMaxWidth(), corner = 22.dp)
             Spacer(Modifier.height(18.dp))
             Text(l.videoTitle, style = MaterialTheme.typography.headlineSmall)
             Text(l.videoChannel, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
+            if (l.lessonUntil > 0L) {
+                val end = java.time.Instant.ofEpochMilli(l.lessonUntil).atZone(Time.zone())
+                val holding = watch(l) { l.locking }
+                Text(if (holding) "Lesson lock ends by ${Time.hhmm(end.hour * 60 + end.minute)}" else "Unlocked · Back to leave",
+                    color = MaterialTheme.colorScheme.primary)
+            }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (l.videoDuration > 0) Pill("${Time.hm(l.videoDuration.toLong())}")
-                Pill("${Lessons.quizCount(l.videoDuration)} questions", color = tone.Mint)
+                if (l.videoDuration > 0) Pill(Time.clock(l.videoDuration))
+                val count = remember(l.videoId) {
+                    if (com.lockedin.morning.learn.Toons.isToon(l.videoId)) Lessons.loadPack(l.videoId)?.questions?.size else null
+                }
+                com.lockedin.morning.ui.main.dataUse(l.videoId, l.videoDuration)?.let { Pill(it, color = tone.Gold) }
+                Pill("${count ?: Lessons.quizCount(l.videoDuration)} questions", color = tone.Mint)
                 Pill("+${(l.videoDuration / 60).coerceAtLeast(1) + 10} XP", color = tone.Gold)
             }
             Spacer(Modifier.height(18.dp))
+            if (!l.fromQueue && l.requestedVideo.isBlank() && !com.lockedin.morning.learn.Toons.isToon(id)) {
+                Workflows.genre(Time.todayDate())?.let { g ->
+                    Text("Today’s rotation · ${g.name} · ${Workflows.range().label}",color=extra.muted)
+                }
+            }
             Text("Watch to the end, then score ${s.passPercent}% on the quiz.", color = extra.muted)
             Spacer(Modifier.height(28.dp))
-            BigButton("Start watching", onClick = onStart)
+            com.lockedin.morning.ui.film.FilmIntro(id)
+            if (!l.locking) Text("Unlocked · Use Back to save your place", color = extra.muted,
+                modifier = Modifier.padding(bottom = 12.dp))
+            BigButton("Start watching", enabled = !swapping, onClick = onStart)
+            if (canSwap) {
+                TextButton(enabled = !swapping, modifier = Modifier.align(Alignment.CenterHorizontally), onClick = {
+                    swapping = true
+                    scope.launch {
+                        val queued = l.fromQueue
+                        try {
+                            Lessons.swapPreview(id, queued)
+                            if (!l.active || l.videoId != id || l.phase != Guard.PHASE_VIDEO) return@launch
+                            if (queued) l.deferredQueueIds = l.deferredQueueIds + id
+                            l.videoId = ""
+                            l.fromQueue = false
+                            l.phase = Guard.PHASE_PICKING
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            swapping = false
+                            com.lockedin.morning.core.toast(ctx, "Couldn’t change this pick. Try again.")
+                        }
+                    }
+                }) { Text(if (l.fromQueue) "Keep in queue and pick another" else "Pick another video") }
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -331,39 +554,64 @@ private fun Intro(onExit: () -> Unit, onStart: () -> Unit) {
 // ---------------------------------------------------------------------- quiz
 
 @Composable
-private fun QuizPhase(onExit: () -> Unit, onDone: (DoneInfo) -> Unit) {
+private fun QuizPhase(onExit: () -> Unit, release: () -> Unit) {
     val l = App.lock
     val videoId = l.videoId
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<Lessons.PackState>(Lessons.PackState.Working) }
     var attempt by remember { mutableIntStateOf(0) }
+    var slow by remember(attempt) { mutableStateOf(false) }
+    LaunchedEffect(attempt) { delay(18_000); slow = true }
     LaunchedEffect(attempt) {
         state = Lessons.PackState.Working
-        state = Lessons.prepare(videoId)
+        state = try {
+            val result = withContext(Dispatchers.IO) { Lessons.prepare(videoId) }
+            if (result is Lessons.PackState.Ready && result.pack.questions.isEmpty())
+                Lessons.PackState.Failed("The lesson has no questions.") else result
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            Lessons.PackState.Failed("The quiz couldn’t be loaded.")
+        }
+    }
+    var saving by remember { mutableStateOf(false) }
+    val session=l.startedAt
+    fun record(correct:Int,total:Int,summary:Boolean=false) {
+        if (saving) return
+        saving=true
+        scope.launch {
+            try {
+                val xp=Lessons.complete(videoId,correct,total,l.watchedSec)
+                if(l.active && l.startedAt==session && l.videoId==videoId){
+                    l.quizJson=if(summary) "summary|$xp" else "$correct/$total|$xp"
+                    l.phase=Guard.PHASE_EXPLAIN
+                }
+            } catch (e:kotlinx.coroutines.CancellationException) { throw e }
+            catch (_:Exception) {
+                if(l.active && l.startedAt==session){
+                    l.recoveryReason="Could not save this score. Check free storage."
+                    l.locking=false
+                    release()
+                }
+            } finally { saving=false }
+        }
     }
     when (val st = state) {
         is Lessons.PackState.Ready -> QuizRunner(st.pack, onExit) { correct, total ->
-            scope.launch {
-                val xp = Lessons.complete(videoId, correct, total, l.watchedSec)
-                l.quizJson = "$correct/$total|$xp"
-                l.phase = Guard.PHASE_EXPLAIN
-            }
+            record(correct,total)
         }
         is Lessons.PackState.Failed -> LockScaffold(onExit) {
-            Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 72.dp), verticalArrangement = Arrangement.Center) {
                 Text("Couldn't write the quiz", style = MaterialTheme.typography.titleLarge)
                 Text(st.error, color = extra.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
                 Spacer(Modifier.height(16.dp))
                 Text("Write what you learned instead. 40 words or more passes.", color = extra.muted)
                 Spacer(Modifier.height(20.dp))
-                BigButton("Try the quiz again") { attempt++ }
+                BigButton("Unlock now", onClick = release)
+                GhostButton("Try the quiz again") { attempt++ }
                 Spacer(Modifier.height(10.dp))
                 GhostButton("Write a summary instead") {
-                    scope.launch {
-                        val xp = Lessons.complete(videoId, 0, 0, l.watchedSec)
-                        l.quizJson = "summary|$xp"
-                        l.phase = Guard.PHASE_EXPLAIN
-                    }
+                    record(0,0,true)
                 }
             }
         }
@@ -373,23 +621,59 @@ private fun QuizPhase(onExit: () -> Unit, onDone: (DoneInfo) -> Unit) {
                 Spacer(Modifier.height(18.dp))
                 Text("Writing your quiz…", style = MaterialTheme.typography.titleLarge)
                 Text("Usually under a minute.", color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+                if (slow) BigButton("Unlock now", onClick = release)
             }
         }
     }
 }
+
+internal const val OUTSIDE = "Not in my syllabus"
+internal const val GUESSED = "Right, but guessed"
 
 @Composable
 private fun QuizRunner(pack: Ai.Pack, onExit: () -> Unit, onPassed: (Int, Int) -> Unit) {
     val s = App.settings
     val l = App.lock
     var round by remember { mutableIntStateOf(l.quizRound) }
-    val qs = remember(round) { (if (com.lockedin.morning.core.Practice.on) pack.questions else pack.questions.shuffled()).map { q -> val idx = q.options.indices.shuffled(); q.copy(options = idx.map { q.options[it] }, answer = idx.indexOf(q.answer)) } }
+    val challenged=remember(pack) { androidx.compose.runtime.mutableStateListOf<String>().apply { addAll(pack.questions.map { it.q }.filter(Outside::has)) } }
+    val lines=lessonLines(l.videoId)
+    val rights=remember(pack,round) { mutableListOf<Ai.Mcq>() }
+    var why by remember(pack) { mutableStateOf<Ai.Mcq?>(null) }
+    var whyDone by remember(pack) { mutableStateOf(false) }
+    fun keep(q:Ai.Mcq,mine:String,reason:String) {
+        val obj=org.json.JSONObject().put("video",l.videoId).put("title",l.videoTitle)
+            .put("q",q.q).put("mine",mine).put("key",q.options[q.answer])
+            .put("why",reason).put("at",q.at).put("explain",q.explain)
+        Workflows.local.edit().putString("appeal."+java.util.UUID.randomUUID(),obj.toString()).apply()
+    }
+    val started=remember{Time.elapsed()}
+    val qs = remember(pack,round) {
+        val pool=pack.questions.filter{it.answer in it.options.indices && it.options.size>=2 && it.q !in challenged}
+        val order=if(com.lockedin.morning.core.Practice.on)pool else pool.shuffled()
+        val mixed=MixUps.load()
+        val asked=order.map{MixUps.use(it,mixed)}
+        val positions=Workflows.balanced(asked.map{it.options.size})
+        asked.mapIndexed { i,q ->
+            val idx=q.options.indices.filter{it!=q.answer}.shuffled().toMutableList()
+            idx.add(positions[i],q.answer)
+            q.copy(options=idx.map{q.options[it]},answer=positions[i])
+        } }
     var index by remember(round) { mutableIntStateOf(0) }
     var picked by remember(round, index) { mutableIntStateOf(-1) }
     var correct by remember(round) { mutableIntStateOf(0) }
     val missed = remember(round) { mutableListOf<Ai.Mcq>() }
     var finished by remember(round) { mutableStateOf(false) }
-    val need = kotlin.math.round(qs.size * s.passPercent / 100.0).toInt().coerceIn(1, qs.size)
+    val eligible=qs.count{it.q !in challenged}
+    val need=Workflows.countNeeded(eligible,s.passPercent)
+    if(eligible==0) {
+        LockScaffold(onExit) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=24.dp,vertical=76.dp)){
+                Text("No scorable questions left. No quiz credit has been issued.")
+                BigButton("Leave lesson"){ Guard.finishLesson("Quiz set aside"); LockActivity.current?.finish() }
+            }
+        }
+        return
+    }
 
     LockScaffold(onExit) {
         if (finished) {
@@ -398,7 +682,8 @@ private fun QuizRunner(pack: Ai.Pack, onExit: () -> Unit, onPassed: (Int, Int) -
                 Spacer(Modifier.height(80.dp))
                 com.lockedin.morning.ui.theme.Medal(if (passed) "🎉" else "🔁", tint = if (passed) tone.Mint else tone.Gold)
                 Spacer(Modifier.height(14.dp))
-                Text(if (passed) "$correct of ${qs.size} right" else "$correct of ${qs.size}, not yet", style = MaterialTheme.typography.headlineLarge)
+                if(challenged.isNotEmpty()) Text("${challenged.size} set aside · Study desk → Question review")
+                Text(if (passed) "$correct of $eligible right" else "$correct of $eligible, not yet", style = MaterialTheme.typography.headlineLarge)
                 Text(if (passed) "You passed the quiz." else "You need $need right. Read what you missed, then try again.",
                     color = extra.muted, modifier = Modifier.padding(top = 6.dp))
                 Spacer(Modifier.height(18.dp))
@@ -408,10 +693,16 @@ private fun QuizRunner(pack: Ai.Pack, onExit: () -> Unit, onPassed: (Int, Int) -
                         Text("Answer: ${q.options[q.answer]}", color = tone.Mint, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
                         if (q.explain.isNotBlank()) Text(q.explain, color = extra.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                         if (q.at.isNotBlank() && q.at !in q.explain) Text("At ${q.at} in the video", color = extra.muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+                        com.lockedin.morning.ui.film.Replay(l.videoId, q.at)
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                if (passed) BigButton("Continue", color = tone.Mint) { onPassed(correct, qs.size) }
+                val ask=why
+                if (passed && ask!=null && !whyDone) ReasonCheck(ask,lines) { reason,guessed ->
+                    if(guessed) keep(ask,reason.ifBlank{"No reason"},GUESSED)
+                    whyDone=true
+                }
+                else if (passed) BigButton("Continue", color = tone.Mint) { Workflows.observeQuiz(((Time.elapsed()-started)/1000L).toInt()); onPassed(correct, eligible) }
                 else BigButton("Try again") { l.quizRound = round + 1; round++ }
                 Spacer(Modifier.height(24.dp))
             }
@@ -427,18 +718,25 @@ private fun QuizRunner(pack: Ai.Pack, onExit: () -> Unit, onPassed: (Int, Int) -
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 Spacer(Modifier.height(22.dp))
-                Text(q.q, style = MaterialTheme.typography.headlineSmall)
+                com.lockedin.morning.ui.ease.QuestionText(q.q, MaterialTheme.typography.headlineSmall)
+                QuizLabels(q,lines)
                 Spacer(Modifier.height(20.dp))
-                q.options.forEachIndexed { i, opt ->
+                var free by remember(index,round){mutableStateOf("")}
+                var reveal by remember(index,round){mutableStateOf(false)}
+                if(!reveal && Workflows.local.getBoolean("recallFirst",false)) {
+                    androidx.compose.material3.OutlinedTextField(free,{free=it.take(600)},label={Text("Try from memory")})
+                    TextButton(onClick={reveal=true}){Text("Show choices")}
+                } else q.options.forEachIndexed { i, opt ->
                     OptionRow(opt, when {
                         picked < 0 -> OptionState.Idle
                         i == q.answer -> OptionState.Right
                         i == picked -> OptionState.Wrong
                         else -> OptionState.Faded
                     }) {
-                        if (picked < 0) {
+                        if (picked < 0 && com.lockedin.morning.learn.ease.Ease.tap()) {
+                            com.lockedin.morning.core.Cue.play(if (i == q.answer) "Right answer" else "Wrong answer")
                             picked = i
-                            if (i == q.answer) correct++ else missed.add(q)
+                            if (i == q.answer) { correct++; rights.add(q) } else { missed.add(q); MixUps.note(q.options[q.answer],opt) }
                         }
                     }
                 }
@@ -449,11 +747,34 @@ private fun QuizRunner(pack: Ai.Pack, onExit: () -> Unit, onPassed: (Int, Int) -
                     Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(RoundedCornerShape(20.dp))
                         .background((if (right) tone.Mint else tone.Rose).copy(alpha = 0.14f)).padding(16.dp),
                 ) {
+                    fun finish() {
+                        if(Workflows.local.getBoolean("quiz.reason",false)) why=rights.filter{it.q !in challenged}.randomOrNull()
+                        finished=true
+                    }
+                    // Only the text scrolls, so that Next stays in view.
+                    Column(Modifier.heightIn(max=230.dp).verticalScroll(rememberScrollState())) {
+                    com.lockedin.morning.ui.ease.AfterAnswer {}
                     Text(if (right) "Correct!" else "Not quite", color = if (right) tone.Mint else tone.Rose, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     if (q.explain.isNotBlank()) Text(q.explain, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+                    SourceCheck(q,lines)
+                    com.lockedin.morning.ui.film.Replay(l.videoId, q.at)
+                    androidx.compose.foundation.layout.FlowRow {
+                        fun challenge(reason:String) {
+                            if(q.q in challenged) return
+                            keep(q,q.options[picked],reason)
+                            if(reason==OUTSIDE) Outside.add(q.q)
+                            if(right) { correct--; rights.remove(q) } else missed.remove(q)
+                            challenged.add(q.q)
+                            if(index==qs.lastIndex) finish() else index++
+                        }
+                        TextButton(onClick={challenge("Disputed answer")}){Text("Dispute answer")}
+                        TextButton(onClick={challenge("Wording gives it away")}){Text("Wording clue")}
+                        TextButton(onClick={challenge(OUTSIDE)}){Text("Not in my syllabus")}
+                    }
+                    }
                     BigButton(if (index == qs.lastIndex) "See result" else "Next", color = if (right) tone.Mint else tone.Rose,
                         textColor = com.lockedin.morning.ui.theme.onColor(if (right) tone.Mint else MaterialTheme.colorScheme.primary)) {
-                        if (index == qs.lastIndex) finished = true else index++
+                        if (index == qs.lastIndex) finish() else index++
                     }
                 }
             }
@@ -499,7 +820,8 @@ private fun ExplainPhase(onExit: () -> Unit, onDone: (DoneInfo) -> Unit) {
         // The end of the lesson takes this page away, and its scope with it. The page "Lesson complete" must still come.
         scope.launch(kotlinx.coroutines.NonCancellable) {
             val baseXp = l.quizJson.substringAfter("|").toIntOrNull() ?: 0
-            val more = l.videosDone + 1 < s.videosPerSession.coerceIn(1, 4)
+            val more = l.requestedVideo.isEmpty() && l.videosDone + 1 < s.videosPerSession.coerceIn(1, 4) &&
+                (l.lessonUntil == 0L || !Guard.deadlineReached() && !com.lockedin.morning.learn.Toons.isToon(videoId))
             l.videosDone = l.videosDone + 1
             if (more) {
                 l.videoId = ""; l.positionSec = 0; l.watchedSec = 0; l.quizJson = ""; l.quizRound = 0

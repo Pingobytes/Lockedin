@@ -88,7 +88,10 @@ class DeskView(context: Context, private val small: Boolean = false) : View(cont
                 val time: (Int) -> String = if (h24) { m -> "%d:%02d".format(m / 60 % 24, m % 60) } else Time::hhmm
                 val next = DeskClock.next(Time.todayDate(), Time.minuteOfDay(), Timetable.all(), Exams.coming(), Homework.open(), time)
                 val studied = Study.todaySec() / 60
-                listOfNotNull(Time.todayDate().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)),
+                // In the evening: what comes first tomorrow.
+                val day = Time.todayDate().plusDays(1); val plan = com.lockedin.morning.learn.MorningRoster.load()
+                val first = if (Time.hour() < 18) null else (plan.note(day).ifBlank { Timetable.all().filter { it.on(day.dayOfWeek.value - 1) }.minByOrNull { it.start }?.let { "${it.name} at ${time(it.start)}" } ?: if (App.settings.lessonLock) "Your lesson" else "" }).ifBlank { null }?.let { "Tomorrow first: $it" }
+                listOfNotNull(first, Time.todayDate().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)),
                     listOfNotNull(next, if (studied > 0) "$studied min studied today" else null).joinToString("  ·  ").ifEmpty { null })
             } catch (_: Exception) { emptyList() }
             post { lines = out; invalidate() }

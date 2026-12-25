@@ -1,0 +1,110 @@
+#Study planning
+Reading time|Pages,Minutes per page|min|a b *|12,5
+Words per minute|Words,Minutes|wpm|a b /|640,4
+Pages per day|Pages,Days|pages|a b / ceil|220,15
+Revision blocks|Available minutes,Minutes per block|blocks|a b / floor|90,25
+Time per mark|Exam minutes,Reading minutes,Marks|min|a b - c /|120,10,80
+Weighted score|Score %,Weight %|points|a b * 100 /|85,30
+Marks needed|Total marks,Target %,Already scored|marks|a b * 100 / ceil c -|80,75,42
+Cards per session|Remaining cards,Sessions|cards|a b / ceil|144,6
+Deadline buffer|Days left,Hours per day,Work hours|hours|a b * c -|7,2,10
+Practice accuracy|Correct,Incorrect|%|a a b + / 100 *|18,2
+#Screen time
+Playback time|Video minutes,Playback speed|minutes|a b /|30,1.5
+Podcast backlog|Episodes,Minutes each,Listening min per day|days|a b * c / ceil|8,25,40
+Scroll cost|Pickups per day,Minutes each|hours per week|a b * 7 * 60 /|14,3
+Time reclaimed|Old daily minutes,New daily minutes|hours per year|a b - 365 * 60 /|42,24
+Break allowance|Study minutes,Break per hour|min|a b * 60 /|90,10
+Focus share|Focus minutes,Total minutes|%|a b / 100 *|45,60
+Notification rate|Alerts,Hours|per hour|a b /|24,6
+Data for streaming|Megabits per second,Minutes|MB|a b * 60 * 8 /|5,30
+Photo capacity|Free GB,MB per photo|photos|a 1000 * b / floor|12,4
+File transfer|File MB,Speed Mbps|seconds|a 8 * b /|750,50
+#Sports
+Running pace|Minutes,Kilometres|min per km|a b /|25,5
+Lap target|Distance in km,Track metres|laps|a 1000 * b /|5,400
+Race projection|Pace sec per km,Kilometres|min|a b * 60 /|310,10
+Swimming splits|Total seconds,Pool lengths|sec per length|a b /|180,8
+Shot percentage|Shots made,Attempts|%|a b / 100 *|9,15
+Goal difference|Goals for,Goals against|goals|a b -|14,6
+League points|Wins,Draws|points|a 3 * b +|8,2
+Cricket run rate|Runs,Balls bowled|per six balls|a 6 * b /|85,60
+Round robin fixtures|Teams|games|a a 1 - * 2 /|12
+Interval session|Rounds,Work seconds,Rest after each|minutes|a b c + * 60 /|6,40,20
+#Shapes
+Triangle area|Base,Height|square units|a b * 2 /|12,5
+Circle area|Radius|square units|a a * pi *|4
+Circumference|Diameter|units|a pi *|10
+Right triangle longest side|Leg A,Leg B|units|a a * b b * + sqrt|3,4
+Trapezoid area|Parallel side A,Parallel side B,Height|square units|a b + c * 2 /|8,12,5
+Regular polygon angle|Sides|degrees|a 2 - 180 * a /|6
+Sector area|Radius,Angle in degrees|square units|a a * pi * b * 360 /|8,45
+Arc length|Radius,Angle in degrees|units|a 2 * pi * b * 360 /|5,90
+Rectangle perimeter|Length,Width|units|a b + 2 *|12,5
+Rhombus area|Diagonal A,Diagonal B|square units|a b * 2 /|10,6
+#Solids
+Box volume|Length,Width,Height|cubic units|a b * c *|12,5,2
+Cube surface|Edge|square units|a a * 6 *|4
+Sphere volume|Radius|cubic units|a a * a * pi * 4 * 3 /|3
+Sphere surface|Radius|square units|a a * pi * 4 *|5
+Cylinder volume|Radius,Height|cubic units|a a * pi * b *|3,10
+Cone volume|Radius,Height|cubic units|a a * pi * b * 3 /|3,10
+Pyramid volume|Base area,Height|cubic units|a b * 3 /|36,9
+Box surface|Length,Width,Height|square units|a b * b c * + c a * + 2 *|12,5,2
+Space diagonal|Length,Width,Height|units|a a * b b * + c c * + sqrt|3,4,12
+Tank capacity|Length cm,Width cm,Depth cm|litres|a b * c * 1000 /|50,30,40
+#Motion
+Average speed|Kilometres,Hours|km per hour|a b /|120,2
+Acceleration|Final speed m/s,Initial speed m/s,Seconds|m/s²|a b - c /|22,10,4
+Travel distance|Speed km/h,Minutes|km|a b * 60 /|60,15
+Momentum|Mass kg,Speed m/s|kg m/s|a b *|4,6
+Kinetic energy|Mass kg,Speed m/s|joules|a b b * * 2 /|2,8
+Potential energy|Mass kg,Height m|joules|a b * 9.81 *|3,4
+Force|Mass kg,Acceleration m/s²|newtons|a b *|5,2
+Average power|Work joules,Seconds|watts|a b /|180,6
+Wave speed|Frequency Hz,Wavelength m|m/s|a b *|50,4
+Pendulum period|Length m|seconds|a 9.81 / sqrt pi * 2 *|1
+#Numbers
+Arithmetic sequence|First term,Step,Term number|value|a c 1 - b * +|3,5,10
+Geometric sequence|First term,Ratio,Term number|value|a b c 1 - ^ *|2,3,5
+Sum of counting numbers|Last number|sum|a a 1 + * 2 /|20
+Quadratic discriminant|Coefficient A,Coefficient B,Coefficient C|value|b b * 4 a * c * -|1,5,6
+Linear prediction|Slope,Input,Intercept|value|a b * c +|2,4,1
+Midpoint on a line|Start,End|midpoint|a b + 2 /|5,12
+Percent change|New value,Old value|%|a b - b / 100 *|120,100
+Weighted mean|First value,Second value,First weight %|mean|a c * b 100 c - * + 100 /|80,95,60
+Combined probability|Independent event A %,Event B %|%|a b * 100 /|50,40
+At least one success|Chance per try %,Independent tries|%|1 1 a 100 / - b ^ - 100 *|20,4
+#Creative projects
+Pixel count|Width px,Height px|megapixels|a b * 1000000 /|1920,1080
+Scaled image height|New width,Original width,Original height|px|a c * b /|960,1920,1080
+Print width|Pixels,Pixels per inch|cm|a b / 2.54 *|3000,300
+Animation frames|Seconds,Frames per second|frames|a b * ceil|12,24
+Time lapse|Shots,Capture gap sec|minutes|a 1 - b * 60 /|121,5
+Script length|Minutes,Spoken words per minute|words|a b * floor|3,140
+Booklet sheets|Pages,Copies|double sided sheets|a 4 / ceil b *|20,12
+Grid tile width|Canvas width,Columns,Gap|px|a b 1 - c * - b /|1080,4,16
+Model scale|Real metres,Scale denominator|cm|a 100 * b /|12,100
+Poster border|Outer width,Image width|each side|a b - 2 /|60,50
+#Practical estimates
+Wall paint|Area m²,Coats,Coverage m² per litre|litres|a b * c /|40,2,10
+Floor tiles|Floor m²,Tile area cm²,Spare %|tiles|a 10000 * b / 1 c 100 / + * ceil|16,400,10
+Garden soil|Length m,Width m,Depth cm|litres|a b * c * 10 *|2,1,15
+Rain collected|Roof area m²,Rainfall mm|litres|a b *|60,10
+Recipe scaling|Ingredient grams,Original serves,New serves|grams|a c * b /|250,4,6
+Batches required|Guests,Servings per batch|batches|a b / ceil|24,10
+Shelf spacing|Usable height,Number of shelves,Shelf thickness|gap height|a b c * - b 1 + /|180,5,2
+Fence panels|Perimeter m,Gate width m,Panel width m|panels|a b - c / ceil|42,2,2
+Bus capacity|Passengers,Seats per bus|buses|a b / ceil|140,45
+Page margin|Paper width,Text width,Binding space|each margin|a b - c - 2 /|210,160,10
+#Everyday comparisons
+Price per 100 grams|Price,Weight g|per 100 g|a 100 * b /|4.5,750
+Bundle saving|Single price,Items,Bundle price|saved|a b * c -|3,4,10
+Markdown price|Original price,Discount %|sale price|a 1 b 100 / - *|80,25
+Shared order|Order total,Delivery,People|each|a b + c /|45,6,3
+Ticket total|Full tickets,Half tickets,Full price|total|a b 2 / + c *|3,2,20
+Fuel use|Litres used,Kilometres|L per 100 km|a 100 * b /|36,480
+Map distance|Map cm,Scale denominator|km|a b * 100000 /|5,50000
+Device energy|Power watts,Hours per day,Days|kWh|a b * c * 1000 /|80,6,30
+Packing density|Items,Volume litres|items per litre|a b /|24,12
+Event attendance|Arrivals,Invitations|%|a b / 100 *|36,48

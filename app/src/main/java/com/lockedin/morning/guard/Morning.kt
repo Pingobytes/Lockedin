@@ -51,7 +51,7 @@ object Morning {
     private fun from() = at(s.morningFromMin)
     private fun until() = at(s.morningUntilMin)
 
-    private fun ready() = s.enabled && s.onboarded && s.morningLock && !s.isPaused() && !Guard.inWorkHours()
+    private fun ready() = com.lockedin.morning.learn.Workflows.local.getString("skip","") != Time.todayDate().toString() && s.enabled && s.onboarded && s.morningLock && !s.isPaused() && !Guard.inWorkHours() && !Safety.isHoliday() && !com.lockedin.morning.learn.Dawn.inboxNow() && !com.lockedin.morning.learn.Dawn.heard()
 
     /** The phone is locked right now. If the clock is moved back, the lock lets go. */
     fun holding(): Boolean = Time.now().let { it >= l.mornStart && it < l.mornUntil } && ready()
@@ -120,7 +120,7 @@ object Morning {
         // Not when the clock was moved back, and not long after.
         if (Time.now() - l.mornUntil in 0 until 12 * 60 * MIN) {
             // One reward a day, also when the lock ran twice.
-            if (l.mornCount <= 1) Progress.award(XP)
+            if (l.mornCount <= 1) { Progress.award(XP); Safety.lockXp(XP) }
             Progress.log("morning", "Morning lock done")
             l.mornDoneDays = (l.mornDoneDays.split(",").filter { it.isNotEmpty() } + Time.today()).distinct().takeLast(10).joinToString(",")
             com.lockedin.morning.core.Social.markMorning()

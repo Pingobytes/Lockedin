@@ -154,7 +154,7 @@ object Sheet {
     fun share(ctx: Context, uri: Uri, title: String) {
         val send = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri)
             .putExtra(Intent.EXTRA_SUBJECT, "$title revision sheet").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        val chooser = Intent.createChooser(send, "Print or share the sheet").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val chooser = com.lockedin.morning.learn.kit.Trail.chooser(send, "Print or share the sheet").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             // Not back into this app: its share target makes lessons from a PDF.
             .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(android.content.ComponentName(ctx, com.lockedin.morning.ui.main.MainActivity::class.java)))
         ctx.startActivity(chooser)

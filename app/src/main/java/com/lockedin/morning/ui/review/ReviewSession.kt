@@ -64,7 +64,7 @@ import kotlinx.coroutines.launch
  * [limit] caps the number of cards. [onFinish] gets (reviewed, right).
  */
 @Composable
-fun ReviewSession(limit: Int, modifier: Modifier = Modifier, repeatMissed: Boolean = false, load: (suspend () -> List<Card>)? = null, onFinish: (Int, Int) -> Unit) {
+fun ReviewSession(limit: Int, modifier: Modifier = Modifier, repeatMissed: Boolean = false, load: (suspend () -> List<Card>)? = null, controls: Boolean = false, /** The answers go here and the schedule stays as it is. */ test: ((Card, Int) -> Unit)? = null, onFinish: (Int, Int) -> Unit) {
     val scope = rememberCoroutineScope()
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var cards by remember { mutableStateOf<List<Card>?>(null) }
@@ -76,6 +76,9 @@ fun ReviewSession(limit: Int, modifier: Modifier = Modifier, repeatMissed: Boole
 
     LaunchedEffect(limit) { cards = load?.invoke() ?: Lessons.reviewQueue(limit) }
 
+    var updating by remember {mutableStateOf(false)}
+    var skipped by remember {mutableIntStateOf(0)}
+    var started by remember(index) {mutableStateOf(android.os.SystemClock.elapsedRealtime())}
     val list = cards
     if (list == null) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -94,7 +97,25 @@ fun ReviewSession(limit: Int, modifier: Modifier = Modifier, repeatMissed: Boole
         return
     }
     if (index >= list.size) {
-        LaunchedEffect(Unit) { onFinish(list.size, right) }
+        if (controls && last!=null) {
+            Column(modifier.padding(24.dp)) {
+                Text("$right of ${list.size-skipped} correct",style=MaterialTheme.typography.titleLarge)
+                BigButton("Finish review",enabled=!updating){onFinish(list.size-skipped,right)}
+                androidx.compose.material3.TextButton(enabled=!updating,onClick={
+                    val (before,rating,again)=last?:return@TextButton
+                    updating=true
+                    scope.launch {
+                        try {
+                            Lessons.undo(before,rating)
+                            if(rating>Fsrs.AGAIN)right--
+                            if(again){requeued.remove(before.id);cards=list.dropLast(1)}
+                            index--
+                            last=null
+                        }finally{updating=false}
+                    }
+                }){Text("Undo last rating")}
+            }
+        } else LaunchedEffect(Unit) { onFinish(list.size-skipped, right) }
         return
     }
 
@@ -104,15 +125,43 @@ fun ReviewSession(limit: Int, modifier: Modifier = Modifier, repeatMissed: Boole
             Text("  ${index + 1}/${list.size}", style = MaterialTheme.typography.labelLarge, color = extra.muted)
             last?.let { (before, rating, requeuedIt) ->
                 Text("  Undo", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.clickable(enabled=!updating) {
+                        updating=true
                         last = null
                         scope.launch {
                             Lessons.undo(before, rating)
                             if (rating > Fsrs.AGAIN) right--
                             if (requeuedIt) { requeued.remove(before.id); cards = list.dropLast(1) }
                             index--
+                            updating=false
                         }
                     })
+            }
+        }
+        if(controls){
+            val current=list[index]
+            var more by remember(index){ mutableStateOf(false) }
+            val pace=remember(list){com.lockedin.morning.learn.ReviewPlan.times(com.lockedin.morning.learn.Workflows.local.all)}
+            val seconds=list.drop(index).sumOf{pace[it.id]?:25}
+            androidx.compose.material3.TextButton(onClick={more=!more}){
+                Text("About ${(seconds+59)/60} min left · Why this card?")
+            }
+            if(more){
+                val estimate=pace[current.id]?.let{"Your pace · $it sec"}?:"Starting estimate · 25 sec"
+                val due=if(current.state==Fsrs.NEW)"New card within your daily allowance." else "Due ${com.lockedin.morning.core.Time.dayOf(current.due)} · ${current.lapses} misses."
+                Text("$due $estimate Sources may be mixed to space related questions.",Modifier.padding(horizontal=16.dp),style=MaterialTheme.typography.bodySmall)
+                Before(current, list.getOrNull(index + 1))
+                if(current.state!=Fsrs.NEW)androidx.compose.material3.TextButton(enabled=!updating,onClick={
+                    updating=true
+                    scope.launch {
+                        try{
+                            val next=com.lockedin.morning.learn.coach.Order.run { ends(state, com.lockedin.morning.core.Time.now(), com.lockedin.morning.core.Time.zone()) }.toInstant().toEpochMilli()
+                            if(App.db.cards().defer(current.id,current.due,next)==1){
+                                last=null;skipped++;index++
+                            } else toast(ctx,"This card has changed. Reopen review.")
+                        }finally{updating=false}
+                    }
+                }){Text("Ambiguous · defer to tomorrow without grading")}
             }
         }
         AnimatedContent(
@@ -121,9 +170,14 @@ fun ReviewSession(limit: Int, modifier: Modifier = Modifier, repeatMissed: Boole
             label = "card",
             modifier = Modifier.weight(1f),
         ) { i ->
-            val card = list[i]
+            val card = list.getOrNull(i) ?: return@AnimatedContent
             CardView(card) { rating ->
+                if(updating || index!=i)return@CardView
+                updating=true
+                val elapsed=((android.os.SystemClock.elapsedRealtime()-started)/1000).toInt()
+                if (test != null) { test(card, rating); if (rating > Fsrs.AGAIN) right++; index++; updating = false; return@CardView }
                 scope.launch {
+                    try {
                     val updated = Lessons.rate(card, rating)
                     if (rating > Fsrs.AGAIN) right++
                     if (card.lapses < com.lockedin.morning.learn.Hard.LAPSES && updated.lapses >= com.lockedin.morning.learn.Hard.LAPSES)
@@ -134,8 +188,16 @@ fun ReviewSession(limit: Int, modifier: Modifier = Modifier, repeatMissed: Boole
                         requeued.add(card.id)
                         cards = list + updated
                     }
+                    if(controls){
+                        val prefs=com.lockedin.morning.learn.Workflows.local
+                        val key="pace."+card.id
+                        com.lockedin.morning.learn.ReviewPlan.updateTime(prefs.getInt(key,0).takeIf{it>0},elapsed)?.let{
+                            prefs.edit().putInt(key,it).apply()
+                        }
+                    }
                     last = Triple(card, rating, again)
                     index++
+                    }finally{updating=false}
                 }
             }
         }
@@ -155,7 +217,7 @@ private fun CardView(card: Card, onRate: (Int) -> Unit) {
     val suggest = if (result >= 0) com.lockedin.morning.learn.Typed.rating(result) else -1
     fun check() {
         if (typed.isBlank()) return
-        result = com.lockedin.morning.learn.Typed.score(typed, card.back)
+        result = com.lockedin.morning.learn.quiz.Spelling.load().let { g -> com.lockedin.morning.learn.Typed.score(com.lockedin.morning.learn.quiz.Spelling.fold(typed, g), com.lockedin.morning.learn.quiz.Spelling.fold(card.back, g)) }
         haptic.performHapticFeedback(if (result == com.lockedin.morning.learn.Typed.RIGHT) HapticFeedbackType.TextHandleMove else HapticFeedbackType.LongPress)
         revealed = true
     }
@@ -196,6 +258,7 @@ private fun CardView(card: Card, onRate: (Int) -> Unit) {
                 if (picked >= 0 && card.explain.isNotBlank()) {
                     Text(card.explain, style = MaterialTheme.typography.bodyMedium, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
                 }
+                if (picked >= 0 && picked == card.answer) SayWhy(card)
             } else if (revealed) {
                 if (result >= 0) {
                     val (word, col) = when (result) {

@@ -1,0 +1,110 @@
+#Assignments
+Essay submission|Prompt answered|Sources cited|Word count checked|Correct file attached
+Lab report|Method reproducible|Units visible|Outliers discussed|Conclusion matches data
+Slide deck|One idea per slide|Type legible|Sources credited|Backup exported
+Poster hand-in|Dimensions checked|Images sharp|Contrast checked|Margins clear
+Group submission|Names included|Versions merged|Rubric covered|Receipt saved
+Maths homework|Working shown|Signs checked|Units included|Answers estimated
+Bibliography audit|Authors verified|Dates present|Style consistent|Duplicates removed
+Portfolio review|Strong opener|Process visible|Captions complete|Links tested
+Research proposal|Question specific|Scope realistic|Method chosen|Milestones dated
+Online quiz setup|Login verified|Time limit known|Allowed materials ready|Connection checked
+#Exam logistics
+Exam bag|ID packed|Pens tested|Approved calculator ready|Water packed
+Exam timetable|Dates copied|Rooms confirmed|Travel planned|Clashes flagged
+Practice test setup|Timer set|Notes away|Paper ready|Mark scheme hidden
+Final proof|Every page checked|Question numbers match|Name visible|Loose pages secured
+Oral assessment|Prompt reviewed|Speaking notes ready|Timing tested|Questions rehearsed
+Take home paper|Rules read|Deadline confirmed|References organised|Upload tested
+Calculator readiness|Model allowed|Battery checked|Angle mode checked|Sample calculation passed
+Revision wall|Topics listed|Weak areas marked|Review dates set|Practice papers linked
+Exam accommodations|Confirmation located|Room checked|Start time verified|Contact details saved
+After exam reset|Materials collected|Next date confirmed|Difficult topics logged|Break planned
+#Study materials
+Flashcard quality|One fact per card|Clear prompt|Short answer|Example included
+Diagram quality|Title present|Arrows unambiguous|Scale stated|Legend complete
+Study guide|Objectives listed|Key ideas explained|Examples solved|Test questions added
+Lecture capture|Permission checked|Device charged|Storage available|Sample recording tested
+Textbook return|Borrowed items found|Bookmarks removed|Due date checked|Return confirmed
+Class notes cleanup|Date and topic added|Headings grouped|Gaps flagged|Next task written
+Formula sheet|Symbols defined|Conditions listed|Units stated|Worked example added
+Source credibility|Author identified|Evidence traced|Date checked|Conflicts considered
+Research interview|Consent discussed|Questions ready|Recording agreed|Notes secured
+Tutorial prep|Reading finished|Exercises attempted|Questions written|Materials packed
+#Digital life
+New device setup|Updates checked|Screen lock set|Backup configured|Restore tested
+File sharing|Right recipients|Right permissions|Sensitive data checked|Link tested
+Video call setup|Camera framed|Mic tested|Background checked|Agenda open
+Document scan|Page edges visible|Pages ordered|Text readable|File named
+Cloud folder review|Owner identified|Access reviewed|Old links noted|Archive planned
+Device travel kit|Charger packed|Adapter checked|Offline files ready|Headphones packed
+Presentation laptop|Ports checked|Slides cached|Notifications paused|Display tested
+Inbox boundaries|Priority senders picked|Labels organised|Check times chosen|Alerts reviewed
+Digital declutter|Duplicates identified|Downloads sorted|Favourites pruned|Backup verified
+Account recovery prep|Recovery details current|Extra sign-in enabled|Codes stored privately|Trusted devices reviewed
+#Creative production
+Photo shoot|Location confirmed|Shot list ready|Batteries charged|Storage checked
+Video recording|Script ready|Lighting checked|Focus locked|Test clip reviewed
+Video edit review|Cuts checked|Captions aligned|Credits complete|Export played back
+Animation delivery|Loop checked|Poses readable|Frame rate verified|Reduced motion considered
+Print proof|Size confirmed|Bleed checked|Fonts embedded|Test copy inspected
+Illustration export|Canvas size set|Layers organised|Background checked|File format confirmed
+Exhibition setup|Labels printed|Layout mapped|Pieces counted|Pack down assigned
+Podcast outline|Opening prepared|Segments ordered|Guest briefed|Closing drafted
+Story revision|Goal clear|Conflict builds|Viewpoint consistent|Ending earned
+Design critique|Audience named|Hierarchy obvious|Contrast checked|Next iteration chosen
+#Software
+App release|Version set|Tests passed|Release notes drafted|Rollback documented
+Bug report|Steps repeatable|Expected result stated|Actual result captured|Environment recorded
+Pull request|Scope explained|Diff reviewed|Tests included|Reviewer selected
+Form review|Labels visible|Errors specific|Keyboard works|Success confirmed
+Accessibility pass|Text enlarged|Focus order checked|Contrast verified|Motion reduced
+Offline readiness|Airplane mode tested|Local data loads|Retry available|Reconnection checked
+Database migration|Backup verified|Sample migrated|Counts compared|Recovery rehearsed
+Website launch|Links tested|Mobile checked|Metadata filled|Contact form tested
+Empty state review|Cause explained|Action offered|Loading distinct|Error recovery tested
+Performance review|Baseline saved|Slow path measured|Change isolated|Repeat run compared
+#Events
+Club meeting|Room booked|Agenda shared|Roles assigned|Minutes prepared
+Workshop setup|Materials counted|Instructions printed|Demo tested|Feedback ready
+Sports match kit|Uniform packed|Footwear ready|Venue confirmed|Team time checked
+Tournament planning|Teams confirmed|Fixtures posted|Scoring agreed|Officials assigned
+Class trip|Permission slip ready|Meeting point known|Lunch packed|Return time shared
+Study group|Topic agreed|Room reserved|Questions prepared|End time set
+Volunteer shift|Contact confirmed|Directions saved|Clothing ready|Hours recorded
+Guest speaker|Bio received|Equipment confirmed|Introduction written|Thank-you drafted
+Birthday gathering|Invites checked|Food arranged|Activities ready|Clean up planned
+Book club|Chapters read|Favourite line marked|Discussion question ready|Next book proposed
+#Travel
+Weekend bag|Clothes packed|Toiletries packed|Keys checked|Charger included
+Train journey|Ticket downloaded|Platform checked|Change time noted|Destination map saved
+Flight preparation|Documents checked|Baggage rules reviewed|Check-in confirmed|Airport route planned
+Hotel departure|Drawers checked|Chargers unplugged|Key returned|Receipt collected
+Campus orientation|Map saved|Student ID ready|Welcome time noted|Support desk located
+Library visit|Card packed|Call numbers noted|Returns collected|Desk booked
+Bike commute pack|Lights checked|Lock packed|Weather reviewed|Route chosen
+Beach outing|Shade packed|Towels ready|Water packed|Meeting point agreed
+Picnic basket|Food packed|Reusable cups ready|Blanket included|Rubbish bag packed
+Museum day|Tickets saved|Hours confirmed|Exhibits shortlisted|Transport arranged
+#Home
+Weekly pantry|Staples counted|Dates reviewed|Shopping gaps listed|Shelves organised
+Laundry cycle|Labels checked|Pockets emptied|Colours sorted|Drying space ready
+Moving box|Contents listed|Fragile items wrapped|Room labelled|Box numbered
+Room refresh|Desk cleared|Floor clear|Bedding changed|Supplies replenished
+Recycling run|Local rules checked|Items sorted|Containers emptied|Collection date checked
+Shared kitchen reset|Dishes done|Bench wiped|Leftovers stored|Bin checked
+House handover|Keys counted|Equipment listed|Photos taken|Contact exchanged
+Plant collection|Labels checked|Light assessed|Soil checked|Growth recorded
+Wardrobe edit|Keep pile sorted|Repairs noted|Donations bagged|Seasonal items stored
+Meal planning|Schedule checked|Servings counted|Ingredients listed|Leftovers planned
+#Work
+Job application|Role requirements mapped|CV tailored|Cover letter checked|Receipt saved
+Interview readiness|Company researched|Examples prepared|Questions written|Time zone verified
+First day|Route planned|Documents packed|Contact saved|Arrival time checked
+Client brief|Goal agreed|Deliverables listed|Deadline set|Approval owner named
+Project kickoff|Scope written|Roles agreed|Risks logged|First milestone set
+Project closeout|Deliverables verified|Sign-off recorded|Files archived|Lessons shared
+Shift handover|Open tasks listed|Urgent items marked|Resources located|Receiver confirmed
+Meeting follow-up|Decisions recorded|Owners named|Dates assigned|Notes shared
+Training session|Objective stated|Example ready|Exercise prepared|Understanding checked
+Monthly review|Results collected|Goals compared|Constraints named|Next priority chosen

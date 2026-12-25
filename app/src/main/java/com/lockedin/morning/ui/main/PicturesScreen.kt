@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -349,6 +350,7 @@ fun PictureQuizScreen(id: Long, onBack: () -> Unit) = GrowPage("Name the labels"
             Text(if (deck != null && deck.boxes.isEmpty()) "Draw a box over a label first." else MISSING_WHY, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
         } else if (bmp == null) CircularProgressIndicator(Modifier.padding(top = 40.dp))
         else if (round.done) {
+            androidx.compose.runtime.LaunchedEffect(round) { com.lockedin.morning.learn.coach.Order.edit { it.copy(rounds = it.rounds + (id to (it.rounds[id].orEmpty() + round.score * 100 / round.total.coerceAtLeast(1)).takeLast(9))) } }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 ScoreRing(round.score, round.total)
                 Spacer(Modifier.height(18.dp))
@@ -367,7 +369,15 @@ fun PictureQuizScreen(id: Long, onBack: () -> Unit) = GrowPage("Name the labels"
             val main = MaterialTheme.colorScheme.primary; val other = MaterialTheme.colorScheme.surfaceContainerHighest
             val edge = extra.muted; val right = tone.Mint
             val measure = rememberTextMeasurer(); val ink = MaterialTheme.colorScheme.onPrimary
-            Canvas(Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp).semantics { contentDescription = "Picture. Box ${now + 1} is the question." }.pointerInput(bmp, now) {
+            // The same picture with good results many times: show it in a different way.
+            val cue = remember(id) { com.lockedin.morning.learn.coach.Order.state.rounds[id].orEmpty().let { if (com.lockedin.morning.learn.coach.Order.familiar(it)) 1 + it.sum() % 3 else 0 } }
+            if (cue > 0) Text("You know this picture well, so it looks different today. Now the idea must help you, not the picture.", style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center)
+            val hot = deck.boxes.getOrNull(now)
+            Canvas(Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(8.dp)).graphicsLayer {
+                when (cue) { 1 -> rotationZ = 180f
+                    2 -> { scaleX = 1.7f; scaleY = 1.7f; hot?.let { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(it.x + it.w / 2, it.y + it.h / 2) } }
+                    3 -> scaleX = -1f }
+            }.semantics { contentDescription = "Picture. Box ${now + 1} is the question." }.pointerInput(bmp, now) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     val (o, s) = fit(bmp, Size(size.width.toFloat(), size.height.toFloat()))

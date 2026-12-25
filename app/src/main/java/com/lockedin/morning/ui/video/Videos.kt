@@ -32,13 +32,13 @@ object Videos {
         return v.copy(title = v.title.ifEmpty { t.title }, open = v.open.ifEmpty { "tool/${t.id}" }, group = t.group.title, place = v.place.ifEmpty { "Toolbox → ${t.group.title}" })
     }
 
-    fun seen(ctx: Context): Set<String> = try { File(ctx.filesDir, SEEN).readLines().toSet() } catch (_: Exception) { emptySet() }
+    fun seen(ctx: Context): Set<String> = try { File(ctx.applicationContext.filesDir, SEEN).readLines().toSet() } catch (_: Exception) { emptySet() }
 
     /** The videos about one page. "exam/7" is the same kind of page as "exam/bio". */
     fun forPage(all: List<Script.Video>, route: String): List<Script.Video> {
         fun kind(r: String) = r.substringBefore('/') to r.count { it == '/' }
         val same = all.filter { it.open == route }
-        return if (same.isNotEmpty() || '/' !in route || route.startsWith("tool/")) same else all.filter { kind(it.open) == kind(route) }
+        return if (same.isNotEmpty() || '/' !in route || route.startsWith("tool/") || route.startsWith("desk/")) same else all.filter { kind(it.open) == kind(route) }
     }
 
     /** The video of a row in "What's new" or "All features": the same name, or else the only video of its page. */

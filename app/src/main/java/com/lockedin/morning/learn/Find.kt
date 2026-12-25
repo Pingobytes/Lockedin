@@ -17,7 +17,10 @@ object Find {
     }
 
     /** [route] = the screen that a tap opens. [body] is searched too. */
-    data class Item(val kind: Kind, val title: String, val body: String, val route: String)
+    data class Item(val kind: Kind, val title: String, val body: String, val route: String) {
+        internal val foldedTitle = plain(title)
+        internal val foldedBody = plain(body)
+    }
     data class Group(val kind: Kind, val items: List<Item>)
 
     private val MARKS = Regex("\\p{M}+")
@@ -25,18 +28,27 @@ object Find {
     /** Small letters without accents. */
     fun plain(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFD).replace(MARKS, "").lowercase()
 
-    fun words(query: String): List<String> = plain(query).split(Regex("\\s+")).filter { it.isNotEmpty() }
+    private val spaces = Regex("\\s+")
+    fun words(query: String): List<String> = plain(query).split(spaces).filter { it.isNotEmpty() }
 
     /** An item matches when each word is in its title or body. Title matches come first. */
     fun search(all: List<Item>, query: String): List<Group> {
         val words = words(query)
         if (words.isEmpty()) return emptyList()
-        val hits = all.mapNotNull { item ->
-            val title = plain(item.title)
-            val whole = title + "\n" + plain(item.body)
-            if (!words.all { it in whole }) null else item to if (words.all { it in title }) 0 else 1
-        }.sortedBy { it.second }.map { it.first }
-        return Kind.values().mapNotNull { k -> hits.filter { it.kind == k }.takeIf { it.isNotEmpty() }?.let { Group(k, it) } }
+        val titles = mutableMapOf<Kind, MutableList<Item>>()
+        val bodies = mutableMapOf<Kind, MutableList<Item>>()
+        for (item in all) {
+            val group = when {
+                words.all { it in item.foldedTitle } -> titles
+                words.all { it in item.foldedTitle || it in item.foldedBody } -> bodies
+                else -> continue
+            }
+            group.getOrPut(item.kind) { mutableListOf() }.add(item)
+        }
+        return Kind.entries.mapNotNull { k ->
+            val matches = titles[k].orEmpty() + bodies[k].orEmpty()
+            if (matches.isEmpty()) null else Group(k, matches)
+        }
     }
 
     /** The part of [body] to show under the title: around the first word that is found, else the start. */

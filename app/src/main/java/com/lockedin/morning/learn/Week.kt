@@ -116,7 +116,7 @@ object Week {
     fun share(ctx: Context, days: List<Day>) {
         val send = Intent(Intent.ACTION_SEND).setType("text/calendar").putExtra(Intent.EXTRA_STREAM, write(ctx, days))
             .putExtra(Intent.EXTRA_SUBJECT, "Week plan").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        val chooser = Intent.createChooser(send, "Add to your calendar").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val chooser = com.lockedin.morning.learn.kit.Trail.chooser(send, "Add to your calendar").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             // Not back into this app.
             .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, com.lockedin.morning.ui.main.MainActivity::class.java)))
         ctx.startActivity(chooser)

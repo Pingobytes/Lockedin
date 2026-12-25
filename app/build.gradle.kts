@@ -24,6 +24,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Optional local preview can coexist with the signed release and uses separate storage.
+    val sideBySide = providers.gradleProperty("sideBySide").orNull == "true"
+
     // The app is in English. Without this, every library brings its words in 80 more languages.
     androidResources { localeFilters += "en" }
 
@@ -53,6 +56,7 @@ android {
         }
         // For local debugging only: ./gradlew assembleDev
         create("dev") {
+            if (sideBySide) applicationIdSuffix = ".preview"
             isDebuggable = true
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debug")
@@ -72,6 +76,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    if (sideBySide) sourceSets.getByName("dev").res.srcDir("src/preview/res")
 
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin",

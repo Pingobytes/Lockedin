@@ -105,7 +105,7 @@ fun AnkiScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Anki de
     var error by remember { mutableStateOf<String?>(null) }
     var done by remember { mutableStateOf<AnkiFile.Done?>(null) }
     var del by remember { mutableStateOf<Pair<String, String>?>(null) }
-    val sets by App.db.videos().done().collectAsState(emptyList())
+    val sets by remember { App.db.videos().done() }.collectAsState(emptyList())
     val mine = sets.filter { it.id.startsWith(Anki.PREFIX) }
     DisposableEffect(Unit) { onDispose { file?.close() } }
 

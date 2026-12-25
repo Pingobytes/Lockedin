@@ -72,7 +72,10 @@ fun SkyScene(min: Int, spans: List<Span>, modifier: Modifier, content: @Composab
     val page = MaterialTheme.colorScheme.background
     val turn = remember { Animatable(0f) }
     // Once when the page opens, the sun comes up to where it is now.
-    LaunchedEffect(min) { turn.animateTo(Sky.turn(min), tween(1100, easing = FastOutSlowInEasing)) }
+    val still = com.lockedin.morning.ui.theme.LowMotion.current
+    LaunchedEffect(min, still) {
+        if (still) turn.snapTo(Sky.turn(min)) else turn.animateTo(Sky.turn(min), tween(850, easing = FastOutSlowInEasing))
+    }
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
             val (top, low) = Sky.at(min)
@@ -82,7 +85,7 @@ fun SkyScene(min: Int, spans: List<Span>, modifier: Modifier, content: @Composab
             stars(night)
 
             val left = 30.dp.toPx(); val wide = size.width - 2 * left
-            val high = 104.dp.toPx(); val base = ground + 2.dp.toPx()
+            val high = minOf(104.dp.toPx(), size.height * .265f); val base = ground + 2.dp.toPx()
             fun on(t: Float) = Offset(left + wide * t, base - high * sin(PI * t).toFloat())
             fun way(a: Float, b: Float) = Path().apply {
                 val n = maxOf(2, ((b - a) * 60).toInt())

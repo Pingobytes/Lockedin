@@ -83,11 +83,11 @@ private fun streakOf(all: List<StudySession>) =
 fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Study timer", onBack) { pad ->
     val ctx = LocalContext.current
     val s = App.settings
-    val all by App.db.study().all().collectAsState(emptyList())
+    val all by remember { App.db.study().all() }.collectAsState(emptyList())
     val subject = watch { chosenSubject() }
     val plans = watch { Plans.all() }
     val exams = watch { Exams.all() }
-    val notes by App.db.videos().studyNotes().collectAsState(emptyList())
+    val notes by remember { App.db.videos().studyNotes() }.collectAsState(emptyList())
     val kind = watch { s.studyKind }
     val daily = watch { s.studyDaily }
     val goal = watch { s.studyMin }

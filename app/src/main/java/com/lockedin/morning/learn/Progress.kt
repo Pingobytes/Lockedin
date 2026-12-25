@@ -1,5 +1,6 @@
 package com.lockedin.morning.learn
 
+import androidx.room.withTransaction
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.DayStat
@@ -40,8 +41,51 @@ object Progress {
         com.lockedin.morning.core.Social.syncSoon()
     }
 
+    // The watching -> done transition and every part of its award commit together.
+    internal suspend fun credit(videoId:String, correct:Int, total:Int, watched:Int, won:Int):Boolean {
+        val xp = if (com.lockedin.morning.learn.focus.Slips.quietNow()) 0 else won
+        val credited=mutex.withLock {
+            App.db.withTransaction {
+                val videos=App.db.videos()
+                val v=checkNotNull(videos.get(videoId))
+                if(v.status==com.lockedin.morning.data.VideoStatus.DONE) return@withTransaction false
+                videos.update(v.copy(status=com.lockedin.morning.data.VideoStatus.DONE,completedAt=Time.now(),
+                    quizScore=correct,quizTotal=total,watchedSec=watched))
+                val day=Time.today()
+                val d=App.db.days().get(day) ?: DayStat(day)
+                val next=d.copy(xp=d.xp+xp,lessons=d.lessons+1,earnedSec=d.earnedSec+App.settings.earnPerLessonMin*60)
+                App.db.days().upsert(next)
+                checkQuests(next)
+                App.db.events().insert(Event(kind="lesson",text="Finished: ${v.title}",detail="$correct/$total right"))
+                true
+            }
+        }
+        if(credited) {
+            if (App.settings.earnPerLessonMin > 0) com.lockedin.morning.learn.focus.Slips.mark("earn")
+            com.lockedin.morning.ui.widget.Widget.refreshSoon()
+            com.lockedin.morning.core.Social.syncSoon()
+        }
+        return credited
+    }
+
+    suspend fun forgetExits() = mutex.withLock {
+        App.db.days().clearExits()
+        App.db.events().clearExits()
+    }
+
+    // A protected day bridges a streak without earning a day or spending a freeze.
+    fun protectDay(day: String, record: Boolean) {
+        App.scope.launch {
+            mutex.withLock {
+                val dao = App.db.days()
+                val cur = dao.get(day) ?: DayStat(day)
+                dao.upsert(cur.copy(frozen = !isGood(cur), exits = cur.exits + if (record) 1 else 0))
+            }
+        }
+    }
+
     fun award(xp: Int) {
-        if (xp > 0) bump { it.copy(xp = it.xp + xp) }
+        if (xp > 0 && !com.lockedin.morning.learn.focus.Slips.quietNow()) bump { it.copy(xp = it.xp + xp) }
     }
 
     fun log(kind: String, text: String, detail: String = "") {
@@ -198,11 +242,11 @@ object Progress {
         val s = App.settings
         val earned = d?.earnedSec ?: 0
         val spent = d?.spentSec ?: 0
-        return (s.bankFreeMin * 60 + earned - spent).coerceAtLeast(0)
+        return (s.bankFreeMin * 60 + earned + com.lockedin.morning.guard.Extras.run { extra(rules, Time.todayDate()) } - spent).coerceAtLeast(0)
     }
 
     fun earn(sec: Int) {
-        if (sec > 0) bump { it.copy(earnedSec = it.earnedSec + sec) }
+        if (sec > 0) { com.lockedin.morning.learn.focus.Slips.mark("earn"); bump { it.copy(earnedSec = it.earnedSec + sec) } }
     }
 
     // ------------------------------------------------------------------ badges

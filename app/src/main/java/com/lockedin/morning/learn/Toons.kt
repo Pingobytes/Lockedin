@@ -62,7 +62,7 @@ object Toons {
 
     /** The key points and the cards of a morning lesson. Lessons that you know give no cards for a second time. */
     suspend fun keep(videoId: String, p: Ai.Pack) {
-        App.db.videos().get(videoId)?.let { if (it.summary.isEmpty()) App.db.videos().update(it.copy(summary = p.summary, takeaways = p.takeaways.joinToString("\n"))) }
+        App.db.videos().get(videoId)?.let { if (it.summary.isEmpty()) App.db.videos().saveMaterial(videoId, p.summary, p.takeaways.joinToString("\n")) }
         val had = seen()
         val new = of(videoId).filter { it.id !in had }.flatMap { it.cards }
         if (new.isNotEmpty() && App.db.cards().countForVideo(videoId) == 0) App.db.cards().insertAll(cards(videoId, new, Time.now()))

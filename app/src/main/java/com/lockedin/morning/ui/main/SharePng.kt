@@ -19,7 +19,7 @@ internal suspend fun sharePng(ctx: Context, b: Bitmap, name: String, title: Stri
         val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
         val i = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         i.clipData = android.content.ClipData.newRawUri("", uri)
-        ctx.startActivity(Intent.createChooser(i, title).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, MainActivity::class.java))))
+        ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(i, title).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, MainActivity::class.java))))
     } catch (x: Exception) {
         toast(ctx, "Could not share: ${x.message}")
     }

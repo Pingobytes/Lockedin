@@ -116,6 +116,7 @@ private fun applyHelp(help: Set<String>) {
 /** First-run setup. Every step can be changed later in Settings. */
 @Composable
 fun Onboarding() {
+    val contextForExit=androidx.compose.ui.platform.LocalContext.current
     var step by remember { mutableIntStateOf(0) }
     BackHandler(enabled = step > 0) { step-- }
     val steps = stepsFor(watch { App.settings.helpWith })
@@ -134,6 +135,10 @@ fun Onboarding() {
                 Text("Step $step of ${steps.size - 1}", style = MaterialTheme.typography.titleSmall, color = androidx.compose.ui.graphics.Color.White)
             }
         }
+        androidx.compose.material3.TextButton(onClick = {
+            com.lockedin.morning.guard.Guard.emergencyExit("Real emergency",24,true)
+            (contextForExit as? android.app.Activity)?.finish()
+        }) { Text("Exit setup and pause restrictions") }
         AnimatedContent(
             step, modifier = Modifier.weight(1f), label = "step",
             transitionSpec = {
@@ -406,6 +411,7 @@ private fun PermStep(next: () -> Unit) {
     val notif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { tick++ }
     Head("Last step: permissions", "Locked In needs these to work. It checks which app is open (and, for the Shorts/Reels blocker, which screen). It never reads your text or messages, and what it sees stays on your phone.")
     val acc = remember(tick) { GuardService.isRunning() }
+    com.lockedin.morning.ui.main.ExitPracticeButton()
     PermRow("Accessibility service", "Settings → Accessibility → Locked In → On. Runs the lesson lock, the gate and focus mode.", acc) { openAccessibility(ctx) }
     if (Build.VERSION.SDK_INT >= 33) {
         val granted = remember(tick) { ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED }

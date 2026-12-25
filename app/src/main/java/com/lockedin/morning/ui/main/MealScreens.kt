@@ -271,7 +271,7 @@ fun ShoppingScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Sho
     if (got > 0) GhostButton("Clear ticked") { Meals.change { Meals.clearTicked(it) } }
     val text = Meals.shareText(state.shop)
     if (text.isNotEmpty()) GhostButton("Share the list") {
-        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share the list"))
+        ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share the list"))
     }
 }
 

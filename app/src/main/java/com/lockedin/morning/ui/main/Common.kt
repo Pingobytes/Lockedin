@@ -61,6 +61,15 @@ private fun Drawable.toBitmap(size: Int): Bitmap {
     return b
 }
 
+/** Opens a source of a lesson. The rules for sources in App passes → More count for it. */
+fun openSource(ctx: Context, url: String) {
+    com.lockedin.morning.guard.Extras.source(url, handler(ctx, url))
+    openUrl(ctx, url)
+}
+
+/** The app that Android opens [url] with, or "". */
+internal fun handler(ctx: Context, url: String) = runCatching { ctx.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName }.getOrNull().orEmpty()
+
 fun openUrl(ctx: Context, url: String) {
     try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
 }
@@ -89,9 +98,12 @@ fun greeting(name: String): String {
 /** A row with a title, optional description and a switch. */
 @Composable
 fun SwitchRow(title: String, checked: Boolean, desc: String? = null, onChange: (Boolean) -> Unit) {
+    var asks by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val first = com.lockedin.morning.learn.ease.Ease.now.preview && !com.lockedin.morning.core.Practice.on
+    if (asks) com.lockedin.morning.ui.way.SettingPreview(title, desc, checked, { asks = false; onChange(!checked) }) { asks = false }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .toggleable(value = checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
+            .toggleable(value = checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { if (first) asks = true else onChange(it) })
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -1,0 +1,110 @@
+#Number sense
+Prime check|Which number is prime?|29|21|27|Only 1 and 29 divide 29 evenly.
+Fraction match|Which equals three quarters?|0.75|0.34|0.43|Divide three by four.
+Percentage point|From 20% to 25% is a rise of how many percentage points?|5|20|25|Subtract the two percentages.
+Negative product|What is −4 × −3?|12|−12|−7|Two negative factors give a positive product.
+Power rule|What is 2³ × 2²?|32|64|16|Add the powers to get 2⁵.
+Common factor|Greatest common factor of 12 and 18?|6|3|36|Six divides both and no larger factor does.
+Median finder|Median of 2, 8, 3, 9, 4?|4|3|8|Sort the list and choose the middle value.
+Ratio split|Split 20 in the ratio 2 to 3. What is the smaller share?|8|10|12|Five equal parts of four give two parts of eight.
+Order of operations|What is 8 + 3 × 4?|20|44|32|Multiply before adding.
+Place value|What is the 7 worth in 3.074?|Seven hundredths|Seven tenths|Seven thousandths|Two places after the point means hundredths.
+#Geometry
+Angle partners|Which angle complements 35°?|55°|145°|65°|Complementary angles add to 90°.
+Polygon count|How many diagonals does a pentagon have?|5|10|3|Each vertex meets two diagonals. Each diagonal has two ends.
+Circle language|Which segment crosses the centre between two points on a circle?|Diameter|Radius|Tangent|The diameter runs across the full circle through the centre.
+Cube anatomy|How many edges does a cube have?|12|8|6|Four on top, four below and four joining them.
+Slope sign|A line rises to the right. Its slope is…|Positive|Zero|Negative|The rise and run have the same sign.
+Scale effect|Double both sides of a rectangle. Area changes by…|×4|×2|×8|Both factors in length times width double.
+Mirror line|Reflect (3, 2) across the y-axis.|(−3, 2)|(3, −2)|(2, 3)|Only the horizontal coordinate changes sign.
+Triangle test|Which lengths can form a triangle?|3, 4, 5|1, 2, 3|2, 3, 7|The shorter sides together must exceed the longest.
+Rotation symmetry|Smallest positive rotation that maps a square onto itself?|90°|45°|180°|A quarter turn places each corner on the next.
+Parallel lines|Which pair of distinct lines is parallel?|Equal slopes|Opposite slopes of 2 and −2|Slopes of 0 and 1|Equal finite slopes mean the same direction.
+#Physics
+Inertia|What keeps an object moving uniformly with zero net force?|Inertia|Friction|A forward force|Zero net force means no acceleration.
+Energy store|What increases when a book is lifted slowly?|Gravitational potential energy|Mass|Electric charge|Height increases energy stored in the Earth and book system.
+Sound travel|Where can sound waves not travel?|A vacuum|Water|Steel|Sound needs matter to carry vibrations.
+Wave cycles|What counts cycles per second?|Frequency|Amplitude|Wavelength|One hertz means one cycle per second.
+Light bending|What is the change in light direction between media called?|Refraction|Diffusion|Conduction|A change of wave speed can change direction.
+Force units|Which is a unit of force?|Newton|Joule|Watt|A newton accelerates one kilogram at one metre per second squared.
+Shadow size|Move an object towards a point lamp with the screen fixed. Its shadow gets…|Larger|Smaller|Unchanged|Light rays spread out from the source.
+Heat transfer|How does heat reach Earth from the Sun?|Radiation|Convection|Conduction|Electromagnetic waves cross space.
+Series current|In one steady series loop, current is…|The same throughout|Used up after each lamp|Zero before the battery|Charge has just one path.
+Motion graph|What does the slope of a position-time graph show?|Velocity|Mass|Distance squared|Position change divided by time is velocity.
+#Earth and space
+Moonlight|What makes the Moon visible in the night sky?|Reflected sunlight|Burning gas|Light from its core|The Moon reflects light from the Sun.
+Seasons|What chiefly causes Earth’s seasons?|Axial tilt|Changing Moon phase|Changing planet size|Tilt changes the angle and duration of sunlight.
+Year length|A year measures one Earth…|Orbit around the Sun|Spin on its axis|Orbit around the Moon|Earth circles the Sun once each year.
+Rock layers|Which rocks commonly form from compacted sediment?|Sedimentary|Igneous|Volcanic glass|Layers of particles become compacted and cemented.
+Water cycle|Which change makes liquid droplets from water vapour?|Condensation|Evaporation|Melting|Cooling vapour can form tiny liquid drops.
+Latitude|Which line is zero degrees latitude?|Equator|Prime meridian|Tropic of Capricorn|Latitude measures north or south from the equator.
+Weathering|What breaks rock down in place?|Weathering|Transport|Deposition|Erosion can then carry the fragments away.
+Planet order|Which planet lies between Earth and Jupiter?|Mars|Venus|Saturn|Mars is fourth from the Sun.
+Solar eclipse|What moves between Earth and the Sun?|Moon|Mars|Earth’s shadow|The Moon blocks sunlight over part of Earth.
+Light-year|What does a light-year measure?|Distance|Time|Brightness|It is the distance light covers in one year.
+#Living systems
+Plant energy|What provides energy for photosynthesis?|Light|Soil particles|Oxygen|Pigments capture light energy.
+Food web|Which is a producer?|Grass|Rabbit|Hawk|Grass makes sugars using light.
+Animal cells|Which structure surrounds an animal cell?|Cell membrane|Cell wall|Chloroplast|The membrane controls exchange with the surroundings.
+Water transport|Which plant tissue carries water from roots?|Xylem|Petals|Pollen|Xylem forms water-conducting channels.
+Pollination|What is moved during pollination?|Pollen|Roots|Fruit|Pollen reaches the receptive part of a flower.
+Habitats|Which term describes where an organism lives?|Habitat|Species|Diet|Habitat refers to an organism’s surroundings.
+Decomposition|Which group breaks down dead leaves?|Fungi|Hawks|Butterflies|Many fungi recycle nutrients from organic matter.
+Migration|What is regular seasonal movement between regions called?|Migration|Camouflage|Germination|Migration often follows food or breeding opportunities.
+Adaptations|Which feature reduces heat loss in a polar bear?|Thick fur|Sharp teeth|Long claws|Fur traps insulating air.
+Ecosystem roles|Two species both benefit from their interaction. This is…|Mutualism|Predation|Competition|Each partner gains a benefit.
+#Language
+Subject spotting|In “The birds sing”, what is the subject?|The birds|Sing|The|The subject performs the action.
+Verb choice|Which word shows an action?|Leap|Bright|Quietly|Leap describes something you do.
+Possession|Which means belonging to them?|Their|There|They’re|Their is possessive.
+Simile|Which phrase uses a simile?|As cold as ice|Time is a thief|Leaves danced|A simile compares with like or as.
+Metaphor|Which phrase uses a metaphor?|A sea of faces|A blue shirt|As tall as a tree|A crowd is described as a sea.
+Adverb hunt|Which word modifies the verb in “She ran quickly”?|Quickly|She|Ran|Quickly tells us how she ran.
+Past participle|Complete “I have ___ the book.”|written|wrote|writing|Have takes the past participle.
+Word roots|What does the prefix re- often mean?|Again|Before|Against|Rewrite means write again.
+Sentence join|Which word signals contrast?|However|Therefore|Additionally|However introduces an opposing idea.
+Point of view|Which pronoun signals first person singular?|I|You|They|The speaker refers to themselves.
+#Computing
+Loop choice|What repeats a block while a condition holds?|While loop|Return statement|Comment|The condition is tested each iteration.
+List position|First index in a zero-based list?|0|1|−1|The index counts offsets from the start.
+Boolean logic|What is true AND false?|False|True|Undefined|Both operands must be true.
+Sorting order|Which list is ascending?|2, 4, 8|8, 4, 2|4, 2, 8|Each item is larger than the one before.
+Binary place|What decimal number is binary 101?|5|3|7|The set bits represent four and one.
+Image formats|Which format represents shapes as vectors?|SVG|JPEG|BMP|SVG describes paths and shapes.
+Web structure|Which language marks up the structure of a web page?|HTML|CSS|SQL|HTML identifies elements such as headings.
+Database rows|Which SQL keyword reads rows?|SELECT|UPDATE|INSERT|A SELECT query returns selected data.
+Function output|What sends a result back to a caller?|Return|Loop|Import|Return passes a value out of a function.
+Version control|What is a saved snapshot in Git called?|Commit|Branch|Remote|A commit records a project snapshot.
+#Data literacy
+Outlier resistance|Which centre measure resists extreme values best of these?|Median|Mean|Midrange|The median depends on order.
+Part to whole|Which chart uses sectors for shares of a total?|Pie chart|Scatter plot|Line chart|Each sector represents a fraction of a circle.
+Trend display|Which chart typically connects observations over time?|Line chart|Pie chart|Venn diagram|Lines make changes between observations visible.
+Spread|How is the range of a dataset calculated?|Maximum minus minimum|Total divided by count|Middle value|Range measures the distance between extremes.
+Sampling|Who is missing from a survey sent only to club members?|Non-members|All members|All respondents|People outside the club never receive the survey.
+Association|Does correlation alone prove causation?|No|Always|Only if positive|Another variable could affect both.
+Fair coin|Probability of heads on the next independent fair toss?|One half|One quarter|One|Previous results do not change the next toss.
+Frequency table|What does frequency count?|Occurrences|Categories only|The largest value|Frequency records how often something happens.
+Mode finder|Mode of 1, 2, 2, 3, 4?|2|3|4|Two appears most often.
+Scatter plot|What does each dot usually represent?|A pair of observations|An axis label|The sample average|Each coordinate gives one measured variable.
+#Study skills
+Active recall|Which action tests retrieval?|Close notes and explain|Highlight a page|Copy a paragraph|Retrieval means bringing information back from memory.
+Spaced practice|Which plan spreads reviews over time?|Review on separate days|Repeat in one sitting|Read once|Spacing separates encounters with material.
+Interleaving|What does interleaving involve?|Mixing related problem types|Repeating one type only|Skipping practice|Switching types makes you choose a method.
+Worked examples|What helps explain why a solution works?|Justify each step|Copy only the result|Ignore the working|Reasons connect the procedure to the concept.
+Exam verbs|What does compare ask for?|Similarities and differences|Only a definition|A list of dates|Comparison examines features side by side.
+Error analysis|What should a useful error log include?|Cause and correction|Score only|Time only|A cause suggests what to change.
+Goal setting|Which goal has a measurable endpoint?|Solve five problems|Study better|Try harder|You can count the completed problems.
+Paraphrasing|Whose words should a paraphrase use?|Your own|Only the author’s exact words|Random synonyms|Restate the meaning and credit the source.
+Evidence quality|Which supports a claim most directly?|Relevant measured data|A popular slogan|A colourful layout|Relevant observations can test a claim.
+Prioritisation|Which task has the earliest deadline?|Due today|Due tomorrow|Due next month|Today comes before the other dates.
+#Sports maths
+Basketball scoring|Two three-pointers and a free throw score…|7|6|5|Three plus three plus one is seven.
+Track distance|How far are five laps of a 400 m track?|2 km|1 km|4 km|Five times 400 metres is 2000 metres.
+Swim lengths|How many 25 m lengths make 200 m?|8|4|10|Divide the distance by the pool length.
+Football points|Under a three-point win rule, two wins and a draw earn…|7|5|9|Each win earns three and a draw earns one.
+Cricket strike rate|A batter scores 30 off 20 balls. Runs per 100 balls?|150|60|100|Multiply runs per ball by 100.
+Cycling speed|12 kilometres in half an hour averages…|24 km/h|6 km/h|12 km/h|Divide 12 by half an hour.
+Tennis score|What is zero called in a standard tennis game?|Love|Deuce|Advantage|Love denotes no points.
+Goal average|A team scores 12 goals in four matches. Average per match?|3|4|8|Divide the total by the match count.
+Relay split|Four equal legs cover 800 metres. Each leg is…|200 m|400 m|100 m|Divide the distance equally by four.
+Tournament rounds|How many knockout rounds reduce eight teams to one winner?|3|4|7|The field goes from eight to four to two to one.

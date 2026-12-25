@@ -3,6 +3,10 @@ package com.lockedin.morning.ui.lock
 import com.lockedin.morning.core.toast
 import android.content.Intent
 import android.os.Build
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import android.os.Bundle
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -10,6 +14,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import com.lockedin.morning.ui.theme.Box
+import com.lockedin.morning.ui.theme.Row
+import com.lockedin.morning.ui.theme.Text
+import com.lockedin.morning.ui.theme.watch
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -78,17 +91,31 @@ class LockActivity : ComponentActivity() {
             override fun handleOnBackPressed() {
                 when {
                     done != null -> close()
-                    route.screen == Guard.SCREEN_LESSON && !Guard.lessonHolding() -> close()
+                    route.screen == Guard.SCREEN_LESSON && !Guard.lessonHolding() -> {
+                        val l = App.lock
+                        // A break only hides a locked lesson. Optional lessons can go back on the shelf.
+                        if ((!l.locking || Guard.deadlineReached()) &&
+                            (l.phase == Guard.PHASE_VIDEO || l.phase == Guard.PHASE_QUIZ)) {
+                            Guard.finishLesson("Saved for later", l.videoTitle)
+                            toast("Saved in Learn → Queue")
+                        }
+                        close()
+                    }
                     route.screen == Guard.SCREEN_NIGHT -> toast("Good night. The phone opens in the morning.")
                     route.screen == Guard.SCREEN_STUDY && Study.holding() -> toast(if (Study.on()) "Keep going. The phone opens when the time is done." else "Start, or take ${Study.SNOOZE_MIN} more minutes.")
                     route.screen == Guard.SCREEN_MORNING -> toast("The phone opens when the time is over.")
                     route.screen == Guard.SCREEN_LESSON -> toast("Finish the lesson first. Need out? Hold the exit button.")
-                    else -> { Guard.goHome(this@LockActivity); close() }
+                    else -> {
+                        if (route.screen==Guard.SCREEN_GATE || route.screen==Guard.SCREEN_TIMES_UP)
+                            com.lockedin.morning.guard.Passes.leave(route.pkg)
+                        Guard.goHome(this@LockActivity)
+                        close()
+                    }
                 }
             }
         })
         setContent {
-            LockTheme { LockPage(route.screen, route.pkg, done, { done = it }) { close() } }
+            LockTheme { com.lockedin.morning.ui.ease.EaseLayer({}) { LockPage(route.screen, route.pkg, done, { done = it }) { close() } } }
         }
     }
 
@@ -104,6 +131,7 @@ class LockActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if(android.os.Build.VERSION.SDK_INT>=33) setRecentsScreenshotEnabled(!App.settings.privateRecents)
         current = this
         if (route.screen == Guard.SCREEN_LESSON || route.screen == Guard.SCREEN_MORNING || route.screen == Guard.SCREEN_NIGHT || route.screen == Guard.SCREEN_STUDY) hideBars()
         if (done == null && route.screen == Guard.SCREEN_MORNING && !Morning.holding()) finish()
@@ -152,7 +180,29 @@ class LockActivity : ComponentActivity() {
         i?.getStringExtra(EXTRA_MSG)?.let { toast(it) }
     }
 
+    fun dismissLesson() = runOnUiThread {
+        if (route.screen == Guard.SCREEN_LESSON && !App.lock.active && done == null) close()
+    }
+
+    internal var lessonKeys:((Int)->Unit)?=null
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if(lessonKeys!=null && event.keyCode in listOf(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,android.view.KeyEvent.KEYCODE_MEDIA_REWIND,android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD)){
+            if(event.action==android.view.KeyEvent.ACTION_DOWN && event.repeatCount==0)lessonKeys?.invoke(event.keyCode)
+            return true
+        }
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_F12 && done == null) {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                Guard.emergencyExit("Real emergency", 1, true)
+                close()
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     private fun close() {
+        @Suppress("DEPRECATION")
+        window.decorView.announceForAccessibility("Locked In screen closed. You can use your phone.")
         done = null
         finishAndRemoveTask()
     }
@@ -192,6 +242,9 @@ internal fun LockPage(screen: String, pkg: String, done: DoneInfo?, onDone: (Don
             else DoneScreen(d, onRecall = { recall = true }) { close() }
             return@Surface
         }
+        androidx.compose.runtime.LaunchedEffect(screen) {
+            com.lockedin.morning.guard.RecoveryLog.screen("lock-"+screen)
+        }
         var exitAsk by remember { mutableStateOf(false) }
         val onExit = {
             // An extra lesson (or one with the lock off) doesn't hold the phone,
@@ -203,8 +256,8 @@ internal fun LockPage(screen: String, pkg: String, done: DoneInfo?, onDone: (Don
         }
         when (screen) {
             Guard.SCREEN_LESSON -> LessonFlow(onExit = onExit, onDone = onDone)
-            Guard.SCREEN_GATE -> GateScreen(pkg, timesUp = false, onClose = { close() }, onExit = onExit)
-            Guard.SCREEN_TIMES_UP -> GateScreen(pkg, timesUp = true, onClose = { close() }, onExit = onExit)
+            Guard.SCREEN_GATE -> androidx.compose.runtime.key(pkg) { GateScreen(pkg, timesUp = false, onClose = { close() }, onExit = onExit) }
+            Guard.SCREEN_TIMES_UP -> androidx.compose.runtime.key(pkg) { GateScreen(pkg, timesUp = true, onClose = { close() }, onExit = onExit) }
             Guard.SCREEN_FOCUS -> FocusBlock(pkg, onClose = { close() }, onExit = onExit)
             Guard.SCREEN_MORNING -> MorningBlock(onClose = { close() }, onExit = onExit)
             Guard.SCREEN_NIGHT -> NightBlock(onClose = { close() }, onExit = onExit)
@@ -225,10 +278,11 @@ internal fun LockPage(screen: String, pkg: String, done: DoneInfo?, onDone: (Don
                 note = if (screen == Guard.SCREEN_STUDY && Study.on() && App.lock.studyWith.isNotEmpty()) " ${com.lockedin.morning.guard.Together.with.value?.let { if (it.hall) "Your group" else it.name } ?: "Your friend"} sees that you stopped early." else "",
                 strict = screen == Guard.SCREEN_LESSON || screen == Guard.SCREEN_MORNING || screen == Guard.SCREEN_NIGHT || screen == Guard.SCREEN_STUDY || screen == Guard.SCREEN_FOCUS || screen == Guard.SCREEN_LIMIT, onDismiss = { exitAsk = false }) { c ->
                 exitAsk = false
-                Guard.emergencyExit(c.reason, c.pauseHours)
+                Guard.emergencyExit(c.reason, c.pauseHours, c.privateExit)
                 // On the gate, the exit also lets you into the app for 15 minutes.
                 if (screen == Guard.SCREEN_LIMIT) { App.lock.limitPass = pkg; App.lock.limitPassUntil = Time.now() + 15 * 60_000L }
                 if (screen == Guard.SCREEN_GATE || screen == Guard.SCREEN_TIMES_UP || screen == Guard.SCREEN_LIMIT) { Guard.grantPass(pkg, 15); close() }
+                else if (c.privateExit || c.reason == "Real emergency") close()
                 else onDone(DoneInfo("🛟", "You're out", "Saved in your history. Look after yourself — see you next time."))
             }
         }
@@ -248,6 +302,56 @@ fun Modifier.lockSafeBottom(): Modifier = composed {
 fun LockScaffold(onExit: () -> Unit, content: @Composable BoxScope.() -> Unit) {
     Box(Modifier.fillMaxSize().windowInsetsPadding(lockSafeInsets)) {
         content()
-        HoldToExit(Modifier.align(Alignment.TopEnd).padding(12.dp), onHeld = onExit)
+        SafetyStrip(onExit)
+    }
+}
+
+@Composable
+internal fun BoxScope.SafetyStrip(onExit: () -> Unit) {
+    val ctx=LocalContext.current
+    val left=watch { App.settings.exitLeft }
+    val release=watch(App.lock) { if (App.lock.active && App.lock.locking) App.lock.releaseAt else 0L }
+    fun urgent(back: Boolean = true) {
+        if (com.lockedin.morning.core.Practice.on) { onExit(); return }
+        Guard.emergencyExit("Real emergency",1,true)
+        (ctx as? android.app.Activity)?.let {
+            @Suppress("DEPRECATION")
+            it.window.decorView.announceForAccessibility("Restrictions paused for one hour")
+            it.finish()
+        }
+        if (back) com.lockedin.morning.guard.Safety.back(ctx)
+    }
+    val stripDirection=if(left) androidx.compose.ui.unit.LayoutDirection.Ltr else androidx.compose.ui.unit.LayoutDirection.Rtl
+    val normal=androidx.compose.ui.platform.LocalLayoutDirection.current
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides stripDirection){
+    // The keyboard or a very small window must never hide the exit.
+    val keyboard = ComposeInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)
+    val least = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.roundToPx() }
+    val root = androidx.compose.ui.platform.LocalView.current.rootView
+    var up by remember { mutableStateOf(0) }
+    Row(Modifier.align(if(left) androidx.compose.ui.AbsoluteAlignment.TopLeft else androidx.compose.ui.AbsoluteAlignment.TopRight)
+        .offset { androidx.compose.ui.unit.IntOffset(0, -up) }
+        .onGloballyPositioned { c ->
+            if (c.size.height == 0 || root.width == 0) return@onGloballyPositioned
+            val bottom = c.positionInWindow().y.toInt() + c.size.height; val p = com.lockedin.morning.guard.Safety.place(root.height, root.width, keyboard, bottom + up, c.size.height, least, least)
+            up = p.up
+            com.lockedin.morning.guard.Safety.measured(ctx, p.fits || keyboard > 0)
+            if (!p.fits && !com.lockedin.morning.core.Practice.on) root.post { urgent(false) }
+        }.padding(6.dp),
+        verticalAlignment=Alignment.CenterVertically) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides normal){
+        HoldToExit(urgent={ urgent() },onHeld=onExit)
+        if (release>0) Text(com.lockedin.morning.guard.Rescue.time(release),
+            Modifier.background(Color.Black).padding(4.dp).semantics { contentDescription="Unlocks at ${com.lockedin.morning.guard.Rescue.time(release)}" },
+            color=Color.White,style=MaterialTheme.typography.labelMedium)
+        androidx.compose.material3.IconButton(onClick={
+            urgent(false)
+            if(!com.lockedin.morning.core.Practice.on) runCatching { ctx.startActivity(Intent(Intent.ACTION_DIAL)) }
+                .onFailure { toast(ctx,"No dialler found. Restrictions paused.") }
+        },modifier=Modifier.semantics {contentDescription="Exit privately and open dialler"}.background(Color.Black,androidx.compose.foundation.shape.CircleShape)) {
+            Text("☎",color=Color.White)
+        }
+        }
+    }
     }
 }

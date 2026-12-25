@@ -137,8 +137,8 @@ object StudyFilm {
 
     private val s get() = App.settings
     private val l get() = App.lock
-    private fun shots(ctx: Context) = File(ctx.filesDir, "filmshots").apply { mkdirs() }
-    private fun dir(ctx: Context) = File(ctx.filesDir, "films").apply { mkdirs() }
+    private fun shots(ctx: Context) = File(ctx.applicationContext.filesDir, "filmshots").apply { mkdirs() }
+    private fun dir(ctx: Context) = File(ctx.applicationContext.filesDir, "films").apply { mkdirs() }
     fun files(ctx: Context): List<Pair<File, Film.Made>> = dir(ctx).listFiles().orEmpty().mapNotNull { f -> Film.made(f.name)?.let { f to it } }.sortedByDescending { it.second.at }
     private fun left(ctx: Context) = shots(ctx).listFiles().orEmpty().mapNotNull { f -> Film.shot(f.name)?.let { f to it } }.sortedBy { it.second.n }
 

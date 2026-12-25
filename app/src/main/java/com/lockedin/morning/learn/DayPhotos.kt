@@ -80,8 +80,8 @@ object DayPhotos {
 
     // ---------- Files
 
-    fun file(ctx: Context, day: LocalDate) = File(File(ctx.filesDir, DIR), fileName(day))
-    fun days(ctx: Context): List<LocalDate> = File(ctx.filesDir, DIR).list()?.mapNotNull(::day)?.sorted().orEmpty()
+    fun file(ctx: Context, day: LocalDate) = File(File(ctx.applicationContext.filesDir, DIR), fileName(day))
+    fun days(ctx: Context): List<LocalDate> = File(ctx.applicationContext.filesDir, DIR).list()?.mapNotNull(::day)?.sorted().orEmpty()
     fun delete(ctx: Context, day: LocalDate) { file(ctx, day).delete() }
 
     private fun sample(width: Int, height: Int, side: Int): Int {

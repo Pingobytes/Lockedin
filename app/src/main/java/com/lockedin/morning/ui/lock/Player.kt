@@ -37,9 +37,27 @@ class PlayerState(startWatched: Int, startPos: Int) {
     var duration by mutableIntStateOf(0)
     var furthest by mutableDoubleStateOf(startWatched.toDouble())
     var playing by mutableStateOf(false)
+    var buffering by mutableStateOf(false)
     var ready by mutableStateOf(false)
     var error by mutableIntStateOf(0)
     var ended by mutableStateOf(false)
+    /** A short part that you play again, for example after a quiz question. It does not count as lesson time. */
+    var replay = false
+    internal var loopStart by mutableIntStateOf(-1)
+    internal var loopEnd by mutableIntStateOf(-1)
+    internal var repeats by mutableIntStateOf(0)
+    internal var actualRate by mutableDoubleStateOf(1.0)
+    fun readingRate(rate:Double){
+        if(drawn || com.lockedin.morning.core.Practice.on || !ready)return
+        val safe=if(rate==0.75)0.75 else 1.0
+        web?.evaluateJavascript("changeRate($safe)",null)
+    }
+    internal fun step(forward:Boolean){
+        if(forward && App.lock.locking)return
+        val p=com.lockedin.morning.learn.Workflows.local
+        val by=if(forward)p.getInt("doubleForward",10) else -p.getInt("doubleBack",10)
+        seek(com.lockedin.morning.learn.CaptionTools.skip(current,by,furthest))
+    }
     internal var web: WebView? = null
     private var lastTickWall = 0L
     private var watchAcc = 0.0
@@ -62,7 +80,9 @@ class PlayerState(startWatched: Int, startPos: Int) {
     private fun js(code: String) { if (drawn || com.lockedin.morning.core.Practice.on) practice(code) else web?.evaluateJavascript(code, null) }
 
     internal fun onTick(cur: Double, dur: Double, state: Int) {
+        if (replay) { buffering = state == 3 || state == -1 || state == 5; playing = state == 1; current = cur; if (dur > 0) duration = dur.toInt(); return }
         val now = Time.elapsed()
+        buffering = state == 3 || state == -1 || state == 5
         playing = state == 1
         if (state == 1) {
             if (lastTickWall > 0) {
@@ -102,7 +122,7 @@ fun YouTubePlayer(videoId: String, state: PlayerState, modifier: Modifier = Modi
     if (com.lockedin.morning.learn.Toons.isToon(videoId)) { com.lockedin.morning.ui.main.ToonLesson(videoId, state, modifier); return }
     if (com.lockedin.morning.core.Practice.on) { com.lockedin.morning.ui.video.PracticeLesson(state, modifier); return }
     val ui = remember { Handler(Looper.getMainLooper()) }
-    val start = remember(videoId) { (minOf(App.lock.positionSec, App.lock.watchedSec) - 3).coerceAtLeast(0) }
+    val start = remember(videoId) { if (state.replay) state.current.toInt() else (minOf(App.lock.positionSec, App.lock.watchedSec) - 3).coerceAtLeast(0) }
     AndroidView(
         modifier = modifier,
         factory = { ctx ->
@@ -122,9 +142,10 @@ fun YouTubePlayer(videoId: String, state: PlayerState, modifier: Modifier = Modi
                         request != null && request.isForMainFrame && request.url?.host != HOST
                 }
                 addJavascriptInterface(object {
-                    @JavascriptInterface fun onTick(cur: Double, dur: Double, st: Int) { ui.post { state.onTick(cur, dur, st) } }
-                    @JavascriptInterface fun onState(st: Int) { ui.post { if (st == 0) state.ended = true; state.playing = st == 1 } }
-                    @JavascriptInterface fun onReady() { ui.post { state.ready = true } }
+                    @JavascriptInterface fun onSpeed(rate:Double){if(rate==0.75 || rate==1.0)ui.post{if(state.web!=null)state.actualRate=rate}}
+                    @JavascriptInterface fun onTick(cur: Double, dur: Double, st: Int) { ui.post { if (state.web != null) state.onTick(cur, dur, st) } }
+                    @JavascriptInterface fun onState(st: Int) { ui.post { if (st == 0) state.ended = true; state.playing = st == 1; state.buffering = st == 3 || st == -1 || st == 5 } }
+                    @JavascriptInterface fun onReady() { ui.post { state.ready = true; state.buffering = true } }
                     @JavascriptInterface fun onError(code: Int) { ui.post { state.error = code } }
                 }, "Android")
                 loadUrl("https://$HOST/")
@@ -157,9 +178,15 @@ function onYouTubeIframeAPIReady(){
       onError:function(e){Android.onError(e.data);}
     }});
 }
+var wantedRate=1;
+function changeRate(rate){
+  wantedRate=rate===0.75?0.75:1;
+  try{ if(ready&&player)player.setPlaybackRate(wantedRate); }catch(x){}
+}
 setInterval(function(){
   if(!ready||!player||!player.getCurrentTime) return;
-  try{ if(player.getPlaybackRate && player.getPlaybackRate()!=1) player.setPlaybackRate(1);
+  try{ if(player.getPlaybackRate && player.getPlaybackRate()!=wantedRate) player.setPlaybackRate(wantedRate);
+       if(player.getPlaybackRate) Android.onSpeed(player.getPlaybackRate());
        Android.onTick(player.getCurrentTime(), player.getDuration(), player.getPlayerState()); }catch(x){}
 },1000);
 function doPlay(){ if(ready&&player) player.playVideo(); }

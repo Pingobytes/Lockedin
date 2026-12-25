@@ -180,7 +180,7 @@ private fun Inside(h: Household.Home) {
     val waiting = watch { App.settings.homeOps }.let { Household.readOps(it).size }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var leave by remember { mutableStateOf(false) }
-    fun share() = ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Household.invite(h)), "Send the code"))
+    fun share() = ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Household.invite(h)), "Send the code"))
 
     House(h.members.map { it.emoji })
     Text(h.name, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)

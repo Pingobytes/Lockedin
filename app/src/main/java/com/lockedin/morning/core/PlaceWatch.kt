@@ -75,6 +75,7 @@ object PlaceWatch {
     }
 
     fun came(ctx: Context, id: String) {
+        if(App.settings.travel || App.settings.isPaused() || !App.settings.enabled)return
         val s = App.settings; val l = App.lock
         val p = Places.all(s.places).firstOrNull { it.id == id } ?: return
         // After a restart Play services says it again for the place where you still are.

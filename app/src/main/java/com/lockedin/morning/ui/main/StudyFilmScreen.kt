@@ -227,7 +227,7 @@ private fun FilmCard(f: File, m: Film.Made, onPlay: () -> Unit, onDelete: () -> 
 
 private fun share(ctx: Context, f: File) = try {
     val u = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
-    ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
+    ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
 } catch (_: Exception) {}
 
 @Composable

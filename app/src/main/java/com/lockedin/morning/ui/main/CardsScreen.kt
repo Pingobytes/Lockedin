@@ -387,7 +387,7 @@ internal fun shareList(ctx: android.content.Context, title: String, cards: List<
     val text = Mine.asList(cards)
     val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
         .putExtra(android.content.Intent.EXTRA_SUBJECT, title).putExtra(android.content.Intent.EXTRA_TEXT, text)
-    ctx.startActivity(android.content.Intent.createChooser(send, "Share the cards")
+    ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(send, "Share the cards")
         // Not back into this app: its share target makes a lesson from text.
         .putExtra(android.content.Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(android.content.ComponentName(ctx, MainActivity::class.java))))
 }

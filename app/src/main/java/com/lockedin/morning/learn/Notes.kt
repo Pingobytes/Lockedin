@@ -46,6 +46,7 @@ object Notes {
     /** Reads a web page, or a PDF behind a link. */
     private suspend fun fetch(url: String): Draft {
         val u = URL(url.replaceFirst("http://", "https://"))
+        com.lockedin.morning.core.Vault.gate()
         val c = u.openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 15_000; c.readTimeout = 30_000

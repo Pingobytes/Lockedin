@@ -161,7 +161,7 @@ private fun Write(t: Tags.Tag, onClose: () -> Unit) {
 /** A phone above a sticker, with radio rings between them. */
 @Composable
 private fun Touch(live: Boolean) {
-    val wave = if (live) rememberInfiniteTransition(label = "wave").animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "w").value else 0.55f
+    val wave = if (live) com.lockedin.morning.ui.ease.steady(0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), 0.55f).value else 0.55f
     val phone = MaterialTheme.colorScheme.onSurface; val body = extra.card; val color = tone.Sky; val sun = tone.Gold
     Canvas(Modifier.fillMaxWidth().height(150.dp).padding(vertical = 6.dp)) {
         val c = Offset(size.width / 2, size.height * 0.80f)

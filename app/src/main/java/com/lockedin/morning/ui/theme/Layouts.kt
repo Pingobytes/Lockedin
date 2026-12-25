@@ -1,5 +1,6 @@
 package com.lockedin.morning.ui.theme
 
+import com.lockedin.morning.ui.ease.easeSay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
@@ -52,4 +53,4 @@ fun Box(modifier: Modifier) = androidx.compose.foundation.layout.Box(modifier)
 /** Text with only the options that most texts use. For more options, Kotlin takes the one from ui.text. */
 @Composable
 fun Text(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, style: TextStyle = LocalTextStyle.current) =
-    androidx.compose.material3.Text(text, modifier, color, style = style)
+    com.lockedin.morning.ui.ease.easeText(text).let { if (it == null) androidx.compose.material3.Text(text, modifier.easeSay(text), color, style = style) else androidx.compose.material3.Text(it, modifier.easeSay(text), color, style = style) }

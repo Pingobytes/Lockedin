@@ -210,7 +210,7 @@ fun DictationScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Di
 internal fun Loud(on: Boolean, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme.primary
     Box(Modifier.size(136.dp), contentAlignment = Alignment.Center) {
-        if (on) { val t by rememberInfiniteTransition(label = "rings").animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart), label = "ring")
+        if (on) { val t by com.lockedin.morning.ui.ease.steady(0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart), 0.5f)
             Canvas(Modifier.fillMaxSize()) { repeat(3) { i -> val p = (t + i / 3f) % 1f; drawCircle(c.copy(alpha = 0.45f * (1 - p)), 40.dp.toPx() + 28.dp.toPx() * p, style = Stroke(2.5.dp.toPx())) } } }
         Box(Modifier.size(80.dp).clip(CircleShape).background(c).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Hear it", Modifier.size(38.dp), tint = MaterialTheme.colorScheme.onPrimary) }
     }

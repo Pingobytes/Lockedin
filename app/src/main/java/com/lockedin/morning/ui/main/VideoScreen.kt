@@ -55,12 +55,13 @@ import kotlinx.coroutines.launch
 fun VideoScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit, onQuiz: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val video by App.db.videos().watch(id).collectAsState(null)
-    val cards by App.db.cards().forVideo(id).collectAsState(emptyList())
+    val video by remember(id) { App.db.videos().watch(id) }.collectAsState(null)
+    val cards by remember(id) { App.db.cards().forVideo(id) }.collectAsState(emptyList())
     var notes by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(video?.notes) { if (notes == null && video != null) notes = video?.notes }
     val v = video
     val study = com.lockedin.morning.learn.Recall.isStudy(id)
+    LaunchedEffect(v?.id) { v?.let { com.lockedin.morning.core.Hourly.recent(ctx, it) } }
     var sure by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
@@ -94,11 +95,12 @@ fun VideoScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit, onQuiz
                     Spacer(Modifier.height(10.dp))
                 }
                 if (com.lockedin.morning.learn.Toons.isToon(v.id)) GhostButton("Watch it again") { onOpen("explainer/${v.id.removePrefix(com.lockedin.morning.learn.Toons.PREFIX)}") }
-                else if (!com.lockedin.morning.learn.Notes.isNote(v.id)) GhostButton("Open on YouTube") { openUrl(ctx, "https://www.youtube.com/watch?v=${v.id}") }
+                else if (!com.lockedin.morning.learn.Notes.isNote(v.id)) GhostButton("Open on YouTube") { openSource(ctx, "https://www.youtube.com/watch?v=${v.id}") }
                 if (v.status == VideoStatus.QUEUED) {
                     Spacer(Modifier.height(10.dp))
+                    QueueControls(v)
                     BigButton("Remove from queue", color = tone.Rose.copy(alpha = 0.2f), textColor = tone.Rose, height = 50.dp) {
-                        scope.launch { App.db.videos().delete(v.id); onBack() }
+                        scope.launch { App.db.videos().dismiss(v.id); onBack() }
                     }
                 }
             }
@@ -127,9 +129,10 @@ fun VideoScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit, onQuiz
             }
             item {
                 SectionTitle("Your notes")
+                com.lockedin.morning.core.Library.plannedLine(v.id).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(bottom = 6.dp)) }
                 OutlinedTextField(notes ?: "", { notes = it }, Modifier.fillMaxWidth().height(140.dp),
                     placeholder = { Text("What will you do with this?") }, shape = RoundedCornerShape(16.dp))
-                if ((notes ?: "") != v.notes) TextButton(onClick = { scope.launch { App.db.videos().update(v.copy(notes = notes ?: "")) } }) { Text("Save notes") }
+                if ((notes ?: "") != v.notes) TextButton(onClick = { scope.launch { App.db.videos().saveNotes(v.id, notes.orEmpty()) } }) { Text("Save notes") }
             }
             if (cards.isNotEmpty()) item {
                 SectionTitle("Cards", action = "Share") { shareList(ctx, v.title, cards) }

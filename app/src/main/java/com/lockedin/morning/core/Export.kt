@@ -27,6 +27,7 @@ object Export {
             }
         }
         ctx.contentResolver.openOutputStream(uri)?.use { it.write(md.toByteArray()) } ?: throw Exception("Couldn't open the file")
+        Vault.saw("Notes export", "Notes of all lessons")
         return videos.size
     }
 
@@ -48,6 +49,7 @@ object Export {
             }
         }
         ctx.contentResolver.openOutputStream(uri)?.use { it.write(txt.toByteArray()) } ?: throw Exception("Couldn't open the file")
+        Vault.saw("Anki export", "All cards")
         return cards.size
     }
 }

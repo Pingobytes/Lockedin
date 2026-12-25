@@ -128,6 +128,8 @@ object Inbox {
     }
 
     @Synchronized internal fun posted(me: InboxService, n: StatusBarNotification) {
+        // The clock app shows the name of the alarm that rings.
+        if (n.notification.category == Notification.CATEGORY_ALARM) note(n).let { runCatching { com.lockedin.morning.learn.Dawn.rang(it.title + " " + it.text) } }
         // You removed it from the list while it waited. Android can take it away only when it comes back.
         val drop = list(l.inboxDrop)
         val gone = drop.firstOrNull { it.first == n.key }

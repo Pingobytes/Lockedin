@@ -1,9 +1,15 @@
 package com.lockedin.morning.ui.theme
 
+import com.lockedin.morning.guard.ExitGesture
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.toast
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -56,8 +62,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -81,7 +89,7 @@ import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.data.KvStore
 import com.lockedin.morning.learn.YouTube
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Re-reads [read] whenever the store changes. */
@@ -101,15 +109,17 @@ fun AppCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.98f else 1f, spring(stiffness = 800f), label = "press")
+    // Static cards need neither a press collector nor a separate graphics layer.
+    val source = if (onClick != null) remember { MutableInteractionSource() } else null
+    val surface = if (source != null && !LowMotion.current) {
+        val pressed by source.collectIsPressedAsState()
+        val scale = animateFloatAsState(if (pressed) .978f else 1f, spring(stiffness = 800f), label = "card press")
+        modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+    } else modifier
     Column(
-        modifier
-            .scale(scale)
-            .clip(MaterialTheme.shapes.large)
+        surface.clip(MaterialTheme.shapes.large)
             .background(color)
-            .then(if (onClick != null) Modifier.clickable(source, null, onClick = onClick) else Modifier)
+            .then(if (onClick != null && source != null) Modifier.clickable(source, null, onClick = onClick) else Modifier)
             .padding(padding),
         content = content,
     )
@@ -148,17 +158,18 @@ fun LineRow(
 /** A few views of one page next to each other. The marked one slides to the new place. */
 @Composable
 fun Tabs(names: List<String>, at: Int, modifier: Modifier = Modifier, onPick: (Int) -> Unit) {
-    val x by animateFloatAsState(at.toFloat(), spring(stiffness = 600f, dampingRatio = 0.85f), label = "tab")
-    val mark = MaterialTheme.colorScheme.surfaceContainerHighest
+    val x = animateFloatAsState(at.toFloat(), spring(stiffness = 600f, dampingRatio = 0.85f), label = "tab")
+    val mark = MaterialTheme.colorScheme.primary
+    val still = LowMotion.current
     Row(
         modifier.fillMaxWidth().clip(CircleShape).background(extra.card).padding(4.dp).drawBehind {
             val w = size.width / names.size
-            drawRoundRect(mark, Offset(w * x, 0f), Size(w, size.height), CornerRadius(size.height / 2))
+            drawRoundRect(mark, Offset(w * (if (still) at.toFloat() else x.value), 0f), Size(w, size.height), CornerRadius(size.height / 2))
         }.selectableGroup(),
     ) {
         names.forEachIndexed { i, n ->
             Box(Modifier.weight(1f).clip(CircleShape).selectable(i == at, role = Role.Tab) { onPick(i) }.heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
-                Text(n, style = MaterialTheme.typography.labelLarge, color = if (i == at) MaterialTheme.colorScheme.onSurface else extra.muted, maxLines = 1)
+                Text(n, style = if (names.size > 4) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge, color = if (i == at) MaterialTheme.colorScheme.onPrimary else extra.muted, maxLines = 1)
             }
         }
     }
@@ -197,13 +208,13 @@ fun BigButton(
 ) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, spring(stiffness = 900f), label = "press")
+    val scale = animateFloatAsState(if (pressed) 0.97f else 1f, spring(stiffness = 900f), label = "press")
     Box(
         modifier
-            .scale(scale)
+            .then(if (LowMotion.current) Modifier else Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value })
             .fillMaxWidth()
             .heightIn(min = height)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(if (enabled) color else color.copy(alpha = 0.35f))
             .clickable(source, null, enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -234,7 +245,7 @@ fun Ring(
     stroke: Dp = 10.dp,
     content: @Composable () -> Unit = {},
 ) {
-    val anim by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(900), label = "ring")
+    val anim by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(if (LowMotion.current) 0 else 500), label = "ring")
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = stroke.toPx()
@@ -249,9 +260,15 @@ fun Ring(
 
 @Composable
 fun Bar(fraction: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, height: Dp = 8.dp) {
-    val anim by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(700), label = "bar")
-    Box(modifier.fillMaxWidth().height(height).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-        Box(Modifier.fillMaxWidth(anim).height(height).clip(CircleShape).background(color))
+    val goal = if (fraction.isFinite()) fraction.coerceIn(0f, 1f) else 0f
+    val anim by animateFloatAsState(goal, tween(if (LowMotion.current) 0 else 340), label = "bar")
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    Canvas(modifier.fillMaxWidth().height(height).progressSemantics(goal)) {
+        val corner = CornerRadius(size.height / 2)
+        drawRoundRect(track, cornerRadius = corner)
+        val width = size.width * anim
+        val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - width else 0f
+        drawRoundRect(color, Offset(x, 0f), Size(width, size.height), corner)
     }
 }
 
@@ -279,7 +296,7 @@ fun SelectChip(text: String, selected: Boolean, modifier: Modifier = Modifier, s
     val stroke = if (selected) MaterialTheme.colorScheme.primary else extra.stroke
     Box(
         modifier.clip(RoundedCornerShape(14.dp)).background(bg).border(1.5.dp, stroke, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick).padding(horizontal = side, vertical = 10.dp),
+            .semantics { this.selected = selected }.clickable(onClick = onClick).padding(horizontal = side, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         PicText(text, style = MaterialTheme.typography.labelLarge, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
@@ -295,6 +312,7 @@ fun Thumb(videoId: String, modifier: Modifier = Modifier, corner: Dp = 14.dp) {
         else if (com.lockedin.morning.core.Practice.on) com.lockedin.morning.ui.video.HeartPicture(Modifier.fillMaxSize())
         else if (videoId.isNotEmpty()) {
             val pic by androidx.compose.runtime.produceState(com.lockedin.morning.learn.Thumbs.ready(videoId), videoId) { value = com.lockedin.morning.learn.Thumbs.get(videoId) }
+            if (pic == null) com.lockedin.morning.ui.main.NoThumb(videoId)
             pic?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         }
     }
@@ -323,9 +341,9 @@ fun BarChart(values: List<Float>, labels: List<String>, modifier: Modifier = Mod
     Column(modifier) {
         Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
             values.forEachIndexed { i, v ->
-                val f by animateFloatAsState(v / max, tween(700), label = "b")
+                val f by animateFloatAsState(v / max, tween(if (LowMotion.current) 0 else 400), label = "b")
                 Box(Modifier.weight(1f).fillMaxHeight(f.coerceAtLeast(0.02f)).clip(RoundedCornerShape(6.dp))
-                    .background(if (highlightLast && i == values.lastIndex) color else color.copy(alpha = 0.45f)))
+                    .background(if (highlightLast && i == values.lastIndex) color else color.copy(alpha = 0.45f)).drawBehind { with(com.lockedin.morning.ui.ease.Hatch) { draw(if (highlightLast && i == values.lastIndex) 0 else 1, Offset.Zero, size) } })
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -337,8 +355,13 @@ fun BarChart(values: List<Float>, labels: List<String>, modifier: Modifier = Mod
 
 // ---------------------------------------------------------------------- emergency exit
 
+private const val EMERGENCY = "Real emergency"
+
+internal fun exitStep(strict: Boolean, setting: String, reason: String?) =
+    if (strict && reason != EMERGENCY) setting else "hold"
+
 private val REASONS = listOf(
-    "Real emergency",
+    EMERGENCY,
     "I need my phone for something important",
     "Not today (unwell, travelling, …)",
     "The app isn't working properly",
@@ -349,37 +372,68 @@ private val REASONS = listOf(
  * accident), pick a reason, done. A quick tap explains how it works.
  */
 @Composable
-fun HoldToExit(modifier: Modifier = Modifier, onHeld: () -> Unit) {
+fun HoldToExit(modifier: Modifier = Modifier, urgent: (() -> Unit)? = null, onHeld: () -> Unit) {
     val haptic = LocalHapticFeedback.current
-    val progress = remember { Animatable(0f) }
+    val held by rememberUpdatedState(onHeld)
+    val instant by rememberUpdatedState(urgent)
+    val single = urgent != null && com.lockedin.morning.App.settings.tapExit
+    var small by remember { mutableStateOf(false) }
+    val minimum = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.roundToPx() }
+    var progress by remember { mutableFloatStateOf(0f) }
     val scope = rememberCoroutineScope()
-    var job by remember { mutableStateOf<Job?>(null) }
-    var hint by remember { mutableStateOf(false) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Box(
         modifier
-            .semantics { contentDescription = "Emergency exit. Press and hold for 2 seconds." }
-            .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.45f))
-            .border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape)
-            .pointerInput(Unit) {
+            .heightIn(min = 48.dp).widthIn(min=48.dp)
+            .onSizeChanged { small = it.height < minimum || it.width < minimum }
+            .semantics {
+                traversalIndex = -1f
+                contentDescription = "Emergency exit"
+                onClick(label = "Exit privately now") { (instant ?: held)(); true }
+                onLongClick(label = "Open exit options") { held(); true }
+            }
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xff1b1920))
+            .border(2.dp, Color.White, RoundedCornerShape(10.dp))
+            .pointerInput(single,small) {
+                val gesture = ExitGesture()
+                fun showOptions() {
+                    progress = 1f
+                    runCatching { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+                    held()
+                }
                 awaitEachGesture {
-                    awaitFirstDown()
-                    val start = Time.now()
-                    job = scope.launch {
-                        progress.snapTo(0f)
-                        progress.animateTo(1f, tween(2000, easing = LinearEasing))
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        progress.snapTo(0f)
-                        onHeld()
+                    val down = awaitFirstDown()
+                    gesture.down()
+                    if (single || small) {
+                        if (waitForUpOrCancellation()!=null) (instant ?: held)()
+                        return@awaitEachGesture
                     }
-                    waitForUpOrCancellation()
-                    if (progress.value < 1f) {
-                        job?.cancel()
-                        scope.launch { progress.animateTo(0f, tween(200)) }
-                        if (Time.now() - start < 400) {
-                            toast(ctx, "Press and hold for 2 seconds to exit")
+                    // The system animation scale can be anything from 0 to 10. Measure
+                    // the actual press using elapsed time, independently of animations.
+                    val start = Time.elapsed()
+                    val hold = scope.launch {
+                        while (true) {
+                            val elapsed = Time.elapsed() - start
+                            if (elapsed >= ExitGesture.HOLD) break
+                            progress = elapsed.toFloat() / ExitGesture.HOLD
+                            delay(minOf(16L, ExitGesture.HOLD - elapsed))
                         }
+                        if (gesture.held() == ExitGesture.Result.OPTIONS) showOptions()
+                    }
+                    try {
+                        val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                        when (gesture.up(down.uptimeMillis, up.uptimeMillis, instant != null)) {
+                            ExitGesture.Result.NONE -> Unit
+                            ExitGesture.Result.OPTIONS -> showOptions()
+                            ExitGesture.Result.PRIVATE -> (instant ?: held)()
+                            ExitGesture.Result.HINT -> toast(ctx,
+                                if (instant == null) "Hold for 2 seconds"
+                                else "Hold for options or tap ${3 - gesture.taps} more to exit privately")
+                        }
+                    } finally {
+                        hold.cancel()
+                        progress = 0f
                     }
                 }
             }
@@ -387,13 +441,13 @@ fun HoldToExit(modifier: Modifier = Modifier, onHeld: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.matchParentSize()) {
-            drawRoundRect(Brand.Rose.copy(alpha = 0.6f), size = Size(size.width * progress.value, size.height), cornerRadius = CornerRadius(size.height))
+            drawRoundRect(Brand.Rose.copy(alpha = 0.6f), size = Size(size.width * progress, size.height), cornerRadius = CornerRadius(size.height))
         }
-        Text(if (progress.value > 0f) "Keep holding…" else "Hold to exit", color = Color.White, style = MaterialTheme.typography.labelLarge)
+        Text(if (single || small) "Exit now" else if (progress > 0f) "Holding…" else "Hold to exit", color = Color.White, style = MaterialTheme.typography.labelLarge)
     }
 }
 
-data class ExitChoice(val reason: String, val pauseHours: Int)
+data class ExitChoice(val reason: String, val pauseHours: Int, val privateExit:Boolean=false)
 
 /** The phrase to type in strict "type" mode. */
 const val EXIT_PHRASE = "I choose to skip this today"
@@ -404,18 +458,22 @@ const val EXIT_PHRASE = "I choose to skip this today"
  * safety time limit still lets go by itself.
  */
 @Composable
-fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, note: String = "", onDismiss: () -> Unit, onExit: (ExitChoice) -> Unit) {
+fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, note: String = "", practiceMode: String? = null, onDismiss: () -> Unit, onExit: (ExitChoice) -> Unit) {
     val s = com.lockedin.morning.App.settings
     val l = com.lockedin.morning.App.lock
-    val mode = if (strict) s.exitMode else "hold"
     var chosen by remember { mutableIntStateOf(-1) }
+    val reason = REASONS.getOrNull(chosen)
+    val simulation = practiceMode != null
+    val setting = practiceMode ?: s.exitMode
+    val mode = exitStep(strict, setting, reason)
     var pause by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     var now by remember { mutableStateOf(Time.now()) }
     LaunchedEffect(mode) { while (mode == "wait") { now = Time.now(); kotlinx.coroutines.delay(1000) } }
     // A wait older than 30 minutes past its end has expired: start again.
-    val waitUntil = l.exitWaitUntil.takeIf { it > 0 && now - it < 30 * 60_000L } ?: 0L
-    val waitLeft = ((waitUntil - now) / 1000).coerceAtLeast(0)
+    var practiceUntil by remember { mutableStateOf(0L) }
+    val waitUntil = (if (simulation) practiceUntil else l.exitWaitUntil).takeIf { it > 0 && now - it < 30 * 60_000L } ?: 0L
+    val waitLeft = ((waitUntil - now + 999L) / 1000).coerceAtLeast(0)
     val extraOk = when (mode) {
         "type" -> typed.trim().trimEnd('.').equals(EXIT_PHRASE, ignoreCase = true)
         "wait" -> waitUntil > 0 && waitLeft == 0L
@@ -426,7 +484,11 @@ fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, n
         title = { Text("Leave $what?") },
         text = {
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-                Text("This unlocks your phone now. It's saved in your history." + if (lesson) " Without a lesson today, your streak uses a freeze if you have one." else note,
+                if (!simulation) {
+                    TextButton(onClick = { onExit(ExitChoice(EMERGENCY, if (pause) 24 else 1, true)) }) { Text("Exit privately now") }
+                    Text("Pause restrictions for ${if(pause) "24 hours" else "one hour"}. No partner alert or exit log. Shared sessions still show when you leave.", style=MaterialTheme.typography.bodySmall)
+                }
+                Text(if (simulation) "Practice only. This leaves every lock, timer and streak unchanged." else "Choosing a reason below saves an exit and alerts your linked partner." + note,
                     style = MaterialTheme.typography.bodyMedium, color = extra.muted)
                 Spacer(Modifier.height(12.dp))
                 REASONS.forEachIndexed { i, r ->
@@ -440,6 +502,9 @@ fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, n
                     Checkbox(checked = pause, onCheckedChange = { pause = it })
                     Text("Also pause Locked In for 24 hours", style = MaterialTheme.typography.bodyMedium)
                 }
+                if (strict && reason == EMERGENCY && setting != "hold") {
+                    Text("Real emergencies bypass the strict mode step.", color = extra.muted)
+                }
                 when (mode) {
                     "type" -> {
                         Spacer(Modifier.height(10.dp))
@@ -450,9 +515,10 @@ fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, n
                     "wait" -> {
                         Spacer(Modifier.height(10.dp))
                         if (waitUntil == 0L) {
-                            Text("Strict mode: wait ${s.exitWaitMin} minutes before you can leave.", style = MaterialTheme.typography.labelLarge)
-                            TextButton(onClick = { l.exitWaitUntil = Time.now() + s.exitWaitMin * 60_000L; now = Time.now() }) {
-                                Text("Start the ${s.exitWaitMin}-minute wait")
+                            Text(if (simulation) "Practice uses a three-second wait." else "Strict mode: wait ${s.exitWaitMin} minutes before you can leave.", style = MaterialTheme.typography.labelLarge)
+                            TextButton(onClick = { now = Time.now()
+                                if (simulation) practiceUntil = now + 3000L else l.exitWaitUntil = now + s.exitWaitMin * 60_000L }) {
+                                Text(if (simulation) "Practise with a 3-second wait" else "Start the ${s.exitWaitMin}-minute wait")
                             }
                         } else if (waitLeft > 0) {
                             Text("You can leave in ${waitLeft / 60}:${"%02d".format(waitLeft % 60)}. You can close this and keep going.",
@@ -464,7 +530,7 @@ fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, n
             }
         },
         confirmButton = {
-            TextButton(enabled = chosen >= 0 && extraOk, onClick = { onExit(ExitChoice(REASONS[chosen], if (pause) 24 else 0)) }) { Text("Unlock") }
+            TextButton(enabled = chosen >= 0 && extraOk, onClick = { onExit(ExitChoice(REASONS[chosen], if (pause) 24 else 0)) }) { Text(if (simulation) "Finish practice" else "Unlock") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Stay") } },
     )

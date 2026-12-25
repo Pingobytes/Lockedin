@@ -66,10 +66,10 @@ object CookAlarms {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Cook timers", NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) })
         val open = PendingIntent.getActivity(ctx, NOTICE,
-            Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(MainActivity.EXTRA_OPEN, "cooktimers"),
+            Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(MainActivity.EXTRA_OPEN, if (t.name == "Checkpoint") "desk/partner" else "cooktimers"),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         nm.notify("cook$id", NOTICE, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(com.lockedin.morning.R.drawable.ic_stat)
-            .setContentTitle("⏲ ${t.name} is ready").setContentText("The timer ended. Check your food.")
+            .setContentTitle(if (t.name == "Checkpoint") "🤝 Checkpoint" else "⏲ ${t.name} is ready").setContentText(if (t.name == "Checkpoint") "Meet your partner and put both parts together." else "The timer ended. Check your food.")
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setContentIntent(open).setAutoCancel(true).build())
     }
 }

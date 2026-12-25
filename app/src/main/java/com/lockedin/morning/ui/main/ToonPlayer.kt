@@ -127,6 +127,19 @@ internal fun PenPicture(top: Int, low: Int, modifier: Modifier = Modifier, crop:
     })
 }
 
+/** Draws a lesson at three moments on a small grey picture (40 × 35 points each), to compare two versions of the app. */
+@Composable
+internal fun rememberScenePrint(): (Toon.Lesson) -> IntArray {
+    val m = rememberTextMeasurer(24); val d = androidx.compose.ui.platform.LocalDensity.current
+    return remember(m, d) { { l ->
+        listOf(l.poster, l.ms / 3, l.ms * 9 / 10).flatMap { t ->
+            val image = ImageBitmap(40, 35)
+            CanvasDrawScope().draw(d, androidx.compose.ui.unit.LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(image), androidx.compose.ui.geometry.Size(40f, 35f)) { drawRect(Brush.verticalGradient(listOf(ink(l.top), ink(l.low)))); Toon.draw(l, t, Brushes(this, m, 40f / Toon.W, Offset.Zero)) }
+            val px = IntArray(40 * 35); image.readPixels(px); px.map { ((it shr 16 and 255) * 3 + (it shr 8 and 255) * 6 + (it and 255)) / 10 }
+        }.toIntArray()
+    } }
+}
+
 /** The small picture of a saved lesson, in a list of videos. */
 @Composable
 internal fun ToonThumb(videoId: String) { allToons().firstOrNull { it.id == videoId.removePrefix(Toons.PREFIX).substringBefore('+') }?.let { ToonPicture(it, Modifier.fillMaxSize(), crop = true) } }

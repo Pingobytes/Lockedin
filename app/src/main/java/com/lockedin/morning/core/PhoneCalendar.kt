@@ -61,6 +61,51 @@ object PhoneCalendar {
     /** The calendars that you did not switch off. */
     fun used(all: List<Cal>) = all.filter { it.id.toString() !in s.calOff }
 
+    /** Explicit extension check. Only timing and availability fields are requested. */
+    suspend fun freeThrough(ctx: Context, now:Long, until:Long): Long? = withContext(Dispatchers.IO) {
+        if (!on || Practice.on || until <= now) return@withContext null
+        val off=s.calOff
+        runCatching {
+            val uri=CalendarContract.Instances.CONTENT_URI.buildUpon().let {
+                ContentUris.appendId(it,now)
+                ContentUris.appendId(it,until)
+                it.build()
+            }
+            val slots=mutableListOf<Pair<Long,Long>>()
+            val cols=arrayOf(CalendarContract.Instances.BEGIN, CalendarContract.Instances.END,
+                CalendarContract.Instances.CALENDAR_ID, CalendarContract.Instances.AVAILABILITY,
+                CalendarContract.Instances.SELF_ATTENDEE_STATUS, CalendarContract.Instances.STATUS)
+            val visible="${CalendarContract.Instances.ALL_DAY} = 0 AND ${CalendarContract.Instances.VISIBLE} = 1"
+            requireNotNull(ctx.contentResolver.query(uri,cols,visible,null,null)).use { q ->
+                while(q.moveToNext()) {
+                    if(q.getLong(2).toString() in off || q.getInt(3)==CalendarContract.Events.AVAILABILITY_FREE ||
+                        q.getInt(4)==CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED ||
+                        q.getInt(5)==CalendarContract.Events.STATUS_CANCELED) continue
+                    slots.add(q.getLong(0) to q.getLong(1))
+                }
+            }
+            minOf(until, com.lockedin.morning.learn.WorkBlock.freeUntil(now,slots))
+        }.getOrNull()
+    }
+
+    /** The next meeting with a link in the coming [ahead] milliseconds. It reads the place and the text of the event, and keeps nothing. */
+    internal fun meeting(ctx: Context, now: Long, ahead: Long = 20 * 60_000L): com.lockedin.morning.guard.Extras.Meeting? {
+        if (!on || Practice.on) return null
+        val off = s.calOff
+        return runCatching {
+            val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().let { ContentUris.appendId(it, now - 5 * 60_000L); ContentUris.appendId(it, now + ahead); it.build() }
+            val i = CalendarContract.Instances.BEGIN
+            ctx.contentResolver.query(uri, arrayOf(CalendarContract.Instances.TITLE, i, CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.DESCRIPTION, CalendarContract.Instances.CALENDAR_ID, CalendarContract.Instances.SELF_ATTENDEE_STATUS), "${CalendarContract.Instances.ALL_DAY} = 0", null, "$i ASC")?.use { q ->
+                while (q.moveToNext()) {
+                    if (q.getLong(1) < now - 5 * 60_000L || q.getString(4) in off || q.getInt(5) == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED) continue
+                    val link = com.lockedin.morning.guard.Extras.link(q.getString(2).orEmpty() + " " + q.getString(3).orEmpty()) ?: continue
+                    return com.lockedin.morning.guard.Extras.Meeting(q.getString(0).orEmpty().ifBlank { "Meeting" }, q.getLong(1), link)
+                }
+            }
+            null
+        }.getOrNull()
+    }
+
     fun load(ctx: Context) {
         if (!s.calOn || !allowed(ctx)) { events.value = emptyMap(); return }
         val zone = Time.zone()

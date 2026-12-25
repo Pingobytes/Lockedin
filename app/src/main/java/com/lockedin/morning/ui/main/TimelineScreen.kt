@@ -193,7 +193,7 @@ private suspend fun shareTimeline(ctx: Context, b: Bitmap) {
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             .apply { clipData = ClipData.newRawUri("", uri) }
-        val chooser = Intent.createChooser(i, "Share your study timeline")
+        val chooser = com.lockedin.morning.learn.kit.Trail.chooser(i, "Share your study timeline")
             .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, MainActivity::class.java)))
         ctx.startActivity(chooser)
     } catch (x: Exception) {

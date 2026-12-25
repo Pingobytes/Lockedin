@@ -106,7 +106,7 @@ internal fun ColumnScope.BreatheTool() {
     LaunchedEffect(running, pick) {
         if (running) {
             val start = withFrameNanos { it }
-            while (true) withFrameNanos { elapsed = (it - start) / 1e9 }
+            while (true) { withFrameNanos { elapsed = (it - start) / 1e9 }; kotlinx.coroutines.delay(com.lockedin.morning.core.Vault.pause()) }
         }
     }
     val at = Breathing.at(p, elapsed)

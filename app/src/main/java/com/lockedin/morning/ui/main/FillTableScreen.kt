@@ -169,7 +169,10 @@ fun FillTableScreen(onBack: () -> Unit) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FillTable.LEVELS.forEachIndexed { i, l -> SelectChip(l, level == i, Modifier.weight(1f)) { empty(rows, i) } }
             }
-            TableView(rows, holes, typed, checked, { i, v -> typed = typed.copyOf().also { it[i] = v.take(FillTable.MAX_CELL) } }, ::checkAll)
+            var cols by rememberSaveable { mutableStateOf(false) }
+            com.lockedin.morning.ui.kit.Link(if (cols) "Show the full table" else "Read one column at a time") { cols = !cols }
+            if (cols) com.lockedin.morning.ui.ease.ColumnTable(rows.mapIndexed { r, l -> l.mapIndexed { c, v -> val i = holes.indexOf(FillTable.cell(r, c)); if (i < 0 || checked) v else typed.getOrElse(i) { "" }.ifEmpty { "a gap for you" } } })
+            else TableView(rows, holes, typed, checked, { i, v -> typed = typed.copyOf().also { it[i] = v.take(FillTable.MAX_CELL) } }, ::checkAll)
             if (!checked) {
                 Text("Tap an empty cell and type. Enter goes to the next one.", color = extra.muted, textAlign = TextAlign.Center)
                 BigButton("Check") { checkAll() }

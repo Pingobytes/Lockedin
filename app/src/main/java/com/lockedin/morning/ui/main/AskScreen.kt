@@ -53,6 +53,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AskScreen(start: String, onBack: () -> Unit) = GrowPage("Ask the teacher", onBack) { pad ->
+    com.lockedin.morning.ui.skill.AskTime()
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var exam by rememberSaveable { mutableStateOf(start) }
@@ -111,7 +112,7 @@ fun AskScreen(start: String, onBack: () -> Unit) = GrowPage("Ask the teacher", o
             BigButton("Add a question") { show("add", 0L, "") }
             if (open > 0) GhostButton("Share the open questions") {
                 val text = Ask.shareText(exams.firstOrNull { it.id == exam }?.title.orEmpty(), list)
-                ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share questions"))
+                ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share questions"))
             }
         }
     }

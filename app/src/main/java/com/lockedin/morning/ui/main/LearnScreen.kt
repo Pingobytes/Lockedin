@@ -77,7 +77,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun LearnScreen(pad: PaddingValues, onOpen: (String) -> Unit, onNote: () -> Unit, onPhoto: () -> Unit, onVideo: (String) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Path", "Queue", "Notes", "Genres")
+    val tabs = listOf("Path", "Queue", "Notes", "Genres", "Studio")
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp)) {
             Text("Learn", style = MaterialTheme.typography.headlineLarge)
@@ -89,7 +89,15 @@ fun LearnScreen(pad: PaddingValues, onOpen: (String) -> Unit, onNote: () -> Unit
             0 -> PathPane(content)
             1 -> UpNext(content, onOpen, onNote, onPhoto, onVideo)
             2 -> Library(content, onOpen, onNote, onPhoto, onVideo)
-            else -> GenresPane(content)
+            3 -> GenresPane(content)
+            else -> LazyColumn(contentPadding = content, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { ActionsLink(onOpen) }
+                item { StudioLink(onOpen) }
+                item { DLink("Studio videos", "Watch 500 silent walkthroughs or make a playlist") { onOpen("studio-videos") } }
+                item { DLink("Offline video lessons", "Explore illustrated lessons and quizzes") { onOpen("explainers") } }
+                item { OfflineMix() }
+                item { DLink("Explore activities", "Study, play and discover new tools") { onOpen("discover/home") } }
+            }
         }
     }
 }
@@ -98,7 +106,9 @@ fun LearnScreen(pad: PaddingValues, onOpen: (String) -> Unit, onNote: () -> Unit
 private fun UpNext(content: PaddingValues, onOpen: (String) -> Unit, onNote: () -> Unit, onPhoto: () -> Unit, onVideo: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val queue by App.db.videos().queue().collectAsState(emptyList())
+    val queue by remember { App.db.videos().queue() }.collectAsState(emptyList())
+    val saved = savedLessons()
+    var showAll by rememberSaveable { mutableStateOf(false) }
     var link by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf<List<com.lockedin.morning.learn.YouTube.Candidate>?>(null) }
@@ -128,6 +138,15 @@ private fun UpNext(content: PaddingValues, onOpen: (String) -> Unit, onNote: () 
         }
     }
     LazyColumn(contentPadding = content, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (saved.isNotEmpty()) {
+            item {
+                SectionTitle("Continue watching",
+                    action = if (saved.size < 2) null else if (showAll) "Show less" else "All ${saved.size}") { showAll = !showAll }
+            }
+            items(if (showAll) saved else saved.take(1), key = { "saved:${it.video.id}" }) { ContinueLesson(it) }
+        }
+        // Anchor by position so asynchronously loaded unfinished lessons appear at the top.
+        item { OfflineMix() }
         item {
             AppCard(Modifier.fillMaxWidth()) {
                 Text("Add a video", style = MaterialTheme.typography.titleMedium)
@@ -149,6 +168,7 @@ private fun UpNext(content: PaddingValues, onOpen: (String) -> Unit, onNote: () 
             if (list.isEmpty()) item { Text("No videos found. Try other words.", color = extra.muted) }
             items(list, key = { "r" + it.id }) { c ->
                 val queued = queue.any { it.id == c.id }
+                val unfinished = saved.any { it.video.id == c.id }
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(extra.card).padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -157,21 +177,33 @@ private fun UpNext(content: PaddingValues, onOpen: (String) -> Unit, onNote: () 
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(c.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text(c.channel + if (c.lengthSec > 0) ", " + Time.hm(c.lengthSec.toLong()) else "", style = MaterialTheme.typography.bodySmall,
+                        Text(c.channel + if (c.lengthSec > 0) ", " + Time.clock(c.lengthSec) else "", style = MaterialTheme.typography.bodySmall,
                             color = extra.muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.width(8.dp))
-                    Pill(if (queued) "Added" else "+ Add", filled = !queued, modifier = Modifier.clip(RoundedCornerShape(50)).clickable(enabled = !queued) {
+                    Pill(if (queued) "Added" else if (unfinished) "Started" else "+ Add", filled = !queued && !unfinished, modifier = Modifier.clip(RoundedCornerShape(50)).clickable(enabled = !queued && !unfinished) {
                         scope.launch { Lessons.enqueueFound(c) }
                     })
                 }
             }
         }
         if (queue.isEmpty()) item {
-            Text("Your queue is empty. Lessons come from your genres.", style = MaterialTheme.typography.bodyMedium, color = extra.muted,
+            Text("No queued videos. Your next automatic pick comes from your genres.", style = MaterialTheme.typography.bodyMedium, color = extra.muted,
                 modifier = Modifier.padding(vertical = 12.dp))
         } else item { SectionTitle(if (queue.size == 1) "1 video in your queue" else "${queue.size} videos in your queue") }
-        items(queue, key = { it.id }) { v -> VideoRow(v, sub = v.channel.ifBlank { "Queued" }) { onVideo(v.id) } }
+        if (queue.isNotEmpty()) item {
+            val known = queue.filter { it.durationSec > 0 }
+            val duration = Time.clock(known.sumOf { it.durationSec })
+            DText(when {
+                known.isEmpty() -> "Tap a video to watch it now or change the order."
+                known.size == queue.size -> "$duration of video · Tap to play or reorder"
+                else -> "$duration plus ${queue.size - known.size} with unknown length"
+            })
+        }
+        items(queue, key = { it.id }) { v ->
+            val rank = if (v.id == queue.first().id) "Up next" else "Queued"
+            VideoRow(v, sub = if (v.channel.isBlank()) rank else "$rank · ${v.channel}") { onVideo(v.id) }
+        }
     }
 }
 
@@ -190,7 +222,7 @@ private fun Sources(onOpen: (String) -> Unit, onNote: () -> Unit, onPhoto: () ->
 private fun Library(content: PaddingValues, onOpen: (String) -> Unit, onNote: () -> Unit, onPhoto: () -> Unit, onVideo: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val done by App.db.videos().done().collectAsState(emptyList())
+    val done by remember { App.db.videos().done() }.collectAsState(emptyList())
     var q by rememberSaveable { mutableStateOf("") }
     fun say(s: String) = toast(ctx, s, true)
     val md = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/markdown")) { uri ->
@@ -252,7 +284,7 @@ fun VideoRow(v: Video, sub: String, onClick: () -> Unit) {
             Text(v.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
             Text(sub, style = MaterialTheme.typography.bodySmall, color = extra.muted, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            if (v.durationSec > 0) Text(Time.hm(v.durationSec.toLong()), style = MaterialTheme.typography.labelSmall, color = extra.muted)
+            if (v.durationSec > 0) Text(Time.clock(v.durationSec), style = MaterialTheme.typography.labelSmall, color = extra.muted)
         }
     }
 }
@@ -262,29 +294,40 @@ fun VideoRow(v: Video, sub: String, onClick: () -> Unit) {
 private fun GenresPane(content: PaddingValues) {
     val s = App.settings
     val selected = watch { s.genres }
-    val minM = watch { s.minMinutes }
-    val maxM = watch { s.maxMinutes }
-    val perSession = watch { s.videosPerSession }
-    var custom by remember { mutableStateOf(s.customChannels) }
+    val rules = watch { com.lockedin.morning.learn.ChannelRules.current() }
+    val channels = watch { Genres.channelNames() }
+    var custom by rememberSaveable { mutableStateOf(s.customChannels) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var editing by remember { mutableStateOf<List<String>?>(null) }
+    val search = query.trim()
+    val matches = Genres.all().filter { g ->
+        g.name.contains(search, true) || g.about.contains(search, true) ||
+            g.channels.any { it.name.contains(search, true) }
+    }.sortedByDescending { it.id in selected }
+    val changed = rules.preferred + rules.muted
+    editing?.let { ChannelEditor("Your channels", it) { editing = null } }
     LazyColumn(contentPadding = content, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Text("Your daily lesson comes from the genres that are on.", color = extra.muted) }
-        items(Genres.all(), key = { it.id }) { g ->
-            val on = g.id in selected
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .background(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else extra.card)
-                                        .clickable { s.genres = if (on) selected - g.id else selected + g.id; App.settings.sp.edit().putLong("poolAt", 0L).apply() }
-                    .padding(16.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Pic(g.emoji, 24.dp, if (on) MaterialTheme.colorScheme.primary else extra.muted)
-                    Spacer(Modifier.width(12.dp))
-                    Text(g.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Tick(on, g.name)
+        item {
+            AppCard(Modifier.fillMaxWidth()) {
+                LessonLengths()
+                Text(if (channels.isEmpty()) "Choose a genre or add a channel below for automatic picks."
+                    else "${selected.size} genres · ${channels.size} active channels", color = extra.muted)
+                if (changed.isNotEmpty()) TextButton(onClick = { editing = changed.sorted() }) {
+                    Text("${rules.preferred.size} preferred · ${rules.muted.size} muted")
                 }
-                if (g.about.isNotBlank()) Text(g.about, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
-                Text(g.channels.joinToString(", ") { it.name }, style = MaterialTheme.typography.bodySmall, color = extra.muted,
-                    modifier = Modifier.padding(top = 6.dp), maxLines = 2)
+            }
+        }
+        item {
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
+                placeholder = { Text("Find a genre or channel") }, shape = RoundedCornerShape(14.dp),
+                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                trailingIcon = if (query.isBlank()) null else { { TextButton(onClick = { query = "" }) { Text("Clear") } } })
+        }
+        if (matches.isEmpty()) item { DText("No matching genres. You can add your own channel below.") }
+        items(matches, key = { it.id }) { g ->
+            GenreItem(g, g.id in selected, rules) {
+                s.genres = if (g.id in selected) selected - g.id else selected + g.id
+                s.sp.edit().putLong("poolAt", 0L).apply()
             }
         }
         item {
@@ -294,27 +337,12 @@ private fun GenresPane(content: PaddingValues) {
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(custom, { custom = it }, Modifier.fillMaxWidth(), placeholder = { Text("Alex Hormozi, Veritasium") },
                     shape = RoundedCornerShape(14.dp))
-                if (custom != s.customChannels) TextButton(onClick = { s.customChannels = custom; s.sp.edit().putLong("poolAt", 0L).apply() }) { Text("Save") }
+                if (custom != s.customChannels) TextButton(onClick = {
+                    s.customChannels = custom
+                    s.sp.edit().putLong("poolAt", 0L).apply()
+                }) { Text("Save") }
+                else if (custom.isNotBlank()) TextButton(onClick = { editing = Genres.customChannels() }) { Text("Manage channels") }
             }
-        }
-        item {
-            SectionTitle("Video length")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LENGTH_PRESETS.forEach { (name, lo, hi) ->
-                    SelectChip("$name, ${lo}–${if (hi >= 240) "240" else hi} min", minM == lo && maxM == hi) { s.minMinutes = lo; s.maxMinutes = hi }
-                }
-            }
-            if (LENGTH_PRESETS.none { it.second == minM && it.third == maxM }) {
-                Text("Custom: $minM–$maxM min", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
-            }
-        }
-        item {
-            SectionTitle("Videos per lesson")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (1..4).forEach { n -> SelectChip("$n", perSession == n, Modifier.weight(1f)) { s.videosPerSession = n } }
-            }
-            Text("Each video has its own quiz. Short videos + more per lesson = variety.", style = MaterialTheme.typography.bodySmall,
-                color = extra.muted, modifier = Modifier.padding(top = 8.dp))
         }
         item { Box(Modifier.height(8.dp)) }
     }

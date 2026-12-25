@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Http
+import com.lockedin.morning.learn.ChannelRules
+import com.lockedin.morning.learn.film.Series
 import org.json.JSONObject
 
 /**
@@ -25,9 +27,9 @@ object Genres {
     fun all(ctx: Context = App.ctx): List<Genre> {
         cache?.let { return it }
         val remote = App.settings.sp.getString("genresJson", "") ?: ""
-        val list = parse(remote).ifEmpty {
+        val list = keep(parse(remote).ifEmpty {
             parse(try { ctx.assets.open("genres.json").bufferedReader().use { it.readText() } } catch (_: Exception) { "" })
-        }
+        })
         cache = list
         return list
     }
@@ -39,7 +41,7 @@ object Genres {
 
     /** Channels from your genres plus the ones you added yourself. */
     fun channelNames(): List<String> =
-        (customChannels() + selected().flatMap { g -> g.channels.map { it.name } }).distinctBy { it.lowercase() }
+        ChannelRules.current().sources(customChannels() + selected().flatMap { g -> g.channels.map { it.name } })
 
     fun customChannels(): List<String> =
         App.settings.customChannels.split(",", "\n").map { it.trim() }.filter { it.isNotEmpty() }
@@ -64,7 +66,12 @@ object Genres {
         Thread {
             try {
                 val body = Http.get(REMOTE)
-                if (parse(body).isNotEmpty()) {
+                val new = parse(body)
+                if (new.isNotEmpty()) {
+                    val used = channelNames().toSet()
+                    val moves = Series.moves(homes(all()), homes(new), used)
+                    // A channel that you use stays in its genre until you say yes.
+                    if (moves.isNotEmpty()) Series.edit { s0 -> s0.copy(moves = (s0.moves.filter { o -> moves.none { it.channel == o.channel } } + moves).filter { homes(new)[it.channel] != it.from }) }
                     s.sp.edit().putString("genresJson", body).putLong("genresFetchedAt", System.currentTimeMillis()).apply()
                     cache = null
                 }
@@ -75,6 +82,24 @@ object Genres {
             }
         }.start()
     }
+
+    private fun homes(l: List<Genre>) = l.flatMap { g -> g.channels.map { it.name to g.id } }.toMap()
+
+    /** Channels with an open or refused move go back to the genre that you know. */
+    private fun keep(l: List<Genre>): List<Genre> {
+        val s = runCatching { Series.state }.getOrNull() ?: return l
+        return hold(l, s.moves.associate { it.channel to it.from } + s.approved)
+    }
+
+    internal fun hold(l: List<Genre>, home: Map<String, String>): List<Genre> {
+        val stay = home.filter { (_, g) -> l.any { it.id == g } }
+        if (stay.isEmpty()) return l
+        val all = l.flatMap { it.channels }.associateBy { it.name }
+        return l.map { g -> g.copy(channels = g.channels.filter { c -> stay[c.name].let { it == null || it == g.id } } + stay.filter { (c, to) -> to == g.id && c in all && g.channels.none { it.name == c } }.keys.map { all.getValue(it) }) }.filter { it.channels.isNotEmpty() }
+    }
+
+    /** After you answered a proposed move. */
+    fun reload() { cache = null }
 
     private fun parse(s: String): List<Genre> = try {
         val arr = JSONObject(s).getJSONArray("genres")

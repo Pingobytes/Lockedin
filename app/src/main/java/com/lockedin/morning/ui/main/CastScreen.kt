@@ -155,7 +155,7 @@ private fun DrawScope.mic(at: Offset, from: Offset, u: Float, on: Boolean, color
 /** [host] = who speaks now, or -1. [part] = how much of the sound wave on the wall is bright. */
 @Composable
 private fun StudioArt(host: Int, part: Float, making: Boolean, modifier: Modifier = Modifier) {
-    val t = if (host >= 0 || making) rememberInfiniteTransition(label = "studio").animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart), label = "t").value else 0f
+    val t = if (host >= 0 || making) com.lockedin.morning.ui.ease.steady(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart), 0.3f).value else 0f
     val fill by animateFloatAsState(part, tween(500), label = "fill")
     val names = watch { hostNames() }; val women = watch { hosts() }.let { Human.PEOPLE[it.first].woman to Human.PEOPLE[it.second].woman }
     Canvas(modifier.fillMaxWidth().height(212.dp).clip(RoundedCornerShape(24.dp)).semantics { contentDescription = "${names.first} and ${names.second} in a studio" }) {
@@ -337,6 +337,7 @@ fun CastPlayerScreen(id: Long, onBack: () -> Unit) {
                     }
                 }
             }
+            if (turns.isNotEmpty()) PodcastQuestion(turns, at) { if (on) CastService.toggle() }
             Slider(if (drag >= 0) drag else ms / e.ms.coerceAtLeast(1).toFloat(), { drag = it }, Modifier.fillMaxWidth().height(36.dp).semantics { contentDescription = "Place in the podcast" }, onValueChangeFinished = { go((drag * e.ms).toInt()); drag = -1f })
             Row { Text(TalkCoach.clock((if (drag >= 0) (drag * e.ms).toInt() else ms) / 1000), color = extra.muted, style = MaterialTheme.typography.labelMedium); Spacer(Modifier.weight(1f)); Text(TalkCoach.clock(e.ms / 1000), color = extra.muted, style = MaterialTheme.typography.labelMedium) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -386,7 +387,7 @@ private fun share(ctx: Context, e: Cast.Episode) {
             val f = File(ctx.cacheDir, "share").apply { mkdirs() }.let { d -> File(d, CastMaker.name(e.title) + ".m4a") }
             CastMaker.file(ctx, e.id).copyTo(f, true)
             val u = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
-            withContext(Dispatchers.Main) { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("audio/mp4").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) }
+            withContext(Dispatchers.Main) { ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("audio/mp4").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) }
         } catch (_: Exception) {}
     }
 }

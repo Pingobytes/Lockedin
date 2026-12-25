@@ -41,7 +41,9 @@ fun ThemePicker() {
     val accent = watch { s.accent }
 
     Preview()
-    Spacer(Modifier.height(18.dp))
+    com.lockedin.morning.ui.main.SwitchRow("Reduce motion", watch { s.lowMotion },
+        "Use still navigation, quieter controls and stepped walkthroughs.") { s.lowMotion = it }
+    Spacer(Modifier.height(12.dp))
 
     Text("Mode", style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(8.dp))

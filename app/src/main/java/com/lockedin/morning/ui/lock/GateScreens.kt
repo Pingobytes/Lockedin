@@ -48,6 +48,12 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Guard
+import com.lockedin.morning.guard.GateStudy
+import com.lockedin.morning.guard.GateTrials
+import com.lockedin.morning.guard.Passes
+import com.lockedin.morning.guard.PassPlan
+import com.lockedin.morning.ui.main.DField
+import androidx.compose.material3.TextButton
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.main.MyLetter
 import com.lockedin.morning.ui.main.InsteadCard
@@ -59,7 +65,7 @@ import com.lockedin.morning.ui.theme.extra
 import kotlinx.coroutines.delay
 import kotlin.math.min
 
-private val INTENTS = listOf("Reply to someone", "Look something up", "Post something", "Just bored")
+private val INTENTS = listOf("Check messages", "Reply to someone", "Look something up", "Post something", "Browse", "Just bored")
 
 /**
  * The mindful gate, shown before a distracting app opens:
@@ -71,16 +77,43 @@ private val INTENTS = listOf("Reply to someone", "Look something up", "Post some
 fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () -> Unit) {
     val ctx = LocalContext.current
     val s = App.settings
+    val checking = remember(pkg, timesUp) { timesUp && Guard.hasPass(pkg) && App.lock.checkAt > 0 }
     val app = remember(pkg) { Guard.appName(ctx, pkg) }
-    val today by App.db.days().watch(Time.today()).collectAsState(initial = null)
+    val today by remember(Time.today()) { App.db.days().watch(Time.today()) }.collectAsState(initial = null)
     val bank = Progress.bankLeft(today)
     var opensToday by remember { mutableIntStateOf(-1) }
     var minToday by remember { mutableIntStateOf(0) }
     var left by remember { mutableIntStateOf(99) }
-    var intent by remember { mutableStateOf<String?>(null) }
+    val rules = remember(pkg,timesUp) { Passes.config() }
+    val prompt = rules.prompt(pkg)
+    val trial = remember(pkg, timesUp) { if (timesUp) null else runCatching { GateTrials.prompt() }.getOrNull() }
+    fun leaveGate() {
+        trial?.answer(0)
+        Passes.leave(pkg)
+    }
+    val later = rules.later[pkg].orEmpty()
+    var loop by remember(pkg,timesUp) { mutableStateOf(false) }
+    var intent by remember(pkg,timesUp) { mutableStateOf<String?>(null) }
+    var custom by remember(pkg,timesUp) { mutableStateOf(false) }
+    var task by remember(pkg,timesUp) { mutableStateOf("") }
+    val purpose = if(custom) task.trim() else intent.orEmpty()
     var reviewing by remember { mutableStateOf(false) }
+    val resumeDocument by androidx.compose.runtime.produceState(false,pkg){
+        value=com.lockedin.morning.ui.main.hasProjectDocument(ctx)
+    }
+    fun leaveFor(route:String) {
+        leaveGate()
+        if(checking) Guard.endPass("Finished")
+        val next=android.content.Intent(ctx,com.lockedin.morning.ui.main.MainActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(com.lockedin.morning.ui.main.MainActivity.EXTRA_OPEN,route)
+        runCatching{ctx.startActivity(next)}.onFailure{Guard.goHome(ctx)}
+        onClose()
+    }
 
     LaunchedEffect(pkg, timesUp) {
+        if (trial != null) runCatching { GateTrials.check() }
+        if (!timesUp) loop=Passes.opened(pkg)
         val d = App.db.days().get(Time.today())
         opensToday = d?.gateOpens ?: 0
         minToday = (App.db.appTime().get(Time.today(), pkg)?.sec ?: 0) / 60
@@ -90,6 +123,8 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
     }
 
     fun backOut() {
+        if (checking) Guard.endPass("Finished")
+        leaveGate()
         Haptics.tick(ctx)
         Progress.bump { it.copy(backOuts = it.backOuts + 1, xp = it.xp + 2) }
         Guard.goHome(ctx)
@@ -97,8 +132,12 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
     }
 
     fun open(min: Int) {
-        Guard.grantPass(pkg, min)
-        if (!timesUp) Progress.log("gate_open", intent ?: "", pkg)
+        Guard.grantPass(pkg, min, if(timesUp)"Extension" else purpose)
+        trial?.answer(min * 60)
+        if(!timesUp) {
+            // Free-form notes belong only to this visit and the optional local history.
+            Progress.log("gate_open", if(!custom && purpose in INTENTS)purpose else "Single task",pkg)
+        }
         onClose()
     }
 
@@ -107,7 +146,7 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
             Column(Modifier.fillMaxSize().padding(top = 64.dp)) {
                 Text("Earn screen time", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp))
                 Text("Each card you get right adds ${s.earnPerCardSec / 60.0} min.", color = extra.muted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
-                ReviewSession(limit = 5, modifier = Modifier.weight(1f)) { _, _ -> reviewing = false }
+                ReviewSession(limit = 5, modifier = Modifier.weight(1f), load = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.lockedin.morning.core.Hourly.ready(5) } }) { _, _ -> reviewing = false }
             }
         }
         return
@@ -119,6 +158,22 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(80.dp))
+            if (!Guard.isSite(pkg)) androidx.compose.material3.TextButton(onClick={
+                App.settings.essentialApps=App.settings.essentialApps+pkg
+                Guard.endPass()
+                onClose()
+            }) { Text("Always allow $app as essential") }
+            if (loop) {
+                Text("You’ve opened the same two gates in turn four times in 90 seconds.")
+                TextButton(onClick={leaveFor("desk/quiet")}) { Text("Leave both apps · quiet start") }
+            }
+            if(resumeDocument) TextButton(onClick={leaveFor("desk/projects")}){Text("Leave and resume project document")}
+            if (trial?.extra == true) {
+                Text(GateStudy.CUE, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            }
+            if (!timesUp && prompt.reminder.isNotBlank()) {
+                Text(prompt.reminder, style = MaterialTheme.typography.titleMedium)
+            }
             if (left > 0) {
                 Breath(left)
                 Spacer(Modifier.height(28.dp))
@@ -132,19 +187,38 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
                 Spacer(Modifier.height(32.dp))
                 BigButton("Back out  (+2 XP)", color = tone.Mint) { backOut() }
                 // Below the button, so that the button stays in view on a small screen.
-                InsteadCard(pkg, Modifier.padding(top = 16.dp)) { Guard.goHome(ctx); onClose() }
+                InsteadCard(pkg, Modifier.padding(top = 16.dp)) { trial?.answer(0); Guard.goHome(ctx); onClose() }
                 MyLetter(Modifier.padding(top = 24.dp, bottom = 24.dp))
                 return@Column
             }
 
             com.lockedin.morning.ui.theme.Medal(if (timesUp) "⏰" else "🤔")
             Spacer(Modifier.height(10.dp))
-            Text(if (timesUp) "Your time on $app is up" else "What do you want to do on $app?",
+            if (checking) {
+                Text(Passes.active()?.purpose?.let { "You opened $app for “$it”. Finished?" } ?: "Finished with $app?", style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(20.dp))
+                BigButton("Yes, take me home") { backOut() }
+                GhostButton("Keep the remaining time") { App.lock.checkAt = 0L; onClose() }
+                return@Column
+            }
+            Text(if (timesUp) "Your time on $app is up" else prompt.question.ifBlank { "What do you want to do on $app?" },
                 style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Spacer(Modifier.height(14.dp))
             if (!timesUp) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    INTENTS.forEach { SelectChip(it, intent == it) { intent = it } }
+                    (later+INTENTS).distinct().forEach { choice ->
+                        SelectChip(choice,!custom && intent==choice){intent=choice;custom=false}
+                    }
+                    SelectChip("My task",custom){custom=!custom}
+                }
+                if(custom) DField("One task for this visit",task,120){task=it}
+                if(purpose.isNotBlank() && purpose !in later && later.size<10){
+                    TextButton(onClick={
+                        Passes.configure(Passes.config().defer(pkg,purpose))
+                        leaveGate()
+                        Guard.goHome(ctx)
+                        onClose()
+                    }){ Text("Save for a later visit") }
                 }
                 Spacer(Modifier.height(18.dp))
             }
@@ -153,20 +227,28 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
                     style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(14.dp))
             }
-            val bored = intent == "Just bored"
+            if (!timesUp) {
+                val cap=if(s.bankEnabled)bank else null
+                val leftSec=Passes.suspended()?.resumeSeconds(pkg,Time.today(),cap) ?: 0
+                if(leftSec>0)TextButton(onClick={ if(Guard.resumePass(pkg,cap)){ trial?.answer(leftSec); onClose() } }){
+                    Text("Resume paused task · "+Time.clock(leftSec))
+                }
+            }
+            val bored = purpose == "Just bored"
             AnimatedVisibility(bored, enter = fadeIn()) {
                 Text("Bored is the best time for 5 quick cards. They stick better when you're not scrolling.",
                     color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 14.dp))
             }
 
+            if (timesUp) JoinMeeting { onClose() }
             BigButton("Back out  (+2 XP)", color = tone.Mint) { backOut() }
             Spacer(Modifier.height(10.dp))
             BigButton("Review 5 cards  (earn time)", color = if (bored) MaterialTheme.colorScheme.primary else extra.cardHigh,
                 textColor = if (bored) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) { reviewing = true }
             Spacer(Modifier.height(18.dp))
 
-            val choices = if (timesUp) listOf(5, 10) else listOf(5, 10, 15)
-            val canPick = timesUp || intent != null
+            val choices = if (timesUp) listOf(5, 10) else if(custom)listOf(1,3,5) else listOf(5, 10, 15)
+            val canPick = timesUp || purpose.isNotBlank()
             Text(if (canPick) (if (timesUp) "Or stay a little longer:" else "Open for:") else "Pick a reason to open it",
                 color = extra.muted, style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(8.dp))
@@ -179,11 +261,18 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
                     }
                 }
             }
-            if (s.bankEnabled && bank < 300) {
+            if(canPick && s.bankEnabled){
+                val offers=choices.filter{it*60<=bank}
+                if(offers.isNotEmpty()) Text("Bank after a full visit · "+offers.joinToString("  ·  "){
+                    "${it}m → "+Time.clock(PassPlan.forecast(bank,it))
+                },style=MaterialTheme.typography.bodySmall)
+            }
+            if(custom)Text("Finish early in Study desk → App passes. Only time spent counts.",color=extra.muted)
+            if (s.bankEnabled && bank < choices.first()*60) {
                 Text("Your bank is almost empty. Finish a lesson (+${s.earnPerLessonMin} min) or review cards to earn more.",
                     color = extra.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
             }
-            InsteadCard(pkg, Modifier.padding(top = 20.dp)) { Guard.goHome(ctx); onClose() }
+            InsteadCard(pkg, Modifier.padding(top = 20.dp)) { trial?.answer(0); Guard.goHome(ctx); onClose() }
             MyLetter(Modifier.padding(top = 24.dp))
             Spacer(Modifier.height(32.dp))
             Spacer(Modifier.navigationBarsPadding())
@@ -191,11 +280,18 @@ fun GateScreen(pkg: String, timesUp: Boolean, onClose: () -> Unit, onExit: () ->
     }
 }
 
+/** The next online meeting from the calendar, when your time in an app is over. */
+@Composable
+private fun JoinMeeting(done: () -> Unit) {
+    val ctx = LocalContext.current
+    val m by androidx.compose.runtime.produceState<com.lockedin.morning.guard.Extras.Meeting?>(null) { value = if (!com.lockedin.morning.guard.Extras.rules.meetings) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.lockedin.morning.core.PhoneCalendar.meeting(ctx, Time.now()) } }
+    m?.let { x -> BigButton("Join: ${x.title.take(40)}") { com.lockedin.morning.ui.main.openUrl(ctx, x.link); done() }; Spacer(Modifier.height(10.dp)) }
+}
+
 /** A circle that slowly grows and shrinks, with the seconds left in the middle. */
 @Composable
 private fun Breath(left: Int) {
-    val t = rememberInfiniteTransition(label = "breath")
-    val scale by t.animateFloat(0.55f, 1f, infiniteRepeatable(tween(4000), RepeatMode.Reverse), label = "s")
+    val scale by com.lockedin.morning.ui.ease.steady(0.55f, 1f, infiniteRepeatable(tween(4000), RepeatMode.Reverse), 0.8f)
     val primary = MaterialTheme.colorScheme.primary
     Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {

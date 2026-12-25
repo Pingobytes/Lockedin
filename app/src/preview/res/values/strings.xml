@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Locked In Preview</string>
+    <string name="shortcut_package" translatable="false">com.lockedin.morning.preview</string>
+</resources>

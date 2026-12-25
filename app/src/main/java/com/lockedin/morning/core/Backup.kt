@@ -29,6 +29,11 @@ object Backup {
         // Move everything from the write-ahead log into the main database file first.
         App.db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { it.moveToFirst() }
         App.settings.sp.edit().commit(); App.lock.sp.edit().commit()
+        if(pictures){
+            com.lockedin.morning.learn.Workflows.local.edit().commit()
+            ctx.getSharedPreferences("projects",0).edit().commit()
+        }
+        if (pictures) Vault.saw("Backup file", "Complete library")
         var bytes = 0L
         run {
             ZipOutputStream(out.buffered()).use { zip ->
@@ -38,10 +43,7 @@ object Backup {
                     bytes += f.length()
                 }
                 zip.putNextEntry(ZipEntry(MARK)); zip.write("Locked In backup ${Time.today()} v1\n".toByteArray()); zip.closeEntry()
-                add("db/$DB", ctx.getDatabasePath(DB))
-                File(ctx.dataDir, "shared_prefs").listFiles()?.forEach { add("prefs/${it.name}", it) }
-                val skip = listOf(PictureFiles.DIR, "dayphotos", "recordings", "casts").map { File(ctx.filesDir, it) }
-                ctx.filesDir.walkTopDown().onEnter { pictures || it !in skip }.filter { it.isFile }.forEach { add("files/" + it.relativeTo(ctx.filesDir).path, it) }
+                BackupIndex.sources(ctx,pictures).forEach{(name,file)->add(name,file)}
             }
         }
         return (bytes / 1024).toInt()
@@ -51,40 +53,82 @@ object Backup {
     fun restore(ctx: Context, uri: Uri) =
         ctx.contentResolver.openInputStream(uri)?.use { restore(ctx, it) } ?: throw Exception("Couldn't open the file")
 
+    @Synchronized
     fun restore(ctx: Context, input: java.io.InputStream) {
         val tmp = File(ctx.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
+        try{
         var marked = false
+        val seen=mutableSetOf<String>()
+        val buffer=ByteArray(32768)
+        var total=0L
+        val available=(tmp.usableSpace - 32L*1024*1024).coerceAtLeast(0)
         run {
             ZipInputStream(input.buffered()).use { zip ->
                 while (true) {
                     val e = zip.nextEntry ?: break
                     if (e.isDirectory) continue
-                    if (e.name == MARK) { marked = true; continue }
+                    require(e.name.length<=2048 && seen.size<25000 && seen.add(e.name)){"Duplicate or oversized backup index"}
+                    require(e.name.split('/').none{it.isBlank() || it=="." || it==".."}){"Invalid backup path"}
+                    if (e.name == MARK) {
+                        val bytes=ByteArray(201)
+                        var len=0
+                        while(len<bytes.size){
+                            val n=zip.read(bytes,len,bytes.size-len)
+                            if(n<0)break
+                            len+=n
+                        }
+                        val mark=String(bytes,0,len,Charsets.UTF_8).trim()
+                        marked=len<=200 && mark.startsWith("Locked In backup ") && mark.endsWith(" v1")
+                        require(marked){"Incompatible backup version. You can inspect the file without restoring."}
+                        continue
+                    }
                     val out = File(tmp, e.name)
                     // Never write outside the folder (a bad zip could try "../").
                     if (!out.canonicalPath.startsWith(tmp.canonicalPath + File.separator)) continue
                     out.parentFile?.mkdirs()
-                    out.outputStream().use { zip.copyTo(it) }
+                    out.outputStream().use { target->
+                        while(true){
+                            val n=zip.read(buffer)
+                            if(n<0)break
+                            total+=n
+                            require(total<=available/2){"Insufficient space to stage this backup."}
+                            target.write(buffer,0,n)
+                        }
+                    }
                 }
             }
         }
         val db = File(tmp, "db/$DB")
         if (!marked || !db.isFile) { tmp.deleteRecursively(); throw Exception("This is not a Locked In backup") }
 
+        com.lockedin.morning.data.AppDb.verifyBackup(ctx,db)
+        val prefs=File(tmp,"prefs").listFiles().orEmpty().filter{it.name.endsWith(".xml")}
+        for(file in prefs){
+            require(file.isFile)
+            file.inputStream().use{source->
+                val parser=android.util.Xml.newPullParser()
+                parser.setInput(source,"UTF-8")
+                parser.nextTag()
+                require(parser.name=="map"){"Incompatible preference file"}
+                while(parser.next()!=org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {}
+            }
+        }
+        com.lockedin.morning.guard.RuleCheck.marker.writeText("Review after restore")
+        check(App.settings.sp.edit().putBoolean("enabled",false).commit())
         App.db.close()
         val dbPath = ctx.getDatabasePath(DB)
         listOf("", "-wal", "-shm", "-journal").forEach { File(dbPath.path + it).delete() }
         db.copyTo(dbPath, overwrite = true)
-        File(tmp, "prefs").listFiles()?.forEach { it.copyTo(File(ctx.dataDir, "shared_prefs/${it.name}"), overwrite = true) }
+        prefs.forEach { it.copyTo(File(ctx.dataDir, "shared_prefs/${Profiles.prefs(it.name)}"), overwrite = true) }
         File(tmp, "files").takeIf { it.isDirectory }?.let { src ->
-            src.walkTopDown().filter { it.isFile }.forEach { it.copyTo(File(ctx.filesDir, it.relativeTo(src).path), overwrite = true) }
+            src.walkTopDown().filter { it.isFile }.forEach { it.copyTo(File(ctx.applicationContext.filesDir, it.relativeTo(src).path), overwrite = true) }
         }
-        tmp.deleteRecursively()
         restart(ctx)
+        }finally{tmp.deleteRecursively()}
     }
 
     /** Restarts the app from a helper in its own process, so nothing old stays in memory. */
-    private fun restart(ctx: Context) {
+    internal fun restart(ctx: Context) {
         ctx.startActivity(Intent(ctx, RestartActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("pid", android.os.Process.myPid()))
     }

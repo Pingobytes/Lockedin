@@ -99,6 +99,7 @@ fun CalmScreen(onBack: () -> Unit) = GrowPage("Calm", onBack) { pad ->
             elapsed = e
             val ph = Calm.phaseAt(pattern, e).phase
             if (ph != last) { last = ph; Haptics.tick(ctx) }
+            kotlinx.coroutines.delay(com.lockedin.morning.core.Vault.pause())
         }
         elapsed = 0
         running = false; done = true

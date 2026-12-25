@@ -1,5 +1,15 @@
 package com.lockedin.morning.ui.main
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,12 +78,25 @@ private fun NavHostController.leaveToReview() { if (!popBackStack("review", fals
 @Composable
 fun MainScaffold() {
     val nav = rememberNavController()
+    val still = com.lockedin.morning.ui.theme.LowMotion.current
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "today"
     com.lockedin.morning.core.Practice.at = route
+    LaunchedEffect(route) { com.lockedin.morning.learn.Trail.visitPage(route) }
+    val hidden=com.lockedin.morning.ui.theme.watch { com.lockedin.morning.App.settings.hiddenTabs }
     val showBar = TABS.any { it.route == route }
+    LaunchedEffect(route) { com.lockedin.morning.guard.RecoveryLog.screen(route) }
     val pending by MainActivity.openRoute.collectAsState()
+    // The route with its values, for example video/abc.
+    val here = androidx.compose.runtime.remember(entry) { entry?.destination?.route?.let { r -> Regex("\\{(\\w+)\\}").replace(r) { m -> java.util.regex.Matcher.quoteReplacement(entry?.arguments?.getString(m.groupValues[1]).orEmpty()).replace("\\", "") } } ?: "today" }
+    LaunchedEffect(here) { val w = com.lockedin.morning.learn.way.Way; w.load(); if (!com.lockedin.morning.core.Practice.on) w.put(w.visit(w.now, here, com.lockedin.morning.core.Time.now(), w.because)); w.because = "" }
+    val rootView = androidx.compose.ui.platform.LocalView.current
+    var asked by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var sure by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    asked?.let { r -> com.lockedin.morning.ui.way.LeaveEditor(r, { asked = null }) { asked = null; sure = r; MainActivity.openRoute.value = r } }
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    com.lockedin.morning.ui.film.ReasonDialog()
+    androidx.compose.runtime.LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos {}; com.lockedin.morning.core.Vault.firstFrame() }
     var news by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(WhatsNew.pending(com.lockedin.morning.core.Updater.currentBuild(ctx))) }
     news?.let { (notes, tour) ->
         WhatsNewDialog(notes, tour) {
@@ -90,6 +113,9 @@ fun MainScaffold() {
         // Only now: a new value stops this effect, and the guide has to read its script first.
         MainActivity.openRoute.value = null
         if (r.isEmpty()) return@LaunchedEffect
+        // A link from outside must not close a text that you write now.
+        if (sure != r && com.lockedin.morning.ui.ease.writing(rootView)) { asked = r; return@LaunchedEffect }
+        sure = null
         // The page is open already. A new copy of it would stop what it does now, for example open a file.
         if (nav.currentDestination?.route == r) return@LaunchedEffect
         // The name can come from another app or from an old shortcut: a page that does not exist opens nothing.
@@ -98,23 +124,32 @@ fun MainScaffold() {
     }
     val guide = Guide.now
     val small = LocalStage.current
-    com.lockedin.morning.ui.theme.Box(Modifier.fillMaxSize().guideTouch()) {
+    val far = with(androidx.compose.ui.platform.LocalDensity.current) { com.lockedin.morning.learn.ease.Ease.now.slide.dp.roundToPx() }
+    com.lockedin.morning.ui.ease.EaseLayer({ MainActivity.openRoute.value = it }, { if (!showBar) com.lockedin.morning.ui.way.WayBar(here) { MainActivity.openRoute.value = it } }) { com.lockedin.morning.ui.theme.Box(Modifier.fillMaxSize().guideTouch()) {
         CompositionLocalProvider(LocalStage provides (small ?: guide?.stage)) {
             RoomWatch(onCards = route == "today" || route == "study" || route == "friends")
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
-                    if (showBar) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        TABS.forEach { t ->
+                    if (showBar) NavigationBar(
+                        modifier = Modifier.clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+                        containerColor = extra.card, tonalElevation = 0.dp
+                    ) {
+                        TABS.filter{it.route !in hidden || it.route=="today" || it.route==route}.forEach { t ->
+                            val selected = t.route == route
+                            val zoom = animateFloatAsState(if (selected) 1.08f else 1f, tween(if (still) 0 else 170), label = "tab")
                             NavigationBarItem(
-                                selected = route == t.route,
-                                onClick = { nav.goTab(t.route) },
-                                icon = { Icon(t.icon, contentDescription = t.label) },
-                                label = { Text(t.label) },
+                                selected = selected,
+                                onClick = { com.lockedin.morning.App.settings.lastTab=t.route; if (!selected) nav.goTab(t.route) },
+                                icon = { Icon(t.icon, contentDescription = null, modifier = Modifier.graphicsLayer {
+                                    scaleX = zoom.value
+                                    scaleY = zoom.value
+                                }) },
+                                label = { Text(com.lockedin.morning.learn.Workflows.local.getString("tab."+t.route,"").orEmpty().ifBlank{t.label},maxLines=1) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                                    indicatorColor = MaterialTheme.colorScheme.primary,
                                     unselectedIconColor = extra.muted, unselectedTextColor = extra.muted,
                                 ),
                             )
@@ -125,7 +160,10 @@ fun MainScaffold() {
               com.lockedin.morning.ui.theme.Box(Modifier.fillMaxSize()) {
                 NavHost(
                     nav, startDestination = "today", modifier = Modifier.fillMaxSize(),
-                    enterTransition = { fadeIn() }, exitTransition = { fadeOut() },
+                    enterTransition = { if (still) EnterTransition.None else fadeIn(tween(185)) + slideInHorizontally(tween(210)) { minOf(it / 16, far) } },
+                    exitTransition = { if (still) ExitTransition.None else fadeOut(tween(125)) + slideOutHorizontally(tween(170)) { -minOf(it / 26, far) } },
+                    popEnterTransition = { if (still) EnterTransition.None else fadeIn(tween(170)) + slideInHorizontally(tween(190)) { -minOf(it / 26, far) } },
+                    popExitTransition = { if (still) ExitTransition.None else fadeOut(tween(135)) + slideOutHorizontally(tween(180)) { minOf(it / 16, far) } },
                 ) {
                     composable("today") { TodayScreen(pad, onGrow = { nav.navigate(it) }, onSettings = { nav.navigate("settings") }, onReview = { nav.goTab("review") }, onLearn = { nav.goTab("learn") }) }
                     composable("learn") { LearnScreen(pad, onOpen = { nav.navigate(it) { launchSingleTop = true } }, onNote = { nav.navigate("note") }, onPhoto = { nav.navigate("photo") }, onVideo = { nav.navigate("video/$it") }) }
@@ -225,6 +263,10 @@ fun MainScaffold() {
                     composable("cram/{id}") { e -> CramScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
                     composable("warmup/{id}") { e -> WarmupScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }
                     composable("hard") { HardScreen(onBack = { nav.popBackStack() }) }
+                    composable("saved-search/{id}") { e ->
+                        val id=e.arguments?.getString("id").orEmpty()
+                        FindScreen(onBack={nav.popBackStack()},onOpen={nav.navigate(it)},initial=com.lockedin.morning.learn.Workflows.local.getString("search."+id,"").orEmpty())
+                    }
                     composable("find") { FindScreen(onBack = { nav.popBackStack() }, onOpen = { r -> if (TABS.any { it.route == r }) nav.goTab(r) else nav.navigate(r) { launchSingleTop = true } }) }
                     composable("card/{id}") { e -> CardsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }, start = e.arguments?.getString("id")?.toLongOrNull() ?: 0L) }
                     composable("cards") { CardsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }
@@ -267,6 +309,25 @@ fun MainScaffold() {
                     composable("atlas") { AtlasScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
                     composable("atlas/{id}") { e -> RegionScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
                     composable("atlas/{id}/{way}") { e -> RoundScreen(e.arguments?.getString("id") ?: "", e.arguments?.getString("way") ?: "", onBack = { nav.popBackStack() }) }
+                    composable("actions") { ActionsScreen(null) { nav.popBackStack() } }
+                    composable("actions/{id}") { e ->
+                        ActionsScreen(e.arguments?.getString("id")) { nav.popBackStack() }
+                    }
+                    composable("desk/{page}") { e ->
+                        Desk(e.arguments?.getString("page") ?: "home", { nav.popBackStack() }) { nav.navigate(it) }
+                    }
+                    composable("studio-videos") { StudioScreen(null, { nav.popBackStack() }, videos = true) { nav.navigate(it) } }
+                    composable("studio") { StudioScreen(null, { nav.popBackStack() }) { nav.navigate(it) { launchSingleTop = true } } }
+                    composable("studio/{id}") { e ->
+                        StudioScreen(e.arguments?.getString("id"), { nav.popBackStack() }) { to ->
+                            nav.navigate(to) { popUpTo("studio/{id}") { inclusive = true } }
+                        }
+                    }
+                    composable("discover/{tool}") { e ->
+                        DiscoveryScreen(e.arguments?.getString("tool").orEmpty(), { nav.popBackStack() }) {
+                            nav.navigate(it)
+                        }
+                    }
                     composable("podcast") { CastScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
                     composable("podcast/{id}") { e -> CastPlayerScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
                     composable("stories") { StoriesScreen(onBack = { nav.popBackStack() }) }
@@ -330,4 +391,5 @@ fun MainScaffold() {
         }
         guide?.let { g -> key(g) { GuideLayer(g, ownStage = small == null) { MainActivity.openRoute.value = it } } }
     }
+}
 }

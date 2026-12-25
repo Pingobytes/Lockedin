@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -33,41 +34,99 @@ object Lessons {
     /** Next video: your queue first (shared links), else a fresh one from your channels. */
     suspend fun pickNext(): YouTube.Picked = withContext(Dispatchers.IO) {
         if (com.lockedin.morning.core.Practice.on) return@withContext if (com.lockedin.morning.core.Practice.net) com.lockedin.morning.ui.video.Seeds.LESSON else throw java.io.IOException("No internet")
-        val minSec = s.minMinutes * 60
-        val maxSec = s.maxMinutes * 60
-        db.videos().nextQueued()?.let { q ->
-            try {
-                val v = YouTube.load(q.id)
-                return@withContext v.copy(title = v.title.ifEmpty { q.title }, channel = v.channel.ifEmpty { q.channel })
-            } catch (e: Exception) {
-                Log.w("LockedIn", "queued video failed: ${e.message}")
-                db.videos().update(q.copy(status = VideoStatus.SKIPPED))
+        val requested = App.lock.requestedVideo
+        if (Toons.isToon(requested)) {
+            val list = Toons.of(requested)
+            if (list.isEmpty()) throw java.io.IOException("These offline lessons are unavailable.")
+            val title = list.map { it.group }.distinct().singleOrNull()?.let { "$it mix" } ?: "Offline mix"
+            return@withContext YouTube.Picked(requested, title, list.joinToString(", ") { it.title },
+                (list.sumOf { it.ms } / 1000).toInt(), "")
+        }
+        val deadline = App.lock.lessonUntil
+        if (requested.isEmpty() && App.lock.videosDone == 0) {
+            val plan = MorningRoster.load()
+            val pinned = plan.pinned(Time.todayDate())
+            if (Toons.isToon(pinned)) {
+                val film = Toons.of(pinned).singleOrNull()
+                val blocked = App.lock.deferredQueueIds + com.lockedin.morning.guard.RecoveryLog.held()
+                val left = if (deadline > 0L) deadline - Time.now() - Workflows.quizMs() else Long.MAX_VALUE
+                if (film != null && plan.selected(Time.todayDate(), blocked, left, film.ms))
+                    return@withContext YouTube.Picked(pinned, film.title, film.group, (film.ms / 1000).toInt(), "")
             }
         }
-        val seen = db.videos().seenIds().toSet()
+        val range = Workflows.range()
+        if (deadline > 0L && deadline - Time.now() <= range.max * 60_000L + Workflows.quizMs()) {
+            return@withContext beforeDeparture(deadline)
+        }
+        val minSec = range.seconds.first
+        val maxSec = range.seconds.last
+        val deferred = App.lock.deferredQueueIds + com.lockedin.morning.guard.RecoveryLog.held()
+        val queued = when {
+            requested.isNotEmpty() -> db.videos().get(requested)?.takeIf { it.status == VideoStatus.QUEUED }
+                ?: throw java.io.IOException("This video has left the queue.")
+            else -> QueuePlan.next(deferred)
+        }
+        queued?.let { q ->
+            try {
+                val v = YouTube.load(q.id)
+                if (deadline > 0L && (v.lengthSec <= 0 || v.lengthSec * 1000L + Workflows.quizMs() > deadline - Time.now())) {
+                    return@withContext beforeDeparture(deadline)
+                }
+                return@withContext v.copy(title = v.title.ifEmpty { q.title }, channel = v.channel.ifEmpty { q.channel },
+                    lengthSec = v.lengthSec.takeIf { it > 0 } ?: q.durationSec)
+            } catch (e: NoTimeLeft) {
+                throw e
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (requested.isNotEmpty()) throw e
+                // A temporary connection failure should not silently delete a queued lesson.
+                Log.w("LockedIn", "queued video failed: ${e.message}")
+            }
+        }
+        val seen = db.videos().seenIds().toSet() + deferred + db.videos().queue().first().map { it.id }
+        com.lockedin.morning.learn.film.Series.look()
         // Picked ahead of time in the background: the lesson starts at once.
         takeCached(minSec, maxSec, seen)?.let { return@withContext it }
         fresh(minSec, maxSec, seen)
     }
 
-    /** A row of explainer videos, for a morning with no internet. */
-    suspend fun offline(): YouTube.Picked? = withContext(Dispatchers.Default) { Toons.offline(Toons.all(), Toons.seen(), s.minMinutes, Time.todayDate().toEpochDay()) }
+    class NoMatch(message: String) : java.io.IOException(message)
+
+    class NoTimeLeft : java.io.IOException("There isn’t time for a lesson and quiz before your deadline.")
+
+    private fun beforeDeparture(deadline: Long): YouTube.Picked {
+        val all = Toons.all().filterNot { Toons.PREFIX+it.id in com.lockedin.morning.guard.RecoveryLog.held() }
+        val remaining = minOf(deadline - Time.now() - Workflows.quizMs() + 45000L, Workflows.range().max * 60_000L + 45_000L)
+        val list = Discovery.fitWithin(all, Toons.seen(), remaining, Time.todayDate().toEpochDay())
+        if (list.isEmpty()) throw NoTimeLeft()
+        return YouTube.Picked(Toons.PREFIX + list.joinToString("+") { it.id },
+            "Before you leave", list.joinToString(", ") { it.title }, (list.sumOf { it.ms } / 1000).toInt(), "")
+    }
+
+    suspend fun offline(): YouTube.Picked? = withContext(Dispatchers.Default) {
+        val deadline = App.lock.lessonUntil
+        if (deadline > 0L) beforeDeparture(deadline)
+        else Toons.offline(Toons.all().filterNot { Toons.PREFIX+it.id in com.lockedin.morning.guard.RecoveryLog.held() }, Toons.seen(), Workflows.range().min, Time.todayDate().toEpochDay())
+    }
 
     private fun fresh(minSec: Int, maxSec: Int, seen: Set<String>): YouTube.Picked {
         // A learning path: the next unit's video. If none works, fall back to your genres.
-        try { Paths.pick(minSec, maxSec, seen)?.let { (v, tag) -> pathTags[v.id] = tag; return v } }
+        try { if (Workflows.genre(Time.todayDate())==null) Paths.pick(minSec, maxSec, seen)?.let { (v, tag) -> pathTags[v.id] = tag; return v } }
         catch (e: Exception) { Log.w("LockedIn", "path pick failed: ${e.message}") }
-        return YouTube.pick(Genres.channelNames(), minSec, maxSec, seen)
+        val channels = Workflows.channels()
+        if (channels.isEmpty()) throw NoMatch("Choose a genre or unmute a channel in Learn → Genres.")
+        return YouTube.pick(channels, minSec, maxSec, seen)
     }
 
     // ------------------------------------------------------------------ picking ahead
 
-    private val nextFile get() = File(ctx.filesDir, "next_lesson.json")
+    private val nextFile get() = File(ctx.applicationContext.filesDir, "next_lesson.json")
     private val prefetchLock = Mutex()
 
     /** What the cached pick depends on. If any of it changes, the cache is stale. */
     private fun cacheKey(minSec: Int, maxSec: Int) =
-        "$minSec-$maxSec|${Paths.current()?.id ?: ""}:${s.pathUnit}|${Genres.channelNames().sorted().joinToString(",").hashCode()}"
+        "$minSec-$maxSec|${Paths.current()?.id ?: ""}:${s.pathUnit}|${Workflows.channels().sorted().joinToString(",").hashCode()}|${ChannelRules.current().cacheKey}"
 
     private fun takeCached(minSec: Int, maxSec: Int, seen: Set<String>): YouTube.Picked? = try {
         val f = nextFile
@@ -76,7 +135,8 @@ object Lessons {
             f.delete()
             val fresh = Time.now() - o.optLong("at") < 3 * 24 * 3600_000L
             val id = o.getString("id")
-            if (!fresh || o.optString("key") != cacheKey(minSec, maxSec) || id in seen) null
+            if (!fresh || o.optString("key") != cacheKey(minSec, maxSec) || id in seen ||
+                o.optInt("len") !in minSec..maxSec || !ChannelRules.current().allows(o.optString("channel"))) null
             else {
                 o.optString("tag").takeIf { it.isNotEmpty() }?.let { pathTags[id] = it }
                 YouTube.Picked(id, o.optString("title"), o.optString("channel"), o.optInt("len"), o.optString("transcript"))
@@ -90,14 +150,16 @@ object Lessons {
             if (!prefetchLock.tryLock()) return@launch
             try {
                 if (!s.onboarded || db.videos().nextQueued() != null) return@launch
-                val minSec = s.minMinutes * 60
-                val maxSec = s.maxMinutes * 60
+                val range = Workflows.range()
+                val minSec = range.seconds.first
+                val maxSec = range.seconds.last
                 val key = cacheKey(minSec, maxSec)
-                val seen = db.videos().seenIds().toSet()
+                val seen = db.videos().seenIds().toSet()+com.lockedin.morning.guard.RecoveryLog.held()
                 if (nextFile.exists()) {
                     val o = try { org.json.JSONObject(nextFile.readText()) } catch (_: Exception) { null }
                     if (o != null && o.optString("key") == key && o.optString("id") !in seen && Time.now() - o.optLong("at") < 2 * 24 * 3600_000L) return@launch
                 }
+                com.lockedin.morning.learn.film.Series.look()
                 val p = fresh(minSec, maxSec, seen)
                 nextFile.writeText(org.json.JSONObject()
                     .put("id", p.id).put("title", p.title).put("channel", p.channel).put("len", p.lengthSec)
@@ -114,7 +176,7 @@ object Lessons {
     /** Video id → learning path unit tag, for videos picked from a path. */
     private val pathTags = java.util.concurrent.ConcurrentHashMap<String, String>()
 
-    /** Saves the video and starts writing the lesson material in the background. */
+    /** Stage the preview. Wait until playback to create cards for a video the user may swap. */
     suspend fun start(p: YouTube.Picked) = withContext(Dispatchers.IO) {
         saveTranscript(p.id, p.transcript)
         val old = db.videos().get(p.id)
@@ -124,8 +186,18 @@ object Lessons {
                 durationSec = p.lengthSec, genre = pathTags[p.id] ?: Genres.genreOf(p.channel)?.id ?: "", status = VideoStatus.WATCHING,
             )
         )
-        prepareAsync(p.id)
-        prefetchAsync()
+        if (Toons.isToon(p.id)) MorningRoster.consume(p.id)
+        else prefetchAsync()
+        old?.status == VideoStatus.QUEUED
+    }
+
+    /** Defer a queued choice without changing its order, or retire an automatic suggestion. */
+    suspend fun swapPreview(id: String, fromQueue: Boolean) {
+        if (fromQueue) {
+            db.videos().get(id)?.takeIf { it.status == VideoStatus.WATCHING }?.let {
+                db.videos().update(it.copy(status = VideoStatus.QUEUED))
+            }
+        } else db.videos().dismiss(id)
     }
 
     /** Add a link to your queue (e.g. shared from the YouTube app). Returns how many were added. */
@@ -143,7 +215,7 @@ object Lessons {
     /** Add a search result to your queue. */
     suspend fun enqueueFound(c: YouTube.Candidate) = withContext(Dispatchers.IO) {
         val added = db.videos().insertIgnore(Video(c.id, c.title, c.channel, durationSec = c.lengthSec, status = VideoStatus.QUEUED))
-        if (added == -1L) db.videos().get(c.id)?.let { if (it.status != VideoStatus.QUEUED) db.videos().update(it.copy(status = VideoStatus.QUEUED, addedAt = Time.now())) }
+        if (added == -1L) db.videos().get(c.id)?.let { if (it.status != VideoStatus.QUEUED && it.status != VideoStatus.WATCHING) db.videos().update(it.copy(status = VideoStatus.QUEUED, addedAt = Time.now())) }
     }
 
     // ------------------------------------------------------------------ lesson material
@@ -187,7 +259,7 @@ object Lessons {
                 readTranscript(videoId).let { t -> Ai.makePack(v?.title ?: "", v?.channel ?: "", videoId, t, if (Notes.isNote(videoId)) Notes.questions(t) else quizCount(v?.durationSec ?: 0)) }
             }
             savePack(videoId, pk)
-            db.videos().get(videoId)?.let { db.videos().update(it.copy(summary = pk.summary, takeaways = pk.takeaways.joinToString("\n"))) }
+            db.videos().saveMaterial(videoId, pk.summary, pk.takeaways.joinToString("\n"))
             addCards(videoId, pk)
             PackState.Ready(pk)
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -214,7 +286,7 @@ object Lessons {
         if (cards.isNotEmpty()) db.cards().insertAll(cards)
     }
 
-    private fun dir(name: String) = File(ctx.filesDir, name).apply { mkdirs() }
+    private fun dir(name: String) = File(ctx.applicationContext.filesDir, name).apply { mkdirs() }
     fun saveTranscript(id: String, t: String) { if (t.isNotBlank()) File(dir("transcripts"), "$id.txt").writeText(t) }
     fun readTranscript(id: String): String = File(dir("transcripts"), "$id.txt").let { if (it.exists()) it.readText() else "" }
 
@@ -251,18 +323,24 @@ object Lessons {
     /** Records a finished lesson: XP, bank minutes, stats, history. */
     suspend fun complete(videoId: String, correct: Int, total: Int, watchedSec: Int): Int = withContext(Dispatchers.IO) {
         val v = db.videos().get(videoId)
-        if (v != null) db.videos().update(v.copy(status = VideoStatus.DONE, completedAt = Time.now(), quizScore = correct, quizTotal = total, watchedSec = watchedSec))
         val xp = (watchedSec / 60).coerceAtLeast(1) + Progress.quizXp(correct, total)
+        if (!Progress.credit(videoId,correct,total,watchedSec,xp)) return@withContext 0
         if (correct == total && total > 0) Progress.notePerfect()
-        Progress.bumpNow { it.copy(xp = it.xp + xp, lessons = it.lessons + 1, earnedSec = it.earnedSec + s.earnPerLessonMin * 60) }
-        Progress.log("lesson", "Finished: ${v?.title ?: videoId}", "$correct/$total right")
         if (Toons.isToon(videoId)) Toons.done(videoId)
         if (v != null && v.genre.startsWith("path:")) Paths.onVideoDone(v.genre)
-        prefetchAsync()
+        if (!Toons.isToon(videoId)) prefetchAsync()
         xp
     }
 
     suspend fun saveExplain(videoId: String, text: String, g: Ai.Grade?) = withContext(Dispatchers.IO) {
+        val pref=Workflows.local
+        val first="first.$videoId"
+        if(g!=null && g.score>=s.passPercent && text.isNotBlank())
+            pref.edit().putString("success.$videoId",text).apply()
+        if(!pref.contains(first) && text.isNotBlank()) {
+            val prior=db.videos().get(videoId)?.explainText.orEmpty()
+            pref.edit().putString(first,prior.ifBlank{text}).apply()
+        }
         db.videos().get(videoId)?.let { db.videos().update(it.copy(explainText = text, explainScore = g?.score ?: -1, explainFeedback = g?.feedback ?: "")) }
         val xp = if (g == null) 5 else 5 + g.score / 10
         Progress.award(xp)
@@ -274,12 +352,29 @@ object Lessons {
     /** Cards due now, then new cards (up to your daily new-card limit). */
     suspend fun reviewQueue(limit: Int = 30): List<Card> = withContext(Dispatchers.IO) {
         Exams.refresh()
-        val due = db.cards().dueReviews(Time.now(), limit)
+        val planner = Workflows.local
+        val now = Time.now()
+        val order = com.lockedin.morning.learn.coach.Order
+        val rules = order.state
+        val day = order.day(rules, now, Time.zone())
+        val sessionLimit = ReviewPlan.capped(limit, planner.getInt("examCap",30), planner.getString("examUntil","").orEmpty(),day)
+        val siblings = planner.getBoolean("separateSiblings",false)
+        val spread = planner.getBoolean("spreadTopics",false)
+        val reserve = planner.getInt("reserveRare",0)
+        val custom = siblings || spread || reserve > 0 || rules.active
+        val scan = if(custom) maxOf(3000,sessionLimit) else sessionLimit
+        val due = db.cards().dueReviews(now, scan)
         val sp = s.sp
-        val newToday = if (sp.getString("newDay", "") == Time.today()) sp.getInt("newCount", 0) else 0
-        val room = (s.newCardsPerDay - newToday).coerceAtLeast(0).coerceAtMost((limit - due.size).coerceAtLeast(0))
-        val fresh = if (room > 0) db.cards().newCards(room) else emptyList()
-        interleave(due + fresh)
+        val newToday = if (sp.getString("newDay", "") == day.toString()) sp.getInt("newCount", 0) else 0
+        val room = (s.newCardsPerDay - newToday).coerceAtLeast(0)
+        val freshLimit = if(custom) scan else minOf(room,(sessionLimit-due.size).coerceAtLeast(0))
+        val fresh = if(room>0 && freshLimit>0) db.cards().newCards(freshLimit) else emptyList()
+        if(!custom) return@withContext interleave(due + fresh)
+        val seen = if(siblings) db.cards().studiedSources(day.atStartOfDay(Time.zone()).toInstant().toEpochMilli(),
+            day.plusDays(1).atStartOfDay(Time.zone()).toInstant().toEpochMilli()).toSet() else emptySet()
+        val ready = if (rules.active) order.select(due + fresh) else due + fresh
+        if (rules.concepts || rules.mixDay == day.dayOfWeek.value) return@withContext order.compose(ready, sessionLimit, room, reserve, day.dayOfWeek.value, now)
+        ReviewPlan.pick(ready,sessionLimit,room,spread,siblings,seen,reserve)
     }
 
     /** Mix cards from different videos so you don't review one topic in a block. */
@@ -305,9 +400,9 @@ object Lessons {
         db.cards().update(next)
         db.reviews().insert(ReviewLog(cardId = c.id, day = Time.today(), t = now, rating = rating, elapsedDays = r.elapsedDays, stabilityAfter = r.memory.stability))
         if (c.state == Fsrs.NEW) {
-            val sp = s.sp
-            val n = if (sp.getString("newDay", "") == Time.today()) sp.getInt("newCount", 0) else 0
-            sp.edit().putString("newDay", Time.today()).putInt("newCount", n + 1).apply()
+            val sp = s.sp; val reviewDay = com.lockedin.morning.learn.coach.Order.day().toString()
+            val n = if (sp.getString("newDay", "") == reviewDay) sp.getInt("newCount", 0) else 0
+            sp.edit().putString("newDay", reviewDay).putInt("newCount", n + 1).apply()
         }
         val right = rating > Fsrs.AGAIN
         Progress.bumpNow {

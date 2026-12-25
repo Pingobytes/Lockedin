@@ -15,7 +15,7 @@ object PictureFiles {
     const val DIR = "pictures"
     private const val MAX_SIDE = 1600
 
-    fun file(ctx: Context, name: String) = File(File(ctx.filesDir, DIR), name)
+    fun file(ctx: Context, name: String) = File(File(ctx.applicationContext.filesDir, DIR), name)
     fun delete(ctx: Context, name: String) { file(ctx, name).delete() }
 
     /** A small picture for the screen. Null = the file is gone or broken. */

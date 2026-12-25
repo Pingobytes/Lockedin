@@ -226,7 +226,13 @@ private fun Playing(l: Toon.Lesson, c: ToonClock) = Column(Modifier.fillMaxSize(
             }
         }
     }
-    Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) { ToonWords(c, Modifier.padding(vertical = 8.dp)) }
+    Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+        Column {
+            ToonWords(c, Modifier.padding(vertical = 8.dp))
+            val parts = remember(now) { l.says.getOrNull(now)?.let { runCatching { com.lockedin.morning.learn.ease.Parts.of(l, it.at + it.ms - 60L) }.getOrNull() }.orEmpty() }
+            com.lockedin.morning.ui.ease.PartsList(parts)
+        }
+    }
     Row(Modifier.padding(bottom = 14.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         IconButton({ c.step(-1) }, Modifier.size(52.dp), enabled = now > 0 || c.at > 1200) { Icon(Icons.Rounded.SkipPrevious, "The sentence before", Modifier.size(32.dp), Color.White.copy(alpha = if (now > 0) 1f else 0.5f)) }
         IconButton({ c.playing = !c.playing; if (!c.playing) c.quiet() }, Modifier.size(68.dp).background(Color.White, CircleShape)) {

@@ -52,13 +52,18 @@ object Schedules {
     fun delete(id: String) = save(all().filterNot { it.id == id })
 
     /** The schedule or the class that is on right now, if any. */
-    fun activeNow(): FocusSchedule? = (all() + Timetable.schedules()).firstOrNull { it.on && inRange(it.startMin, it.endMin, it.days) }
+    private fun enabled(f:FocusSchedule):Boolean {
+        val p=com.lockedin.morning.learn.Workflows.local
+        return App.settings.holidayUntil<=Time.now() && f.on && p.getString("skip.schedule."+f.id,"")!=Time.today() &&
+            p.getLong("expire.schedule."+f.id,Long.MAX_VALUE)>Time.now()
+    }
+    fun activeNow(): FocusSchedule? = (all() + Timetable.schedules()).firstOrNull { enabled(it) && inRange(it.startMin, it.endMin, it.days) }
 
     /** A schedule that starts in 1..[within] minutes today, and how many minutes until it starts. */
     fun startingSoon(within: Int = 15): Pair<FocusSchedule, Int>? {
         val m = Time.minuteOfDay()
         val dow = Time.todayDate().dayOfWeek.value - 1
-        return (all() + Timetable.schedules()).filter { it.on && (it.days and (1 shl dow)) != 0 }
+        return (all() + Timetable.schedules()).filter { enabled(it) && (it.days and (1 shl dow)) != 0 }
             .map { it to (it.startMin - m) }.firstOrNull { it.second in 1..within }
     }
 

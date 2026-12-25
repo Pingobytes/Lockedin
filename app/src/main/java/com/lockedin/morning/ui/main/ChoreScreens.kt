@@ -241,7 +241,7 @@ fun TidyScreen(onBack: () -> Unit) = LifePage("Ten minute tidy", onBack) {
         if (tidyEnd <= now) return@LaunchedEffect
         while (now < tidyEnd) { delay(200); now = Time.elapsed() }
         val beeper = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, if (com.lockedin.morning.core.Practice.on) 0 else 90) }.getOrNull()
-        Haptics.notice(ctx)
+        Haptics.notice(ctx); com.lockedin.morning.core.Cue.play("Timer ends")
         runCatching { beeper?.startTone(ToneGenerator.TONE_PROP_ACK, 500); delay(700) }
         beeper?.release()
     }

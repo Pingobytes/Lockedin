@@ -108,7 +108,7 @@ private suspend fun share(ctx: Context, b: Bitmap, year: Int) {
         val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
         val i = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         i.clipData = android.content.ClipData.newRawUri("", uri)
-        ctx.startActivity(Intent.createChooser(i, "Share your year"))
+        ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(i, "Share your year"))
     } catch (_: Exception) {}
 }
 

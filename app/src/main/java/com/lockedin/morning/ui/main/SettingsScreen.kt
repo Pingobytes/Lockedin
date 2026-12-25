@@ -149,7 +149,7 @@ private fun live(): Settings {
 }
 
 /** One row on the Settings home, under [group]. */
-private enum class Sec(val title: String, val icon: ImageVector, val group: String, /** More words for the search. */ val words: String) {
+internal enum class Sec(val title: String, val icon: ImageVector, val group: String, /** More words for the search. */ val words: String) {
     DAILY("Daily lesson", Icons.Rounded.School, "Learning", "video quiz ai key window alarm"),
     REVIEW("Review", Icons.Rounded.Style, "Learning", "cards xp goal new type typing answer"),
     VOICE("Voice", Icons.Rounded.RecordVoiceOver, "Learning", "human robot speech read aloud sound person talk speak listen"),
@@ -391,17 +391,7 @@ private fun DailyPage() {
         IntSlider("Until", s.windowEndHour, 1..24, format = { Time.hhmm(it * 60) }) { s.windowEndHour = it.coerceAtLeast(s.windowStartHour + 1) }
         IntSlider("Wait if an alarm is due within", s.alarmBufferMin, 0..240, step = 30, format = { "$it min" }) { s.alarmBufferMin = it }
     }
-    Card("Videos") {
-        val s = live()
-        Text("Video length", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp, bottom = 8.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LENGTH_PRESETS.forEach { (name, lo, hi) ->
-                SelectChip("$name, $lo–${if (hi >= 240) "240" else hi}m", s.minMinutes == lo && s.maxMinutes == hi) { s.minMinutes = lo; s.maxMinutes = hi }
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        IntSlider("Videos per lesson", s.videosPerSession, 1..4) { s.videosPerSession = it }
-    }
+    Card("Videos") { LessonLengths() }
     Card("Quiz") {
         val s = live()
         IntSlider("Quiz questions (most)", s.quizQuestions, 3..15) { s.quizQuestions = it }
@@ -421,7 +411,7 @@ private fun ReviewPage() {
         val s = live()
         IntSlider("Target recall", s.desiredRetention, 80..95, format = { "$it%" }) { s.desiredRetention = it }
         Hint("Higher means more reviews, but you remember more.")
-        IntSlider("New cards per day", s.newCardsPerDay, 5..50, step = 5) { s.newCardsPerDay = it }
+        IntSlider("New cards per day", s.newCardsPerDay, 0..100, step = 1) { s.newCardsPerDay = it }
         IntSlider("Daily XP goal", s.dailyXpGoal, 10..200, step = 10, format = { "$it XP" }) { s.dailyXpGoal = it }
         SwitchRow("Type the answer", s.typeAnswers, "Flashcards with a short answer ask you to type it. Typing makes you remember better than reading.") { s.typeAnswers = it }
     }
@@ -604,7 +594,7 @@ private fun MorningPage() {
 /** Which habits show on the morning lock. */
 @Composable
 private fun RoutineCard() {
-    val habits by App.db.grow().habits().collectAsState(initial = emptyList())
+    val habits by remember { App.db.grow().habits() }.collectAsState(initial = emptyList())
     Card("Morning routine") {
         val s = live()
         Hint("These habits show on the lock screen. Tick them all, and the phone opens ${com.lockedin.morning.guard.Morning.BONUS_MIN} minutes early.")
@@ -980,6 +970,8 @@ private fun Updates() {
                     Updater.openInstallPermission(ctx)
                 } else Updater.download(ctx, f)
             }
+        } else if (ctx.packageName.endsWith(".preview")) {
+            Hint("Preview build. Updates from GitHub are for the regular app.")
         } else {
             GhostButton("Check for updates") {
                 status = "Checking…"
@@ -1002,6 +994,8 @@ fun AppPicker(title: String, start: Set<String>, onSave: (Set<String>) -> Unit, 
     val ctx = LocalContext.current
     var apps by remember { mutableStateOf<List<InstalledApp>?>(null) }
     var chosen by remember { mutableStateOf(start) }
+    var checking by remember {mutableStateOf(false)}
+    val review = title=="Distracting apps"
     LaunchedEffect(Unit) { apps = withContext(Dispatchers.IO) { installedApps(ctx) } }
     val maxList = (LocalConfiguration.current.screenHeightDp * 0.55f).dp
     AlertDialog(
@@ -1011,6 +1005,15 @@ fun AppPicker(title: String, start: Set<String>, onSave: (Set<String>) -> Unit, 
             val list = apps
             if (list == null) CircularProgressIndicator()
             else LazyColumn(Modifier.heightIn(max = maxList)) {
+                if(checking){
+                    item{Text("Review the selected apps before saving. Essential apps stay available.")}
+                    items(chosen.sorted(),key={it}){pkg->
+                        val essential=pkg in App.settings.essentialApps || com.lockedin.morning.guard.RuleCheck.temporary(pkg)
+                        Text(com.lockedin.morning.guard.Guard.appName(ctx,pkg)+if(essential)" · Essential, excluded" else "",Modifier.padding(vertical=8.dp))
+                    }
+                    if(chosen.isEmpty())item{Text("No apps selected.")}
+                    return@LazyColumn
+                }
                 val sorted = list.sortedBy { if (it.pkg in start) 0 else 1 }
                 items(sorted, key = { it.pkg }) { a ->
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { chosen = if (a.pkg in chosen) chosen - a.pkg else chosen + a.pkg }.padding(vertical = 4.dp),
@@ -1023,8 +1026,8 @@ fun AppPicker(title: String, start: Set<String>, onSave: (Set<String>) -> Unit, 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(chosen); onDismiss() }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { if(review && !checking)checking=true else {onSave(chosen);onDismiss()} }) { Text(if(review && !checking)"Review" else "Save") } },
+        dismissButton = { TextButton(onClick = {if(checking)checking=false else onDismiss()}) { Text(if(checking)"Edit" else "Cancel") } },
     )
 }
 
@@ -1105,8 +1108,42 @@ private fun ScheduleDialog(start: FocusSchedule, onDismiss: () -> Unit) {
 
 @Composable
 private fun StrictPage() {
+    EmergencySettings()
+    StrictOptions()
+}
+
+@Composable
+internal fun EmergencySettings(){
+    ExitPracticeButton()
+    val request=rememberAskNotices()
+    Card("Emergency access") {
+        androidx.compose.material3.TextButton(onClick=request) { Text("Allow notification exit") }
+        val s = live()
+        SwitchRow("Single tap exit",s.tapExit,"Leave privately with one tap. This skips all extra steps.") { s.tapExit=it }
+        SwitchRow("Left-hand exit",s.exitLeft,"Keep the exit on the left side of every lock screen.") { s.exitLeft=it }
+        SwitchRow("Recovery card",s.showRecovery,"Show a note on Today after automatic release.") { s.showRecovery=it }
+        IntSlider("Release after playback fails",s.stallSeconds,20..180,format={"$it s"}) { s.stallSeconds=it }
+        Hint("Three short taps also exit privately. A keyboard or switch mapped to F12 exits and pauses restrictions for one hour. Allow notifications for the lesson exit shortcut.")
+        s.essentialApps.forEach { pkg ->
+            androidx.compose.material3.TextButton(onClick={s.essentialApps=s.essentialApps-pkg}) {
+                Text("Remove essential access · "+com.lockedin.morning.guard.Guard.appName(App.ctx,pkg))
+            }
+        }
+        val until=s.pausedUntil
+        if(until<=Time.now()) {
+            androidx.compose.material3.TextButton(onClick={
+                com.lockedin.morning.guard.Guard.emergencyExit("Real emergency",1,true)
+                s.pausedUntil = Time.now()+15*60000L
+            }) {Text("Guest mode · end locks and lend for 15 min")}
+        } else androidx.compose.material3.TextButton(onClick={com.lockedin.morning.guard.Guard.resume()}){ Text("Resume restrictions") }
+        RepairControls()
+    }
+}
+
+@Composable
+private fun StrictOptions(){
     Card(null) {
-        Hint("Makes the emergency exit harder during a lesson or a focus block. Calls and alarms always work, and the safety time limit still unlocks the phone by itself.")
+        Hint("Adds a step when you leave a lesson or focus block early. Choose Real emergency to unlock without typing or waiting. Calls, alarms and the safety time limit still work.")
     }
     Card("Exit") {
         val s = live()
@@ -1270,6 +1307,7 @@ private fun BackupPage() {
         Hint("One file with everything: your videos, notes, cards, stats, streak, history and settings. Use it to move to a new phone.")
         Hint("The file also has your AI keys. Keep it private.")
         Spacer(Modifier.height(6.dp))
+        BackupInspector()
         GhostButton("Save a backup") { save.launch(Backup.fileName()) }
         Spacer(Modifier.height(8.dp))
         GhostButton("Restore from a backup") { open.launch(arrayOf("application/zip", "application/octet-stream")) }
@@ -1352,4 +1390,30 @@ private fun WidgetCard() {
         GhostButton("Add sky widget") { pin(com.lockedin.morning.ui.widget.SkyWidgetReceiver::class.java) }
         Spacer(Modifier.height(8.dp))
     }
+}
+
+@Composable
+private fun RepairControls() {
+    var confirm by remember { mutableStateOf("") }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.material3.TextButton(onClick={confirm="Erase exit history"}) {Text("Erase exit history")}
+    androidx.compose.material3.TextButton(onClick={confirm="Turn off all restrictions"}) {Text("Turn off all restrictions")}
+    if(confirm!="") androidx.compose.material3.AlertDialog(
+        onDismissRequest={confirm=""},
+        title={Text("$confirm?")},
+        text={Text("Your lesson library, study minutes and streak will be kept.")},
+        dismissButton={androidx.compose.material3.TextButton(onClick={confirm=""}){Text("Cancel")}},
+        confirmButton={androidx.compose.material3.TextButton(onClick={
+            if (confirm.startsWith("Erase")) {
+                App.scope.launch {
+                    val ok=runCatching { com.lockedin.morning.learn.Progress.forgetExits() }.isSuccess
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { com.lockedin.morning.core.toast(ctx,if(ok) "Exit history erased" else "Could not clear all history") }
+                }
+            } else {
+                App.settings.enabled=false
+                com.lockedin.morning.guard.Guard.emergencyExit("Real emergency",0,true)
+                com.lockedin.morning.ui.lock.LockActivity.current?.finish()
+            }
+            confirm=""
+        }) {Text(confirm)}})
 }

@@ -58,7 +58,7 @@ class RecorderService : Service() {
             StudyService.running -> "Stop silent study first. It uses the microphone."
             ctx.getSystemService(AudioManager::class.java)?.mode.let { it == AudioManager.MODE_IN_CALL || it == AudioManager.MODE_IN_COMMUNICATION } ->
                 "A call uses the microphone. Record after the call."
-            ctx.filesDir.usableSpace < Recordings.MIN_FREE -> "The storage is almost full. Free 100 MB first."
+            ctx.applicationContext.filesDir.usableSpace < Recordings.MIN_FREE -> "The storage is almost full. Free 100 MB first."
             Recordings.load().list.size >= Recordings.MAX -> "You have ${Recordings.MAX} recordings. Delete one first."
             else -> null
         }
@@ -108,7 +108,7 @@ class RecorderService : Service() {
             if (Build.VERSION.SDK_INT >= 30) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) else startForeground(ID, n)
         } catch (_: Exception) { problem.value = "Android did not let the recording start."; return }
         if (StudyService.running) { problem.value = "Stop silent study first. It uses the microphone."; return }
-        val file = File(File(filesDir, Recordings.DIR).apply { mkdirs() }, Recordings.fileName(first.id))
+        val file = File(File(applicationContext.filesDir, Recordings.DIR).apply { mkdirs() }, Recordings.fileName(first.id))
         rec = open(file, 44100) ?: open(file, 22050)
         if (rec == null) {
             file.delete()
@@ -156,7 +156,7 @@ class RecorderService : Service() {
             val level = sqrt(amp / 32767f).coerceIn(0f, 1f)
             now.value = n.copy(level = level, levels = (n.levels + level).takeLast(LEVELS), silent = silent)
             if (n.position() >= Recordings.MAX_MS) return finish("Stopped after 3 hours, the longest recording.")
-            if (++ticks % 50 == 0 && filesDir.usableSpace < Recordings.MIN_FREE) return finish("Stopped, because the storage is almost full.")
+            if (++ticks % 50 == 0 && applicationContext.filesDir.usableSpace < Recordings.MIN_FREE) return finish("Stopped, because the storage is almost full.")
         }
     }
 

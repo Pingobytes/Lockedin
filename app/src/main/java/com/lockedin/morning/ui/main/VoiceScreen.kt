@@ -224,7 +224,7 @@ private fun Print(i: Int, high: Boolean, ink: Color, live: Boolean) {
 /** Seconds, only while [live]. */
 @Composable
 private fun clock(live: Boolean) = remember { mutableFloatStateOf(0f) }.also { t ->
-    LaunchedEffect(live) { if (live) { var last = 0L; while (true) withFrameNanos { n -> if (last != 0L) t.floatValue += (n - last) / 1e9f; last = n } } }
+    LaunchedEffect(live) { if (live) { var last = 0L; while (true) { withFrameNanos { n -> if (last != 0L) t.floatValue += (n - last) / 1e9f; last = n }; kotlinx.coroutines.delay(com.lockedin.morning.core.Vault.pause()) } } }
 }
 
 /** The voice as a wave: smooth from the left up to [far], and with the hard steps of a robot after that. */
