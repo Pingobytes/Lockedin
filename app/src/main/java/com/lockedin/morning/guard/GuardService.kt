@@ -80,7 +80,6 @@ class GuardService : AccessibilityService() {
             "com.duckduckgo.mobile.android" to listOf("com.duckduckgo.mobile.android:id/omnibarTextInput"),
         )
 
-        private val SHORTS_IDS = listOf("com.google.android.youtube:id/reel_recycler", "com.google.android.youtube:id/reel_player_page_container")
         private val REELS_IDS = listOf("com.instagram.android:id/clips_viewer_view_pager", "com.instagram.android:id/clips_viewer_container")
     }
 
@@ -542,7 +541,7 @@ class GuardService : AccessibilityService() {
         val pkg = currentPkg
         if (!s.enabled || s.isPaused() || Guard.inWorkHours()) return
         val ids = when {
-            s.blockShorts && pkg == "com.google.android.youtube" -> SHORTS_IDS
+            s.blockShorts && pkg in Shorts.APPS -> Shorts.ids(pkg)
             s.blockReels && pkg == "com.instagram.android" -> REELS_IDS
             else -> return
         }

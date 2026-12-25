@@ -786,7 +786,7 @@ private fun BankPage() {
 private fun BlockPage() {
     Card(null) {
         val s = live()
-        SwitchRow("Block YouTube Shorts", s.blockShorts, "Leaves the Shorts player as soon as it opens.") { s.blockShorts = it }
+        SwitchRow("Block YouTube Shorts", s.blockShorts, "Leaves the Shorts player as soon as it opens. Works in YouTube and YouTube Morphe.") { s.blockShorts = it }
         SwitchRow("Block Instagram Reels", s.blockReels, "May stop working when Instagram updates.") { s.blockReels = it }
         Hint("Experimental. These need the accessibility service.")
     }
