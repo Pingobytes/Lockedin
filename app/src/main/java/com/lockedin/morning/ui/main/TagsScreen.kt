@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CenterFocusStrong
 import androidx.compose.material.icons.rounded.LocalDrink
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.WbSunny
 import com.lockedin.morning.ui.theme.AlertDialog
@@ -65,7 +66,7 @@ import com.lockedin.morning.ui.theme.tone
 import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
-private fun icon(d: Tags.Does) = when (d) { Tags.Does.STUDY -> Icons.Rounded.Timer; Tags.Does.FOCUS -> Icons.Rounded.CenterFocusStrong; Tags.Does.UP -> Icons.Rounded.WbSunny; Tags.Does.WATER -> Icons.Rounded.LocalDrink; Tags.Does.NIGHT -> Icons.Rounded.Bedtime }
+private fun icon(d: Tags.Does) = when (d) { Tags.Does.STUDY -> Icons.Rounded.Timer; Tags.Does.FOCUS -> Icons.Rounded.CenterFocusStrong; Tags.Does.UP -> Icons.Rounded.WbSunny; Tags.Does.MORNING -> Icons.Rounded.PlayCircle; Tags.Does.WATER -> Icons.Rounded.LocalDrink; Tags.Does.NIGHT -> Icons.Rounded.Bedtime }
 
 private fun what(t: Tags.Tag) = when (t.does) {
     Tags.Does.STUDY -> "${if (t.subject.isEmpty()) "Study" else Study.label(t.subject)}, ${t.minutes} min"
