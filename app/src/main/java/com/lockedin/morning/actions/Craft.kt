@@ -264,7 +264,7 @@ internal fun Shelf.craft() {
     act("Find an acrostic across line beginnings") { lines.map { it.first() }.joinToString("") }
     act("Make a word chain from matching end letters") {
         val pool = lex().toMutableList()
-        val out = mutableListOf(pool.removeFirst())
+        val out = mutableListOf(pool.removeAt(0))
         while (pool.isNotEmpty()) {
             val n = pool.indexOfFirst { it.first() == out.last().last() }
             if (n < 0) break

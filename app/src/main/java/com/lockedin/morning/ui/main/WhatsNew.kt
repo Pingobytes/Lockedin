@@ -68,7 +68,7 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
-        Note(158, listOf(
+        Note(159, listOf(
             Item("🧰", "Study desk", "Study desk is one place for all new tools. Search it with a few words, or say what you want to do.", "desk/home"),
             Item("🚪", "Safer exits", "Each lock has a button to leave. Locks and safety shows why a lock is on, its history and a place to try the exit.", "desk/safety"),
             Item("🧩", "Puzzle room", "Short puzzles that need thinking: broken machines, fair debates, bridges and more.", "desk/games"),
