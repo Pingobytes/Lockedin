@@ -1,0 +1,9 @@
+OK f-shorts 5847
+OK d-home 4926
+OK d-safety 5238
+OK robot@settings/BLOCK 3471
+OK robot@settings/GATE 4448
+OK robot@desk/home 10056
+OK robot@desk/safety 8788
+OK robot@desk/rules 5282
+part 1 of 1: ok 8, bad 0, crash 0, notes 0

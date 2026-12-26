@@ -1,0 +1,41 @@
+TAP settings/BLOCK: Restrictions enabled / Check saved rules and exceptions.
+TAP settings/BLOCK: Block YouTube Shorts / Applies to YouTube and YouTube Morphe
+TAP settings/BLOCK: Block Instagram Reels / May stop working when Instagram upda
+TAPS settings/BLOCK: 3
+TAP settings/GATE: Pause before distracting apps / A short breathing pause and 
+TAP settings/GATE: Distracting apps / 7 chosen / Choose
+TAP settings/GATE: Gate websites too / Works in Chrome, Samsung Internet, Firef
+TAP settings/GATE: no name
+TAP settings/GATE: no name
+TAPS settings/GATE: 5
+TAP desk/home: Find a tool
+TAP desk/home: Clear search
+TAP desk/home: All
+TAP desk/home: Pinned
+TAP desk/home: Focus
+TAP desk/home: Study
+TAP desk/home: Review planner / Forecast time, spread overdue cards, pause 
+TAP desk/home: Forecast
+TAP desk/home: Catch up
+TAP desk/home: Mix
+TAP desk/home: Sources
+TAP desk/home: Find a source
+TAPS desk/home: 12
+TAP desk/safety: Why now
+TAP desk/safety: Timeline
+TAP desk/safety: Two exceptions
+TAP desk/safety: Phone limits
+TAP desk/safety: Notices
+TAP desk/safety: Exit button
+TAP desk/safety: Background jobs
+TAP desk/safety: Private
+TAP desk/safety: ○ Do not write down a reason when I say no
+TAP desk/safety: ✓ Do not write down a reason when I say no
+TAPS desk/safety: 10
+TAP desk/rules: Check
+TAP desk/rules: Rules
+TAP desk/rules: Exceptions
+TAP desk/rules: Observation
+TAP desk/rules: Start observation week
+TAP desk/rules: End observation and resume regular settings
+TAPS desk/rules: 6
