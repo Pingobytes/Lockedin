@@ -1,9 +1,6 @@
 package com.lockedin.morning.learn
 
-import kotlin.math.abs
-import kotlin.math.log2
-import kotlin.math.roundToInt
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /**
  * The melody of a voice: how high it is and how loud it is, 50 times each second. "Say it like them" compares two of them,

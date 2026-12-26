@@ -1,16 +1,13 @@
 package com.lockedin.morning.ui.main
 
 import android.content.SharedPreferences
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -26,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
@@ -146,7 +142,7 @@ private fun Browser(catalog: Studio.Catalog, pins: Set<String>, done: Set<String
                         }
                         StudioMark(Modifier.size(76.dp))
                     }
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     Bar(progress.toFloat() / pool.size, color = Brand.Mint)
                 }
             }
@@ -190,8 +186,8 @@ private fun Browser(catalog: Studio.Catalog, pins: Set<String>, done: Set<String
                         if (t.id in done) "Completed" else t.kind.title,
                         Modifier.size(42.dp).background(color.copy(alpha = .12f), RoundedCornerShape(13.dp)).padding(9.dp), tint = color)
                     Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                        Text(t.title, style = MaterialTheme.typography.titleMedium)
-                        Text(t.topic, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        MediumTitle(t.title)
+                        SupportingText(t.topic)
                     }
                     IconButton(onClick = { change("pins", t.id, !saved) }) {
                         Icon(if (saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
@@ -217,7 +213,7 @@ private fun Playlist(rows: List<Tool>, body: Modifier, open: (String) -> Unit, c
     LazyColumn(body, state = list, contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Text("${t.topic}   ·   ${index + 1} of ${rows.size}", color = extra.muted)
+            MutedText("${t.topic}   ·   ${index + 1} of ${rows.size}")
             Text(t.title, style = MaterialTheme.typography.headlineSmall)
         }
         item {
@@ -229,13 +225,13 @@ private fun Playlist(rows: List<Tool>, body: Modifier, open: (String) -> Unit, c
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TextButton(enabled = index > 0, onClick = { select(index - 1) }) { Text("Previous") }
+                TextAction("Previous", enabled = index > 0) { select(index - 1) }
                 SelectChip("Autoplay", autoplay) { autoplay = !autoplay }
-                TextButton(enabled = index < rows.lastIndex, onClick = { select(index + 1) }) { Text("Next") }
+                TextAction("Next", enabled = index < rows.lastIndex) { select(index + 1) }
             }
             BigButton(t.kind.verb) { open("studio/${t.id}") }
         }
-        item { Text("In this playlist", style = MaterialTheme.typography.titleMedium) }
+        item { MediumTitle("In this playlist") }
         items(rows, key = { it.id }) { entry ->
             Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(extra.card)
                 .clickable { select(rows.indexOf(entry)) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -281,7 +277,7 @@ private fun Workbench(t: Tool, pins: Set<String>, done: Set<String>, body: Modif
             }
         }
         item {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 val mark: (Boolean) -> Unit = { change("done", t.id, it) }
                 when (t.kind) {
                     Kind.SOLVE -> Calculator(t, numbers, finished, mark) {
@@ -307,7 +303,7 @@ private fun Workbench(t: Tool, pins: Set<String>, done: Set<String>, body: Modif
 private fun Calculator(t: Tool, values: List<String>, finished: Boolean, mark: (Boolean) -> Unit, update: (ArrayList<String>) -> Unit) {
     var recorded by rememberSaveable { mutableStateOf(false) }
     val result = remember(values) { t.calculate(values) }
-    Text("Enter your values", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Enter your values")
     t.labels.forEachIndexed { i, label ->
         OutlinedTextField(values[i], { text ->
             update(ArrayList(values).apply { set(i, text.take(15)) })
@@ -326,8 +322,8 @@ private fun Calculator(t: Tool, values: List<String>, finished: Boolean, mark: (
             mark(true)
         })
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        TextButton(onClick = { update(ArrayList(t.example)); recorded = false }) { Text("Restore example") }
-        if (!finished) TextButton(enabled = result != null, onClick = { mark(true) }) { Text("Done") }
+        TextAction("Restore example") { update(ArrayList(t.example)); recorded = false }
+        if (!finished) TextAction("Done", enabled = result != null) { mark(true) }
     }
 }
 
@@ -346,7 +342,7 @@ private fun Checklist(t: Tool, mark: (Boolean) -> Unit) {
         store.edit().putInt(t.id, value).apply()
         mark(value.countOneBits() == t.fields.size)
     }
-    Text("${mask.countOneBits()} of ${t.fields.size} checked", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("${mask.countOneBits()} of ${t.fields.size} checked")
     Bar(mask.countOneBits().toFloat() / t.fields.size, Modifier.padding(vertical = 12.dp), color = tone.Mint)
     t.fields.forEachIndexed { i, line ->
         val bit = 1 shl i
@@ -357,7 +353,7 @@ private fun Checklist(t: Tool, mark: (Boolean) -> Unit) {
             Text(line, Modifier.padding(start = 12.dp), color = if (on) tone.Mint else MaterialTheme.colorScheme.onSurface)
         }
     }
-    TextButton(onClick = { set(0) }, enabled = mask != 0) { Text("Reset checklist") }
+    TextAction("Reset checklist", enabled = mask != 0) { set(0) }
 }
 
 @Composable
@@ -374,7 +370,7 @@ private fun Draft(t: Tool, mark: (Boolean) -> Unit) {
         }, Modifier.fillMaxWidth().padding(top = 10.dp), label = { Text(prompt) }, minLines = 2, maxLines = 8)
     }
     val content = values.any { it.isNotBlank() }
-    Spacer(Modifier.height(12.dp))
+    VerticalGap(12.dp)
     BigButton("Save draft", enabled = content) {
         store.edit().apply { values.forEachIndexed { i, value -> putString("${t.id}.$i", value) } }.apply()
         mark(values.all { it.isNotBlank() })
@@ -413,10 +409,10 @@ private fun Quiz(t: Tool, mark: (Boolean) -> Unit) {
                 }.padding(16.dp), style = MaterialTheme.typography.titleMedium)
     }
     if (choice >= 0) {
-        Spacer(Modifier.height(14.dp))
+        VerticalGap(14.dp)
         Text(if (correct) "Correct" else "Try again", color = if (correct) tone.Mint else tone.Rose)
         DText(t.fields.last())
-        if (!correct) TextButton(onClick = { choice = -1 }) { Text("Retry") }
+        if (!correct) TextAction("Retry") { choice = -1 }
     }
 }
 
@@ -444,12 +440,12 @@ private fun Sprint(t: Tool, mark: (Boolean) -> Unit) {
         Text((if (phase > i) "✓  " else "") + Time.clock(duration) + "   " + action, Modifier.padding(vertical = 7.dp),
             style = MaterialTheme.typography.titleMedium, color = if (phase == i) MaterialTheme.colorScheme.primary else extra.muted)
     }
-    Spacer(Modifier.height(12.dp))
+    VerticalGap(12.dp)
     if (phase != 3) BigButton(if (since != 0L) "Pause" else if (kept > 0) "Resume" else "Start timer") {
         if (since > 0) { kept = (kept + Time.now() - since).coerceIn(0L, length); since = 0L } else since = Time.now()
         save()
     }
-    if (kept > 0 || since > 0) TextButton(onClick = { kept = 0L; since = 0L; save() }) { Text("Reset timer") }
+    if (kept > 0 || since > 0) TextAction("Reset timer") { kept = 0L; since = 0L; save() }
     DText("Silent timer. Come back here to see the remaining time.")
 }
 

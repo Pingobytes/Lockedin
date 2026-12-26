@@ -1,27 +1,15 @@
 package com.lockedin.morning.ui.main
 
-import com.lockedin.morning.ui.theme.tone
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
+import com.lockedin.morning.ui.theme.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
@@ -32,38 +20,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.lockedin.morning.core.Haptics
-import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Ai
 import com.lockedin.morning.learn.Grow
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 private val STARTERS = listOf("I keep picking up my phone. What can I do?", "Help me plan tomorrow.", "I lost my motivation.", "What should I work on first?")
 
@@ -98,8 +62,8 @@ fun CoachScreen(onBack: () -> Unit, onSettings: () -> Unit) = GrowPage("Coach", 
     Column(Modifier.fillMaxSize().padding(pad).imePadding()) {
         LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(20.dp, 4.dp, 20.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
-                AppCard(Modifier.fillMaxWidth()) {
-                    Text("From your last 7 days", style = MaterialTheme.typography.titleMedium)
+                FullCard {
+                    MediumTitle("From your last 7 days")
                     tips.forEach { (e, t) ->
                         Row(Modifier.padding(top = 10.dp)) {
                             Text(e, modifier = Modifier.widthIn(min = 30.dp))
@@ -109,10 +73,10 @@ fun CoachScreen(onBack: () -> Unit, onSettings: () -> Unit) = GrowPage("Coach", 
                 }
             }
             if (!ai) item {
-                AppCard(Modifier.fillMaxWidth()) {
-                    Text("Chat with the coach", style = MaterialTheme.typography.titleMedium)
+                FullCard {
+                    MediumTitle("Chat with the coach")
                     Text("Chat needs an AI. Add a free Gemini key in Settings → Daily lesson, or use Locked In Pro.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
-                    Spacer(Modifier.height(12.dp))
+                    VerticalGap(12.dp)
                     GhostButton("Open Settings", onClick = onSettings)
                 }
             }
@@ -133,7 +97,7 @@ fun CoachScreen(onBack: () -> Unit, onSettings: () -> Unit) = GrowPage("Coach", 
             if (busy) item { CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp) }
             error?.let { e -> item {
                 Text(e, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 GhostButton("Try again") { reply() }
             } }
         }

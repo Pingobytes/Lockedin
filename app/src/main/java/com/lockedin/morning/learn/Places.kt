@@ -2,13 +2,7 @@ package com.lockedin.morning.learn
 
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.PI
-import kotlin.math.asin
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.ln
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /** Places where focus starts or ends by itself. All of this is pure. core/PlaceWatch.kt talks to the phone. */
 object Places {

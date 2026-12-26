@@ -53,7 +53,7 @@ private fun Facilitate() {
         Text(if (group) "Show facilitator controls" else "Group view")
     }
     if (group) return
-    TextButton(onClick = { round++ }) { Text("Rotate duties") }
+    TextAction("Rotate duties") { round++ }
     val tasks = lines(field("meeting.tasks", "Parts of the problem · one per group", 1200))
     RoundTable.groups(names, tasks).forEach { (task, people) ->
         DText("$task · ${people.joinToString()}")
@@ -140,8 +140,8 @@ private fun Round() {
     }
     if (stage == "Hidden") {
         DText("Screen hidden")
-        TextButton(onClick = { stage = "Results" }) { Text("Resume results") }
-        TextButton(onClick = { reset() }) { Text("End and erase answers") }
+        TextAction("Resume results") { stage = "Results" }
+        TextAction("End and erase answers") { reset() }
         return
     }
     if (stage == "Pass") {
@@ -239,7 +239,7 @@ private fun Round() {
         DText("All $size responses received. Return the phone to the facilitator.")
         BigButton("Reveal group result") { stage = "Results" }
     } else if (stage == "Results") {
-        TextButton(onClick = { stage = "Hidden" }) { Text("Hide results immediately") }
+        TextAction("Hide results immediately") { stage = "Hidden" }
         Text(prompt, style = MaterialTheme.typography.titleMedium)
         if (turns.any { it.uncertain }) DText("Someone requested another discussion.")
         when (mode) {
@@ -357,8 +357,7 @@ private fun DecisionLog() {
         }
     }
     if (id.isNotBlank())
-        TextButton(
-            onClick = {
+        TextAction("Delete selected entry") {
                 p.edit().remove(id).apply()
                 version++
                 id = ""
@@ -366,7 +365,4 @@ private fun DecisionLog() {
                 decision = ""
                 owner = ""
             }
-        ) {
-            Text("Delete selected entry")
-        }
 }

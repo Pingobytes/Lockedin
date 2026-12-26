@@ -1,9 +1,6 @@
 package com.lockedin.morning.learn
 
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.pow
+import kotlin.math.*
 import kotlin.random.Random
 
 /** Colour maths for the Colour converter and the Colour palettes tools. A colour is one Int: 0xRRGGBB. */

@@ -2,9 +2,7 @@ package com.lockedin.morning.ui.exam
 
 import android.net.Uri
 import android.os.SystemClock
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,22 +10,15 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.PictureFiles
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.learn.Photo
-import com.lockedin.morning.learn.PracticeDesk
-import com.lockedin.morning.learn.SkillBook
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.exam.ExamLab
 import com.lockedin.morning.learn.exam.ExamLab.Done
 import com.lockedin.morning.learn.exam.ExamLab.Skill
@@ -41,7 +32,6 @@ import com.lockedin.morning.ui.main.field
 import com.lockedin.morning.ui.make.AddPhoto
 import com.lockedin.morning.ui.make.photo
 import com.lockedin.morning.ui.puzzle.Fine
-import com.lockedin.morning.ui.puzzle.label
 import com.lockedin.morning.ui.theme.BigButton
 import java.time.LocalDate
 import kotlin.random.Random

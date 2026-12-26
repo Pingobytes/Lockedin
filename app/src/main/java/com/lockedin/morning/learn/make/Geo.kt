@@ -4,14 +4,7 @@ import com.lockedin.morning.learn.NightSky
 import com.lockedin.morning.learn.kit.Shelf
 import com.lockedin.morning.learn.puzzle.Pt
 import com.lockedin.morning.learn.puzzle.bearing
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.exp
-import kotlin.math.hypot
-import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.math.tan
+import kotlin.math.*
 import kotlin.random.Random
 import kotlinx.serialization.Serializable
 

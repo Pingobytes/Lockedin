@@ -1,10 +1,6 @@
 package com.lockedin.morning.learn
 
-import kotlin.math.exp
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.pow
-import kotlin.math.roundToInt
+import kotlin.math.*
 
 /**
  * FSRS-6 spaced repetition (Free Spaced Repetition Scheduler, the algorithm modern Anki uses).

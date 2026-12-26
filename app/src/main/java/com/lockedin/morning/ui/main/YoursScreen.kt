@@ -1,66 +1,34 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DragIndicator
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -69,16 +37,9 @@ import com.lockedin.morning.learn.Yours
 import com.lockedin.morning.ui.text.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Tabs
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 
 /** The last row of Today, Study and Life: change what the page shows. */
 @Composable
@@ -94,7 +55,7 @@ internal fun YoursFoot(page: Yours.Page, onOpen: (String) -> Unit) {
 @Composable
 private fun tint(p: Yours.Part): Color {
     val all = listOf(tone.Sky, tone.Mint, tone.Gold, tone.Iris, tone.Flame, tone.Rose)
-    return all[Yours.PARTS.filter { it.page == p.page }.indexOf(p) % all.size]
+    return all[p.page.parts.indexOf(p) % all.size]
 }
 
 /** Make it yours: choose the parts of a page, and drag them into your order. The small phone shows the result. */
@@ -152,19 +113,19 @@ fun YoursScreen(start: String, onBack: () -> Unit) = GrowPage("Make it yours", o
             val big = LocalDensity.current.fontScale >= 1.3f
             val chosen = Yours.preset(saved, hidden)
             val sets: @Composable () -> Unit = {
-                Text("Start from a set", style = MaterialTheme.typography.titleMedium)
+                MediumTitle("Start from a set")
                 Yours.PRESETS.forEach { p ->
                     SelectChip(p.name, chosen == p, Modifier.fillMaxWidth()) { if (chosen == null) ask = p else use(p) }
                 }
             }
             val note = chosen?.note ?: "Your own set"
             if (big) Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Phone(page, parts, hidden); sets(); Text(note, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                Phone(page, parts, hidden); sets(); SupportingText(note)
             } else Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Phone(page, parts, hidden)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     sets()
-                    Text(note, Modifier.heightIn(min = 34.dp), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText(note, Modifier.heightIn(min = 34.dp))
                 }
             }
         }
@@ -205,7 +166,7 @@ fun YoursScreen(start: String, onBack: () -> Unit) = GrowPage("Make it yours", o
                 }
             }
         }
-        item("end") { Text("Hidden things are not deleted. Find them in Find anything, and turn them on here.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp)) }
+        item("end") { SupportingText("Hidden things are not deleted. Find them in Find anything, and turn them on here.", modifier = Modifier.padding(top = 4.dp)) }
     }
 }
 
@@ -214,11 +175,11 @@ private fun PartRow(p: Yours.Part, on: Boolean, hidden: Set<String>, open: Boole
     Row(Modifier.fillMaxWidth().then(if (p.items.isEmpty()) Modifier else Modifier.clickable(onClickLabel = "Show the rows", onClick = onOpen)).padding(end = 14.dp).heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(handle.size(48.dp, 68.dp), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.DragIndicator, null, tint = extra.muted) }
         Box(Modifier.size(6.dp, 34.dp).clip(CircleShape).background(if (on) tint(p) else extra.stroke))
-        Spacer(Modifier.width(12.dp))
+        HorizontalGap(12.dp)
         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
             Text(p.name, style = MaterialTheme.typography.titleMedium, color = if (on) MaterialTheme.colorScheme.onSurface else extra.muted)
             val n = p.items.count { p.id(it) !in hidden }
-            Text(if (!on) "Hidden" else if (n < p.items.size) "$n of ${p.items.size} shown" else p.note, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText(if (!on) "Hidden" else if (n < p.items.size) "$n of ${p.items.size} shown" else p.note)
         }
         if (p.items.isNotEmpty()) {
             val turn by animateFloatAsState(if (open) 180f else 0f, label = "turn")
@@ -261,7 +222,7 @@ private fun Phone(page: Yours.Page, parts: List<Yours.Part>, hidden: Set<String>
         val spots = HashMap<String, Pair<Dp, Dp>>()
         var y = top
         for (p in shown) { val h = tall(p, hidden) * fit; spots[p.id] = y to h; y += (tall(p, hidden) + gap) * fit }
-        for (p in Yours.PARTS) if (p.page == page) key(p.id) {
+        for (p in page.parts) key(p.id) {
             val spot = spots[p.id]
             val soft = spring<Dp>(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow)
             val py by animateDpAsState(spot?.first ?: (PHONE_H - 30.dp), soft, label = "y")

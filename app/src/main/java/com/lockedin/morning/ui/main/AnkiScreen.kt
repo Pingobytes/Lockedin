@@ -1,71 +1,34 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Box
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import android.content.Intent
 import android.net.Uri
 import com.lockedin.morning.core.AnkiFile
 import com.lockedin.morning.learn.Anki
 import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.ui.theme.Bar
 import androidx.compose.material3.Checkbox
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -127,7 +90,7 @@ fun AnkiScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Anki de
     LaunchedEffect(sent) { sent?.let { AnkiFile.incoming.value = null; open(it) } }
 
     val o = file; val b = busy; val d = done
-    if (b != null) { DeckPicture(); Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text(b) } }
+    if (b != null) { DeckPicture(); Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); HorizontalGap(12.dp); Text(b) } }
     else if (d != null) {
         DeckPicture()
         Text(if (d.added == 0) "No new cards" else if (d.added == 1) "1 card is here" else "${d.added} cards are here", style = MaterialTheme.typography.headlineSmall)
@@ -151,11 +114,11 @@ fun AnkiScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Anki de
                 LineRow(null, Anki.title(k.name), (if (k.cards == 1) "1 card" else "${k.cards} cards") + if (k.known > 0) ", ${k.known} learned" else "", onClick = ::flip, end = { Checkbox(k.name in picked, { flip() }) })
             }
         }
-        if (o.decks.size > 60) Text("Only the first 60 decks are here.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        if (o.decks.size > 60) SupportingText("Only the first 60 decks are here.")
         if (on.sumOf { it.known } > 0) SwitchRow("Keep what I know", keep, if (keep) "Learned cards come back on their Anki days." else "All cards start as new.") { keep = it }
         val exams = remember { Exams.coming() }
         if (exams.isNotEmpty()) {
-            Text("For an exam?", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+            MediumTitle("For an exam?", modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
             Chips(Modifier.fillMaxWidth()) { SelectChip("No exam", exam.isEmpty()) { exam = "" }; exams.forEach { e -> SelectChip("${Exams.EMOJI} ${e.title}", exam == e.id) { exam = e.id } } }
         }
         BigButton(if (count == 1) "Add 1 card" else "Add ${minOf(count, Anki.MAX_CARDS)} cards", enabled = count > 0) {
@@ -174,7 +137,7 @@ fun AnkiScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Anki de
         Text("Anki is a free flashcard program with thousands of shared decks. Open a deck file here, and its cards come into your reviews.", color = extra.muted, textAlign = TextAlign.Center)
         error?.let { Text(it, color = tone.Gold, textAlign = TextAlign.Center) }
         BigButton("Open a deck file") { try { chooser.launch(arrayOf("*/*")) } catch (_: Exception) { error = "This phone has no app to choose a file." } }
-        Text("It opens .apkg, .colpkg and .txt files.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("It opens .apkg, .colpkg and .txt files.")
         Group {
             LineRow(Icons.Rounded.OpenInBrowser, "Find a shared deck", "Opens ankiweb.net. Download a deck, then come back and open it.", onClick = {
                 try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ankiweb.net/shared/decks"))) } catch (_: Exception) { error = "This phone has no browser." }

@@ -1,9 +1,6 @@
 package com.lockedin.morning.learn
 
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.sin
+import kotlin.math.*
 
 /** Simple shapes on the stage of a [Toon] (160 × 140). The app and the picture tool for the PC draw the same thing. */
 class Sketch(val p: Toon.Pen) {

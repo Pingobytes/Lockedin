@@ -5,9 +5,7 @@ import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
-import kotlin.math.abs
-import kotlin.math.ln
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /** How loud a video is, ten times in each second. Two videos with the same introduction have the same print there. */
 internal object SoundPrint {

@@ -30,16 +30,8 @@ import com.lockedin.morning.guard.Noise
 import com.lockedin.morning.learn.Cast
 import com.lockedin.morning.learn.WindDown
 import com.lockedin.morning.ui.main.MainActivity
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** Plays podcasts and sleep stories, also with the screen off. While [CastMaker] works, it keeps the app awake and shows how far it is. */
 class CastService : Service() {

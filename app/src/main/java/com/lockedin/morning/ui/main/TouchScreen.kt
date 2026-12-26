@@ -2,17 +2,10 @@ package com.lockedin.morning.ui.main
 
 import android.content.Intent
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -22,11 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -42,13 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Touch
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -92,7 +76,7 @@ private fun PersonRing(name: String, progress: Float, modifier: Modifier) {
             drawArc(color, -90f, 360f * progress, false, o, d, style = Stroke(s, cap = StrokeCap.Round))
             drawCircle(color.copy(alpha = 0.14f), size.minDimension / 2 - s * 1.6f)
         }
-        Text(String(Character.toChars(name.codePointAt(0))).uppercase(), style = MaterialTheme.typography.titleMedium)
+        MediumTitle(String(Character.toChars(name.codePointAt(0))).uppercase())
     }
 }
 
@@ -129,18 +113,18 @@ fun TouchScreen(onBack: () -> Unit) = LifePage("Keep in touch", onBack) {
     } else BigButton("Add a person", enabled = people.size < Touch.MAX) { adding = true }
 
     people.forEach { p ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PersonRing(p.name, p.progress(today), Modifier.size(56.dp))
-                Spacer(Modifier.width(14.dp))
+                HorizontalGap(14.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(p.name, style = MaterialTheme.typography.titleMedium)
-                    Text(p.every.label, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    MediumTitle(p.name)
+                    SupportingText(p.every.label)
                     Text(p.say(today), style = MaterialTheme.typography.bodySmall, color = if (p.due(today)) tone.Rose else extra.muted)
                 }
                 IconButton(onClick = { Touch.remove(p.id) }) { Icon(Icons.Rounded.Close, "Remove ${p.name}", tint = extra.muted) }
             }
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GhostButton("Done", Modifier.weight(1f), color = tone.Mint) { Touch.done(p.id) }
                 // The share sheet: you pick the app and the person, and you press send.

@@ -3,9 +3,7 @@ package com.lockedin.morning.learn
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.StudySession
 import java.time.LocalDate
-import kotlin.math.ceil
-import kotlin.math.min
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /** Focus garden: each study session grows one plant. Nothing wilts, and nothing dies. */
 object Garden {

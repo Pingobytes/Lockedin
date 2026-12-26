@@ -1,17 +1,7 @@
 package com.lockedin.morning.learn
 
 import org.json.JSONObject
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.acos
-import kotlin.math.asin
-import kotlin.math.atan
-import kotlin.math.cos
-import kotlin.math.pow
-import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.math.sqrt
-import kotlin.math.tan
+import kotlin.math.*
 import kotlin.random.Random
 
 /** Maths practice: questions without an end, each with worked steps. All of this is pure. "^2" in a text is shown as a raised 2. */

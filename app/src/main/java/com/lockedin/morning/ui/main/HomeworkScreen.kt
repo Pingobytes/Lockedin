@@ -1,51 +1,25 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Study
-import com.lockedin.morning.learn.Homework
-import com.lockedin.morning.learn.Subjects
-import com.lockedin.morning.learn.Timetable
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
 
 /** All homework, the first deadline on top. */
 @Composable
@@ -61,23 +35,23 @@ fun HomeworkScreen(onBack: () -> Unit, onStudy: () -> Unit) = GrowPage("Homework
         LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (open.isEmpty()) item {
                 Text(if (done.isEmpty()) "No homework yet" else "All homework is done", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 8.dp))
-                Text("Type what it is, when it is due and how long it takes. The app divides the work over the days before, and puts it in your study plan.", color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+                MutedText("Type what it is, when it is due and how long it takes. The app divides the work over the days before, and puts it in your study plan.", modifier = Modifier.padding(top = 6.dp))
             }
             open.forEach { t ->
                 item(key = t.id) {
                     AppCard(Modifier.fillMaxWidth(), onClick = { edit = t }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(t.title, style = MaterialTheme.typography.titleMedium)
+                                MediumTitle(t.title)
                                 Text(listOf(t.subject, t.dueIn(date)).filter { it.isNotEmpty() }.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = if (t.daysLeft(date) <= 1) tone.Rose else extra.muted)
                             }
                             Tick(false, "${t.title} is finished") { Homework.setDone(t.id, true) }
                         }
-                        Spacer(Modifier.height(12.dp))
+                        VerticalGap(12.dp)
                         Bar(t.did / t.min.coerceAtLeast(1).toFloat(), height = 6.dp)
                         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${t.did} of ${t.min} min" + t.today(date).let { if (it > 0 && t.daysLeft(date) > 1) ", $it min today" else "" }, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { pick(t.key, t.today(date).coerceAtLeast(15)); onStudy() }) { Text("Work on it") }
+                            SupportingText("${t.did} of ${t.min} min" + t.today(date).let { if (it > 0 && t.daysLeft(date) > 1) ", $it min today" else "" }, modifier = Modifier.weight(1f))
+                            TextAction("Work on it") { pick(t.key, t.today(date).coerceAtLeast(15)); onStudy() }
                         }
                     }
                 }
@@ -111,7 +85,7 @@ private fun TaskDialog(first: Homework.Task, onClose: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(t.title, { t = t.copy(title = it.replace("\n", " ").take(60)) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("What, for example page 42") })
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 OutlinedTextField(t.subject, { t = t.copy(subject = it.replace("\n", "").replace(":", "").take(30)) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Subject (optional)") })
                 if (names.isNotEmpty()) FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     names.forEach { n -> SelectChip(n, t.subject.trim().equals(n, true)) { t = t.copy(subject = n) } }
@@ -129,8 +103,8 @@ private fun TaskDialog(first: Homework.Task, onClose: () -> Unit) {
                 if (first.id.isNotEmpty()) TextButton(onClick = { Homework.remove(first.id); onClose() }, Modifier.padding(top = 8.dp)) { Text("Delete this homework", color = tone.Rose) }
             }
         },
-        confirmButton = { TextButton(enabled = t.title.isNotBlank(), onClick = { Homework.save(t.copy(title = t.title.trim(), subject = t.subject.trim())); onClose() }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        confirmButton = { TextAction("Save", enabled = t.title.isNotBlank()) { Homework.save(t.copy(title = t.title.trim(), subject = t.subject.trim())); onClose() } },
+        dismissButton = { TextAction("Cancel", onClick = onClose) },
     )
     if (pick) PickDay(t.day, { pick = false }) { t = t.copy(due = Time.format(it)) }
 }
@@ -140,7 +114,7 @@ private fun TaskDialog(first: Homework.Task, onClose: () -> Unit) {
 fun TaskDone(id: String) {
     val t = watch { Homework.byId(id) } ?: return
     Text(if (!t.open) "${t.title} is finished" else if (t.left > 0) "${t.did} of ${t.min} min. Is ${t.title} finished?" else "Is ${t.title} finished?", style = MaterialTheme.typography.titleMedium, color = if (!t.open) tone.Mint else MaterialTheme.colorScheme.onSurface)
-    Spacer(Modifier.height(10.dp))
+    VerticalGap(10.dp)
     GhostButton(if (!t.open) "Undo" else "Yes, it is finished", color = if (!t.open) extra.muted else tone.Mint) { Homework.setDone(t.id, t.open) }
-    Spacer(Modifier.height(24.dp))
+    VerticalGap(24.dp)
 }

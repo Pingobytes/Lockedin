@@ -1,47 +1,20 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
@@ -56,20 +29,10 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.Chance
 import com.lockedin.morning.learn.Words
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.onColor
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.launch
 import java.util.Random
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.*
 
 /** Text with its middle at [at]. */
 internal fun DrawScope.centred(m: TextMeasurer, text: String, style: TextStyle, at: Offset, maxWidth: Float = size.width) {
@@ -81,7 +44,7 @@ internal fun DrawScope.centred(m: TextMeasurer, text: String, style: TextStyle, 
 private fun History(lines: String) {
     if (lines.isEmpty()) return
     SectionTitle("Last results")
-    Text(lines.replace("\n", "  ·  "), Modifier.fillMaxWidth(), color = extra.muted)
+    MutedText(lines.replace("\n", "  ·  "), Modifier.fillMaxWidth())
 }
 
 private fun remembered(old: String, new: String) = (listOf(new) + old.split("\n").filter { it.isNotEmpty() }).take(10).joinToString("\n")
@@ -295,9 +258,9 @@ internal fun ColumnScope.TeamTool() {
     if (made.isEmpty()) People(names.ifEmpty { listOf("?", "?", "?", "?", "?", "?") }, colors[0], "${names.size} people")
     made.forEachIndexed { t, team ->
         val color = colors[t % colors.size]
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("Team ${t + 1}", style = MaterialTheme.typography.titleLarge, color = color)
-            Spacer(Modifier.height(8.dp))
+            VerticalGap(8.dp)
             People(team, color, "Team ${t + 1}: ${team.size} people")
             Text(team.joinToString(", "))
         }

@@ -79,12 +79,7 @@ internal fun LanguageDesk() {
                     .filterNot { it in chosen }
                     .forEach { i -> TextButton(onClick = { chosen.add(i) }) { Text(items[i]) } }
             }
-            TextButton(
-                enabled = chosen.isNotEmpty(),
-                onClick = { chosen.removeAt(chosen.lastIndex) },
-            ) {
-                Text("Undo word or phrase")
-            }
+            TextAction("Undo word or phrase", enabled = chosen.isNotEmpty()) { chosen.removeAt(chosen.lastIndex) }
             if (chosen.size == items.size) {
                 if (chosen.map { items[it] } != items) DText("Check the order against the source.")
                 else if (stage == 0) BigButton("Move to words") { stage = 1 }
@@ -116,7 +111,7 @@ internal fun LanguageDesk() {
             val translation = field("lang.translation", "Your translation")
             var test by remember { mutableStateOf(false) }
             if (translation.isNotBlank())
-                TextButton(onClick = { test = true }) { Text("Hide source and translate back") }
+                TextAction("Hide source and translate back") { test = true }
             if (test) {
                 var attempt by remember { mutableStateOf("") }
                 var show by remember { mutableStateOf(false) }
@@ -151,7 +146,7 @@ internal fun LanguageDesk() {
             var n by remember(order) { mutableIntStateOf(0) }
             order.take(n).forEach { DText(it) }
             if (n < order.size)
-                TextButton(onClick = { n++ }) { Text("Reveal next · most familiar first") }
+                TextAction("Reveal next · most familiar first") { n++ }
         }
         "Conversation" -> {
             var formal by rememberSaveable { mutableStateOf(true) }
@@ -198,14 +193,10 @@ internal fun LanguageDesk() {
                 }
             else {
                 Text("Alex · Here are your $count $target.")
-                TextButton(
-                    onClick = {
+                TextAction("New order") {
                         target = stock.filter { it != target }.random()
                         count = (2..8).random()
                     }
-                ) {
-                    Text("New order")
-                }
             }
             val thought = field("lang.register", "Same request in both registers")
             if (thought.isNotBlank()) {

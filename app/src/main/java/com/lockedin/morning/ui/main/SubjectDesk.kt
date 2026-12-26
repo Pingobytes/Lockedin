@@ -20,9 +20,7 @@ import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 private data class ShelfData(
     val items: List<Lesson>,
@@ -260,7 +258,7 @@ internal fun SubjectDesk(open: (String) -> Unit) {
     }
     val subject = pool.find { it.id == edit }
     if (subject != null) {
-        TextButton(onClick = { edit = "" }) { Text("Cancel editing") }
+        TextAction("Cancel editing") { edit = "" }
         TagEditor(subject) { m ->
             p.edit().putString("subjectTag." + subject.id, SubjectShelf.json(m)).apply()
             rev++
@@ -305,14 +303,10 @@ internal fun SubjectDesk(open: (String) -> Unit) {
         toggle("another", "Different difficulty from the chosen lesson")
         toggle("context", "Apply the idea in a different place")
         BigButton("See ${sorted.size} matches") { page = "Browse" }
-        TextButton(
-            onClick = {
+        TextAction("Clear all filters") {
                 update(emptyMap())
                 query = ""
             }
-        ) {
-            Text("Clear all filters")
-        }
         return
     }
     if (page == "Collections") {
@@ -338,22 +332,14 @@ internal fun SubjectDesk(open: (String) -> Unit) {
                 query = ""
             }
             Row {
-                TextButton(
-                    onClick = {
+                TextAction("Combine terms") {
                         update(SubjectShelf.combine(settings, other))
                         toast(ctx, "Terms combined · save as a collection")
                     }
-                ) {
-                    Text("Combine terms")
-                }
-                TextButton(
-                    onClick = {
+                TextAction("Delete") {
                         p.edit().remove(k).apply()
                         rev++
                     }
-                ) {
-                    Text("Delete")
-                }
             }
         }
         val required = field("subjectGoals", "Curriculum topics · comma separated")
@@ -435,14 +421,10 @@ internal fun SubjectDesk(open: (String) -> Unit) {
         )
         SelectChip("Three different branches", sample) { sample = !sample }
         if (settings.isNotEmpty())
-            TextButton(
-                onClick = {
+            TextAction("Clear shelf filters") {
                     update(emptyMap())
                     query = ""
                 }
-            ) {
-                Text("Clear shelf filters")
-            }
     }
     matches.take(amount).forEach { l ->
         key(l.id) {
@@ -473,22 +455,15 @@ internal fun SubjectDesk(open: (String) -> Unit) {
                         )
                     val video = data.videos[l.id]
                     if (Toons.isToon(l.id) || video?.status == VideoStatus.QUEUED)
-                        TextButton(
-                            onClick = {
+                        TextAction("Watch unlocked") {
                                 if (!Guard.lessonActive())
                                     Guard.startLesson(ctx, locking = false, requested = l.id)
                                 else toast(ctx, "Finish the current lesson first")
                             }
-                        ) {
-                            Text("Watch unlocked")
-                        }
                     else if (video != null)
-                        TextButton(onClick = { open("video/" + android.net.Uri.encode(l.id)) }) {
-                            Text("Open saved lesson")
-                        }
+                        TextAction("Open saved lesson") { open("video/" + android.net.Uri.encode(l.id)) }
                     else
-                        TextButton(
-                            onClick = {
+                        TextAction("Add to queue") {
                                 scope.launch {
                                     App.db
                                         .videos()
@@ -499,21 +474,14 @@ internal fun SubjectDesk(open: (String) -> Unit) {
                                     toast(ctx, "Added to the lesson queue")
                                 }
                             }
-                        ) {
-                            Text("Add to queue")
-                        }
-                    TextButton(
-                        onClick = {
+                    TextAction("Find related lessons") {
                             update(mapOf("anchor" to l.id))
                             query = ""
                             sample = false
                         }
-                    ) {
-                        Text("Find related lessons")
-                    }
                 }
             }
         }
     }
-    if (matches.size > amount) TextButton(onClick = { amount += 12 }) { Text("More lessons") }
+    if (matches.size > amount) TextAction("More lessons") { amount += 12 }
 }

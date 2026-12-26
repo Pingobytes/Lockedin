@@ -2,42 +2,26 @@ package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
@@ -48,17 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.WindDown
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -154,11 +128,11 @@ fun GoodScreen(onBack: () -> Unit) = LifePage("Three good things", onBack) {
     }
     MonthGrid(m, all.keys, chosen, today) { chosen = if (chosen == it) "" else it }
     val lines = all[chosen]
-    if (lines != null) AppCard(Modifier.fillMaxWidth()) {
-        Text(LocalDate.parse(chosen).format(DAY), style = MaterialTheme.typography.titleMedium)
+    if (lines != null) FullCard {
+        MediumTitle(LocalDate.parse(chosen).format(DAY))
         lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp)) }
-        TextButton(onClick = { WindDown.saveGood(chosen, emptyList()); if (chosen == today.toString()) { a = ""; b = ""; c = "" }; chosen = "" }) { Text("Delete this day") }
-    } else if (all.isNotEmpty()) Text("Tap a gold day to read it again.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        TextAction("Delete this day") { WindDown.saveGood(chosen, emptyList()); if (chosen == today.toString()) { a = ""; b = ""; c = "" }; chosen = "" }
+    } else if (all.isNotEmpty()) SupportingText("Tap a gold day to read it again.")
 }
 
 /** A path of stars, one for each step. Lit ones are done, and the moon waits at the end. */
@@ -231,7 +205,7 @@ fun RoutineScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Even
             }
             BigButton("Done") { go(i + 1) }
             if (step.open.isNotEmpty()) GhostButton("Open this page") { onOpen(step.open) }
-            TextButton(onClick = { i = -1 }) { Text("Stop") }
+            TextAction("Stop") { i = -1 }
         }
     } else {
         RoutinePath(steps.size, 0, Modifier.fillMaxWidth().height(80.dp))

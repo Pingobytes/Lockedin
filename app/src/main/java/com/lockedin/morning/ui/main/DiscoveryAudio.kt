@@ -121,7 +121,7 @@ private fun Player(parts: List<Segment>, book: String?) {
     }
     if (problem.isNotEmpty()) DText(problem)
     if (book == null) SwitchRow("Repeat continuously", repeatMix) { repeatMix = it }
-    AppCard(Modifier.fillMaxWidth()) { Text(part.words) }
+    FullCard { Text(part.words) }
     if (book != null) {
         val marks = watch { Trail.items(book) }
         val here = n.toString()

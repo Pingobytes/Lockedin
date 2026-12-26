@@ -3,8 +3,7 @@ package com.lockedin.morning.ui.lock
 import com.lockedin.morning.core.toast
 import android.content.Intent
 import android.os.Build
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.*
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import android.os.Bundle
@@ -16,32 +15,17 @@ import androidx.activity.compose.setContent
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.WindowInsets as ComposeInsets
-import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.only
 import androidx.compose.ui.composed
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -53,9 +37,6 @@ import com.lockedin.morning.guard.Study
 import com.lockedin.morning.guard.StudyService
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.ui.theme.ExitDialog
-import com.lockedin.morning.ui.theme.HoldToExit
-import com.lockedin.morning.ui.theme.LockTheme
 
 /**
  * Every full-screen "lock" view: the daily lesson, the mindful gate, time's up, and the

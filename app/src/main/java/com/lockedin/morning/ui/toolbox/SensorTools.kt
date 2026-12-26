@@ -7,32 +7,20 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.view.Surface
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
@@ -43,11 +31,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.Bearing
 import com.lockedin.morning.learn.Spirit
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -97,7 +81,7 @@ private fun Bubble(x: Float, y: Float, level: Boolean) {
 internal fun ColumnScope.LevelTool() {
     val sm = rememberSensors()
     val sensor = remember { sm?.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) }
-    if (sensor == null) { Text("This phone has no tilt sensor, so the level cannot work.", color = extra.muted); return }
+    if (sensor == null) { MutedText("This phone has no tilt sensor, so the level cannot work."); return }
     var gx by remember { mutableFloatStateOf(0f) }
     var gy by remember { mutableFloatStateOf(0f) }
     var gz by remember { mutableFloatStateOf(9.8f) }
@@ -121,7 +105,7 @@ internal fun ColumnScope.LevelTool() {
     }
     BigButton("Set this as level") { App.settings.toolLevelZero = Spirit.write(raw.first, raw.second) }
     if (zero != 0f to 0f) GhostButton("Remove my setting") { App.settings.toolLevelZero = "" }
-    Text("Put the phone flat on the surface. To set it, use a surface that you know is level.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Put the phone flat on the surface. To set it, use a surface that you know is level.")
 }
 
 @Composable

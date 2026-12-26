@@ -6,38 +6,15 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,35 +23,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Human
 import com.lockedin.morning.core.Practice
 import com.lockedin.morning.core.Reader
-import com.lockedin.morning.ui.theme.AlertDialog
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Box
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.roundToInt
-import kotlin.math.sin
+import kotlin.math.*
 
 /** Settings, Voice: get the human voice, and choose who speaks. In a mini video all of it is a play: nothing loads and nothing is saved. */
 @Composable
@@ -134,7 +96,7 @@ internal fun VoicePage() {
                 st is Human.State.Failed -> st.why
                 else -> "Get a voice that sounds like a person. It is free, and it loads one time ($mb MB)."
             }, Modifier.padding(top = 4.dp), if (st is Human.State.Failed || fault) tone.Rose else extra.muted, MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(16.dp))
+            VerticalGap(16.dp)
             when {
                 !can -> GhostButton("Open the voice settings of Android") { try { ctx.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
                 st is Human.State.Getting -> GhostButton("Stop") { if (play) mock = Human.State.None else Human.stopGetting() }
@@ -146,7 +108,7 @@ internal fun VoicePage() {
                         GhostButton(if (speaks == 100) "Stop" else "Hear the old one", Modifier.weight(1f)) { if (speaks == 100) hush() else say(100, "Hello. This is the voice of your phone. I can read your lessons.") }
                         GhostButton(if (speaks == 101) "Stop" else "Hear the new one", Modifier.weight(1f)) { if (speaks == 101) hush() else example() }
                     }
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     BigButton(if (st is Human.State.Failed) "Try again" else "Get the human voice") { hush(); if (!play && Human.metered(ctx)) ask = "data" else get() }
                 }
             }
@@ -165,16 +127,16 @@ internal fun VoicePage() {
         Group(Modifier.padding(top = 8.dp)) {
             Column(Modifier.padding(horizontal = 16.dp)) { SwitchRow("Human voice", on, "Podcasts, sleep stories, lessons, mini videos, Read aloud and the language pages, in ${com.lockedin.morning.core.SayText.LANGS.size} languages.") { hush(); on = it; if (!play) Human.want(ctx, it) } }
         }
-        Spacer(Modifier.height(12.dp))
+        VerticalGap(12.dp)
         GhostButton("Remove the voice ($mb MB)") { ask = "remove" }
     }
     Text("Voice by Supertone: Supertonic 3, Open RAIL-M licence. It runs with ONNX Runtime by Microsoft, MIT licence. This is the voice of a computer. Do not use it to copy a real person or to harm people.", Modifier.padding(top = 18.dp, start = 4.dp, end = 4.dp), extra.muted, MaterialTheme.typography.bodySmall)
     Text("Read the licence", Modifier.padding(start = 4.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Human.LICENCE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }.padding(vertical = 12.dp),
         MaterialTheme.colorScheme.primary, MaterialTheme.typography.labelLarge)
 
-    if (ask == "data") AlertDialog({ ask = "" }, { TextButton(onClick = { ask = ""; get() }) { Text("Get it now") } }, dismissButton = { TextButton(onClick = { ask = "" }) { Text("Wait") } },
+    if (ask == "data") AlertDialog({ ask = "" }, { TextAction("Get it now") { ask = ""; get() } }, dismissButton = { TextAction("Wait") { ask = "" } },
         title = { Text("Use mobile data?") }, text = { Text("You are not on Wi-Fi. The voice is $mb MB.") })
-    if (ask == "remove") AlertDialog({ ask = "" }, { TextButton(onClick = { ask = ""; hush(); if (play) mock = Human.State.None else Human.remove(ctx) }) { Text("Remove") } }, dismissButton = { TextButton(onClick = { ask = "" }) { Text("Keep it") } },
+    if (ask == "remove") AlertDialog({ ask = "" }, { TextAction("Remove") { ask = ""; hush(); if (play) mock = Human.State.None else Human.remove(ctx) } }, dismissButton = { TextAction("Keep it") { ask = "" } },
         title = { Text("Remove the human voice?") }, text = { Text("The app then speaks with the voice of Android. You can get the human voice again.") })
 }
 
@@ -190,10 +152,10 @@ private fun Person(i: Int, chosen: Boolean, speaks: Boolean, modifier: Modifier,
     Row(modifier.clip(shape).background(if (chosen) ink.copy(alpha = 0.16f) else extra.card).border(1.5.dp, if (chosen) ink else Color.Transparent, shape).selectable(chosen, role = Role.RadioButton, onClick = onClick).heightIn(min = 76.dp).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Print(i, p.woman, ink, speaks)
-        Spacer(Modifier.width(10.dp))
+        HorizontalGap(10.dp)
         Column(Modifier.weight(1f)) {
-            Text(p.name, style = MaterialTheme.typography.titleMedium)
-            Text(p.about, color = extra.muted, style = MaterialTheme.typography.bodySmall)
+            MediumTitle(p.name)
+            SupportingText(p.about)
         }
     }
 }
@@ -272,10 +234,10 @@ internal fun VoiceHint(modifier: Modifier = Modifier) {
     if (!show) return
     Row(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(extra.card).clickable(role = Role.Button) { MainActivity.openRoute.value = "settings/VOICE" }.padding(start = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Wave({ 0.5f }, false, Modifier.size(56.dp, 40.dp), 0.5f)
-        Spacer(Modifier.width(12.dp))
+        HorizontalGap(12.dp)
         Column(Modifier.weight(1f)) {
             Text("Does the voice sound like a robot?", style = MaterialTheme.typography.titleSmall)
-            Text("Get a human voice. It is free.", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+            SupportingText("Get a human voice. It is free.")
         }
         IconButton(onClick = { Human.noHint(ctx); show = false }) { Icon(Icons.Rounded.Close, "Close this hint", tint = extra.muted) }
     }

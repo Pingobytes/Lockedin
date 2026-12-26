@@ -16,34 +16,16 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,18 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Timeline
-import com.lockedin.morning.learn.Timetable
-import com.lockedin.morning.learn.Week
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Medal
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
+import kotlinx.coroutines.*
 import java.io.File
 
 private class CardLook(
@@ -123,9 +96,9 @@ fun TimelineScreen(onBack: () -> Unit) = GrowPage("Share timeline", onBack) { pa
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (exams.isEmpty()) {
-            Spacer(Modifier.height(48.dp))
+            VerticalGap(48.dp)
             Medal("🗓️", tint = tone.Sky)
-            Spacer(Modifier.height(14.dp))
+            VerticalGap(14.dp)
             Text("No exams to share yet", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             Text("Add an exam in Study. Then you can share your timeline with friends.", color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             return@Column
@@ -142,7 +115,7 @@ fun TimelineScreen(onBack: () -> Unit) = GrowPage("Share timeline", onBack) { pa
             Spacer(Modifier.fillMaxWidth(0.88f).aspectRatio(IMG_W / IMG_H.toFloat()))
         }
 
-        Spacer(Modifier.height(14.dp))
+        VerticalGap(14.dp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CARD_LOOKS.forEachIndexed { i, l -> SelectChip(l.name, look == i) { look = i } }
             if (App.settings.name.isNotBlank()) SelectChip("My name", showName) { showName = !showName }
@@ -150,7 +123,7 @@ fun TimelineScreen(onBack: () -> Unit) = GrowPage("Share timeline", onBack) { pa
         }
 
         if (exams.size > 1) {
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 exams.forEach { e ->
                     val on = e.id !in hidden
@@ -162,16 +135,16 @@ fun TimelineScreen(onBack: () -> Unit) = GrowPage("Share timeline", onBack) { pa
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        VerticalGap(16.dp)
         BigButton("Share the timeline", enabled = p != null && picked.isNotEmpty()) {
             if (p != null) scope.launch { shareTimeline(ctx, p) }
         }
-        TextButton(onClick = {
+        TextAction("Copy as text") {
             val txt = Timeline.plainText(summary, showDetails)
             val cm = ctx.getSystemService(ClipboardManager::class.java)
             cm?.setPrimaryClip(ClipData.newPlainText("Study timeline", txt))
             toast(ctx, "Timeline copied as text")
-        }) { Text("Copy as text") }
+        }
         Text(
             "Your phone makes the picture. It leaves your phone only if you share it.",
             style = MaterialTheme.typography.bodySmall, color = extra.muted,

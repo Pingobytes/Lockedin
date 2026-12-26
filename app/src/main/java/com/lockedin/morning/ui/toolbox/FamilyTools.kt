@@ -3,18 +3,10 @@ package com.lockedin.morning.ui.toolbox
 import android.media.AudioTrack
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -25,61 +17,37 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Bedtale
-import com.lockedin.morning.learn.KidTimer
-import com.lockedin.morning.learn.PointJar
-import com.lockedin.morning.learn.ReadLog
-import com.lockedin.morning.learn.Stars
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.main.Confirm
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 import java.util.Random
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.*
 
 private fun today(): Long = LocalDate.now().toEpochDay()
 
 @Composable
-private fun Note(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Note(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 internal fun dayName(day: Long, today: Long): String = when (day) {
     today -> "Today"
@@ -114,7 +82,7 @@ internal fun ColumnScope.StarsTool() {
         key(i) {
             val color = colors[i % colors.size]
             val has = today in g.days
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Text(g.name, style = MaterialTheme.typography.titleLarge, color = color)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Stars.grid(g, today).forEachIndexed { n, on ->
@@ -134,7 +102,7 @@ internal fun ColumnScope.StarsTool() {
                 }
                 LinearProgressIndicator(progress = { (Stars.count(g).toFloat() / g.target).coerceIn(0f, 1f) }, Modifier.fillMaxWidth(), color = color)
                 Text("${Stars.count(g)} of ${g.target} stars", fontWeight = FontWeight.Bold)
-                Text(if (Stars.done(g)) "You did it! Time for the reward." else "Reward at ${g.target} stars. ${Stars.toGo(g)} to go.", color = extra.muted)
+                MutedText(if (Stars.done(g)) "You did it! Time for the reward." else "Reward at ${g.target} stars. ${Stars.toGo(g)} to go.")
                 if (has) GhostButton("Take today's star away") { save(goals.mapIndexed { k, x -> if (k == i) Stars.toggle(x, today) else x }) }
                 else BigButton("Add today's star", color = color) { save(goals.mapIndexed { k, x -> if (k == i) Stars.toggle(x, today) else x }) }
                 GhostButton("Remove ${g.name}") { remove = i }
@@ -142,7 +110,7 @@ internal fun ColumnScope.StarsTool() {
         }
     }
     if (goals.size < Stars.MAX_GOALS) {
-        Text("New goal", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("New goal")
         Stepper("Reward at this many stars", target, 1..Stars.MAX_TARGET) { target = it }
         AddField("Goal, for example Tidy my room") { save(Stars.add(goals, it, target)) }
     } else Note("You have ${Stars.MAX_GOALS} goals. Remove one to add a new one.")
@@ -188,12 +156,12 @@ internal fun ColumnScope.RewardJarTool() {
     var price by rememberSaveable { mutableStateOf("10") }
     val n = amount.toIntOrNull() ?: 0
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             JarPicture(PointJar.level(s), s.points, Modifier.size(width = 110.dp, height = 140.dp))
             Column(Modifier.weight(1f)) {
                 Text("${s.points}", style = MaterialTheme.typography.displayMedium.copy(fontSize = fixedSp(52.dp), lineHeight = fixedSp(58.dp), fontFeatureSettings = "tnum"), color = tone.Gold)
-                Text("points in the jar", color = extra.muted)
+                MutedText("points in the jar")
             }
         }
     }
@@ -206,14 +174,14 @@ internal fun ColumnScope.RewardJarTool() {
         BigButton("Spend points", Modifier.weight(1f), color = tone.Rose, enabled = n > 0 && n <= s.points) { save(PointJar.change(s, -n, note.ifBlank { "Spent points" })); amount = ""; note = "" }
     }
 
-    Text("Rewards", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Rewards")
     s.rewards.forEachIndexed { i, r ->
         key(i) {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(r.name, fontWeight = FontWeight.Bold)
-                        Text("${r.price} points", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+                        SupportingText("${r.price} points")
                     }
                     BigButton("Get it", Modifier.width(96.dp), color = tone.Gold, enabled = PointJar.canBuy(s, i), height = 44.dp) { save(PointJar.buy(s, i)) }
                     IconButton({ save(PointJar.removeReward(s, i)) }) { Icon(Icons.Rounded.Close, "Remove ${r.name}") }
@@ -228,7 +196,7 @@ internal fun ColumnScope.RewardJarTool() {
     } else Note("You have ${PointJar.MAX_REWARDS} rewards. Remove one to add a new one.")
 
     if (s.history.isNotEmpty()) {
-        Text("Last changes", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("Last changes")
         s.history.forEach { c ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(if (c.delta > 0) "+${c.delta}" else "${c.delta}", Modifier.widthIn(min = 56.dp), fontWeight = FontWeight.Bold, color = if (c.delta > 0) tone.Mint else tone.Rose)
@@ -251,21 +219,21 @@ internal fun ColumnScope.BedtaleTool() {
     val story = remember(hero, place, helper, problem, seed) { Bedtale.story(hero, place, helper, problem, Random(seed)) }
     fun up(s: String) = s.replaceFirstChar { it.uppercase() }
 
-    Text("Pick a hero", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Pick a hero")
     Chips(Bedtale.HEROES.map(::up), hero) { hero = it }
-    Text("Pick a place", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Pick a place")
     Chips(Bedtale.PLACES.map(::up), place) { place = it }
-    Text("Pick a helper", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Pick a helper")
     Chips(Bedtale.HELPERS.map(::up), helper) { helper = it }
-    Text("Pick a gentle problem", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Pick a gentle problem")
     Chips(Bedtale.PROBLEMS.map { it.label }, problem) { problem = it }
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("Your story", style = MaterialTheme.typography.labelLarge, color = tone.Iris)
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         listOf(0..2, 3..6, 7..9).forEach { r ->
             Text(story.slice(r).joinToString(" "), style = MaterialTheme.typography.bodyLarge.copy(lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * 1.2f))
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
         }
     }
     BigButton("Another story", color = tone.Iris) { seed = Random().nextLong() }
@@ -292,13 +260,13 @@ internal fun ColumnScope.ReadLogTool() {
     BigButton("Add to my log", color = tone.Mint) { save(ReadLog.add(list, today, title, minutes)); title = "" }
 
     if (list.isNotEmpty()) {
-        Text(if (list.size == 1) "Last entry" else "Last ${minOf(20, list.size)} entries", style = MaterialTheme.typography.titleMedium)
+        MediumTitle(if (list.size == 1) "Last entry" else "Last ${minOf(20, list.size)} entries")
         list.take(20).forEachIndexed { i, e ->
             key(i) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(e.title, fontWeight = FontWeight.Bold)
-                        Text("${dayName(e.day, today)} · ${e.minutes} min", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        SupportingText("${dayName(e.day, today)} · ${e.minutes} min")
                     }
                     IconButton({ save(list.filterIndexed { k, _ -> k != i }) }) { Icon(Icons.Rounded.Close, "Delete ${e.title}") }
                 }

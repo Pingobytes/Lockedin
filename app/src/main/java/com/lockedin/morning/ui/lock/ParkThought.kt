@@ -2,12 +2,7 @@ package com.lockedin.morning.ui.lock
 
 import androidx.activity.compose.BackHandler
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -17,14 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -37,9 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Parking
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
+import com.lockedin.morning.ui.theme.*
 
 /**
  * One field on the study lock screen: type the thought, save, and the timer is back.
@@ -66,7 +53,7 @@ internal fun ParkForm(left: Int, onType: () -> Unit, onClose: () -> Unit) {
         Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(72.dp))
+        VerticalGap(72.dp)
         Text("Park a thought", style = MaterialTheme.typography.headlineSmall)
         Text("Write it down. Look at it after you study. ${Time.clock(left)} left.", color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
         OutlinedTextField(
@@ -76,11 +63,11 @@ internal fun ParkForm(left: Int, onType: () -> Unit, onClose: () -> Unit) {
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { save() }),
         )
-        Spacer(Modifier.height(12.dp))
+        VerticalGap(12.dp)
         BigButton("Save and go back", enabled = text.isNotBlank()) { save() }
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         GhostButton("Cancel") { cancel() }
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
         Lifeline(ctx)
     }
 }

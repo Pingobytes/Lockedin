@@ -1,42 +1,21 @@
 package com.lockedin.morning.ui.toolbox
 
-import com.lockedin.morning.ui.theme.askTime
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.ui.theme.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,33 +26,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.learn.Affirm
-import com.lockedin.morning.learn.Breathing
-import com.lockedin.morning.learn.Caffeine
-import com.lockedin.morning.learn.Grounding
-import com.lockedin.morning.learn.Mood
-import com.lockedin.morning.learn.Relax
-import com.lockedin.morning.learn.SleepCalc
-import com.lockedin.morning.learn.Tempo
-import com.lockedin.morning.learn.WaterNeed
-import com.lockedin.morning.learn.mmss
-import com.lockedin.morning.learn.typedNumber
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalTime
@@ -91,7 +50,7 @@ private fun TimeButton(label: String, minutes: Int, set: (Int) -> Unit) {
 }
 
 @Composable
-private fun Note(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Note(text: String) = SupportingText(text)
 
 // ---------- Breathing pacer
 
@@ -140,7 +99,7 @@ internal fun ColumnScope.GroundTool() {
     var step by rememberSaveable { mutableIntStateOf(0) }
     var ticked by rememberSaveable { mutableIntStateOf(0) }
     if (step >= Grounding.STEPS.size) {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("Done", style = MaterialTheme.typography.headlineMedium, color = tone.Mint)
             Text("Well done. Take one slow breath. Notice how you feel now.", style = MaterialTheme.typography.bodyLarge)
         }
@@ -182,7 +141,7 @@ internal fun ColumnScope.RelaxTool() {
     val s = Relax.STEPS[idx]
     val color = if (s.tense) tone.Flame else tone.Mint
     if (finished) {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("Done", style = MaterialTheme.typography.headlineMedium, color = tone.Mint)
             Text("Your whole body is now at rest. Breathe slowly for a moment.", style = MaterialTheme.typography.bodyLarge)
         }
@@ -190,7 +149,7 @@ internal fun ColumnScope.RelaxTool() {
         return
     }
     Text("Part ${idx / 2 + 1} of ${Relax.PARTS.size}: ${s.part}", style = MaterialTheme.typography.titleMedium, color = extra.muted)
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(s.word, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineMedium, color = color, textAlign = TextAlign.Center)
         Text("$left", Modifier.fillMaxWidth(), fontSize = fixedSp(72.dp), color = color, textAlign = TextAlign.Center)
         Text(if (s.tense) Relax.HOW.getValue(s.part) else "Let go. Feel your ${s.part.lowercase()} get soft and heavy.",
@@ -222,7 +181,7 @@ internal fun ColumnScope.WorryTool() {
     when (stage) {
         0 -> BigButton("Start 10 minutes") { left = total; stage = 1 }
         3 -> {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Text("The box is closed.", style = MaterialTheme.typography.titleLarge, color = tone.Mint)
                 Text("Your words are gone from this phone. Do something calm now.", style = MaterialTheme.typography.bodyLarge)
             }
@@ -275,7 +234,7 @@ internal fun ColumnScope.MoodTool() {
     val today = LocalDate.now()
     val log = Mood.parse(watch { App.settings.toolMood })
     val now = log[today]
-    Text(if (now == null) "How do you feel today?" else "Today: ${Mood.NAMES[now - 1]}. Tap another face to change it.", style = MaterialTheme.typography.titleMedium)
+    MediumTitle(if (now == null) "How do you feel today?" else "Today: ${Mood.NAMES[now - 1]}. Tap another face to change it.")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for (m in 1..5) Column1(Modifier.weight(1f)) {
             MoodFace(m, Modifier.fillMaxWidth().aspectRatio(1f), picked = now == m) {
@@ -299,7 +258,7 @@ internal fun ColumnScope.MoodTool() {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for (m in 1..5) Column1(Modifier.weight(1f)) {
             MoodFace(m, Modifier.size(36.dp))
-            Text("${counts[m - 1]}", style = MaterialTheme.typography.titleMedium)
+            MediumTitle("${counts[m - 1]}")
         }
     }
     Note("The app keeps your last 120 days on this phone. It is a log, not a test.")
@@ -326,8 +285,8 @@ internal fun ColumnScope.SleepCalcTool() {
         GhostButton("Use the time now") { val t = LocalTime.now(); bed = t.hour * 60 + t.minute }
         SleepCalc.wakeTimes(bed)
     }
-    Text(if (mode == 0) "Go to bed at one of these times:" else "Wake up at one of these times:", style = MaterialTheme.typography.titleMedium)
-    for (o in options) AppCard(Modifier.fillMaxWidth()) {
+    MediumTitle(if (mode == 0) "Go to bed at one of these times:" else "Wake up at one of these times:")
+    for (o in options) FullCard {
         Text(Time.hhmm(o.minute), style = MaterialTheme.typography.headlineMedium, color = tone.Iris)
         Text("${o.cycles} cycles, ${shortHours(o.hours)} hours of sleep", style = MaterialTheme.typography.bodyMedium, color = extra.muted)
     }
@@ -347,7 +306,7 @@ internal fun ColumnScope.TapBpmTool() {
         if (taps.isNotEmpty()) { delay(Tempo.IDLE_MS); taps = emptyList() }
     }
     val bpm = Tempo.bpm(taps)
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(if (bpm == null) "--" else "$bpm", Modifier.fillMaxWidth(), fontSize = fixedSp(72.dp), color = tone.Flame, textAlign = TextAlign.Center)
         Text(if (bpm == null) (if (taps.isEmpty()) "Tap the button in rhythm" else "Tap again") else "${Tempo.name(bpm)}, beats a minute",
             Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -365,16 +324,16 @@ internal fun ColumnScope.CaffeineTool() {
     var hours by rememberSaveable { mutableIntStateOf(Caffeine.DEFAULT_HOURS) }
     TimeButton("Bedtime", bed) { bed = it }
     Stepper("Hours before bed", hours, 1..14) { hours = it }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("Last caffeine at", style = MaterialTheme.typography.labelLarge, color = extra.muted)
         Text(Time.hhmm(Caffeine.stopAt(bed, hours)), style = MaterialTheme.typography.displaySmall, color = tone.Gold)
         Text("That is $hours hours before ${Time.hhmm(bed)}.", style = MaterialTheme.typography.bodyMedium)
     }
     SectionTitle("About how much caffeine")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         for (d in Caffeine.DRINKS) Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(d.name, Modifier.weight(1f))
-            Text("about ${d.mg} mg", color = extra.muted)
+            MutedText("about ${d.mg} mg")
         }
     }
     Note("${Caffeine.DEFAULT_HOURS} hours is a common guide. It is not advice. Amounts differ by brand and size.")
@@ -389,12 +348,12 @@ internal fun ColumnScope.WaterNeedTool() {
     var level by rememberSaveable { mutableIntStateOf(1) }
     Chips(listOf("kg", "lb"), if (pounds) 1 else 0) { pounds = it == 1 }
     DecimalField(weight, if (pounds) "Weight in lb" else "Weight in kg") { weight = it }
-    Text("How active are you?", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("How active are you?")
     Chips(WaterNeed.Level.values().map { it.label }, level) { level = it }
     val w = typedNumber(weight)
     val range = w?.let { WaterNeed.range(WaterNeed.kg(it, pounds), WaterNeed.Level.values()[level]) }
-    AppCard(Modifier.fillMaxWidth()) {
-        if (range == null) Text(if (weight.isBlank()) "Type your weight." else "Type a weight from 20 to 300 kg.", color = extra.muted)
+    FullCard {
+        if (range == null) MutedText(if (weight.isBlank()) "Type your weight." else "Type a weight from 20 to 300 kg.")
         else {
             Text("%.1f to %.1f litres a day".format(range.lowL, range.highL), style = MaterialTheme.typography.headlineSmall, color = tone.Sky)
             Text("About ${range.lowCups} to ${range.highCups} cups of ${WaterNeed.CUP_ML} ml", style = MaterialTheme.typography.bodyLarge)
@@ -431,5 +390,5 @@ internal fun ColumnScope.AffirmTool() {
             IconButton({ save(favs - f) }) { Icon(Icons.Rounded.Close, "Remove from favourites: ${Affirm.LINES[f]}") }
         }
     }
-    Spacer(Modifier.height(4.dp))
+    VerticalGap(4.dp)
 }

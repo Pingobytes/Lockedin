@@ -5,39 +5,18 @@ import android.content.Intent
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.provider.Settings
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.LocalDrink
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.WbSunny
-import com.lockedin.morning.ui.theme.AlertDialog
+import androidx.compose.material.icons.rounded.*
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -50,20 +29,8 @@ import com.lockedin.morning.core.Stickers
 import com.lockedin.morning.guard.Study
 import com.lockedin.morning.learn.Tags
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 private fun icon(d: Tags.Does) = when (d) { Tags.Does.STUDY -> Icons.Rounded.Timer; Tags.Does.FOCUS -> Icons.Rounded.CenterFocusStrong; Tags.Does.UP -> Icons.Rounded.WbSunny; Tags.Does.MORNING -> Icons.Rounded.PlayCircle; Tags.Does.WATER -> Icons.Rounded.LocalDrink; Tags.Does.NIGHT -> Icons.Rounded.Bedtime }
@@ -87,8 +54,8 @@ fun TagsScreen(onBack: () -> Unit) = LifePage("Stickers", onBack) {
     Text("Touch a sticker with the phone, and it starts.", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
     if (!Stickers.has(ctx)) { Text("This phone has no NFC, so it cannot read stickers.", color = tone.Gold, textAlign = TextAlign.Center); return@LifePage }
     Text("You need empty NFC stickers of the type NTAG213 or NTAG215. Shops sell them in packs of 10. Some old bus tickets and hotel cards do not work.", color = extra.muted, textAlign = TextAlign.Center)
-    if (!remember(tick) { Stickers.on(ctx) }) AppCard(Modifier.fillMaxWidth()) {
-        Text("NFC is off on this phone.", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 10.dp))
+    if (!remember(tick) { Stickers.on(ctx) }) FullCard {
+        MediumTitle("NFC is off on this phone.", modifier = Modifier.padding(bottom = 10.dp))
         BigButton("Open the NFC settings") { try { ctx.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) } catch (_: Exception) {} }
     }
     if (list.isNotEmpty()) {
@@ -115,7 +82,7 @@ private fun Edit(t: Tags.Tag, old: Boolean, onClose: () -> Unit, onSave: (Tags.T
     val n = t.copy(name = name.trim().ifEmpty { t.does.title }, subject = subject, minutes = min)
     AlertDialog(onDismissRequest = onClose, title = { Text(t.does.title) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(name, { name = it.replace("\n", "").take(30) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name of the sticker") }, placeholder = { Text(t.does.sub, color = extra.muted) })
+            OutlinedTextField(name, { name = it.replace("\n", "").take(30) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name of the sticker") }, placeholder = { MutedText(t.does.sub) })
             if (t.does == Tags.Does.STUDY) { Text("What", style = MaterialTheme.typography.titleSmall); Chips { studySubjects().take(12).forEach { k -> SelectChip(Study.label(k), k == subject) { subject = k } } } }
             if (t.does == Tags.Does.STUDY || t.does == Tags.Does.FOCUS) { Text("How long", style = MaterialTheme.typography.titleSmall); Chips { listOf(15, 25, 45, 60, 90).forEach { m -> SelectChip("$m min", m == min) { min = m } } } }
             if (old) GhostButton("Write it on a sticker again") { onSave(n, true) }
@@ -154,7 +121,7 @@ private fun Write(t: Tags.Tag, onClose: () -> Unit) {
                 Stickers.Wrote.NO_NDEF -> "This is not a sticker that a phone can write on. Try another one."
                 Stickers.Wrote.LOST -> "The phone lost the sticker. Hold it still and try again."
             }, color = if (got == null || done) MaterialTheme.colorScheme.onSurface else tone.Gold)
-            if (got == Stickers.Wrote.OTHER_DATA && !force) TextButton({ force = true }) { Text("Replace it") }
+            if (got == Stickers.Wrote.OTHER_DATA && !force) TextAction("Replace it") { force = true }
         }
     }, confirmButton = { TextButton(onClose) { Text(if (done) "Done" else "Cancel") } })
 }

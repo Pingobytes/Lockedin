@@ -1,30 +1,17 @@
 package com.lockedin.morning.ui.toolbox
 
 import android.media.AudioTrack
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,22 +19,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -57,21 +35,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Haptics
-import com.lockedin.morning.learn.CircuitPlan
-import com.lockedin.morning.learn.Fit
-import com.lockedin.morning.learn.Plank
-import com.lockedin.morning.learn.Stretches
-import com.lockedin.morning.learn.WorkoutLog
-import com.lockedin.morning.learn.typedNumber
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.main.stickFigure
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -104,7 +70,7 @@ internal fun ColumnScope.PlankTool() {
     val held = if (stage == 2) ((now - startedAt) / 1000).toInt().coerceAtLeast(0) else 0
 
     val digits = MaterialTheme.typography.displayLarge.copy(fontSize = fixedSp(96.dp), lineHeight = fixedSp(106.dp), fontFeatureSettings = "tnum")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(
             when (stage) { 1 -> "Get ready"; 2 -> "Hold it"; else -> if (last >= 0) "Last hold" else "Ready when you are" },
             Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = extra.muted)
@@ -126,7 +92,7 @@ internal fun ColumnScope.PlankTool() {
             stage = 0
         }
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         FitLine("Best time", if (best > 0) Fit.clock(best.toDouble()) else "None yet", tone.Gold, big = true)
     }
     if (best > 0 && stage == 0) GhostButton("Clear my best time") { App.settings.toolPlankBest = 0; fresh = false }
@@ -162,12 +128,12 @@ internal fun ColumnScope.WorkoutTool() {
 
     SectionTitle("Today")
     val todays = all.withIndex().filter { it.value.day == today }
-    if (todays.isEmpty()) Text("Nothing logged today.", color = extra.muted)
+    if (todays.isEmpty()) MutedText("Nothing logged today.")
     todays.forEach { (i, e) ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 com.lockedin.morning.ui.theme.Column(Modifier.weight(1f)) {
-                    Text(e.name, style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(e.name)
                     Text("${e.sets} sets × ${e.reps} reps · " + if (e.weight > 0) com.lockedin.morning.learn.shortNumber(e.weight) else "body weight",
                         style = MaterialTheme.typography.bodySmall, color = extra.muted)
                 }
@@ -179,18 +145,18 @@ internal fun ColumnScope.WorkoutTool() {
     SectionTitle("Last 14 days")
     val days = WorkoutLog.lastDays(all, today)
     val top = (days.maxOfOrNull { it.sets } ?: 0).coerceAtLeast(1)
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         days.forEachIndexed { i, d ->
             val date = LocalDate.ofEpochDay(d.day)
             val label = if (i == 0) "Today" else date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) + " " + date.dayOfMonth
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(label, Modifier.width(78.dp), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText(label, Modifier.width(78.dp))
                 Box(Modifier.weight(1f)) { Bar(d.sets.toFloat() / top, color = tone.Flame) }
                 Text(if (d.exercises == 0) "–" else "${d.exercises} ex · ${d.sets} sets", Modifier.width(96.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End)
             }
         }
     }
-    Text("The log keeps your last ${WorkoutLog.MAX} entries. It stays on your phone.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("The log keeps your last ${WorkoutLog.MAX} entries. It stays on your phone.")
     FitGuide()
 }
 
@@ -264,12 +230,12 @@ internal fun ColumnScope.CircuitTool() {
         StepBy("Rounds", rounds, 1..10, 1) { rounds = it }
         SectionTitle("Exercises")
         val shown = CircuitPlan.names(typed)
-        if (typed.isEmpty()) Text("No names typed. The timer uses these 8 exercises:", color = extra.muted)
+        if (typed.isEmpty()) MutedText("No names typed. The timer uses these 8 exercises:")
         WordChips(shown) { i -> if (typed.isEmpty()) typed = shown.toMutableList().also { it.removeAt(i) } else typed = typed.toMutableList().also { it.removeAt(i) } }
         AddField("Add an exercise", enabled = typed.size < CircuitPlan.MAX_NAMES) { typed = (if (typed.isEmpty()) emptyList() else typed) + it.trim().take(CircuitPlan.MAX_NAME) }
         if (typed.isNotEmpty()) GhostButton("Use the 8 standard exercises") { typed = emptyList() }
         val secs = CircuitPlan.totalSeconds(phases)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             FitLine("Total time", Fit.clock(secs.toDouble()), tone.Flame, big = true)
             FitLine("Work phases", "${phases.count { it.kind == CircuitPlan.Kind.Work }}")
         }

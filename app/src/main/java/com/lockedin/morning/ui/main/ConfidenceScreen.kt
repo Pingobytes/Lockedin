@@ -1,18 +1,9 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Icon
@@ -21,12 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -36,21 +23,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Confidence
 import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlin.math.roundToInt
 
 @Composable
@@ -66,13 +43,13 @@ private fun PercentSlider(label: String, value: Int, onChange: (Int) -> Unit) {
 @Composable
 fun GuessStep(onGo: (Int) -> Unit) {
     var guess by rememberSaveable { mutableStateOf(50) }
-    Spacer(Modifier.height(12.dp))
+    VerticalGap(12.dp)
     Text("What score do you expect?", style = MaterialTheme.typography.headlineSmall)
-    Text("Guess now. After the paper you see how close you were.", color = extra.muted, modifier = Modifier.padding(top = 4.dp, bottom = 20.dp))
+    MutedText("Guess now. After the paper you see how close you were.", modifier = Modifier.padding(top = 4.dp, bottom = 20.dp))
     PercentSlider("Your guess", guess) { guess = it }
-    Spacer(Modifier.height(16.dp))
+    VerticalGap(16.dp)
     BigButton("Save my guess and start", Modifier.fillMaxWidth()) { onGo(guess) }
-    Spacer(Modifier.height(10.dp))
+    VerticalGap(10.dp)
     GhostButton("Skip and start") { onGo(-1) }
 }
 
@@ -106,10 +83,10 @@ private fun GuessChart(tries: List<Confidence.Try>) {
     }
     Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Canvas(Modifier.size(12.dp)) { drawCircle(guess, size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx())) }
-        Text("  Your guess", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-        Spacer(Modifier.width(18.dp))
+        SupportingText("  Your guess")
+        HorizontalGap(18.dp)
         Canvas(Modifier.size(12.dp)) { drawCircle(real) }
-        Text("  Real score", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("  Real score")
     }
 }
 
@@ -125,12 +102,12 @@ fun ConfidenceScreen(id: String, onBack: () -> Unit) = GrowPage("Guess and resul
         Text(e.title, style = MaterialTheme.typography.headlineSmall)
         Text(Confidence.verdict(all) ?: "Guess your score before a practice test or a past paper. Then compare.",
             style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
-        AppCard(Modifier.fillMaxWidth()) { GuessChart(all.takeLast(10)) }
-        Spacer(Modifier.height(16.dp))
-        if (add) AppCard(Modifier.fillMaxWidth()) {
+        FullCard { GuessChart(all.takeLast(10)) }
+        VerticalGap(16.dp)
+        if (add) FullCard {
             PercentSlider("Your guess", guess) { guess = it }
             PercentSlider("Real score", real) { real = it }
-            Spacer(Modifier.height(8.dp))
+            VerticalGap(8.dp)
             BigButton("Save", height = 50.dp) { Confidence.save(id, Time.today(), Confidence.OWN, guess, real); add = false }
         } else GhostButton("Add a guess and result") { add = true }
         if (all.isNotEmpty()) {

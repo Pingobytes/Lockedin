@@ -2,27 +2,16 @@ package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
@@ -38,13 +27,6 @@ import androidx.compose.ui.unit.sp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Results
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
 import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 
@@ -60,7 +42,7 @@ fun ResultsScreen(onBack: () -> Unit) = GrowPage("Exam results", onBack) { pad -
 
     LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp)) {
         item {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Scatter(list)
                 Text(Results.say(list), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
             }
@@ -69,7 +51,7 @@ fun ResultsScreen(onBack: () -> Unit) = GrowPage("Exam results", onBack) { pad -
         }
         item { SectionTitle("Your exams") }
         if (past.isEmpty()) item {
-            Text("No exams are over yet. Add your exams on the Study tab.", color = extra.muted)
+            MutedText("No exams are over yet. Add your exams on the Study tab.")
         } else item {
             Group {
                 past.forEachIndexed { i, e ->
@@ -152,14 +134,14 @@ private fun MarkDialog(e: Exams.Exam, onClose: () -> Unit) {
             Column {
                 OutlinedTextField(text, { text = it.filter { c -> c.isDigit() }.take(3) }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text("Percent, 0 to 100") }, suffix = { Text("%") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                Spacer(Modifier.height(6.dp))
-                Text("Only you see it.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                VerticalGap(6.dp)
+                SupportingText("Only you see it.")
             }
         },
-        confirmButton = { TextButton(enabled = n != null && n in 0..100, onClick = { Exams.setMark(e.id, n!!); onClose() }) { Text("Save") } },
+        confirmButton = { TextAction("Save", enabled = n != null && n in 0..100) { Exams.setMark(e.id, n!!); onClose() } },
         dismissButton = {
             if (e.mark in 0..100) TextButton(onClick = { Exams.setMark(e.id, -1); onClose() }) { Text("Remove", color = tone.Rose) }
-            else TextButton(onClick = onClose) { Text("Cancel") }
+            else TextAction("Cancel", onClick = onClose)
         },
     )
 }

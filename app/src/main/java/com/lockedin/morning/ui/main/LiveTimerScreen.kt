@@ -1,25 +1,11 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,18 +27,10 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.LiveTimer
 import com.lockedin.morning.guard.Study
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Box
-import com.lockedin.morning.ui.theme.Brand
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 
 /** A small sun, as on the line of the timer. */
@@ -79,16 +57,16 @@ private fun LockPicture() {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("16:20", color = Color.White, style = MaterialTheme.typography.labelMedium)
-            Spacer(Modifier.width(8.dp))
+            HorizontalGap(8.dp)
             Row(Modifier.clip(CircleShape).background(Color(0xFFE09A2B)).padding(horizontal = 9.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                 Canvas(Modifier.size(14.dp)) { sun(center, size.width * 0.24f, Color(0xFF14213A)) }
-                Spacer(Modifier.width(4.dp))
+                HorizontalGap(4.dp)
                 Text(Time.clock(left), color = Color(0xFF14213A), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
             }
         }
         Text("16:20", color = Color.White, style = MaterialTheme.typography.displayMedium, modifier = Modifier.padding(top = 18.dp))
         Text("Tuesday 14 May", color = soft, style = MaterialTheme.typography.labelLarge)
-        Spacer(Modifier.height(20.dp))
+        VerticalGap(20.dp)
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xE61A2740)).padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -110,7 +88,7 @@ private fun LockPicture() {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { listOf("Pause", "Take a break").forEach { Text(it, color = Brand.Gold, style = MaterialTheme.typography.labelLarge) } }
         }
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
     }
 }
 
@@ -127,7 +105,7 @@ fun LiveTimerScreen(onBack: () -> Unit) = LifePage("Live timer", onBack) {
     LockPicture()
     Text("Your time, with the phone still locked", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
     Text("When you study or focus, the timer is on the lock screen and in the notification list. On Android 16 and newer it is also in the status bar.", color = extra.muted, textAlign = TextAlign.Center)
-    AppCard(Modifier.fillMaxWidth()) { SwitchRow("Show the live timer", on) { s.liveTimer = it; LiveTimer.refresh(); if (it) ask() } }
+    FullCard { SwitchRow("Show the live timer", on) { s.liveTimer = it; LiveTimer.refresh(); if (it) ask() } }
     if (on && !chip) Group { LineRow(null, "Show it in the status bar", "Your phone asks you to allow live updates for this app", onClick = { LiveTimer.ask(ctx) }, end = { More() }) }
     if (on && !watch(App.lock) { App.lock.studyOn }) BigButton("Try it for 1 minute") { ask(); LiveTimer.tryIt(ctx) }
     Group {

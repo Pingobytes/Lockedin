@@ -2,13 +2,7 @@ package com.lockedin.morning.learn.make
 
 import com.lockedin.morning.learn.ColourMath
 import com.lockedin.morning.learn.puzzle.Pt
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.pow
-import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 import kotlin.random.Random
 
 /** The models behind the design bench: plans, folding, colour, cutting, assembly, circuits, signs and space. */

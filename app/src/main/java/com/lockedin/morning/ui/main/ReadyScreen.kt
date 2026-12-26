@@ -1,41 +1,20 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Ready
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 /** Unified exam readiness hub: one 0..100 score built from chapters, re-reads, cards, recall checks and logistics. */
 @Composable
@@ -68,12 +47,12 @@ fun ReadyScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = Grow
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(e.title, style = MaterialTheme.typography.headlineSmall)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Ring(r.score / 100f, Modifier.size(96.dp), color = color, stroke = 10.dp) {
                     Text("${r.score}", style = MaterialTheme.typography.headlineMedium, color = color)
                 }
-                Spacer(Modifier.width(18.dp))
+                HorizontalGap(18.dp)
                 Column(Modifier.weight(1f)) {
                     Text(r.label, style = MaterialTheme.typography.titleLarge)
                     Text(
@@ -110,18 +89,18 @@ fun ReadyScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = Grow
                     Ring(part.percent / 100f, Modifier.size(38.dp), color = pColor, stroke = 4.dp) {
                         Text(if (part.done) "✓" else "${part.percent}", style = MaterialTheme.typography.labelSmall, color = pColor)
                     }
-                    Spacer(Modifier.width(14.dp))
+                    HorizontalGap(14.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(part.title, style = MaterialTheme.typography.titleMedium)
-                        Text(part.detail, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        MediumTitle(part.title)
+                        SupportingText(part.detail)
                     }
-                    Spacer(Modifier.width(10.dp))
+                    HorizontalGap(10.dp)
                     More()
                 }
             }
         }
 
-        Spacer(Modifier.height(4.dp))
+        VerticalGap(4.dp)
         Text(
             "Weights: chapters 35%, card memory 20%, recall check 20%, re-reads 15%, exam-day prep 10%.",
             style = MaterialTheme.typography.bodySmall, color = extra.muted,

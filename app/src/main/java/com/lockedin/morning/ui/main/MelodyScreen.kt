@@ -6,54 +6,27 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,22 +41,12 @@ import com.lockedin.morning.learn.Melody
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.learn.Speak
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Ring
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.onColor
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 /** Asks for the microphone if you did not allow it yet, then does [go]. */
 @Composable
@@ -218,7 +181,7 @@ fun MelodyScreen(onBack: () -> Unit) = GrowPage("Say it like them", onBack) { pa
                     Text(Melody.word(r.all), color = if (r.all >= 70) tone.Mint else tone.Gold, style = MaterialTheme.typography.headlineSmall)
                     Text(r.tip, Modifier.padding(top = 2.dp, bottom = 12.dp), color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                     Row(horizontalArrangement = Arrangement.spacedBy(26.dp)) { listOf("Melody" to r.melody, "Rhythm" to r.rhythm, "Speed" to r.speed).forEach { (n, v) -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Ring(v / 100f, Modifier.size(62.dp), color = if (v >= 70) tone.Mint else tone.Gold, stroke = 6.dp) { Text("$v", style = MaterialTheme.typography.titleMedium) }; Text(n, Modifier.padding(top = 4.dp), extra.muted, MaterialTheme.typography.labelMedium) } } }
+                        Ring(v / 100f, Modifier.size(62.dp), color = if (v >= 70) tone.Mint else tone.Gold, stroke = 6.dp) { MediumTitle("$v") }; Text(n, Modifier.padding(top = 4.dp), extra.muted, MaterialTheme.typography.labelMedium) } } }
                 } else Text(when { now == Now.YOU -> "Say it now"; them == null -> "The voice gets ready…"; else -> "Listen to how the voice goes up and down. Then say it the same way." }, color = extra.muted, textAlign = TextAlign.Center)
             }
         }

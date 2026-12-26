@@ -2,9 +2,7 @@ package com.lockedin.morning.learn.speech
 
 import com.lockedin.morning.learn.kit.Shelf
 import com.lockedin.morning.learn.puzzle.Pt
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.atan2
+import kotlin.math.*
 import kotlin.random.Random
 import kotlinx.serialization.Serializable
 

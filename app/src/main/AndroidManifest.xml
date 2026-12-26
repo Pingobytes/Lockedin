@@ -219,6 +219,10 @@
         </service>
         <!-- learn/Nano.kt starts it when it is needed, not at each app start. -->
         <provider android:name="com.google.mlkit.common.internal.MlKitInitProvider" android:authorities="${applicationId}.mlkitinitprovider" tools:node="remove" />
+        <!-- Push.init supplies the project's options when Friends is enabled.
+             No default options are bundled for the automatic provider. -->
+        <provider android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider" tools:node="remove" />
         <service android:name="com.google.firebase.components.ComponentDiscoveryService" android:exported="false">
             <meta-data android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar" tools:node="remove" />
         </service>

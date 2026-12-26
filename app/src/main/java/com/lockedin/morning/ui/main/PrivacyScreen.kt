@@ -1,26 +1,16 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -30,10 +20,6 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Crash
 import com.lockedin.morning.core.Pro
 import com.lockedin.morning.core.Social
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 /** The privacy policy. PRIVACY.md in the repository has the same text: change both together. */
@@ -84,7 +70,7 @@ fun PrivacyPage() {
     val friends = watch { App.settings.socialOn }
     val key = watch { App.settings.proKey.isNotEmpty() }
     AppCard(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text("Your data on the server", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("Your data on the server")
         Text(when {
             friends && key -> "Friends is on, and you have a Pro key. The server has your friends profile and maybe a cloud backup."
             friends -> "Friends is on. The server has your friends profile."
@@ -92,18 +78,18 @@ fun PrivacyPage() {
             else -> "Friends is off and you have no Pro key. The server has no data about you."
         }, style = MaterialTheme.typography.bodyMedium, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
         if (friends || key) {
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             GhostButton(if (busy) "Deleting…" else "Delete my server data", color = tone.Rose) { if (!busy) ask = true }
         }
     }
     AppCard(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Text("Privacy policy", style = MaterialTheme.typography.titleLarge)
-        Text("Last change: ${Privacy.UPDATED}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("Last change: ${Privacy.UPDATED}")
         Privacy.TEXT.forEach { (t, b) ->
             Text(t, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 14.dp))
             Text(b, style = MaterialTheme.typography.bodyMedium, color = extra.muted, modifier = Modifier.padding(top = 2.dp))
         }
-        Spacer(Modifier.height(14.dp))
+        VerticalGap(14.dp)
         GhostButton("Open on the web") { openUrl(ctx, Privacy.URL) }
     }
     if (ask) AlertDialog(
@@ -124,7 +110,7 @@ fun PrivacyPage() {
                 }
             }) { Text("Delete", color = tone.Rose) }
         },
-        dismissButton = { TextButton(onClick = { ask = false }) { Text("Cancel") } },
+        dismissButton = { TextAction("Cancel") { ask = false } },
     )
 }
 
@@ -148,14 +134,14 @@ fun CrashDialog() {
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            TextAction("Send") {
                 trace = null
                 App.scope.launch {
                     val ok = try { Crash.send(ctx, t); true } catch (_: Exception) { false }
                     scope.launch { toast(ctx, if (ok) "Thank you. The report is sent." else "No connection. The app asks again next time.", true) }
                 }
-            }) { Text("Send") }
+            }
         },
-        dismissButton = { TextButton(onClick = { Crash.clear(ctx); trace = null }) { Text("Do not send") } },
+        dismissButton = { TextAction("Do not send") { Crash.clear(ctx); trace = null } },
     )
 }

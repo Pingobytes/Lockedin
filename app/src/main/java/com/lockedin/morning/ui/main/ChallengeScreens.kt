@@ -8,26 +8,16 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -44,14 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Challenges
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -133,7 +116,7 @@ fun ChallengesScreen(onBack: () -> Unit) = LifePage("Challenges", onBack) {
     @Composable
     fun card(c: Challenges.Challenge) {
         val yesterday = today.minusDays(1)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(c.text, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 Text((if (c.running(today)) "Day ${c.dayNo(today)} of ${c.length} · " else "") + summary(c, today), color = extra.muted, textAlign = TextAlign.Center)
@@ -146,11 +129,11 @@ fun ChallengesScreen(onBack: () -> Unit) = LifePage("Challenges", onBack) {
                     if (c.canTick(yesterday, today)) TextButton(onClick = { Challenges.change { Challenges.toggle(it, c.id, yesterday, today) } }) {
                         Text(if (c.ticked(yesterday)) "Undo yesterday" else "I did it yesterday")
                     }
-                    TextButton(onClick = { scope.launch { sharePng(ctx, challengePicture(c, today), "challenge", "Challenge a friend") } }) { Text("Challenge a friend") }
+                    TextAction("Challenge a friend") { scope.launch { sharePng(ctx, challengePicture(c, today), "challenge", "Challenge a friend") } }
                     if (removing == c.id) {
-                        TextButton(onClick = { Challenges.change { Challenges.remove(it, c.id) }; removing = 0 }) { Text("Yes, remove") }
-                        TextButton(onClick = { removing = 0 }) { Text("Keep") }
-                    } else TextButton(onClick = { removing = c.id }) { Text("Remove") }
+                        TextAction("Yes, remove") { Challenges.change { Challenges.remove(it, c.id) }; removing = 0 }
+                        TextAction("Keep") { removing = 0 }
+                    } else TextAction("Remove") { removing = c.id }
                 }
             }
         }
@@ -158,7 +141,7 @@ fun ChallengesScreen(onBack: () -> Unit) = LifePage("Challenges", onBack) {
 
     running.forEach { card(it) }
     if (room && (adding || running.isEmpty())) {
-        Text("New challenge", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
+        MediumTitle("New challenge", modifier = Modifier.fillMaxWidth())
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Challenges.IDEAS.forEach { i -> SelectChip(i, text == i) { text = i } }
         }

@@ -14,18 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.Lifecycle
-import com.lockedin.morning.ui.theme.LocalLockTick
-import com.lockedin.morning.ui.theme.LocalSettingsTick
+import com.lockedin.morning.ui.theme.*
 import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.lifecycleScope
 import com.lockedin.morning.App
 import com.lockedin.morning.data.Genres
-import com.lockedin.morning.learn.Lessons
-import com.lockedin.morning.learn.Notes
-import com.lockedin.morning.learn.YouTube
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.onboarding.Onboarding
-import com.lockedin.morning.ui.theme.LockedInTheme
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {

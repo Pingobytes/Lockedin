@@ -1,6 +1,5 @@
 package com.lockedin.morning.ui.focus
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
@@ -33,7 +32,7 @@ internal fun MorePasses(keys: List<String>) {
             DField("Link from your teacher", url, 1000) { url = it }; DField("What is it?", title, 80) { title = it }
             Fine("Time", min, 2, 60, " min") { min = it }
             BigButton("Save the link", enabled = Extras.good(url)) { put { it.copy(links = (it.links + Extras.LinkPass(url.trim(), title.trim(), min)).takeLast(20)) }; url = ""; title = "" }
-            r.links.forEach { l -> CardBox { Text(l.title.ifBlank { Extras.host(l.url) }, style = MaterialTheme.typography.titleMedium); Text("${Extras.host(l.url)} · ${l.minutes} min", color = extra.muted)
+            r.links.forEach { l -> CardBox { MediumTitle(l.title.ifBlank { Extras.host(l.url) }); MutedText("${Extras.host(l.url)} · ${l.minutes} min")
                 Row { Link("Open now") { put { it }; Extras.begin(l.url, handler(ctx, l.url), l.minutes); r = Extras.rules; openUrl(ctx, l.url) }; Delete(l.url) { put { it.copy(links = it.links - l) } } } } }
             r.open?.takeIf { it.until > Time.now() && !it.cite }?.let { o -> DText("Open now: ${Extras.host(o.url)}, ${(o.until - Time.now()) / 60_000 + 1} min left."); Link("End this pass") { put { it.copy(open = null) } } }
             DText("In a browser the pass stops when you go to a different page. In an app the pass stops after its time, because the app cannot see the page.")
@@ -88,7 +87,7 @@ private fun Friends(keys: List<String>, r: Extras.Rules, put: ((Extras.Rules) ->
     BigButton("Plan it", enabled = title.isNotBlank() && app.isNotBlank() && t != null) { val x = Extras.Together(title.trim(), app, Time.todayDate().atTime(t).atZone(Time.zone()).toInstant().toEpochMilli(), min, link.trim().takeIf(Extras::good).orEmpty()); put { it.copy(together = (it.together + x).takeLast(10)) }; title = "" }
     r.together.sortedByDescending { it.at }.forEach { x -> CardBox {
         val z = java.time.Instant.ofEpochMilli(x.at).atZone(Time.zone())
-        Text(x.title, style = MaterialTheme.typography.titleMedium); Text("${Guard.appName(ctx, x.app)} · ${z.toLocalDate()} ${Time.hhmm(z.hour * 60 + z.minute)} · ${x.minutes} min", color = extra.muted)
+        MediumTitle(x.title); MutedText("${Guard.appName(ctx, x.app)} · ${z.toLocalDate()} ${Time.hhmm(z.hour * 60 + z.minute)} · ${x.minutes} min")
         Row { Link(if (x.paid) "Open again" else "Start (uses ${x.minutes} min)") { start(x); if (x.link.isNotEmpty() && Extras.rules.together.any { it.paid && it.at == x.at && it.title == x.title }) openUrl(ctx, x.link) }; Delete(x) { put { it.copy(together = it.together - x) } } }
         Send("Send to a friend", x.title) { "Watch “${x.title}” with me. Open this in LockedIn → App passes → More.\n" + Packs.wrap("film", Extras.Together.serializer(), x.copy(paid = false)) }
     } }

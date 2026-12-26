@@ -4,9 +4,7 @@ import com.lockedin.morning.learn.Formula
 import com.lockedin.morning.learn.PracticeDesk.Prompt
 import com.lockedin.morning.learn.SkillBook
 import com.lockedin.morning.learn.kit.Shelf
-import kotlin.math.abs
-import kotlin.math.atan
-import kotlin.math.roundToInt
+import kotlin.math.*
 import kotlin.random.Random
 import kotlinx.serialization.Serializable
 

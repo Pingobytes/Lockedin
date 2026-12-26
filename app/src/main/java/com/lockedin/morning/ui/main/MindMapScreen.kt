@@ -1,57 +1,32 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
@@ -64,36 +39,22 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.*
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.StudySession
 import com.lockedin.morning.learn.MindMap
 import com.lockedin.morning.learn.Recall
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.onColor
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import com.lockedin.morning.ui.text.*
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 @Composable
 private fun branchColours(): List<Color> = listOf(tone.Sky, tone.Gold, tone.Mint, tone.Rose, tone.Iris, tone.Flame)
@@ -136,10 +97,10 @@ fun MindMapsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Min
                 AppCard(Modifier.fillMaxWidth(), onClick = { onOpen("mindmap/${m.id}") }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         MapShape(m, Modifier.size(width = 76.dp, height = 52.dp))
-                        Spacer(Modifier.width(14.dp))
+                        HorizontalGap(14.dp)
                         Column(Modifier.weight(1f)) {
                             Text(m.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("${m.nodes.size} ${if (m.nodes.size == 1) "branch" else "branches"}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                            SupportingText("${m.nodes.size} ${if (m.nodes.size == 1) "branch" else "branches"}")
                         }
                         More()
                     }
@@ -147,7 +108,7 @@ fun MindMapsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Min
             }
         }
         if (maps.size < MindMap.MAX_MAPS) BigButton("New map", Modifier.padding(vertical = 14.dp)) { onOpen("mindmap/0") }
-        else Text("You have ${MindMap.MAX_MAPS} maps. Delete one to make a new one.", color = extra.muted, modifier = Modifier.padding(vertical = 14.dp))
+        else MutedText("You have ${MindMap.MAX_MAPS} maps. Delete one to make a new one.", modifier = Modifier.padding(vertical = 14.dp))
     }
 }
 
@@ -340,8 +301,8 @@ private fun Editor(map: MindMap.Map, modifier: Modifier, onBack: () -> Unit) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             undo?.let { old ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Deleted.", color = extra.muted, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { save(old); undo = null }) { Text("Undo") }
+                    MutedText("Deleted.", modifier = Modifier.weight(1f))
+                    TextAction("Undo") { save(old); undo = null }
                 }
             }
             var list by rememberSaveable { mutableStateOf(false) }
@@ -422,7 +383,7 @@ private fun Editor(map: MindMap.Map, modifier: Modifier, onBack: () -> Unit) {
                 LaunchedEffect(Unit) { delay(100); try { focus.requestFocus() } catch (_: IllegalStateException) {} }
             },
             confirmButton = { TextButton(enabled = typed.isNotBlank(), onClick = ::done) { Text(if (dialog == ADD) "Add" else "Save") } },
-            dismissButton = { TextButton(onClick = { dialog = NONE }) { Text("Cancel") } },
+            dismissButton = { TextAction("Cancel") { dialog = NONE } },
         )
     }
     if (dialog == DROP) {
@@ -432,13 +393,13 @@ private fun Editor(map: MindMap.Map, modifier: Modifier, onBack: () -> Unit) {
             title = { Text(if (sel == 0) "Delete this map?" else "Delete this branch?") },
             text = { Text(if (sel == 0) "The whole map goes away." else "$below more ${if (below == 1) "branch goes" else "branches go"} with it.") },
             confirmButton = {
-                TextButton(onClick = {
+                TextAction("Delete") {
                     dialog = NONE
                     if (sel == 0) { onBack(); App.settings.mindMaps = MindMap.remove(App.settings.mindMaps, map.id) }
                     else { undo = map; save(MindMap.delete(map, sel)); selected = 0 }
-                }) { Text("Delete") }
+                }
             },
-            dismissButton = { TextButton(onClick = { dialog = NONE }) { Text("Keep") } },
+            dismissButton = { TextAction("Keep") { dialog = NONE } },
         )
     }
 }

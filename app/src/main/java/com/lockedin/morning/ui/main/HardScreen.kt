@@ -1,39 +1,21 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,13 +27,6 @@ import com.lockedin.morning.App
 import com.lockedin.morning.data.Card
 import com.lockedin.morning.learn.Ai
 import com.lockedin.morning.learn.Hard
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
 import kotlinx.coroutines.launch
 
 /** Cards that you forget again and again, and ways to make them easier. */
@@ -91,35 +66,35 @@ fun HardScreen(onBack: () -> Unit) = GrowPage("Hard cards", onBack) { pad ->
         }
         list.forEach { c ->
             item(key = c.id) {
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Forgot(c.lapses)
-                    Spacer(Modifier.height(10.dp))
-                    Text(c.front, style = MaterialTheme.typography.titleMedium)
+                    VerticalGap(10.dp)
+                    MediumTitle(c.front)
                     Text(Hard.answer(c), style = MaterialTheme.typography.bodyMedium, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
                     if (c.explain.isNotBlank()) Text(c.explain, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp), maxLines = 3)
-                    Spacer(Modifier.height(6.dp))
+                    VerticalGap(6.dp)
                     if (busy == c.id) Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text("The AI is working", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        HorizontalGap(10.dp)
+                        SupportingText("The AI is working")
                     } else FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(onClick = { edit = c }) { Text("Change") }
-                        if (ai) TextButton(onClick = { run(c, "Split into smaller cards") { Hard.split(c) } }) { Text("Split") }
-                        if (ai) TextButton(onClick = { run(c, "Memory hook added") { Hard.hook(c) } }) { Text("Memory hook") }
-                        TextButton(onClick = { scope.launch { Hard.pause(c) } }) { Text("Pause", color = extra.muted) }
+                        TextAction("Change") { edit = c }
+                        if (ai) TextAction("Split") { run(c, "Split into smaller cards") { Hard.split(c) } }
+                        if (ai) TextAction("Memory hook") { run(c, "Memory hook added") { Hard.hook(c) } }
+                        TextButton(onClick = { scope.launch { Hard.pause(c) } }) { MutedText("Pause") }
                     }
                 }
             }
         }
         if (list.isNotEmpty() && !ai) item {
-            Text("This phone has no AI of its own that the app can use. Add an AI key in Settings, then the app can split cards and find memory hooks for you.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText("This phone has no AI of its own that the app can use. Add an AI key in Settings, then the app can split cards and find memory hooks for you.")
         }
         if (paused.isNotEmpty()) item {
             SectionTitle("Paused")
             Group {
                 paused.take(20).forEachIndexed { i, c ->
                     if (i > 0) GroupLine(16.dp)
-                    LineRow(null, c.front, Hard.answer(c), faded = true, end = { TextButton(onClick = { scope.launch { Hard.pause(c, false) } }) { Text("Bring back") } })
+                    LineRow(null, c.front, Hard.answer(c), faded = true, end = { TextAction("Bring back") { scope.launch { Hard.pause(c, false) } } })
                 }
             }
         }
@@ -131,7 +106,7 @@ fun HardScreen(onBack: () -> Unit) = GrowPage("Hard cards", onBack) { pad ->
 @Composable
 private fun Forgot(n: Int) = Row(Modifier.semantics { contentDescription = "Forgotten $n times" }, verticalAlignment = Alignment.CenterVertically) {
     repeat(n.coerceAtMost(8)) { Box(Modifier.padding(end = 4.dp).size(8.dp).clip(CircleShape).background(tone.Rose)) }
-    Spacer(Modifier.width(4.dp))
+    HorizontalGap(4.dp)
     Text("Forgotten $n times", style = MaterialTheme.typography.labelMedium, color = tone.Rose)
 }
 
@@ -144,15 +119,15 @@ private fun EditCard(c: Card, onClose: () -> Unit, onSave: (String, String) -> U
         title = { Text("Change the card") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Ask for one thing only. A short answer is easier to remember.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Spacer(Modifier.height(10.dp))
+                SupportingText("Ask for one thing only. A short answer is easier to remember.")
+                VerticalGap(10.dp)
                 OutlinedTextField(front, { front = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("Question") })
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 OutlinedTextField(back, { back = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("Answer") })
-                if (c.kind == com.lockedin.morning.data.CardKind.MCQ) Text("The card becomes a flashcard.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
+                if (c.kind == com.lockedin.morning.data.CardKind.MCQ) SupportingText("The card becomes a flashcard.", modifier = Modifier.padding(top = 8.dp))
             }
         },
-        confirmButton = { TextButton(enabled = front.isNotBlank() && back.isNotBlank(), onClick = { onSave(front, back) }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        confirmButton = { TextAction("Save", enabled = front.isNotBlank() && back.isNotBlank()) { onSave(front, back) } },
+        dismissButton = { TextAction("Cancel", onClick = onClose) },
     )
 }

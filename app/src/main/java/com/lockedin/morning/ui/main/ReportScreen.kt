@@ -3,24 +3,13 @@ package com.lockedin.morning.ui.main
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,9 +26,7 @@ import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,9 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Report
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -117,21 +101,21 @@ fun ReportScreen(onBack: () -> Unit) {
             }
             item {
                 SectionTitle("Day by day", Modifier.padding(top = 8.dp, start = 4.dp))
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     PairBars(w.days)
                     Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Legend(tone.Mint, "Learning"); Spacer(Modifier.width(16.dp)); Legend(tone.Rose, "Distracting apps")
+                        Legend(tone.Mint, "Learning"); HorizontalGap(16.dp); Legend(tone.Rose, "Distracting apps")
                     }
                 }
             }
             if (w.apps.isNotEmpty()) item {
                 SectionTitle("Where the time went", Modifier.padding(top = 8.dp, start = 4.dp))
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     val max = w.apps.maxOf { it.sec }.coerceAtLeast(1)
                     w.apps.forEach { a ->
                         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(a.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("${Time.hm(a.sec.toLong())}, ${a.opens} opens", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                            SupportingText("${Time.hm(a.sec.toLong())}, ${a.opens} opens")
                         }
                         Box(Modifier.padding(top = 4.dp, bottom = 4.dp).fillMaxWidth().height(6.dp).clip(CircleShape).background(extra.stroke)) {
                             Box(Modifier.fillMaxWidth(a.sec.toFloat() / max).height(6.dp).clip(CircleShape).background(tone.Rose))
@@ -210,7 +194,7 @@ private fun Legend(c: Color, text: String) {
 @Composable
 private fun Reasons(reasons: List<Pair<String, Int>>) {
     SectionTitle("Why you opened them", Modifier.padding(top = 8.dp, start = 4.dp))
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             reasons.forEach { (r, n) ->
                 Text("$r, $n", style = MaterialTheme.typography.labelLarge,
@@ -241,8 +225,8 @@ private fun TriggerClock(s: com.lockedin.morning.learn.Triggers.Summary) {
     val subStyle = MaterialTheme.typography.labelSmall.copy(color = muted)
 
     SectionTitle("When urges hit", Modifier.padding(top = 8.dp, start = 4.dp))
-    AppCard(Modifier.fillMaxWidth()) {
-        Text(com.lockedin.morning.learn.Triggers.headline(s), style = MaterialTheme.typography.titleMedium)
+    FullCard {
+        MediumTitle(com.lockedin.morning.learn.Triggers.headline(s))
         Text(com.lockedin.morning.learn.Triggers.tip(peak), style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.padding(top = 2.dp))
         androidx.compose.foundation.Canvas(
             Modifier.fillMaxWidth().height(210.dp).padding(top = 12.dp).semantics {
@@ -305,7 +289,7 @@ private fun Notes(w: Report.Week) {
     }
     if (lines.isEmpty()) return
     SectionTitle("Highlights", Modifier.padding(top = 8.dp, start = 4.dp))
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 3.dp)) }
     }
 }

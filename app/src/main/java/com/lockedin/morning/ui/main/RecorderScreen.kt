@@ -19,62 +19,30 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Share
-import com.lockedin.morning.ui.theme.AlertDialog
+import androidx.compose.material.icons.rounded.*
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -91,22 +59,11 @@ import com.lockedin.morning.data.StudySession
 import com.lockedin.morning.learn.Recall
 import com.lockedin.morning.learn.Recordings
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -246,7 +203,7 @@ fun RecorderScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Cla
                         else drawRoundRect(red, Offset(size.width * 0.3f, size.height * 0.3f), Size(size.width * 0.4f, size.height * 0.4f), CornerRadius(8.dp.toPx()))
                     }
                 }
-                Text(if (n == null) "Tap to record" else "Tap to stop and save", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+                SupportingText(if (n == null) "Tap to record" else "Tap to stop and save")
                 problem?.let { Text(it, color = tone.Gold, textAlign = TextAlign.Center) }
                 if (n == null) OutlinedTextField(subject, { subject = it.replace("\n", "").take(Recordings.MAX_TITLE) }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text("Subject (you can leave this empty)") })
@@ -265,19 +222,19 @@ fun RecorderScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Cla
             if (l.rows.isEmpty() && l.orphans.isEmpty()) item {
                 Text("No recordings yet. Tap the red button when the lesson starts. Mark the important moments, and find them later.",
                     color = extra.muted, textAlign = TextAlign.Center)
-            } else item { Text("${Recordings.size(total)} used on this phone", color = extra.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth()) }
+            } else item { SupportingText("${Recordings.size(total)} used on this phone", modifier = Modifier.fillMaxWidth()) }
             items(l.rows, key = { it.e.id }) { r ->
                 AppCard(onClick = if (r.broken) null else ({ onOpen("recording/${r.e.id}") }), padding = PaddingValues(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Mic, null, tint = if (r.broken) tone.Gold else MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Text(r.e.title.ifBlank { "Lesson" }, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(date(r.e.start), color = extra.muted, style = MaterialTheme.typography.bodySmall)
+                            SupportingText(date(r.e.start))
                             Text(if (r.broken) "Broken: the phone cannot play it." else
                                 "${Recordings.time(r.e.ms)} · ${Recordings.size(r.bytes)} · ${r.e.marks.size} ${if (r.e.marks.size == 1) "mark" else "marks"}",
                                 color = if (r.broken) tone.Gold else extra.muted, style = MaterialTheme.typography.bodySmall)
                         }
-                        if (r.broken) TextButton({ delete = Recordings.fileName(r.e.id) }) { Text("Delete") }
+                        if (r.broken) TextAction("Delete") { delete = Recordings.fileName(r.e.id) }
                     }
                 }
             }
@@ -285,10 +242,10 @@ fun RecorderScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Cla
                 AppCard(padding = PaddingValues(start = 16.dp, top = 6.dp, bottom = 6.dp, end = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Broken recording", style = MaterialTheme.typography.titleMedium)
-                            Text("${o.name} · ${Recordings.size(o.bytes)}", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+                            MediumTitle("Broken recording")
+                            SupportingText("${o.name} · ${Recordings.size(o.bytes)}")
                         }
-                        TextButton({ delete = o.name }) { Text("Delete") }
+                        TextAction("Delete") { delete = o.name }
                     }
                 }
             }
@@ -446,7 +403,7 @@ private fun Player(e: Recordings.Entry, onBack: () -> Unit, makeCards: () -> Uni
             OutlinedTextField(title, { v -> title = v.replace("\n", "").take(Recordings.MAX_TITLE); Recordings.edit(e.id) { it.copy(title = title) } },
                 Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name") })
         }
-        item { Text("${date(e.start)} · ${Recordings.time(total)}", color = extra.muted) }
+        item { MutedText("${date(e.start)} · ${Recordings.time(total)}") }
         if (broken) item { Text("The phone cannot play this recording. You can delete it.", color = tone.Gold) }
         item {
             SeekBar(at, total, e.marks, ::seek)
@@ -477,14 +434,14 @@ private fun Player(e: Recordings.Entry, onBack: () -> Unit, makeCards: () -> Uni
             }
         }
         item { SectionTitle("Marks") }
-        if (e.marks.isEmpty()) item { Text("No marks. Next time, tap “Mark this moment” while you record.", color = extra.muted) }
+        if (e.marks.isEmpty()) item { MutedText("No marks. Next time, tap “Mark this moment” while you record.") }
         items(e.marks.size) { i ->
             val m = e.marks[i]
             var text by rememberSaveable(i) { mutableStateOf(m.text) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TextButton({ seek(m.at) }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Jump to ${Recordings.time(m.at)}" }) {
                     Icon(Icons.Rounded.Flag, null, Modifier.size(18.dp), tint = tone.Gold)
-                    Spacer(Modifier.width(4.dp))
+                    HorizontalGap(4.dp)
                     Text(Recordings.time(m.at))
                 }
                 OutlinedTextField(text, { v ->
@@ -496,15 +453,15 @@ private fun Player(e: Recordings.Entry, onBack: () -> Unit, makeCards: () -> Uni
         item {
             val n = e.marks.count { it.text.isNotBlank() }
             BigButton("Make cards from marks", enabled = n > 0) { pause(); makeCards() }
-            if (n == 0 && e.marks.isNotEmpty()) Text("Write a text on a mark first.", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+            if (n == 0 && e.marks.isNotEmpty()) SupportingText("Write a text on a mark first.")
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 TextButton({ scope.launch { share(ctx, e.id, title) } }, Modifier.heightIn(min = 48.dp)) {
-                    Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(8.dp)); Text("Share")
+                    Icon(Icons.Rounded.Share, null); HorizontalGap(8.dp); Text("Share")
                 }
                 TextButton({ delete = true }, Modifier.heightIn(min = 48.dp)) {
-                    Icon(Icons.Rounded.Delete, null, tint = tone.Rose); Spacer(Modifier.width(8.dp)); Text("Delete", color = tone.Rose)
+                    Icon(Icons.Rounded.Delete, null, tint = tone.Rose); HorizontalGap(8.dp); Text("Delete", color = tone.Rose)
                 }
             }
         }
@@ -519,11 +476,11 @@ private fun MakeCards(e: Recordings.Entry, done: () -> Unit) = GrowPage("Cards f
     val good = questions.indices.filter { answers.getOrNull(it)?.isNotBlank() == true }
     LazyColumn(Modifier.fillMaxSize().padding(pad).imePadding(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Text("Write the answer for each question. A card without an answer is not saved.", color = extra.muted) }
+        item { MutedText("Write the answer for each question. A card without an answer is not saved.") }
         items(questions.size) { i ->
             AppCard {
-                Text(questions[i], style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(8.dp))
+                MediumTitle(questions[i])
+                VerticalGap(8.dp)
                 OutlinedTextField(answers.getOrElse(i) { "" }, { v -> answers = ArrayList(answers).also { it[i] = v.take(300) } },
                     Modifier.fillMaxWidth(), label = { Text("Answer") })
             }

@@ -3,52 +3,26 @@ package com.lockedin.morning.ui.main
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -60,37 +34,21 @@ import androidx.compose.ui.unit.em
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.StudySession
-import com.lockedin.morning.learn.Ai
-import com.lockedin.morning.learn.Essays
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.Essays.Essay
-import com.lockedin.morning.learn.Recall
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Tabs
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 private fun put(e: Essay) { App.settings.essays = Essays.put(App.settings.essays, e) }
 
 @Composable
 private fun Words(value: String, label: String, lines: Int = 1, max: Int = 600, hint: String? = null, set: (String) -> Unit) =
     OutlinedTextField(value, { set((if (lines == 1) it.replace("\n", "") else it).take(max)) }, Modifier.fillMaxWidth(), minLines = lines, singleLine = lines == 1, label = { Text(label) },
-        placeholder = if (hint == null) null else ({ Text(hint, color = extra.muted) }), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
+        placeholder = if (hint == null) null else ({ MutedText(hint) }), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
 
 /** The essay as a page: each part is as high as its share of the words, and fills when its plan is ready. */
 @Composable
@@ -111,7 +69,7 @@ private fun Shape(blocks: List<Essays.Block>, at: Int, small: Boolean = false, m
                         Text(b.name, style = MaterialTheme.typography.titleSmall)
                         if (high >= 44) Text(b.tip, style = MaterialTheme.typography.bodySmall, maxLines = if (high > 80) 2 else 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Spacer(Modifier.width(10.dp))
+                    HorizontalGap(10.dp)
                     Text("${b.words}", style = MaterialTheme.typography.labelLarge)
                 }
             }
@@ -143,7 +101,7 @@ fun EssaysScreen(onBack: () -> Unit, onOpen: (Long) -> Unit) = LifePage("Essay p
         AppCard(Modifier.fillMaxWidth(), onClick = { onOpen(e.id) }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Shape(Essays.blocks(e), -1, small = true, modifier = Modifier.width(54.dp))
-                Spacer(Modifier.width(16.dp))
+                HorizontalGap(16.dp)
                 Column(Modifier.weight(1f)) {
                     Text(e.question, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     val n = Essays.words(e.draft)
@@ -181,17 +139,17 @@ fun EssayScreen(id: Long, onBack: () -> Unit, onWrite: () -> Unit) {
 
 /** The fields of one part of the plan. */
 @Composable
-private fun Part(e: Essay, at: Int, go: (Int) -> Unit) = AppCard(Modifier.fillMaxWidth()) {
+private fun Part(e: Essay, at: Int, go: (Int) -> Unit) = FullCard {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when (at) {
             0 -> {
                 Text("Introduction", style = MaterialTheme.typography.titleLarge)
-                Text("Give your answer to the question in one sentence. Each paragraph then proves it.", color = extra.muted)
+                MutedText("Give your answer to the question in one sentence. Each paragraph then proves it.")
                 Words(e.thesis, "My answer", lines = 3) { put(e.copy(thesis = it)) }
             }
             e.paras.size + 1 -> {
                 Text("Conclusion", style = MaterialTheme.typography.titleLarge)
-                Text("Say your answer again in new words. Then say why it matters. Do not add new proof.", color = extra.muted)
+                MutedText("Say your answer again in new words. Then say why it matters. Do not add new proof.")
                 Words(e.close, "How I end", lines = 3) { put(e.copy(close = it)) }
             }
             else -> {
@@ -224,18 +182,18 @@ private fun Bank(e: Essay) {
     var from by rememberSaveable { mutableStateOf("") }
     var made by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Words(text, "Quote or fact", lines = 2, hint = "Type it word for word") { text = it }
             Words(from, "Where it is from", max = 80, hint = "Act 3, page 41") { from = it }
             BigButton("Add to the bank", enabled = text.isNotBlank()) { put(Essays.addQuote(e, text, from)); text = ""; made = null }
         }
     }
-    if (e.quotes.isEmpty()) { Text("Collect your proof here first. Then the plan is quick.", color = extra.muted, modifier = Modifier.fillMaxWidth()); return }
+    if (e.quotes.isEmpty()) { MutedText("Collect your proof here first. Then the plan is quick.", modifier = Modifier.fillMaxWidth()); return }
     SectionTitle(if (e.quotes.size == 1) "1 quote" else "${e.quotes.size} quotes")
     e.quotes.forEach { q ->
         val places = e.paras.mapIndexedNotNull { i, p -> if (q.id in p.quotes) i + 1 else null }
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row {
                 Column(Modifier.weight(1f)) {
                     Text("“${q.text}”", style = MaterialTheme.typography.titleMedium, lineHeight = 1.4.em)
@@ -263,7 +221,7 @@ private fun Checked(e: Essay, onWrite: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var says by rememberSaveable { mutableStateOf("") }
     if (e.draft.isBlank()) {
-        Text("You have no text yet. When you write, this page checks the length, the quotes, long sentences and words that come too often.", color = extra.muted, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        MutedText("You have no text yet. When you write, this page checks the length, the quotes, long sentences and words that come too often.", modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
         BigButton("Start to write", onClick = onWrite)
         return
     }
@@ -271,7 +229,7 @@ private fun Checked(e: Essay, onWrite: () -> Unit) {
     SectionTitle("$good of ${notes.size} checks are good")
     Group { notes.sortedBy { it.good }.forEachIndexed { i, n -> if (i > 0) GroupLine(); LineRow(if (n.good) Icons.Rounded.Check else Icons.Rounded.Warning, n.title, n.text, tint = if (n.good) tone.Mint else tone.Gold) } }
     if (e.minutes > 0) Text("You wrote for ${e.minutes} minutes.", style = MaterialTheme.typography.bodyMedium, color = extra.muted, modifier = Modifier.fillMaxWidth())
-    if (says.isNotEmpty()) AppCard(Modifier.fillMaxWidth()) { Text("What the AI thinks", style = MaterialTheme.typography.titleMedium); Text(says, lineHeight = 1.5.em, modifier = Modifier.padding(top = 8.dp)) }
+    if (says.isNotEmpty()) FullCard { MediumTitle("What the AI thinks"); Text(says, lineHeight = 1.5.em, modifier = Modifier.padding(top = 8.dp)) }
     BigButton("Write more", onClick = onWrite)
     if (Ai.configured()) {
         if (busy) CircularProgressIndicator(Modifier.size(28.dp))
@@ -279,7 +237,7 @@ private fun Checked(e: Essay, onWrite: () -> Unit) {
             busy = true
             scope.launch { says = withContext(Dispatchers.IO) { try { Ai.ask(Essays.prompt(e)).trim() } catch (x: Exception) { "The AI did not answer: ${x.message}" } }; busy = false }
         }
-        Text(Ai.where("the text of your essay") + ".", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText(Ai.where("the text of your essay") + ".")
     }
     GhostButton("Send the text to another app") { ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Essays.text(e)), "Send the essay")) }
 }
@@ -337,7 +295,7 @@ fun EssayWriteScreen(id: Long, onBack: () -> Unit) {
                     Text(when { left <= 0 -> "The time is over. Read it once more."; left <= minutes * 6 -> "%d:%02d left. Read it again now.".format(left / 60, left % 60)
                         n + e.target / 20 < goal -> "%d:%02d left. Be a little quicker: %d words.".format(left / 60, left % 60, goal); else -> "%d:%02d left. You are on time.".format(left / 60, left % 60) },
                         style = MaterialTheme.typography.titleSmall, color = if (left <= 0) tone.Rose else if (n + e.target / 20 < goal) tone.Gold else tone.Mint, modifier = Modifier.weight(1f))
-                    TextButton({ minutes = 0 }) { Text("Stop") }
+                    TextAction("Stop") { minutes = 0 }
                 }
             }
             val b = blocks[at]
@@ -349,7 +307,7 @@ fun EssayWriteScreen(id: Long, onBack: () -> Unit) {
                         val used = Essays.used(text, q)
                         Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable(enabled = !used) { text = (text.trimEnd() + " “${q.text}” ").take(Essays.MAX_DRAFT) }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (used) Icons.Rounded.Check else Icons.Rounded.Warning, null, Modifier.size(16.dp), tint = if (used) tone.Mint else tone.Gold)
-                            Spacer(Modifier.width(8.dp))
+                            HorizontalGap(8.dp)
                             Text("“${q.text}”" + if (used) "" else "  Tap to add", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, color = extra.muted)
                         }
                     }

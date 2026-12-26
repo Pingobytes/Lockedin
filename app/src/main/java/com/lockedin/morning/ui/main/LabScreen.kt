@@ -1,66 +1,35 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Haptics
-import com.lockedin.morning.learn.Lab
-import com.lockedin.morning.learn.LabDraw
-import com.lockedin.morning.learn.Toon
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 
 /** The drawing of an experiment. [t] is the time in seconds, and is read while it draws. */
 @Composable
@@ -108,8 +77,8 @@ fun LabScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Science 
                             LabPicture(e, remember(e) { e.start() }, Modifier.fillMaxWidth().aspectRatio(Toon.W / Toon.H), still = true) { 0.9f }
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(e.title, style = MaterialTheme.typography.titleSmall)
-                                Text(e.about, color = extra.muted, style = MaterialTheme.typography.bodySmall)
-                                Spacer(Modifier.height(5.dp))
+                                SupportingText(e.about)
+                                VerticalGap(5.dp)
                                 Dots(e, done, extra.stroke)
                             }
                         }
@@ -142,17 +111,17 @@ fun ExperimentScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                 LabPicture(e, v, Modifier.padding(horizontal = 20.dp).fillMaxWidth().aspectRatio(1.3f).clip(RoundedCornerShape(26.dp))) { (clock.value - from) / 1000f }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth().semantics(true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) { read.forEach { (name, x) -> Column(Modifier.weight(1f)) {
-                        Text(x, style = MaterialTheme.typography.titleMedium); Text(name, color = extra.muted, style = MaterialTheme.typography.bodySmall) } } }
+                        MediumTitle(x); SupportingText(name) } } }
                     val now = e.goals.indices.firstOrNull { Lab.key(e, it) !in done }
                     now?.let { i ->
                         AppCard(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), padding = PaddingValues(16.dp)) {
                             Text("Task ${i + 1} of ${e.goals.size}", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                            Text(e.goals[i].ask, style = MaterialTheme.typography.titleMedium)
+                            MediumTitle(e.goals[i].ask)
                         }
                     }
                     AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(16.dp)) {
                         e.knobs.forEachIndexed { i, k ->
-                            if (i > 0) Spacer(Modifier.height(10.dp))
+                            if (i > 0) VerticalGap(10.dp)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(k.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                                 if (k.names.isEmpty()) Text(k.show(v[i]).trim(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
@@ -171,9 +140,9 @@ fun ExperimentScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                                 did.reversed().forEach { i ->
                                     Row {
                                         Icon(Icons.Rounded.Check, "Done", Modifier.padding(top = 1.dp).size(20.dp), tone.Mint)
-                                        Spacer(Modifier.width(10.dp))
+                                        HorizontalGap(10.dp)
                                         Column(Modifier.weight(1f)) {
-                                            Text(e.goals[i].ask, color = extra.muted, style = MaterialTheme.typography.bodySmall)
+                                            SupportingText(e.goals[i].ask)
                                             Text(e.goals[i].why, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }

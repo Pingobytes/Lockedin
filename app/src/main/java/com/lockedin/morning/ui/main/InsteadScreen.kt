@@ -1,17 +1,9 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
@@ -20,33 +12,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.Instead
 import com.lockedin.morning.learn.Moves
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 /** A small drawing for one thing to do instead. */
 @Composable
@@ -116,13 +92,13 @@ fun InsteadCard(key: String, modifier: Modifier = Modifier, onDone: () -> Unit) 
     AppCard(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             InsteadArt(remember(text) { Instead.art(text) }, Modifier.size(64.dp))
-            Spacer(Modifier.width(14.dp))
+            HorizontalGap(14.dp)
             Column(Modifier.weight(1f)) {
-                Text("Instead of that", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Text(text, style = MaterialTheme.typography.titleMedium)
+                SupportingText("Instead of that")
+                MediumTitle(text)
             }
         }
-        Spacer(Modifier.height(12.dp))
+        VerticalGap(12.dp)
         GhostButton("I did it", color = tone.Mint) { Instead.did(); onDone() }
     }
 }
@@ -135,21 +111,21 @@ fun InsteadPage() {
     val week = watch { Instead.thisWeek() }
     var draft by remember { mutableStateOf("") }
     fun add() { Instead.add(draft); draft = "" }
-    Spacer(Modifier.height(8.dp))
-    AppCard(Modifier.fillMaxWidth()) {
+    VerticalGap(8.dp)
+    FullCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             InsteadArt(Instead.Art.Outside, Modifier.size(72.dp))
-            Spacer(Modifier.width(16.dp))
+            HorizontalGap(16.dp)
             Column {
                 Text("$week", style = MaterialTheme.typography.displaySmall)
-                Text("done this week", color = extra.muted)
+                MutedText("done this week")
             }
         }
-        Text("Write small things that take 2 minutes. When an app is blocked, you see one of them.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 10.dp))
+        SupportingText("Write small things that take 2 minutes. When an app is blocked, you see one of them.", modifier = Modifier.padding(top = 10.dp))
     }
-    Spacer(Modifier.height(14.dp))
+    VerticalGap(14.dp)
     OutlinedTextField(draft, { draft = it.replace("\n", "").take(Instead.MAX_TEXT) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Your own idea") })
-    Spacer(Modifier.height(10.dp))
+    VerticalGap(10.dp)
     BigButton("Add to my list", enabled = draft.isNotBlank() && list.size < Instead.MAX) { add() }
     if (list.isNotEmpty()) {
         SectionTitle("Your list")

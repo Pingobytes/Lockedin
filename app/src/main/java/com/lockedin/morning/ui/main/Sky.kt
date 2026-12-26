@@ -1,25 +1,19 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
@@ -70,11 +64,13 @@ private fun moon(c: Offset, r: Float) = Path().apply {
 @Composable
 fun SkyScene(min: Int, spans: List<Span>, modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
     val page = MaterialTheme.colorScheme.background
-    val turn = remember { Animatable(Sky.turn(min)) }
+    val target = Sky.turn(min)
+    val turn = remember { Animatable(target) }
     // Start in place. Only animate changes while this page is visible.
     val still = com.lockedin.morning.ui.theme.LowMotion.current
-    LaunchedEffect(min, still) {
-        if (still) turn.snapTo(Sky.turn(min)) else turn.animateTo(Sky.turn(min), tween(850, easing = FastOutSlowInEasing))
+    LaunchedEffect(target, still) {
+        if (turn.value == target) return@LaunchedEffect
+        if (still) turn.snapTo(target) else turn.animateTo(target, tween(850, easing = FastOutSlowInEasing))
     }
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {

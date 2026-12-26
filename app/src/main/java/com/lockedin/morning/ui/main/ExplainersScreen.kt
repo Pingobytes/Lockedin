@@ -4,56 +4,26 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,26 +32,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Find
-import com.lockedin.morning.learn.Toon
-import com.lockedin.morning.learn.Toons
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SkyBar
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 
 private fun seconds(l: Toon.Lesson) = "${l.ms / 1000} seconds"
 
@@ -141,7 +103,7 @@ private fun Hero(l: Toon.Lesson, note: String, onPlay: (Toon.Lesson) -> Unit) =
                 Text(l.title, color = Color.White, style = MaterialTheme.typography.headlineMedium)
                 Text("${l.group}, ${seconds(l)}", color = Color.White.copy(alpha = 0.86f), style = MaterialTheme.typography.bodySmall)
             }
-            Spacer(Modifier.width(12.dp))
+            HorizontalGap(12.dp)
             PlayDot(54.dp)
         }
     }
@@ -253,7 +215,7 @@ private fun Ending(l: Toon.Lesson, new: Boolean, next: Toon.Lesson?, again: () -
         l.points.forEach { p ->
             Row {
                 Icon(Icons.Rounded.Check, null, Modifier.padding(top = 2.dp).size(18.dp), Color(0xFFFFD27A))
-                Spacer(Modifier.width(10.dp))
+                HorizontalGap(10.dp)
                 Text(p, Modifier.weight(1f), Color.White, MaterialTheme.typography.bodyMedium)
             }
         }
@@ -261,7 +223,7 @@ private fun Ending(l: Toon.Lesson, new: Boolean, next: Toon.Lesson?, again: () -
         BigButton("Take the quiz", color = Color.White, textColor = Color(0xFF14213A)) { onOpen("quiz/${Toons.PREFIX}${l.id}") }
         if (next != null) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.13f)).clickable(role = Role.Button) { onOpen("explainer/${next.id}") }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(76.dp).aspectRatio(Toon.W / Toon.H).clip(RoundedCornerShape(12.dp))) { ToonPicture(next, Modifier.fillMaxSize()) }
-            Spacer(Modifier.width(12.dp))
+            HorizontalGap(12.dp)
             Column(Modifier.weight(1f)) {
                 Text("Next lesson", color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall)
                 Text(next.title, color = Color.White, style = MaterialTheme.typography.titleMedium)
@@ -270,7 +232,7 @@ private fun Ending(l: Toon.Lesson, new: Boolean, next: Toon.Lesson?, again: () -
         }
         Row(Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = again).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Replay, null, Modifier.size(20.dp), Color.White)
-            Spacer(Modifier.width(8.dp))
+            HorizontalGap(8.dp)
             Text("Watch it again", color = Color.White, style = MaterialTheme.typography.labelLarge)
         }
     }

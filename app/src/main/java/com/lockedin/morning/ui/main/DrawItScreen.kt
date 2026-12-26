@@ -1,24 +1,11 @@
 package com.lockedin.morning.ui.main
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -27,14 +14,8 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,9 +29,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,18 +42,11 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.toast
 import com.lockedin.morning.learn.DrawIt
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AlertDialog
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 
 /** The sheet is white in light and dark mode, so the pens do not change. */
@@ -242,7 +214,7 @@ fun DrawItScreen(onBack: () -> Unit) {
                 DrawnSheet(art, "Your drawing", Modifier.fillMaxWidth())
                 if (words.isEmpty()) Text("Compare your drawing with your book. What is missing?", color = extra.muted, textAlign = TextAlign.Center)
                 else {
-                    Text("Tick what you drew and labelled.", color = extra.muted)
+                    MutedText("Tick what you drew and labelled.")
                     words.forEachIndexed { i, w ->
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(i in ticked, role = Role.Checkbox) { on ->
                             ticked = if (on) ticked + i else ticked.filter { it != i }.toIntArray()
@@ -280,7 +252,7 @@ fun DrawItScreen(onBack: () -> Unit) {
                 OutlinedTextField(topic, { topic = it.take(DrawIt.MAX_TOPIC); error = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Topic") })
                 OutlinedTextField(list, { list = it.take(DrawIt.MAX_WORDS * (DrawIt.MAX_WORD + 1)) }, Modifier.fillMaxWidth(), minLines = 2, maxLines = 8,
                     label = { Text("Words to draw, one on each line") })
-                Text("The word list is hidden while you draw. You can leave it empty.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("The word list is hidden while you draw. You can leave it empty.")
                 if (error.isNotEmpty()) Text(error, color = tone.Rose)
                 BigButton("Start drawing") { start() }
                 if (saved.isNotEmpty()) {
@@ -293,7 +265,7 @@ fun DrawItScreen(onBack: () -> Unit) {
                             }
                         }
                     }
-                    Text("The app keeps your last ${DrawIt.MAX_SAVED} drawings.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText("The app keeps your last ${DrawIt.MAX_SAVED} drawings.")
                 }
             }
         }
@@ -302,8 +274,8 @@ fun DrawItScreen(onBack: () -> Unit) {
     if (stop && mode != DRAW_START) AlertDialog(
         onDismissRequest = { stop = false },
         title = { Text("Throw away this drawing?") },
-        confirmButton = { TextButton(onClick = { stop = false; mode = DRAW_START }) { Text("Throw away") } },
-        dismissButton = { TextButton(onClick = { stop = false }) { Text("Keep it") } },
+        confirmButton = { TextAction("Throw away") { stop = false; mode = DRAW_START } },
+        dismissButton = { TextAction("Keep it") { stop = false } },
     )
 
     // "Delete" asks first: the second tap deletes.
@@ -329,7 +301,7 @@ fun DrawItScreen(onBack: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { drop(big.id) }) { Text("Delete") } },
+        confirmButton = { TextAction("Delete") { drop(big.id) } },
         dismissButton = { TextButton(onClick = { close() }) { Text(if (ask) "Keep it" else "Close") } },
     )
 }

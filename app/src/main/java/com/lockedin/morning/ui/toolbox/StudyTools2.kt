@@ -1,53 +1,26 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Cite
-import com.lockedin.morning.learn.Daily
-import com.lockedin.morning.learn.Elements
-import com.lockedin.morning.learn.Shapes
-import com.lockedin.morning.learn.Vocab
-import com.lockedin.morning.learn.WordGoal
-import com.lockedin.morning.learn.Words
-import com.lockedin.morning.learn.studyNum
-import com.lockedin.morning.learn.typedNumber
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import java.time.LocalDate
 
 /** Study helpers: shape formulas, citations, writing goal, study words, periodic table. */
@@ -65,21 +38,21 @@ internal fun ColumnScope.GeometryTool() {
     Chips(all.map { it.title }, shape) { shape = it }
     s.sizes.forEachIndexed { i, label -> DecimalField(sizes[i], label) { set(i, it) } }
     val lines = Shapes.compute(s, s.sizes.indices.map { typedNumber(sizes[it]) })
-    if (lines.isEmpty()) AppCard(Modifier.fillMaxWidth()) { Text("Type the sizes. Use numbers above 0.", color = extra.muted) }
+    if (lines.isEmpty()) FullCard { MutedText("Type the sizes. Use numbers above 0.") }
     lines.forEach { l ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             StudyLine(l.label, studyNum(l.value, 3), tone.Mint, big = true)
-            Text(l.formula, color = extra.muted)
+            MutedText(l.formula)
         }
     }
-    Text("Use one unit for all sizes. Areas are in square units. Volumes are in cubic units.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Use one unit for all sizes. Areas are in square units. Volumes are in cubic units.")
 }
 
 // ---------- Citation helper
 
 @Composable
 private fun CiteCard(title: String, text: String, copied: Boolean, onCopy: () -> Unit) =
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(title, style = MaterialTheme.typography.titleMedium, color = tone.Iris)
         Text(text.ifEmpty { "…" })
         GhostButton(if (copied) "Copied" else "Copy $title") { if (text.isNotEmpty()) onCopy() }
@@ -105,7 +78,7 @@ internal fun ColumnScope.CiteTool() {
     val ready = f[2].isNotBlank()
     val apa = if (ready) Cite.apa(src) else ""
     val mla = if (ready) Cite.mla(src) else ""
-    if (!ready) Text("Type at least a title.", color = extra.muted)
+    if (!ready) MutedText("Type at least a title.")
     CiteCard("APA 7", apa, copied == "apa") { copyText(ctx, "APA 7 reference", apa); copied = "apa" }
     CiteCard("MLA 9", mla, copied == "mla") { copyText(ctx, "MLA 9 reference", mla); copied = "mla" }
     Text("Check your teacher's style guide. These are basic forms. In your document, put the APA title and the MLA site name in italics. APA does not need the date you read it.",
@@ -126,8 +99,8 @@ internal fun ColumnScope.WordGoalTool() {
         WholeField(days, "Days left (today counts)", max = 3) { days = it }
         WholeField(done, "Words written so far", max = 7) { done = it }
         val t = target.toIntOrNull(); val d = days.toIntOrNull(); val w = done.toIntOrNull() ?: 0
-        AppCard(Modifier.fillMaxWidth()) {
-            if (t == null || t < 1 || d == null || d < 1) Text("Type the target and the days left.", color = extra.muted)
+        FullCard {
+            if (t == null || t < 1 || d == null || d < 1) MutedText("Type the target and the days left.")
             else {
                 StudyLine("Words each day", "${WordGoal.perDay(t, w, d)}", tone.Mint, big = true)
                 StudyLine("Still to write", "${(t - w).coerceAtLeast(0)}")
@@ -135,7 +108,7 @@ internal fun ColumnScope.WordGoalTool() {
         }
         if (t != null && t >= 1 && d != null && d in 1..WordGoal.MAX_DAYS)
             BigButton("Save this goal") { App.settings.toolWordGoal = WordGoal.encode(WordGoal.Goal(t, d, today, w.coerceAtMost(9_999_999), emptyMap())) }
-        Text("Saving keeps one goal on your phone. Then you can type your count each day.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("Saving keeps one goal on your phone. Then you can type your count each day.")
         return
     }
     val left = WordGoal.daysLeft(goal, today)
@@ -143,17 +116,17 @@ internal fun ColumnScope.WordGoalTool() {
     val need = WordGoal.todayTarget(goal, today)
     val count = WordGoal.todayCount(goal, today)
     var typed by rememberSaveable(today, goal.start) { mutableStateOf(if (count > 0) "$count" else "") }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         StudyLine("Written", "$written of ${goal.target}", tone.Mint, big = true)
         Bar((written.toFloat() / goal.target).coerceIn(0f, 1f), Modifier.fillMaxWidth(), tone.Mint)
-        Spacer(Modifier.height(4.dp))
+        VerticalGap(4.dp)
         if (WordGoal.remaining(goal) == 0) Text("You reached your target. Well done!", color = tone.Mint)
         else if (left == 0) Text("The days are over. ${WordGoal.remaining(goal)} words are still to write.", color = tone.Rose)
         else {
             StudyLine("Days left", "$left")
             StudyLine("Words for today", "$need")
             val rest = (need - count).coerceAtLeast(0)
-            Text(if (rest == 0) "You wrote enough today." else "$rest more words to write today.", color = extra.muted)
+            MutedText(if (rest == 0) "You wrote enough today." else "$rest more words to write today.")
         }
     }
     WholeField(typed, "Words written today", max = 7) { v -> typed = v; App.settings.toolWordGoal = WordGoal.encode(WordGoal.withToday(goal, today, v.toIntOrNull() ?: 0)) }
@@ -172,7 +145,7 @@ internal fun ColumnScope.VocabTool() {
     val word = list[at]
     val favs = Words.read(watch { App.settings.toolVocabFav })
     val star = word.word in favs
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(if (at == daily) "Study word of the day" else "Another word", style = MaterialTheme.typography.labelLarge, color = extra.muted)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(word.word, Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge, color = tone.Iris)
@@ -180,10 +153,10 @@ internal fun ColumnScope.VocabTool() {
                 Icon(if (star) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (star) "Remove ${word.word} from your stars" else "Star ${word.word}", tint = tone.Gold)
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Text(word.meaning, style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        Text("“${word.example}”", color = extra.muted)
+        VerticalGap(8.dp)
+        MediumTitle(word.meaning)
+        VerticalGap(8.dp)
+        MutedText("“${word.example}”")
     }
     if (!star && favs.size >= Vocab.MAX_FAVS) Text("You have ${Vocab.MAX_FAVS} stars. Remove one to add another.", style = MaterialTheme.typography.bodySmall, color = tone.Rose)
     BigButton("Another word") { pick = (list.indices - at).random() }
@@ -191,8 +164,8 @@ internal fun ColumnScope.VocabTool() {
     if (favs.isNotEmpty()) SectionTitle("Your stars (${favs.size} of ${Vocab.MAX_FAVS})")
     favs.mapNotNull(Vocab::find).forEach { w ->
         AppCard(Modifier.fillMaxWidth(), onClick = { pick = list.indexOf(w) }) {
-            Text(w.word, style = MaterialTheme.typography.titleMedium)
-            Text(w.meaning, color = extra.muted)
+            MediumTitle(w.word)
+            MutedText(w.meaning)
         }
     }
 }
@@ -205,33 +178,33 @@ internal fun ColumnScope.PeriodicTool() {
     var open by rememberSaveable { mutableIntStateOf(0) }
     val hits = remember(q) { Elements.search(q) }
     val sel = Elements.ALL.getOrNull(open - 1)
-    if (sel != null) AppCard(Modifier.fillMaxWidth()) {
+    if (sel != null) FullCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(sel.symbol, style = MaterialTheme.typography.displayMedium, color = tone.Sky)
             com.lockedin.morning.ui.theme.Column(Modifier.weight(1f)) {
                 Text(sel.name, style = MaterialTheme.typography.headlineSmall)
-                Text("Atomic number ${sel.number}", color = extra.muted)
+                MutedText("Atomic number ${sel.number}")
             }
         }
         StudyLine("Group name", sel.group)
         StudyLine("Period", "${sel.period}")
         StudyLine("Atomic mass", sel.mass ?: "Not given")
-        if (sel.mass == null) Text("This element has no standard atomic mass.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-        if (sel.number >= 109) Text("Its chemical properties are not known well. It is made in a lab.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        if (sel.mass == null) SupportingText("This element has no standard atomic mass.")
+        if (sel.number >= 109) SupportingText("Its chemical properties are not known well. It is made in a lab.")
         GhostButton("Close") { open = 0 }
     }
     OutlinedTextField(q, { q = it.take(20) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Search by name, symbol or number") },
         leadingIcon = { Icon(Icons.Rounded.Search, null) })
-    if (hits.isEmpty()) Text("No element has that name.", color = extra.muted)
-    Text("${hits.size} of ${Elements.ALL.size} elements. Tap one to open it.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    if (hits.isEmpty()) MutedText("No element has that name.")
+    SupportingText("${hits.size} of ${Elements.ALL.size} elements. Tap one to open it.")
     hits.forEach { e ->
         AppCard(Modifier.fillMaxWidth(), onClick = { open = e.number }) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("${e.number}", Modifier.weight(0.2f), color = extra.muted)
+                MutedText("${e.number}", Modifier.weight(0.2f))
                 Text(e.symbol, Modifier.weight(0.2f), style = MaterialTheme.typography.titleLarge, color = tone.Sky)
                 com.lockedin.morning.ui.theme.Column(Modifier.weight(0.6f)) {
-                    Text(e.name, style = MaterialTheme.typography.titleMedium)
-                    Text(e.group, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    MediumTitle(e.name)
+                    SupportingText(e.group)
                 }
             }
         }

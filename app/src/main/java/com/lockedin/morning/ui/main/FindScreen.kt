@@ -1,61 +1,15 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.CreditCard
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Pets
-import androidx.compose.material.icons.rounded.Savings
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.AccountBalance
-import androidx.compose.material.icons.rounded.Backpack
-import androidx.compose.material.icons.rounded.CleaningServices
-import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.HourglassBottom
-import androidx.compose.material.icons.rounded.WavingHand
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Luggage
-import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.Build
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.PlayCircleOutline
-import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FormatQuote
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.LocalParking
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.QuestionAnswer
-import androidx.compose.material.icons.rounded.ReportProblem
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,58 +17,23 @@ import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.data.VideoStatus
-import com.lockedin.morning.learn.Ask
-import com.lockedin.morning.learn.Bag
-import com.lockedin.morning.learn.Touch
-import com.lockedin.morning.learn.WaitBuy
-import com.lockedin.morning.learn.CheatSheet
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Find
-import com.lockedin.morning.learn.Hard
-import com.lockedin.morning.learn.Homework
-import com.lockedin.morning.learn.Letter
-import com.lockedin.morning.learn.Mine
-import com.lockedin.morning.learn.Mistakes
-import com.lockedin.morning.learn.Mnemonic
-import com.lockedin.morning.learn.Palace
-import com.lockedin.morning.learn.Parking
-import com.lockedin.morning.learn.Pictures
-import com.lockedin.morning.learn.Plans
-import com.lockedin.morning.learn.Texts
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.collectAsState
-import com.lockedin.morning.learn.Workflows
-import kotlinx.coroutines.withContext
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
+import kotlinx.coroutines.*
 
 /** Rows of one group before "Show all". */
 private const val FIRST = 5
@@ -129,7 +48,7 @@ fun FindBar(onClick: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary)
-    Spacer(Modifier.width(12.dp))
+    HorizontalGap(12.dp)
     Text("Find anything", style = MaterialTheme.typography.bodyLarge, color = extra.muted)
 }
 
@@ -393,8 +312,8 @@ fun FindScreen(onBack: () -> Unit, onOpen: (String) -> Unit, initial:String="") 
             if (groups.isEmpty() && items != null) item {
                 Column(Modifier.fillMaxWidth().padding(top = 36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     FindArt()
-                    Spacer(Modifier.height(16.dp))
-                    Text(if (q.isBlank()) "Search your own things" else "Nothing found", style = MaterialTheme.typography.titleMedium)
+                    VerticalGap(16.dp)
+                    MediumTitle(if (q.isBlank()) "Search your own things" else "Nothing found")
                     Text(if (q.isBlank()) "Type a word to begin." else "Try a shorter word.", style = MaterialTheme.typography.bodyMedium, color = extra.muted, textAlign = TextAlign.Center)
                 }
             }
@@ -409,7 +328,7 @@ fun FindScreen(onBack: () -> Unit, onOpen: (String) -> Unit, initial:String="") 
                         }
                     }
                     if (!more && g.items.size > FIRST) TextButton(onClick = { all = g.kind.name }) { Text("Show all ${g.items.size}") }
-                    if (more && g.items.size > MOST) Text("Type more to see the others.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    if (more && g.items.size > MOST) SupportingText("Type more to see the others.")
                 }
             }
         }

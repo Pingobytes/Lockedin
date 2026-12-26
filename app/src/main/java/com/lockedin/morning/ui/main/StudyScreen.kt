@@ -1,44 +1,23 @@
 package com.lockedin.morning.ui.main
 
-import com.lockedin.morning.ui.theme.tone
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.ui.theme.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.StudySession
@@ -49,20 +28,7 @@ import com.lockedin.morning.guard.Noise
 import com.lockedin.morning.guard.Sounds
 import com.lockedin.morning.guard.Study
 import com.lockedin.morning.ui.lock.rememberStudyStart
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Homework
-import com.lockedin.morning.learn.Plans
-import com.lockedin.morning.learn.Recall
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BarChart
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Pill
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
 
 /** Your exams, your reading plans that are not finished (as keys, see [Study.label]), the built-in subjects and your own. */
 fun studySubjects(): List<String> = Homework.open().map { it.key } + Exams.coming().map { it.key } + Plans.all().filter { !it.done }.map { it.key } + Study.SUBJECTS + App.settings.studySubjects.split("\n").filter { it.isNotBlank() }
@@ -129,9 +95,9 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
                     Ring(done / (goal * 60f), Modifier.size(76.dp), color = if (done >= goal * 60) tone.Mint else MaterialTheme.colorScheme.primary, stroke = 8.dp) {
                         Text("${done / 60}", style = MaterialTheme.typography.titleLarge)
                     }
-                    Spacer(Modifier.width(16.dp))
+                    HorizontalGap(16.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(if (daily) "${done / 60} of $goal min today" else "${done / 60} min today", style = MaterialTheme.typography.titleMedium)
+                        MediumTitle(if (daily) "${done / 60} of $goal min today" else "${done / 60} min today")
                         Text(if (daily) "${Schedules.daysLabel(watch { s.studyDays })} at ${Time.hhmm(watch { s.studyAtMin })}" else "Study every day: off",
                             style = MaterialTheme.typography.bodySmall, color = extra.muted)
                         val n = streakOf(all)
@@ -165,7 +131,7 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
             item {
                 SectionTitle("How")
                 Kind("Silent study", "The timer stops when people talk. It runs again when the room is quiet.", kind == Study.SILENT) { s.studyKind = Study.SILENT }
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 Kind("Plain timer", "You pause it and start it yourself. It does not listen.", kind == Study.TIMER) { s.studyKind = Study.TIMER }
             }
             item {
@@ -176,11 +142,11 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
                     Study.EVERY.forEach { e -> SelectChip("$e + ${Study.breakMin(e)}", every == e) { s.studyEvery = e } }
                 }
                 val n = Study.breaksIn(length, every)
-                Text(when {
+                SupportingText(when {
                     every == 0 -> "You study without a stop."
                     n == 0 -> "$length min is too short for a break."
                     else -> "After each $every min you rest ${Study.breakMin(every)} min. This session has ${if (n == 1) "1 break" else "$n breaks"}. The phone stays locked, and breaks do not count as study time."
-                } + if (every > 0) " There are no breaks when you study with others." else "", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
+                } + if (every > 0) " There are no breaks when you study with others." else "", modifier = Modifier.padding(top = 8.dp))
             }
             item {
                 val sound = watch { s.studySound }
@@ -196,8 +162,8 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
         if (!on) item {
             SectionTitle("Reading plans", action = "+ New") { onOpen("plan") }
             if (plans.isEmpty()) AppCard(Modifier.fillMaxWidth(), onClick = { onOpen("plan") }) {
-                Text("Read a book step by step", style = MaterialTheme.typography.titleMedium)
-                Text("For example John, 1 chapter a day, or 10 pages of your textbook. Each session shows the next part.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                MediumTitle("Read a book step by step")
+                SupportingText("For example John, 1 chapter a day, or 10 pages of your textbook. Each session shows the next part.")
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { plans.asReversed().forEach { PlanCard(it) } }
         }
@@ -214,17 +180,17 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
         if (all.isNotEmpty()) {
             item {
                 SectionTitle("Last 7 days")
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     val days = (6 downTo 0).map { Time.todayDate().minusDays(it.toLong()) }
                     val secs = days.map { d -> all.filter { it.day == Time.format(d) }.sumOf { it.sec } }
                     Text("${secs.sum() / 60} min", style = MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     BarChart(secs.map { it / 60f }, days.map { it.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault()) }, Modifier.fillMaxWidth(), color = tone.Mint)
                 }
             }
             item {
                 SectionTitle("Last sessions")
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     all.take(8).forEach { r ->
                         val id = Recall.id(r)
                         val has = id in notes
@@ -232,7 +198,7 @@ fun StudyScreen(onBack: () -> Unit, onSettings: () -> Unit, onOpen: (String) -> 
                             Column(Modifier.weight(1f)) {
                                 Text(r.subject, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                                 val how = if (r.kind == Study.HALL) "exam hall" else if (r.kind == Study.TIMER) "plain timer" else if (r.stops == 0) "no voices" else if (r.stops == 1) "voices: once" else "voices: ${r.stops} times"
-                                Text("${if (r.day == Time.today()) "Today" else r.day}, $how", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                                SupportingText("${if (r.day == Time.today()) "Today" else r.day}, $how")
                                 Text(if (has) "See your cards" else "+ What did you learn?", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             }
                             Text("${r.sec / 60} min", style = MaterialTheme.typography.labelLarge)
@@ -266,14 +232,14 @@ fun AddSubject(onClose: () -> Unit) {
         title = { Text("What do you study?") },
         text = { OutlinedTextField(t, { t = it.replace("\n", "").take(30) }, singleLine = true, label = { Text("For example Maths") }) },
         confirmButton = {
-            TextButton(enabled = t.isNotBlank(), onClick = {
+            TextAction("Add", enabled = t.isNotBlank()) {
                 val name = "✏️ ${t.trim()}"
                 if (name !in studySubjects()) s.studySubjects = (s.studySubjects.split("\n").filter { it.isNotBlank() } + name).takeLast(10).joinToString("\n")
                 s.studySubject = name
                 onClose()
-            }) { Text("Add") }
+            }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        dismissButton = { TextAction("Cancel", onClick = onClose) },
     )
 }
 
@@ -285,6 +251,6 @@ private fun Kind(title: String, text: String, selected: Boolean, onClick: () -> 
             .border(1.5.dp, if (selected) c else extra.stroke, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(16.dp),
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = if (selected) c else MaterialTheme.colorScheme.onSurface)
-        Text(text, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText(text)
     }
 }

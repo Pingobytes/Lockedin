@@ -22,11 +22,8 @@ object Updater {
 
     data class Release(val build: Int, val url: String, val notes: String)
 
-    fun currentBuild(ctx: Context): Int {
-        val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
-        val code = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode.toInt() else @Suppress("DEPRECATION") info.versionCode
-        return code - 100
-    }
+    // The APK version is fixed for the lifetime of this process.
+    const val currentBuild = com.lockedin.morning.BuildConfig.VERSION_CODE - 100
 
     /** Blocking. */
     fun latest(): Release {

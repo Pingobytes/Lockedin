@@ -2,17 +2,9 @@ package com.lockedin.morning.ui.main
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -23,39 +15,22 @@ import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Trips
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 /** A wide drawn scene for the kind of trip. */
 @Composable
@@ -171,7 +146,7 @@ fun TripsScreen(onBack: () -> Unit) = LifePage("Trips", onBack) {
 
     if (trips.isEmpty()) {
         TripScene(Trips.Type.Beach, Modifier.fillMaxWidth().height(150.dp).clip(MaterialTheme.shapes.large))
-        Text("Where to next? Add a trip and get a packing list.", color = extra.muted)
+        MutedText("Where to next? Add a trip and get a packing list.")
     }
     BigButton("Add a trip", enabled = trips.size < Trips.MAX) { start(-1L, null, false) }
 
@@ -180,9 +155,9 @@ fun TripsScreen(onBack: () -> Unit) = LifePage("Trips", onBack) {
     trips.forEach { t ->
         val past = t.past(today)
         val days = t.days(today)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             TripScene(t.type, Modifier.fillMaxWidth().height(100.dp).clip(MaterialTheme.shapes.large))
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             Text(t.name, style = MaterialTheme.typography.titleLarge)
             Text(when {
                 past -> "Past trip"
@@ -191,8 +166,8 @@ fun TripsScreen(onBack: () -> Unit) = LifePage("Trips", onBack) {
                 days == 1L -> "You leave tomorrow"
                 else -> "$days days to go"
             }, style = MaterialTheme.typography.headlineMedium, color = if (past) extra.muted else tone.Gold)
-            Text("${shortDay(t.startDate())} · ${t.nights} ${if (t.nights == 1) "night" else "nights"} · ${t.type.label}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-            Spacer(Modifier.height(8.dp))
+            SupportingText("${shortDay(t.startDate())} · ${t.nights} ${if (t.nights == 1) "night" else "nights"} · ${t.type.label}")
+            VerticalGap(8.dp)
             Text("Packed ${t.packed()} of ${t.pack.size}", style = MaterialTheme.typography.bodyMedium)
             Bar(if (t.pack.isEmpty()) 0f else t.packed().toFloat() / t.pack.size, Modifier.fillMaxWidth(), tone.Mint, 8.dp)
             if (shown == t.id) {
@@ -201,9 +176,9 @@ fun TripsScreen(onBack: () -> Unit) = LifePage("Trips", onBack) {
             }
             FlowRow(Modifier.fillMaxWidth()) {
                 TextButton(onClick = { open = if (shown == t.id) 0L else t.id }) { Text(if (shown == t.id) "Hide lists" else "Show lists") }
-                TextButton(onClick = { start(t.id, t, true) }) { Text("Edit") }
-                if (past) TextButton(onClick = { start(-2L, t, false) }, enabled = trips.size < Trips.MAX) { Text("Use again") }
-                TextButton(onClick = { removing = t.id }) { Text("Remove") }
+                TextAction("Edit") { start(t.id, t, true) }
+                if (past) TextAction("Use again", enabled = trips.size < Trips.MAX) { start(-2L, t, false) }
+                TextAction("Remove") { removing = t.id }
             }
         }
     }
@@ -223,13 +198,13 @@ private fun Checklist(t: Trips.Trip, before: Boolean, title: String) = Column(Mo
         Row(Modifier.fillMaxWidth().toggleable(x.done, role = Role.Checkbox) { Trips.change { Trips.tick(it, t.id, before, x.name) } }.padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Checkbox(x.done, null)
-            Spacer(Modifier.width(12.dp))
+            HorizontalGap(12.dp)
             Text(x.name, Modifier.weight(1f).padding(vertical = 6.dp), color = if (x.done) extra.muted else MaterialTheme.colorScheme.onSurface)
             if (edit) IconButton({ Trips.change { Trips.removeItem(it, t.id, before, x.name) } }) { Icon(Icons.Rounded.Close, "Remove ${x.name}", tint = extra.muted) }
         }
     }
     if (edit) {
         PlanField(new, "Add a thing") { new = it }
-        TextButton(enabled = new.isNotBlank(), onClick = { Trips.change { Trips.addItem(it, t.id, before, new) }; new = "" }) { Text("Add") }
+        TextAction("Add", enabled = new.isNotBlank()) { Trips.change { Trips.addItem(it, t.id, before, new) }; new = "" }
     }
 }

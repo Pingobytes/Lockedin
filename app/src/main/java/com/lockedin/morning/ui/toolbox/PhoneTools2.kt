@@ -1,10 +1,6 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
@@ -12,18 +8,10 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.drag
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,7 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.DatePicker
-import com.lockedin.morning.ui.theme.DatePickerDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -40,17 +28,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,17 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.AngleMath
-import com.lockedin.morning.learn.GraphMath
-import com.lockedin.morning.learn.Picks
-import com.lockedin.morning.learn.WeekMath
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -92,13 +62,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle as DayStyle
 import java.util.Locale
 import java.util.Random
-import kotlin.math.abs
-import kotlin.math.ceil
-import kotlin.math.cos
-import kotlin.math.floor
-import kotlin.math.hypot
-import kotlin.math.min
-import kotlin.math.sin
+import kotlin.math.*
 
 // ---------- Angle finder
 
@@ -112,7 +76,7 @@ internal fun ColumnScope.ProtractorTool() {
     val ink = MaterialTheme.colorScheme.onSurface; val sky = tone.Sky; val gold = tone.Gold; val line = extra.stroke
 
     Text("${GraphFmt.one(diff)}°", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-    Text("${"%.3f".format(Locale.US, AngleMath.radians(diff))} radians", color = extra.muted)
+    MutedText("${"%.3f".format(Locale.US, AngleMath.radians(diff))} radians")
     Canvas(Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp)).background(extra.card)
         .semantics { contentDescription = "Angle finder. The angle is ${GraphFmt.one(diff)} degrees." }
         .pointerInput(Unit) {
@@ -249,11 +213,11 @@ internal fun ColumnScope.GridTool() {
     if (n == 0) Text("Tap the paper to add a point.", style = MaterialTheme.typography.bodyLarge)
     else {
         val b = points[n - 1]
-        Text("Last point: ${POINT_FMT(b.first, b.second)}", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("Last point: ${POINT_FMT(b.first, b.second)}")
         if (n >= 2) {
             val a = points[n - 2]
             Text("Point before it: ${POINT_FMT(a.first, a.second)}")
-            Text("Distance: ${GraphMath.fmt(GraphMath.distance(a.first, a.second, b.first, b.second))}", style = MaterialTheme.typography.titleMedium)
+            MediumTitle("Distance: ${GraphMath.fmt(GraphMath.distance(a.first, a.second, b.first, b.second))}")
             val m = GraphMath.midpoint(a.first, a.second, b.first, b.second)
             Text("Midpoint: ${POINT_FMT(m.first, m.second)}")
         }
@@ -274,24 +238,24 @@ private val LONG_DATE = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.g
 private fun PickDate(label: String, date: LocalDate, set: (LocalDate) -> Unit) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
     AppCard(Modifier.fillMaxWidth(), onClick = { open = true }) {
-        Text(label, color = extra.muted)
-        Text(LONG_DATE.format(date), style = MaterialTheme.typography.titleMedium)
+        MutedText(label)
+        MediumTitle(LONG_DATE.format(date))
     }
     if (open) {
         val state = rememberDatePickerState(initialSelectedDateMillis = date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
         DatePickerDialog({ open = false }, confirmButton = {
-            TextButton({
+            TextAction("OK") {
                 state.selectedDateMillis?.let { set(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                 open = false
-            }) { Text("OK") }
-        }, dismissButton = { TextButton({ open = false }) { Text("Cancel") } }) { DatePicker(state) }
+            }
+        }, dismissButton = { TextAction("Cancel") { open = false } }) { DatePicker(state) }
     }
 }
 
 @Composable
 private fun Stat(big: String, small: String, modifier: Modifier) = AppCard(modifier) {
     Text(big, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-    Text(small, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText(small)
 }
 
 @Composable
@@ -300,7 +264,7 @@ internal fun ColumnScope.WeekNumbersTool() {
     var picked by rememberSaveable { mutableStateOf(today.toString()) }
     val date = remember(picked) { runCatching { LocalDate.parse(picked) }.getOrDefault(today) }
 
-    Text(LONG_DATE.format(today), style = MaterialTheme.typography.titleMedium)
+    MediumTitle(LONG_DATE.format(today))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Stat("${WeekMath.isoWeek(today)}", "ISO week", Modifier.weight(1f))
         Stat("${WeekMath.dayOfYear(today)}", "Day of the year", Modifier.weight(1f))
@@ -310,15 +274,15 @@ internal fun ColumnScope.WeekNumbersTool() {
 
     SectionTitle("Pick a date")
     PickDate("Date", date) { picked = it.toString() }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(WeekMath.text(date), style = MaterialTheme.typography.titleLarge)
-        Text("Day ${WeekMath.dayOfYear(date)} of ${date.lengthOfYear()}, ${WeekMath.daysLeft(date)} days left in ${date.year}", color = extra.muted)
+        MutedText("Day ${WeekMath.dayOfYear(date)} of ${date.lengthOfYear()}, ${WeekMath.daysLeft(date)} days left in ${date.year}")
     }
     if (picked != today.toString()) GhostButton("Back to today") { picked = today.toString() }
 
     SectionTitle("Weeks at the start of each month, ${date.year}")
     val starts = WeekMath.monthStarts(date.year)
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         for (m in 1..12) Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(java.time.Month.of(m).getDisplayName(DayStyle.FULL, Locale.getDefault()) + " 1")
             Text("Week ${starts[m - 1]}", fontWeight = FontWeight.Bold)
@@ -374,10 +338,10 @@ internal fun ColumnScope.CalendarTool() {
         FilledTonalIconButton({ go(1) }, enabled = year < 2200) { Icon(Icons.Rounded.ChevronRight, "Next year") }
     }
     if (year != today.year) GhostButton("Back to ${today.year}") { year = today.year; chosen = "" }
-    if (date != null) AppCard(Modifier.fillMaxWidth()) {
-        Text(LONG_DATE.format(date), style = MaterialTheme.typography.titleMedium)
-        Text("Day ${WeekMath.dayOfYear(date)} of ${date.lengthOfYear()}. ${WeekMath.text(date)}.", color = extra.muted)
-    } else Text("Tap a date to see its weekday and day of the year.", color = extra.muted)
+    if (date != null) FullCard {
+        MediumTitle(LONG_DATE.format(date))
+        MutedText("Day ${WeekMath.dayOfYear(date)} of ${date.lengthOfYear()}. ${WeekMath.text(date)}.")
+    } else MutedText("Tap a date to see its weekday and day of the year.")
 
     var dragX by remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(Modifier.fillMaxWidth().pointerInput(Unit) {
@@ -449,7 +413,7 @@ internal fun ColumnScope.RandomTool() {
         }
     }
     if (note.isNotEmpty()) PhoneNote(note, extra.warning)
-    if (result.isNotEmpty()) AppCard(Modifier.fillMaxWidth()) {
+    if (result.isNotEmpty()) FullCard {
         Text(result.joinToString(", "), Modifier.fillMaxWidth(), style = if (result.size == 1) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
@@ -458,7 +422,7 @@ internal fun ColumnScope.RandomTool() {
     Stepper("Choose", pickN, 1..10) { pickN = it.coerceAtMost(pickM) }
     Stepper("Out of", pickM, 2..60) { pickM = it; if (pickN > it) pickN = it }
     BigButton("Pick numbers", color = tone.Gold) { lotto = Picks.lottery(pickN, pickM, rnd) }
-    if (lotto.isNotEmpty()) AppCard(Modifier.fillMaxWidth()) {
+    if (lotto.isNotEmpty()) FullCard {
         Text(lotto.joinToString("  "), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
     PhoneNote("For fun only. Every set of numbers has the same chance in a real lottery.")
@@ -468,12 +432,12 @@ internal fun ColumnScope.RandomTool() {
     if (deck.isNotEmpty()) {
         val left = deck.size - drawn.size
         BigButton("Draw a card", color = tone.Rose, enabled = left > 0) { drawn = drawn + deck[drawn.size] }
-        if (drawn.isNotEmpty()) AppCard(Modifier.fillMaxWidth()) {
+        if (drawn.isNotEmpty()) FullCard {
             Text(drawn.last(), Modifier.fillMaxWidth(), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            if (drawn.size > 1) Text("Before: " + drawn.dropLast(1).asReversed().joinToString(" "), color = extra.muted)
+            if (drawn.size > 1) MutedText("Before: " + drawn.dropLast(1).asReversed().joinToString(" "))
         }
-        Text("Cards left: $left of ${deck.size}", color = extra.muted)
+        MutedText("Cards left: $left of ${deck.size}")
         GhostButton(if (showDeck) "Hide the whole deck" else "Show the whole deck") { showDeck = !showDeck }
-        if (showDeck) AppCard(Modifier.fillMaxWidth()) { Text(deck.joinToString("  ")) }
+        if (showDeck) FullCard { Text(deck.joinToString("  ")) }
     } else PhoneNote("A standard deck of 52 cards. ♠ spades, ♥ hearts, ♦ diamonds, ♣ clubs.")
 }

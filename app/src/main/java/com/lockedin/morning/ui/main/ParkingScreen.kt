@@ -2,34 +2,22 @@ package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.LocalParking
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -41,13 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.Parking
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 /** A parking sign with a P, on a post, above the lines of the bays. */
 @Composable
@@ -75,9 +57,9 @@ private fun ParkingSign(modifier: Modifier = Modifier) {
 @Composable
 fun ParkedList(thoughts: List<Parking.Thought>, modifier: Modifier = Modifier) {
     AppCard(modifier.fillMaxWidth()) {
-        Text(if (thoughts.size == 1) "You parked 1 thought" else "You parked ${thoughts.size} thoughts", style = MaterialTheme.typography.titleMedium)
+        MediumTitle(if (thoughts.size == 1) "You parked 1 thought" else "You parked ${thoughts.size} thoughts")
         thoughts.forEach { Text("• ${it.text}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp)) }
-        Text("Find them later on the study timer page.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 10.dp))
+        SupportingText("Find them later on the study timer page.", modifier = Modifier.padding(top = 10.dp))
     }
 }
 
@@ -96,31 +78,31 @@ fun ParkingScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Park
         item {
             Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 ParkingSign()
-                Spacer(Modifier.height(14.dp))
+                VerticalGap(14.dp)
                 Text(if (open.isEmpty()) "Nothing is parked" else if (open.size == 1) "1 thought is parked" else "${open.size} thoughts are parked",
                     style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 Text(if (open.isEmpty()) "During study, tap Park a thought. Write it down, and go back to your work." else "Do them now, when your study is done.",
                     style = MaterialTheme.typography.bodyMedium, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
             }
         }
-        item { TextButton(onClick = { onOpen("ask") }) { Text("Questions for the teacher") } }
+        item { TextAction("Questions for the teacher") { onOpen("ask") } }
         items(open, key = { it.id }) { t ->
             AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(start = 6.dp, top = 8.dp, end = 6.dp, bottom = 2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { Parking.setDone(t.id) }) { Icon(Icons.Rounded.RadioButtonUnchecked, "Done", tint = tone.Mint) }
-                    Text(t.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    MediumTitle(t.text, modifier = Modifier.weight(1f))
                     IconButton(onClick = { Parking.remove(t.id) }) { Icon(Icons.Rounded.Delete, "Delete", tint = extra.muted) }
                 }
                 Row(Modifier.padding(start = 40.dp)) {
-                TextButton(onClick = {
+                TextAction("Make it homework") {
                     Parking.toHomework(t)
                     toast(ctx, "Added to homework, due tomorrow.")
-                }) { Text("Make it homework") }
-                TextButton(onClick = {
+                }
+                TextAction("Ask the teacher") {
                     com.lockedin.morning.learn.Ask.add("", t.text)
                     Parking.setDone(t.id)
                     toast(ctx, "Added to Ask the teacher.")
-                }) { Text("Ask the teacher") }
+                }
                 }
             }
         }

@@ -2,16 +2,7 @@ package com.lockedin.morning.learn
 
 import java.time.Instant
 import java.time.ZoneId
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.acos
-import kotlin.math.asin
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.log10
-import kotlin.math.pow
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /**
  * The sky for a place and a time. Positions of the Sun, Moon and planets use the low precision method of

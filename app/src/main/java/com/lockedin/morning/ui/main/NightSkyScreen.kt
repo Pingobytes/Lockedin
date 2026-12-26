@@ -17,45 +17,23 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalContext
@@ -71,30 +49,14 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.NightSky
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.acos
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /** A direction: x to the east, y to the north, z up. */
 private class V(val x: Float, val y: Float, val z: Float) {
@@ -372,7 +334,7 @@ fun NightSkyScreen(onBack: () -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             SelectChip(city.name, true) { cities = true }
             Spacer(Modifier.weight(1f))
-            Text(if (ahead < 1) "Now, ${at(time)}" else "At ${at(time)}", style = MaterialTheme.typography.titleMedium)
+            MediumTitle(if (ahead < 1) "Now, ${at(time)}" else "At ${at(time)}")
         }
         SkyMap(sky, look, pointing && held != null, zoom, Offset(panX, panY), picked, { z, p, t -> zoom = z; panX = p.x; panY = p.y; if (!pointing) turn -= t }) { picked = it }
         val chosen = if (picked == MOON) sky.moon else sky.things.firstOrNull { it.name == picked }
@@ -403,7 +365,7 @@ fun NightSkyScreen(onBack: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton({ cities = false }) { Text("Close") } },
+        confirmButton = { TextAction("Close") { cities = false } },
     )
 }
 
@@ -416,7 +378,7 @@ private fun Tonight(sky: SkyNow, city: NightSky.City, now: Long, time: Long, at:
     val f = facts ?: return
     val (night, planets) = f
     SectionTitle("Tonight")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
                 Text("Sunset", color = extra.muted, style = MaterialTheme.typography.labelMedium)
@@ -427,33 +389,33 @@ private fun Tonight(sky: SkyNow, city: NightSky.City, now: Long, time: Long, at:
                 Text(night.dark?.let(at) ?: "Not fully dark", style = MaterialTheme.typography.titleLarge)
             }
         }
-        night.sunrise?.let { Text("Sunrise at ${at(it)}", color = extra.muted, style = MaterialTheme.typography.bodySmall) }
+        night.sunrise?.let { SupportingText("Sunrise at ${at(it)}") }
     }
     val moon = remember(time) { NightSky.moon(time) }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Canvas(Modifier.size(56.dp).semantics { contentDescription = "${moon.name}, ${(moon.lit * 100).roundToInt()} percent lit" }) {
                 // South of the equator you see the Moon the other way round.
                 moonShape(center, size.width / 2, moon.lit.toFloat(), if (moon.waxing == (city.lat >= 0)) 0f else 180f)
             }
-            Spacer(Modifier.width(16.dp))
+            HorizontalGap(16.dp)
             Column(Modifier.weight(1f)) {
-                Text(moon.name, style = MaterialTheme.typography.titleMedium)
-                Text("${(moon.lit * 100).roundToInt()}% lit. ${NightSky.where(sky.moon.at)}", color = extra.muted)
+                MediumTitle(moon.name)
+                MutedText("${(moon.lit * 100).roundToInt()}% lit. ${NightSky.where(sky.moon.at)}")
             }
         }
     }
-    AppCard(Modifier.fillMaxWidth()) {
-        Text("Planets you can see", style = MaterialTheme.typography.titleMedium)
-        if (planets.isEmpty()) Text("No planet is easy to see tonight.", color = extra.muted)
+    FullCard {
+        MediumTitle("Planets you can see")
+        if (planets.isEmpty()) MutedText("No planet is easy to see tonight.")
         planets.forEach { Text("${it.name}: ${at(it.from)} to ${at(it.to)}") }
     }
     // In daylight, show the best one for when it gets dark.
     val dark = remember(time, city) { NightSky.sun(time).let { NightSky.altAz(it.ra, it.dec, time, city).alt } < -6 }
     val later = night.dark ?: night.sunset?.plus(3_600_000L) ?: time
     val best = if (dark) sky.best else remember(later, city) { NightSky.best(later, city) }
-    if (best != null) AppCard(Modifier.fillMaxWidth()) {
-        Text(if (dark) "Find this: ${best.first.name}" else "Find this after dark: ${best.first.name}", style = MaterialTheme.typography.titleMedium)
-        Text("${NightSky.where(best.second)} ${best.first.find}", color = extra.muted)
+    if (best != null) FullCard {
+        MediumTitle(if (dark) "Find this: ${best.first.name}" else "Find this after dark: ${best.first.name}")
+        MutedText("${NightSky.where(best.second)} ${best.first.find}")
     }
 }

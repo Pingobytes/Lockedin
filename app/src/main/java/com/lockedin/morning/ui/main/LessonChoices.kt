@@ -2,14 +2,10 @@
 
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -19,9 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.Genres
-import com.lockedin.morning.learn.ChannelChoice
-import com.lockedin.morning.learn.ChannelRules
-import com.lockedin.morning.learn.VideoRange
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
@@ -39,9 +33,9 @@ internal fun LessonLengths() {
     Row(Modifier.fillMaxWidth().clickable { editing = true }.padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Daily lesson", style = MaterialTheme.typography.titleMedium)
-            Text(if (weekend == null) "${normal.label} per video" else
-                "Weekdays ${normal.label} · Weekends ${weekend.label}", color = extra.muted)
+            MediumTitle("Daily lesson")
+            MutedText(if (weekend == null) "${normal.label} per video" else
+                "Weekdays ${normal.label} · Weekends ${weekend.label}")
             if (count > 1) Text("Today · $count videos · ${today.min * count}–${today.max * count} min before quizzes",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted)
         }
@@ -60,7 +54,7 @@ internal fun LessonLengths() {
     AlertDialog(onDismissRequest = { editing = false }, title = { Text("Daily lesson") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(if (separate) "Weekdays" else "Every day", style = MaterialTheme.typography.titleMedium)
+                MediumTitle(if (separate) "Weekdays" else "Every day")
                 LengthFields(low, high, regularOk, { low = it }, { high = it })
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     LENGTH_PRESETS.forEach { (name, a, b) ->
@@ -72,13 +66,13 @@ internal fun LessonLengths() {
                 }
                 SwitchRow("Different weekend length", separate) { separate = it }
                 if (separate) LengthFields(satLow, satHigh, weekendsOk, { satLow = it }, { satHigh = it })
-                Text("Videos per lesson", style = MaterialTheme.typography.titleMedium)
+                MediumTitle("Videos per lesson")
                 Choices(listOf("1", "2", "3", "4"), number.toString()) { number = it.toInt() }
                 DText("Choose 3 to 240 minutes per video. Your own queue takes priority. Smart mornings can shorten a lesson.")
             }
         },
         confirmButton = {
-            TextButton(enabled = regularOk && (!separate || weekendsOk), onClick = {
+            TextAction("Save", enabled = regularOk && (!separate || weekendsOk)) {
                 s.minMinutes = low.toInt()
                 s.maxMinutes = high.toInt()
                 if (separate) {
@@ -88,9 +82,9 @@ internal fun LessonLengths() {
                 s.weekendLength = separate
                 s.videosPerSession = number
                 editing = false
-            }) { Text("Save") }
+            }
         },
-        dismissButton = { TextButton(onClick = { editing = false }) { Text("Cancel") } })
+        dismissButton = { TextAction("Cancel") { editing = false } })
 }
 
 @Composable
@@ -113,7 +107,7 @@ internal fun ChannelEditor(title: String, names: List<String>, close: () -> Unit
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             DText("Prefer puts a channel first among new picks. Mute skips it across genres and paths. Your queue stays yours.")
             names.distinct().forEach { name ->
-                Text(name, style = MaterialTheme.typography.titleMedium)
+                MediumTitle(name)
                 val labels = mapOf("Normal" to ChannelChoice.NORMAL, "Prefer" to ChannelChoice.PREFER, "Mute" to ChannelChoice.MUTE)
                 Choices(labels.keys.toList(), labels.entries.first { it.value == rules.choice(name) }.key) { label ->
                     val next = rules.change(name, labels.getValue(label))
@@ -122,7 +116,7 @@ internal fun ChannelEditor(title: String, names: List<String>, close: () -> Unit
                 }
             }
         }
-    }, confirmButton = { TextButton(onClick = close) { Text("Done") } })
+    }, confirmButton = { TextAction("Done", onClick = close) })
 }
 
 @Composable
@@ -133,17 +127,17 @@ internal fun GenreItem(genre: Genres.Genre, selected: Boolean, rules: ChannelRul
     AppCard(Modifier.fillMaxWidth(), color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .12f) else extra.card) {
         Row(Modifier.fillMaxWidth().clickable { toggle() }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Pic(genre.emoji, 24.dp, if (selected) MaterialTheme.colorScheme.primary else extra.muted)
-            Spacer(Modifier.width(12.dp))
+            HorizontalGap(12.dp)
             Column(Modifier.weight(1f)) {
-                Text(genre.name, style = MaterialTheme.typography.titleMedium)
-                Text(genre.about, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                MediumTitle(genre.name)
+                SupportingText(genre.about)
             }
             Tick(selected, genre.name)
         }
         Row(Modifier.fillMaxWidth().clickable { show = true }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             val count = if (available.size == names.size) "${names.size} channels" else "${available.size} of ${names.size} active"
             Text(count, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.width(10.dp))
+            HorizontalGap(10.dp)
             androidx.compose.material3.Text(available.joinToString(", ").ifBlank { "All muted" },
                 Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodySmall, color = extra.muted)

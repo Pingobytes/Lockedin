@@ -2,77 +2,38 @@ package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.lockedin.morning.learn.Echo
-import com.lockedin.morning.learn.G2048
-import com.lockedin.morning.learn.LightsOut
-import com.lockedin.morning.learn.Mini4
-import com.lockedin.morning.learn.OddOne
-import com.lockedin.morning.learn.Pairs
-import com.lockedin.morning.learn.PatternGame
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Brand
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.onColor
-import com.lockedin.morning.ui.theme.tone
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
+import kotlinx.coroutines.*
 import java.util.Random
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.*
 
 private fun ints(s: String) = s.split(",").mapNotNull { it.toIntOrNull() }
 
@@ -423,10 +384,10 @@ internal fun ColumnScope.MiniSudokuTool() {
     Board(340.dp) {
         Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(extra.card).padding(8.dp)) {
             for (r in 0 until 4) {
-                if (r == 2) Spacer(Modifier.height(8.dp))
+                if (r == 2) VerticalGap(8.dp)
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                     for (c in 0 until 4) {
-                        if (c == 2) Spacer(Modifier.width(8.dp))
+                        if (c == 2) HorizontalGap(8.dp)
                         val i = r * 4 + c
                         val v = grid[i]
                         val bg = when { i == picked -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f); given[i] -> extra.cardHigh; else -> MaterialTheme.colorScheme.surface }

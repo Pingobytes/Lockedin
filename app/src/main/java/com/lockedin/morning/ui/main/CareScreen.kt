@@ -1,20 +1,13 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -22,14 +15,8 @@ import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -46,14 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Care
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 
 /** The animal or plant, with a face that shows how it feels: happy, waiting or sad. */
 @Composable
@@ -142,10 +121,10 @@ fun CareScreen(onBack: () -> Unit) = LifePage("Pets and plants", onBack) {
 
     all.forEach { o ->
         val mood = o.mood(today)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Creature(o.kind, mood, Modifier.size(72.dp))
-                Spacer(Modifier.width(14.dp))
+                HorizontalGap(14.dp)
                 Column(Modifier.weight(1f)) {
                     Text(o.name, style = MaterialTheme.typography.titleLarge)
                     Text(when (mood) { Care.Mood.Happy -> "All up to date"; Care.Mood.Waiting -> "Something to do today"; Care.Mood.Sad -> "Something is waiting" },
@@ -153,7 +132,7 @@ fun CareScreen(onBack: () -> Unit) = LifePage("Pets and plants", onBack) {
                 }
                 IconButton({ removing = o.id }) { Icon(Icons.Rounded.Close, "Remove ${o.name}", tint = extra.muted) }
             }
-            Spacer(Modifier.height(8.dp))
+            VerticalGap(8.dp)
             o.tasks.forEach { t ->
                 val late = t.late(today)
                 LineRow(null, t.name, every(t.every) + when {
@@ -163,13 +142,13 @@ fun CareScreen(onBack: () -> Unit) = LifePage("Pets and plants", onBack) {
                     else -> " · in ${-late} days"
                 }, end = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (t.doneOn(today)) TextButton(onClick = { Care.change { Care.undo(it, o.id, t.id, Time.todayDate()) } }) { Text("Undo") }
+                        if (t.doneOn(today)) TextAction("Undo") { Care.change { Care.undo(it, o.id, t.id, Time.todayDate()) } }
                         else TextButton(onClick = { Care.done(o.id, t.id) }) { Text("Done", color = if (t.due(today)) tone.Mint else extra.muted) }
                         IconButton({ Care.change { Care.removeTask(it, o.id, t.id) } }) { Icon(Icons.Rounded.Close, "Remove ${t.name} for ${o.name}", tint = extra.muted) }
                     }
                 })
             }
-            if (o.tasks.size < Care.MAX_TASKS) TextButton(onClick = { taskFor = o.id }) { Text("Add a task") }
+            if (o.tasks.size < Care.MAX_TASKS) TextAction("Add a task") { taskFor = o.id }
         }
     }
     if (all.isNotEmpty()) NoticeRow("Daily care notice", "Once a day, never during a lock.", notify) { App.settings.careNotify = it }
@@ -183,14 +162,14 @@ fun CareScreen(onBack: () -> Unit) = LifePage("Pets and plants", onBack) {
             text = {
                 Column {
                     OutlinedTextField(task, { task = it.replace("\n", "").take(Care.MAX_NAME) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Task, for example Medicine") })
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Care.EVERY.forEach { (d, label) -> SelectChip(label, days == d) { days = d } }
                     }
                 }
             },
-            confirmButton = { TextButton(enabled = task.isNotBlank(), onClick = { Care.change { Care.addTask(it, o.id, task, days) }; taskFor = 0 }) { Text("Save") } },
-            dismissButton = { TextButton(onClick = { taskFor = 0 }) { Text("Cancel") } },
+            confirmButton = { TextAction("Save", enabled = task.isNotBlank()) { Care.change { Care.addTask(it, o.id, task, days) }; taskFor = 0 } },
+            dismissButton = { TextAction("Cancel") { taskFor = 0 } },
         )
     }
     all.firstOrNull { it.id == removing }?.let { o ->
@@ -198,8 +177,8 @@ fun CareScreen(onBack: () -> Unit) = LifePage("Pets and plants", onBack) {
             onDismissRequest = { removing = 0 },
             title = { Text("Remove ${o.name}?") },
             text = { Text("Its tasks go too.") },
-            confirmButton = { TextButton(onClick = { Care.change { Care.remove(it, o.id) }; removing = 0 }) { Text("Remove") } },
-            dismissButton = { TextButton(onClick = { removing = 0 }) { Text("Cancel") } },
+            confirmButton = { TextAction("Remove") { Care.change { Care.remove(it, o.id) }; removing = 0 } },
+            dismissButton = { TextAction("Cancel") { removing = 0 } },
         )
     }
 }

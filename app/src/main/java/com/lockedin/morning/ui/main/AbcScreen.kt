@@ -5,87 +5,44 @@ import android.graphics.Paint
 import android.graphics.Rect
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.lockedin.morning.App
+import androidx.compose.ui.unit.*
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Practice
 import com.lockedin.morning.learn.Abc
 import com.lockedin.morning.learn.Abc.Do
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import java.util.Locale
 import kotlin.random.Random
 
@@ -108,8 +65,8 @@ fun AbcScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Learn an
                     Row(Modifier.align(Alignment.CenterEnd).padding(end = 18.dp)) { Sign(when (a.id) { "hiragana" -> "あ"; "katakana" -> "ネ"; "hangul" -> "한"; "cyrillic" -> "Яж"; else -> "Ωλ" }, with(LocalDensity.current) { 78.dp.toSp() }, c.copy(alpha = 0.85f), Modifier.semantics { contentDescription = "" }) }
                     Column(Modifier.padding(18.dp).widthIn(max = 190.dp).heightIn(min = 104.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(a.name, style = MaterialTheme.typography.headlineMedium)
-                        Text(a.about, color = extra.muted, style = MaterialTheme.typography.bodySmall)
-                        Spacer(Modifier.height(8.dp))
+                        SupportingText(a.about)
+                        VerticalGap(8.dp)
                         Text(if (n == 0) "Start with the first ${if (a.row == 4) 4 else 5}" else "$n of ${a.letters.size} known", style = MaterialTheme.typography.labelLarge)
                         Bar(n / a.letters.size.toFloat(), color = c, height = 5.dp)
                     }
@@ -129,7 +86,7 @@ fun AbcSetScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
             item(key = "go") {
                 Column(Modifier.padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (next.isNotEmpty()) BigButton(if (known.isEmpty()) "Learn the first ${next.size}" else if (next.size == 1) "Learn the last one" else "Learn the next ${next.size}") { onOpen("abc/${a.id}/next") }
-                    else Text("You know all ${a.letters.size} letters. Practise now and then, and they stay.", style = MaterialTheme.typography.titleMedium)
+                    else MediumTitle("You know all ${a.letters.size} letters. Practise now and then, and they stay.")
                     if (known.size >= 4) GhostButton("Practise the ${known.size} that you know") { onOpen("abc/${a.id}/mix") }
                     Text("Tap a letter to trace it.", color = extra.muted, style = MaterialTheme.typography.bodyMedium)
                 }
@@ -267,7 +224,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Draw(a: Abc.Set, step
         GhostButton("Hear it", Modifier.weight(1f)) { voice.say(l.voice, a.tag) }
         GhostButton("Clear", Modifier.weight(1f)) { if (!good) { lines.clear(); hint = "" } }
     }
-    Spacer(Modifier.height(10.dp))
+    VerticalGap(10.dp)
     when {
         good -> BigButton(if (form == forms.lastIndex) "Next" else "The small letter") { if (form == forms.lastIndex) next() else form++ }
         grey -> GhostButton("Skip") { next() }
@@ -300,7 +257,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Choose(a: Abc.Set, st
             }
         }
     }
-    Spacer(Modifier.height(12.dp))
+    VerticalGap(12.dp)
     Box(Modifier.fillMaxWidth().heightIn(min = 54.dp)) { if (pick != null && !right) BigButton("Next") { next() } }
     Spacer(Modifier.navigationBarsPadding().height(16.dp))
 }

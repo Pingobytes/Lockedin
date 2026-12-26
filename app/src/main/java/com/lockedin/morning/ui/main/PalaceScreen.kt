@@ -1,41 +1,23 @@
 package com.lockedin.morning.ui.main
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -48,15 +30,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.Palace
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 
 // ---------------------------------------------------------------- drawings
 
@@ -156,7 +129,7 @@ fun PalacesScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Memo
                 AppCard(Modifier.fillMaxWidth(), onClick = { onOpen("palace/${h.id}") }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         PlaceArt(Palace.Place.Door, Modifier.size(52.dp))
-                        Spacer(Modifier.width(14.dp))
+                        HorizontalGap(14.dp)
                         Column(Modifier.weight(1f)) {
                             Text(h.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text("${h.items.size} ${if (h.items.size == 1) "item" else "items"}" + if (h.best >= 0) ". Best: ${h.best}/${h.items.size}" else ". Not walked yet",
@@ -214,14 +187,14 @@ fun PalaceScreen(startId: Long, onBack: () -> Unit) {
             EDIT -> Column(page) {
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(name, { name = it.take(Palace.MAX_NAME) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name of the list") })
-                    Text("Put one item at each place. Then picture it there, as silly as you can.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText("Put one item at each place. Then picture it there, as silly as you can.")
                     draft.forEachIndexed { i, item ->
                         val place = Palace.Place.values()[i]
                         fun change(x: Palace.Item) { draft = draft.toMutableList().also { it[i] = x } }
                         AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 PlaceArt(place, Modifier.size(56.dp))
-                                Spacer(Modifier.width(12.dp))
+                                HorizontalGap(12.dp)
                                 OutlinedTextField(item.text, { change(item.copy(text = it.take(Palace.MAX_ITEM))) }, Modifier.weight(1f), singleLine = true,
                                     label = { Text("${i + 1}. ${place.label}") })
                             }
@@ -234,7 +207,7 @@ fun PalaceScreen(startId: Long, onBack: () -> Unit) {
                     }
                     if (draft.size < Palace.MAX_ITEMS) GhostButton("Add a place") { draft = draft + Palace.Item("") }
                     if (house != null) TextButton(onClick = { ask = true }) { Text("Delete this palace", color = tone.Rose) }
-                    Spacer(Modifier.height(4.dp))
+                    VerticalGap(4.dp)
                 }
                 // Empty places are left out, so the items move up to the first places.
                 BigButton("Save", Modifier.padding(vertical = 12.dp), enabled = Palace.clean(draft).isNotEmpty()) {
@@ -250,10 +223,10 @@ fun PalaceScreen(startId: Long, onBack: () -> Unit) {
                     h.items.forEachIndexed { i, item ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             PlaceArt(Palace.Place.values()[i], Modifier.size(44.dp))
-                            Spacer(Modifier.width(12.dp))
+                            HorizontalGap(12.dp)
                             Column(Modifier.weight(1f)) {
-                                Text(item.text, style = MaterialTheme.typography.titleMedium)
-                                Text(Palace.Place.values()[i].label + if (item.note.isNotEmpty()) ". ${item.note}" else "", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                                MediumTitle(item.text)
+                                SupportingText(Palace.Place.values()[i].label + if (item.note.isNotEmpty()) ". ${item.note}" else "")
                             }
                         }
                     }
@@ -282,11 +255,11 @@ fun PalaceScreen(startId: Long, onBack: () -> Unit) {
                     Steps(order.size, at)
                     PlaceArt(place, Modifier.fillMaxWidth().height(220.dp).padding(8.dp))
                     Text(place.label, style = MaterialTheme.typography.headlineMedium)
-                    Spacer(Modifier.height(14.dp))
+                    VerticalGap(14.dp)
                     if (shown) {
                         Text(item.text, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
                         if (item.note.isNotEmpty()) Text(item.note, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
-                    } else Text("What did you put here?", color = extra.muted)
+                    } else MutedText("What did you put here?")
                 }
                 Box(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
                     if (!shown) BigButton("Show it") { shown = true }
@@ -307,10 +280,10 @@ fun PalaceScreen(startId: Long, onBack: () -> Unit) {
                         AppCard(Modifier.fillMaxWidth().padding(top = 10.dp), padding = PaddingValues(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 PlaceArt(Palace.Place.values()[i], Modifier.size(52.dp), tone.Rose)
-                                Spacer(Modifier.width(12.dp))
+                                HorizontalGap(12.dp)
                                 Column(Modifier.weight(1f)) {
-                                    Text(item.text, style = MaterialTheme.typography.titleMedium)
-                                    Text(item.note.ifEmpty { Palace.Place.values()[i].prompt(item.text) }, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                                    MediumTitle(item.text)
+                                    SupportingText(item.note.ifEmpty { Palace.Place.values()[i].prompt(item.text) })
                                 }
                             }
                         }
@@ -327,8 +300,8 @@ fun PalaceScreen(startId: Long, onBack: () -> Unit) {
         onDismissRequest = { ask = false },
         title = { Text("Delete this palace?") },
         text = { Text("Its items and best scores go away.") },
-        confirmButton = { TextButton(onClick = { ask = false; Palace.remove(id); onBack() }) { Text("Delete") } },
-        dismissButton = { TextButton(onClick = { ask = false }) { Text("Keep") } },
+        confirmButton = { TextAction("Delete") { ask = false; Palace.remove(id); onBack() } },
+        dismissButton = { TextAction("Keep") { ask = false } },
     )
 }
 

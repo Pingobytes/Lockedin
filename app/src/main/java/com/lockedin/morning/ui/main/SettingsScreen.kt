@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -13,66 +13,19 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.PrivacyTip
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Keyboard
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.PauseCircle
-import androidx.compose.material.icons.rounded.Savings
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Group
-import androidx.compose.material.icons.rounded.HourglassBottom
-import androidx.compose.material.icons.rounded.RecordVoiceOver
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.SelfImprovement
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material.icons.rounded.Work
-import com.lockedin.morning.ui.theme.AlertDialog
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -89,25 +42,14 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTimePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -116,40 +58,16 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.Updater
-import com.lockedin.morning.data.Settings
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.guard.FocusSchedule
 import com.lockedin.morning.guard.Schedules
 import com.lockedin.morning.core.Backup
 import com.lockedin.morning.guard.GuardService
 import com.lockedin.morning.learn.Ai
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.EXIT_PHRASE
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.ThemePicker
-import com.lockedin.morning.ui.theme.Themes
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SwapHoriz
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 internal fun settingsSection(route: String): Sec? =
     Sec.entries.firstOrNull { route == "settings/${it.name}" }
-
-/** Settings reads that recompose this scope when any setting changes. */
-@Composable
-private fun live(): Settings {
-    App.settings.changes.collectAsState().value
-    return App.settings
-}
 
 /** One row on the Settings home, under [group]. */
 internal enum class Sec(val title: String, val icon: ImageVector, val group: String, /** More words for the search. */ val words: String) {
@@ -254,7 +172,7 @@ private fun Home(onLetter: () -> Unit, onOpen: (Sec) -> Unit) {
         // The letter has its own page, so the search shows it here.
         val letter = find.isNotBlank() && "letter to yourself note why reason gate".split(" ").any { it.startsWith(find.trim(), true) }
         if (letter) item { Group(Modifier.padding(bottom = 8.dp)) { LetterRow(onLetter) } }
-        if (hits != null && hits.isEmpty() && !letter) item { Text("No setting with “${find.trim()}”. Try another word, for example sound or colour.", color = extra.muted) }
+        if (hits != null && hits.isEmpty() && !letter) item { MutedText("No setting with “${find.trim()}”. Try another word, for example sound or colour.") }
         (hits?.let { mapOf("" to it) } ?: Sec.entries.groupBy { it.group }).forEach { (name, list) ->
             if (list.isNotEmpty()) item(key = "g-$name") {
                 if (name.isNotEmpty()) SectionTitle(name, Modifier.padding(top = 8.dp))
@@ -274,7 +192,7 @@ private fun Home(onLetter: () -> Unit, onOpen: (Sec) -> Unit) {
 private fun SettingsTile(sec: Sec, modifier: Modifier, onOpen: (Sec) -> Unit) {
     AppCard(modifier, padding = PaddingValues(14.dp), onClick = { onOpen(sec) }) {
         Icon(sec.icon, null, tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         Text(sec.title, style = MaterialTheme.typography.titleSmall)
     }
 }
@@ -282,14 +200,14 @@ private fun SettingsTile(sec: Sec, modifier: Modifier, onOpen: (Sec) -> Unit) {
 /** Opens the Pro screen. Shows the trial or the days left. */
 @Composable
 private fun ProBanner() {
-    live()
+    liveSettings()
     Row(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(tone.Gold.copy(alpha = 0.13f))
             .clickable { openPro() }.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ProBadge()
-        Spacer(Modifier.width(12.dp))
+        HorizontalGap(12.dp)
         Column(Modifier.weight(1f)) {
             Text("Locked In Pro", style = MaterialTheme.typography.titleSmall)
             Text(if (com.lockedin.morning.core.Pro.active) com.lockedin.morning.core.Pro.status() else "AI with no key, cloud backup, study groups and more. Try it free.",
@@ -308,7 +226,7 @@ private fun StatusCard() {
 /** Short live summary for a tile, plus on/off (null when the tile has no on/off state). */
 @Composable
 private fun summary(sec: Sec): Pair<String, Boolean?> {
-    val s = live()
+    val s = liveSettings()
     val ctx = LocalContext.current
     return when (sec) {
         Sec.DAILY -> (if (s.lessonLock) "${Time.hhmm(s.windowStartHour * 60)}–${Time.hhmm(s.windowEndHour * 60)}" else "Lock is off") to s.lessonLock
@@ -346,7 +264,7 @@ private fun summary(sec: Sec): Pair<String, Boolean?> {
             val ok = list.count { it }
             (if (ok == list.size) "All on" else "$ok of ${list.size} on") to (ok == list.size)
         }
-        Sec.ABOUT -> "Backup, build ${Updater.currentBuild(ctx)}" to null
+        Sec.ABOUT -> "Backup, build ${Updater.currentBuild}" to null
     }
 }
 
@@ -395,7 +313,7 @@ private fun Detail(sec: Sec, onStatus: (String) -> Unit) {
                 Sec.PERMS -> Permissions()
                 Sec.ABOUT -> { BackupPage(); Updates(); AboutPage() }
             }
-            Spacer(Modifier.height(24.dp))
+            VerticalGap(24.dp)
         }
     }
 }
@@ -403,19 +321,19 @@ private fun Detail(sec: Sec, onStatus: (String) -> Unit) {
 /** A titled card on a detail page. */
 @Composable
 private fun Card(title: String?, content: @Composable ColumnScope.() -> Unit) {
-    if (title != null) SectionTitle(title, Modifier.padding(top = 8.dp, start = 4.dp)) else Spacer(Modifier.height(8.dp))
+    if (title != null) SectionTitle(title, Modifier.padding(top = 8.dp, start = 4.dp)) else VerticalGap(8.dp)
     AppCard(Modifier.fillMaxWidth().padding(bottom = 8.dp), padding = PaddingValues(horizontal = 16.dp, vertical = 10.dp), content = content)
 }
 
 @Composable
 private fun Hint(text: String) =
-    Text(text, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(vertical = 4.dp))
+    SupportingText(text, modifier = Modifier.padding(vertical = 4.dp))
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DailyPage() {
     Card("Lock") {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Lock the phone to a daily lesson", s.lessonLock, "Your first unlock in the time window opens a lesson.") { s.lessonLock = it }
         IntSlider("Starts from", s.windowStartHour, 0..23, format = { Time.hhmm(it * 60) }) { s.windowStartHour = it.coerceAtMost(s.windowEndHour - 1) }
         IntSlider("Until", s.windowEndHour, 1..24, format = { Time.hhmm(it * 60) }) { s.windowEndHour = it.coerceAtLeast(s.windowStartHour + 1) }
@@ -423,12 +341,12 @@ private fun DailyPage() {
     }
     Card("Videos") { LessonLengths() }
     Card("Quiz") {
-        val s = live()
+        val s = liveSettings()
         IntSlider("Quiz questions (most)", s.quizQuestions, 3..15) { s.quizQuestions = it }
         IntSlider("Score needed to pass", s.passPercent, 50..100, step = 5, format = { "$it%" }) { s.passPercent = it }
     }
     Card("Limits") {
-        val s = live()
+        val s = liveSettings()
         IntSlider("Break time per lesson", s.breakMinutes, 0..30, step = 5, format = { "$it min" }) { s.breakMinutes = it }
         IntSlider("Message time during a lesson", s.messagingBudgetSec / 60, 0..20, format = { "$it min" }) { s.messagingBudgetSec = it * 60 }
         IntSlider("Safety: unlock by itself after", s.maxLockMin, 30..600, step = 15, format = { "$it min" }) { s.maxLockMin = it }
@@ -438,7 +356,7 @@ private fun DailyPage() {
 @Composable
 private fun ReviewPage() {
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         IntSlider("Target recall", s.desiredRetention, 80..95, format = { "$it%" }) { s.desiredRetention = it }
         Hint("Higher means more reviews, but you remember more.")
         IntSlider("New cards per day", s.newCardsPerDay, 0..100, step = 1) { s.newCardsPerDay = it }
@@ -452,12 +370,12 @@ private fun ReviewPage() {
 private fun WorkPage() {
     var picking by remember { mutableStateOf<String?>(null) } // "start" or "end"
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Quiet during work or school", s.workEnabled,
             "In these hours, Locked In does not lock, gate, block or remind you.") { s.workEnabled = it }
     }
     Card("Hours") {
-        val s = live()
+        val s = liveSettings()
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TimeBox("Starts", s.workStartMin, Modifier.weight(1f).fillMaxHeight()) { picking = "start" }
             TimeBox("Ends", s.workEndMin, Modifier.weight(1f).fillMaxHeight()) { picking = "end" }
@@ -469,7 +387,7 @@ private fun WorkPage() {
         }
     }
     Card("Days") {
-        val s = live()
+        val s = liveSettings()
         val mask = s.workDayMask()
         DayPicker(mask) { s.workDays = it }
         FlowRow(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -477,7 +395,7 @@ private fun WorkPage() {
         }
     }
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         val now = Guard.inWorkHours()
         Text(if (now) "Quiet right now." else if (s.workEnabled) "Not in quiet hours right now." else "Quiet hours are off.",
             style = MaterialTheme.typography.titleSmall, color = if (now) tone.Sky else MaterialTheme.colorScheme.onSurface,
@@ -523,10 +441,10 @@ internal fun TimeBox(label: String, minutes: Int, modifier: Modifier, onClick: (
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Schedule, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
+            HorizontalGap(6.dp)
             Text(label, style = MaterialTheme.typography.labelMedium, color = extra.muted)
         }
-        Spacer(Modifier.height(4.dp))
+        VerticalGap(4.dp)
         Text(Time.hhmm(minutes), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
@@ -543,7 +461,7 @@ internal fun TimeDialog(title: String, minutes: Int, onDismiss: () -> Unit, onPi
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                MediumTitle(title, Modifier.weight(1f))
                 IconButton(onClick = { typed = !typed }) {
                     Icon(if (typed) Icons.Rounded.Schedule else Icons.Rounded.Keyboard, if (typed) "Use the clock" else "Type the time")
                 }
@@ -554,8 +472,8 @@ internal fun TimeDialog(title: String, minutes: Int, onDismiss: () -> Unit, onPi
                 if (typed) TimeInput(state) else TimePicker(state)
             }
         },
-        confirmButton = { TextButton(onClick = { onPick(state.hour * 60 + state.minute); onDismiss() }) { Text("Set") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextAction("Set") { onPick(state.hour * 60 + state.minute); onDismiss() } },
+        dismissButton = { TextAction("Cancel", onClick = onDismiss) },
     )
 }
 
@@ -563,16 +481,16 @@ internal fun TimeDialog(title: String, minutes: Int, onDismiss: () -> Unit, onPi
 private fun GatePage() {
     var pickApps by remember { mutableStateOf(false) }
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Pause before distracting apps", s.gateEnabled, "A short breathing pause and a choice before the app opens.") { s.gateEnabled = it }
     }
     Card("Apps") {
-        val s = live()
+        val s = liveSettings()
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { pickApps = true }.padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Distracting apps", style = MaterialTheme.typography.titleSmall)
-                Text("${s.gatedApps.size} chosen", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("${s.gatedApps.size} chosen")
             }
             Text("Choose", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.primary)
@@ -580,7 +498,7 @@ private fun GatePage() {
     }
     SitesCard()
     Card("Pause length") {
-        val s = live()
+        val s = liveSettings()
         IntSlider("Pause on the first open", s.gateBaseSec, 3..20, format = { "$it s" }) { s.gateBaseSec = it }
         IntSlider("Extra pause per open today", s.gateGrowSec, 0..10, format = { "+$it s" }) { s.gateGrowSec = it }
     }
@@ -592,14 +510,14 @@ private fun MorningPage() {
     var time by remember { mutableStateOf<String?>(null) }
     val running = remember { com.lockedin.morning.guard.GuardService.isRunning() }
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Morning lock", s.morningLock, "Your whole phone is locked for the first minutes after you get up.") { com.lockedin.morning.guard.Morning.setOn(it) }
         if (s.morningLock && !running) Hint("This needs the accessibility service. Turn it on in Settings → Permissions.")
         IntSlider("Locked for", s.morningMin, 5..60, step = 5, format = { "$it min" }) { s.morningMin = it }
         Hint("Calls, alarms and emergency numbers always work. You can also hold the exit button.")
     }
     Card("When you are really up") {
-        val s = live()
+        val s = liveSettings()
         IntSlider("Wait if another alarm is due within", s.alarmBufferMin, 0..240, step = 30, format = { "$it min" }) { s.alarmBufferMin = it }
         Hint("With alarms at 5:30 and 6:30, the lock starts after the 6:30 one. If you only check the time at night, it waits for your alarm. " +
             "If you go back to sleep and a new alarm rings, it starts again. The daily lesson uses this setting too.")
@@ -626,7 +544,7 @@ private fun MorningPage() {
 private fun RoutineCard() {
     val habits by remember { App.db.grow().habits() }.collectAsState(initial = emptyList())
     Card("Morning routine") {
-        val s = live()
+        val s = liveSettings()
         Hint("These habits show on the lock screen. Tick them all, and the phone opens ${com.lockedin.morning.guard.Morning.BONUS_MIN} minutes early.")
         if (habits.isEmpty()) Hint("You have no habits yet. Add them in Today → Grow.")
         else {
@@ -652,7 +570,7 @@ private fun ProofCard() {
         }
     }
     Card("Prove you are up") {
-        val s = live()
+        val s = liveSettings()
         Hint("End the lock early when you show that you are out of bed.")
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectChip("Off", s.morningProof == "", Modifier.weight(1f)) { s.morningProof = "" }
@@ -664,7 +582,7 @@ private fun ProofCard() {
             "code" -> {
                 Hint("Scan the barcode that you saved. Pick something far from your bed, for example your toothpaste.")
                 GhostButton("Save a different barcode") { scan() }
-                Spacer(Modifier.height(6.dp))
+                VerticalGap(6.dp)
             }
             else -> Hint("The lock runs for the full time.")
         }
@@ -676,7 +594,7 @@ private fun NightPage() {
     var time by remember { mutableStateOf<String?>(null) }
     val running = remember { GuardService.isRunning() }
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Night lock", s.nightLock, "Your whole phone is locked from bedtime until your alarm.") { com.lockedin.morning.guard.Night.setOn(it) }
         if (s.nightLock && !running) Hint("This needs the accessibility service. Turn it on in Settings → Permissions.")
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -688,7 +606,7 @@ private fun NightPage() {
         Hint("If you change this during the night, the change starts the next night.")
     }
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Remind me 15 minutes before", s.scheduleHeadsUp, "The same switch as for schedules.") { s.scheduleHeadsUp = it }
     }
     AllowedCard()
@@ -715,7 +633,7 @@ private fun StudyPage() {
     val running = remember { GuardService.isRunning() }
     val study = com.lockedin.morning.guard.Study
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Study every day", s.studyDaily, "Put your phone away and study, at the same time each day.") { study.setDaily(it) }
         IntSlider("Minutes a day", s.studyMin, 5..120, step = 5, format = { "$it min" }) { s.studyMin = it }
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { TimeBox("Starts at", s.studyAtMin, Modifier.weight(1f)) { time = true } }
@@ -725,7 +643,7 @@ private fun StudyPage() {
         Hint("If you studied earlier that day, those minutes count. If today's time is already over, the first day is tomorrow.")
     }
     Card("What and how") {
-        val s = live()
+        val s = liveSettings()
         FlowRow(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val chosen = chosenSubject()
             studySubjects().forEach { SelectChip(study.label(it), it == chosen) { s.studySubject = it } }
@@ -742,7 +660,7 @@ private fun StudyPage() {
         }
     }
     Card("Silent study") {
-        val s = live()
+        val s = liveSettings()
         Hint("The timer stops when it hears voices. Which voices stop it?")
         FlowRow(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Only loud ones", "Normal", "Quiet ones too").forEachIndexed { i, t -> SelectChip(t, s.studySense == i) { s.studySense = i } }
@@ -754,18 +672,18 @@ private fun StudyPage() {
         if (!com.lockedin.morning.guard.StudyService.allowed(ctx)) Hint("It asks for the microphone the first time you start.")
     }
     Card("Study with others") {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Study invites", s.studyInvites, "A notice when a friend asks you to study, or when a group studies. At night, a phone that is not in use stays quiet.") { s.studyInvites = it; com.lockedin.morning.core.Push.sendSoon() }
         Hint("To ask a friend or a group: Study → Set the timer → With others. You need Friends for this.")
     }
     Card("During study") {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Keep the screen on", s.studyScreenOn, "Shows the timer. The screen gets dark after 20 seconds.") { s.studyScreenOn = it }
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { pickApps = true }.padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Allowed apps", style = MaterialTheme.typography.titleSmall)
-                Text(if (s.studyAllowed.isEmpty()) "None. Add a Bible or textbook app if you study on your phone." else "${s.studyAllowed.size} chosen", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText(if (s.studyAllowed.isEmpty()) "None. Add a Bible or textbook app if you study on your phone." else "${s.studyAllowed.size} chosen")
             }
             Text("Choose", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.primary)
@@ -782,12 +700,12 @@ private fun StudyPage() {
 private fun AllowedCard() {
     var pickApps by remember { mutableStateOf(false) }
     Card("Apps that still open") {
-        val s = live()
+        val s = liveSettings()
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { pickApps = true }.padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Allowed apps", style = MaterialTheme.typography.titleSmall)
-                Text(if (s.morningAllowed.isEmpty()) "None. Add a health or smart-home app if you need one." else "${s.morningAllowed.size} chosen", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText(if (s.morningAllowed.isEmpty()) "None. Add a health or smart-home app if you need one." else "${s.morningAllowed.size} chosen")
             }
             Text("Choose", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.primary)
@@ -800,11 +718,11 @@ private fun AllowedCard() {
 @Composable
 private fun BankPage() {
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Screen-time bank", s.bankEnabled, "Time in distracting apps spends minutes you earn by learning.") { s.bankEnabled = it }
     }
     Card("Minutes") {
-        val s = live()
+        val s = liveSettings()
         IntSlider("Free minutes each day", s.bankFreeMin, 0..120, step = 5, format = { "$it min" }) { s.bankFreeMin = it }
         IntSlider("Earned per lesson", s.earnPerLessonMin, 5..60, step = 5, format = { "$it min" }) { s.earnPerLessonMin = it }
         IntSlider("Earned per right review card", s.earnPerCardSec, 0..120, step = 15, format = { "$it s" }) { s.earnPerCardSec = it }
@@ -814,7 +732,7 @@ private fun BankPage() {
 
 @Composable
 private fun BlockPage(onStatus: (String) -> Unit) {
-    val s = live()
+    val s = liveSettings()
     val state = currentRestrictions()
     RestrictionCard(state, onStatus)
     Card("Saved preferences") {
@@ -837,14 +755,14 @@ private fun AiPage() {
     }
     PhoneAi()
     Card("Keys") {
-        val s = live()
+        val s = liveSettings()
         KeyField("Gemini key (recommended, free)", "aistudio.google.com/apikey", s.geminiKey, "Gemini") { s.geminiKey = it }
         KeyField("Groq key (free)", "console.groq.com/keys", s.groqKey, "Groq") { s.groqKey = it }
         KeyField("OpenRouter key (free models)", "openrouter.ai/keys", s.openRouterKey, "OpenRouter") { s.openRouterKey = it }
         KeyField("Claude key (paid)", "console.anthropic.com", s.claudeKey, "Claude") { s.claudeKey = it }
     }
     Card("Video search") {
-        val s = live()
+        val s = liveSettings()
         KeyField("YouTube Data API key (optional)", "console.cloud.google.com", s.youtubeKey, null) { s.youtubeKey = it }
     }
 }
@@ -852,7 +770,7 @@ private fun AiPage() {
 /** Gemini Nano, on phones that have it. */
 @Composable
 private fun PhoneAi() {
-    val s = live()
+    val s = liveSettings()
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<com.lockedin.morning.learn.Nano.State?>(null) }
     var says by remember { mutableStateOf("") }
@@ -871,7 +789,7 @@ private fun PhoneAi() {
             }
             com.lockedin.morning.learn.Nano.State.READY -> {
                 Hint(says.ifEmpty { if (com.lockedin.morning.learn.Ai.stays()) "Ready. It writes your quizzes, cards, plans and feedback." else "Ready. Your keys come first. The phone AI helps when they do not answer." })
-                if (!busy) TextButton(onClick = { busy = true; says = "Asking it…"; scope.launch { says = try { withContext(Dispatchers.IO) { com.lockedin.morning.learn.Ai.test(nano.NAME) } } catch (e: Exception) { "It ${e.message}" }; busy = false } }) { Text("Test it") }
+                if (!busy) TextAction("Test it") { busy = true; says = "Asking it…"; scope.launch { says = try { withContext(Dispatchers.IO) { com.lockedin.morning.learn.Ai.test(nano.NAME) } } catch (e: Exception) { "It ${e.message}" }; busy = false } }
             }
         }
         Hint("It is smaller than the online AIs. It cannot watch a video without captions, and it can be wrong more often.")
@@ -883,7 +801,7 @@ private fun PhoneAi() {
 private fun PausePage() {
     val ctx = LocalContext.current
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         val now = rememberNow(5_000)
         if (s.observeUntil > now) {
             RestrictionCard(RestrictionState.OBSERVING) { MainActivity.openRoute.value = it }
@@ -891,10 +809,10 @@ private fun PausePage() {
             Text("Paused until ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(s.pausedUntil)}.",
                 style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 6.dp))
             GhostButton("Resume now", color = tone.Mint) { Guard.resume() }
-            Spacer(Modifier.height(6.dp))
+            VerticalGap(6.dp)
         } else {
             Hint("No lesson lock, no gate, no focus blocking while paused.")
-            Spacer(Modifier.height(6.dp))
+            VerticalGap(6.dp)
             FlowRow(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1 to "1 hour", 4 to "4 hours", 24 to "1 day", 72 to "3 days", 168 to "1 week").forEach { (h, label) ->
                     SelectChip(label, false) { Guard.pause(h); toast(ctx, "Paused for $label") }
@@ -908,22 +826,22 @@ private fun PausePage() {
 private fun AboutPage() {
     val ctx = LocalContext.current
     Card(null) {
-        Text("Locked In, build ${Updater.currentBuild(ctx)}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
+        Text("Locked In, build ${Updater.currentBuild}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
         Hint("Spaced review uses FSRS-6. Your data stays on this phone, unless you turn on something that needs a server. See Settings → Privacy.")
-        Spacer(Modifier.height(4.dp))
+        VerticalGap(4.dp)
         var show by remember { mutableStateOf<Boolean?>(null) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GhostButton("What's new", Modifier.weight(1f)) { show = false }
             GhostButton("All features", Modifier.weight(1f)) { show = true }
         }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         GhostButton("Mini videos: how each feature works") { MainActivity.openRoute.value = "videos" }
         show?.let { tour ->
-            WhatsNewDialog(if (tour) emptyList() else WhatsNew.NOTES.filter { it.build <= Updater.currentBuild(ctx) }.take(3), tour) { show = null }
+            WhatsNewDialog(if (tour) emptyList() else WhatsNew.NOTES.filter { it.build <= Updater.currentBuild }.take(3), tour) { show = null }
         }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         GhostButton("Source code on GitHub") { openUrl(ctx, "https://github.com/Pingobytes/Lockedin") }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
     }
 }
 
@@ -946,13 +864,13 @@ private fun KeyField(label: String, where: String, value: String, test: String?,
                 modifier = Modifier.weight(1f).clickable { openUrl(ctx, "https://$where") }.padding(vertical = 12.dp))
             if (test != null && text.isNotBlank()) {
                 if (busy) CircularProgressIndicator(Modifier.size(18.dp))
-                else TextButton(onClick = {
+                else TextAction("Test") {
                     busy = true
                     scope.launch {
                         status = try { withContext(Dispatchers.IO) { Ai.test(test) } } catch (e: Exception) { "Failed: ${e.message?.take(120)}" }
                         busy = false
                     }
-                }) { Text("Test") }
+                }
             }
         }
         status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = if (it.startsWith("Works")) tone.Mint else tone.Rose) }
@@ -983,11 +901,11 @@ fun PermRow(title: String, desc: String, ok: Boolean, onFix: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText(desc)
         }
-        Spacer(Modifier.width(10.dp))
+        HorizontalGap(10.dp)
         if (ok) Text("✓ On", color = tone.Mint, style = MaterialTheme.typography.labelLarge)
-        else TextButton(onClick = onFix) { Text("Turn on") }
+        else TextAction("Turn on", onClick = onFix)
     }
 }
 
@@ -998,9 +916,9 @@ private fun Updates() {
     var status by remember { mutableStateOf<String?>(null) }
     var found by remember { mutableStateOf<Updater.Release?>(null) }
     Card(null) {
-        Text("You have build ${Updater.currentBuild(ctx)}.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+        Text("You have build ${Updater.currentBuild}.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
         status?.let { Hint(it) }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         val f = found
         if (f != null) {
             GhostButton("Download build ${f.build}", color = tone.Mint) {
@@ -1017,13 +935,13 @@ private fun Updates() {
                 scope.launch {
                     try {
                         val r = withContext(Dispatchers.IO) { Updater.latest() }
-                        if (r.build > Updater.currentBuild(ctx)) { found = r; status = "Build ${r.build} is out." }
+                        if (r.build > Updater.currentBuild) { found = r; status = "Build ${r.build} is out." }
                         else status = "You're up to date."
                     } catch (e: Exception) { status = "Couldn't reach GitHub. Try again on Wi-Fi." }
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
     }
 }
 
@@ -1058,7 +976,7 @@ fun AppPicker(title: String, start: Set<String>, onSave: (Set<String>) -> Unit, 
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { chosen = if (a.pkg in chosen) chosen - a.pkg else chosen + a.pkg }.padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         if (a.icon != null) Image(a.icon, null, Modifier.size(32.dp)) else Spacer(Modifier.size(32.dp))
-                        Spacer(Modifier.width(12.dp))
+                        HorizontalGap(12.dp)
                         Text(a.label, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Checkbox(checked = a.pkg in chosen, onCheckedChange = { c -> chosen = if (c) chosen + a.pkg else chosen - a.pkg })
                     }
@@ -1080,7 +998,7 @@ private fun SchedulesPage() {
         Hint("Recurring focus blocks. While one is on, your distracting apps and sites are blocked, the same as a focus session. A schedule runs in quiet hours too.")
     }
     Card("Your schedules") {
-        live()
+        liveSettings()
         val list = Schedules.all()
         if (list.isEmpty()) Hint("No schedules yet. Add one below.")
         list.forEach { f ->
@@ -1096,7 +1014,7 @@ private fun SchedulesPage() {
                 androidx.compose.material3.Switch(checked = f.on, onCheckedChange = { Schedules.upsert(f.copy(on = it)) })
             }
         }
-        Text("Tap a schedule to change or delete it.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(bottom = 6.dp))
+        SupportingText("Tap a schedule to change or delete it.", modifier = Modifier.padding(bottom = 6.dp))
     }
     Card("Add") {
         FlowRow(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1131,10 +1049,9 @@ private fun ScheduleDialog(start: FocusSchedule, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(enabled = f.name.isNotBlank() && f.startMin != f.endMin && f.days != 0,
-                onClick = { Schedules.upsert(f.copy(name = f.name.trim())); onDismiss() }) { Text("Save") }
+            TextAction("Save", enabled = f.name.isNotBlank() && f.startMin != f.endMin && f.days != 0) { Schedules.upsert(f.copy(name = f.name.trim())); onDismiss() }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextAction("Cancel", onClick = onDismiss) },
     )
     picking?.let { which ->
         TimeDialog(if (which == "start") "Starts" else "Ends", if (which == "start") f.startMin else f.endMin, onDismiss = { picking = null }) {
@@ -1157,7 +1074,7 @@ internal fun EmergencySettings(){
     val request=rememberAskNotices()
     Card("Emergency access") {
         androidx.compose.material3.TextButton(onClick=request) { Text("Allow notification exit") }
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Single tap exit",s.tapExit,"Leave privately with one tap. This skips all extra steps.") { s.tapExit=it }
         SwitchRow("Left-hand exit",s.exitLeft,"Keep the exit on the left side of every lock screen.") { s.exitLeft=it }
         SwitchRow("Recovery card",s.showRecovery,"Show a note on Today after automatic release.") { s.showRecovery=it }
@@ -1185,7 +1102,7 @@ private fun StrictOptions(){
         Hint("Adds a step when you leave a lesson or focus block early. Choose Real emergency to unlock without typing or waiting. Calls, alarms and the safety time limit still work.")
     }
     Card("Exit") {
-        val s = live()
+        val s = liveSettings()
         listOf(
             Triple("hold", "Hold to exit", "Hold the button for 2 seconds and pick a reason."),
             Triple("type", "Type to exit", "Also type \"$EXIT_PHRASE\"."),
@@ -1199,9 +1116,9 @@ private fun StrictOptions(){
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(title, style = MaterialTheme.typography.titleSmall)
-                        if (locked) { Spacer(Modifier.width(6.dp)); ProBadge() }
+                        if (locked) { HorizontalGap(6.dp); ProBadge() }
                     }
-                    Text(desc, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText(desc)
                 }
             }
         }
@@ -1214,7 +1131,7 @@ private fun StrictOptions(){
 @Composable
 private fun NotifsPage() {
     Card(null) {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Evening reminder", s.eveningReminder, "After 7pm, if your streak is at risk or cards are due.") { s.eveningReminder = it }
         SwitchRow("Daily recap", s.dailyRecap, "9pm: minutes learning, minutes distracting and pickups.") { s.dailyRecap = it }
         SwitchRow("Weekly report", s.weeklyReport, "Sunday evening: your week in learning and screen time.") { s.weeklyReport = it }
@@ -1245,7 +1162,7 @@ private fun NotifsPage() {
 @Composable
 private fun LimitsPage() {
     val ctx = LocalContext.current
-    val s = live()
+    val s = liveSettings()
     val limits = Guard.limits()
     val pm = ctx.packageManager
     val keys = (s.gatedApps.filter { com.lockedin.morning.core.Practice.on || pm.getLaunchIntentForPackage(it) != null } +
@@ -1268,7 +1185,7 @@ private fun LimitsPage() {
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(Guard.appName(ctx, k), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${(used[k] ?: 0) / 60} min today", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText("${(used[k] ?: 0) / 60} min today")
                 }
                 IconButton(onClick = { Guard.setLimit(k, lim - 15) }, enabled = lim > 0) { Text("−", style = MaterialTheme.typography.titleLarge) }
                 Text(if (lim == 0) "Off" else Time.hm(lim * 60L), style = MaterialTheme.typography.titleSmall,
@@ -1285,7 +1202,7 @@ private fun LimitsPage() {
 private fun FriendsPage() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val s = live()
+    val s = liveSettings()
     if (!s.socialOn) {
         Card(null) {
             Hint("Friends is off. Open the Friends tab to turn it on.")
@@ -1297,9 +1214,9 @@ private fun FriendsPage() {
     var leave by remember { mutableStateOf(false) }
     Card("Profile") {
         OutlinedTextField(name, { name = it.take(24) }, label = { Text("Name friends see") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         EmojiPicker(emoji) { emoji = it }
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         GhostButton("Save profile") {
             scope.launch {
                 val msg = try { com.lockedin.morning.core.Social.setProfile(name.trim(), emoji); "Saved" } catch (e: Exception) { e.message }
@@ -1322,7 +1239,7 @@ private fun FriendsPage() {
         confirmButton = { TextButton(onClick = { leave = false; scope.launch {
             try { com.lockedin.morning.core.Social.leave() } catch (e: Exception) { toast(ctx, "Friends is still on: ${e.message}", true) }
         } }) { Text("Turn off", color = tone.Rose) } },
-        dismissButton = { TextButton(onClick = { leave = false }) { Text("Cancel") } },
+        dismissButton = { TextAction("Cancel") { leave = false } },
     )
 }
 
@@ -1345,13 +1262,13 @@ private fun BackupPage() {
     Card(null) {
         Hint("One file with everything: your videos, notes, cards, stats, streak, history and settings. Use it to move to a new phone.")
         Hint("The file also has your AI keys. Keep it private.")
-        Spacer(Modifier.height(6.dp))
+        VerticalGap(6.dp)
         BackupInspector()
         GhostButton("Save a backup") { save.launch(Backup.fileName()) }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         GhostButton("Restore from a backup") { open.launch(arrayOf("application/zip", "application/octet-stream")) }
         status?.let { Hint(it) }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
     }
     confirm?.let { uri ->
         AlertDialog(
@@ -1366,7 +1283,7 @@ private fun BackupPage() {
                     }
                 }) { Text("Restore", color = tone.Rose) }
             },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } },
+            dismissButton = { TextAction("Cancel") { confirm = null } },
         )
     }
 }
@@ -1378,7 +1295,7 @@ private fun BackupPage() {
 private fun SitesCard() {
     var text by remember { mutableStateOf("") }
     Card("Websites") {
-        val s = live()
+        val s = liveSettings()
         SwitchRow("Gate websites too", s.siteBlocking, "Works in Chrome, Samsung Internet, Firefox, Edge, Brave, Opera and DuckDuckGo.") { s.siteBlocking = it }
         if (s.siteBlocking) {
             FlowRow(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1417,8 +1334,8 @@ private fun WidgetCard() {
     }
     Card("Home-screen widgets") {
         Hint("Three widgets: your streak and XP, your study minutes, and the sky of today with your plan on it.")
-        Spacer(Modifier.height(6.dp))
-        val s = live()
+        VerticalGap(6.dp)
+        val s = liveSettings()
         if (com.lockedin.morning.core.Pro.active) {
             SwitchRow("See-through background", s.widgetStyle == "clear", "Shows your wallpaper behind the widget.") {
                 s.widgetStyle = if (it) "clear" else "solid"
@@ -1427,7 +1344,7 @@ private fun WidgetCard() {
         } else ProHint("Pro adds a see-through widget.")
         GhostButton("Add streak widget") { pin(com.lockedin.morning.ui.widget.LockedInWidgetReceiver::class.java) }
         GhostButton("Add sky widget") { pin(com.lockedin.morning.ui.widget.SkyWidgetReceiver::class.java) }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
     }
 }
 

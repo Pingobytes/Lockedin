@@ -1,39 +1,19 @@
 package com.lockedin.morning.ui.main
 
-import com.lockedin.morning.ui.theme.tone
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.ui.theme.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,19 +30,8 @@ import com.lockedin.morning.data.StudySession
 import com.lockedin.morning.guard.Study
 import com.lockedin.morning.learn.Timetable
 import com.lockedin.morning.ui.lock.rememberStudyStart
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
-import com.lockedin.morning.ui.theme.Brand
-import com.lockedin.morning.ui.theme.Pill
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 
 internal val DAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
@@ -106,17 +75,17 @@ fun TimetableScreen(onBack: () -> Unit, onStudy: () -> Unit, onOpen: (String) ->
             PlanList(plan, classes, all, onStudy)
         }
         item {
-            if (classes.isEmpty()) AppCard(Modifier.fillMaxWidth()) {
-                Text("Add your classes", style = MaterialTheme.typography.titleMedium)
+            if (classes.isEmpty()) FullCard {
+                MediumTitle("Add your classes")
                 Text("The app then plans your study each day around them. It looks at your exams, your goals for subjects and the classes of the day.",
                     style = MaterialTheme.typography.bodyMedium, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
             } else {
                 SectionTitle("Your week", Modifier.padding(top = 14.dp))
                 Week(classes, plan, min) { edit = it }
             }
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             BigButton("+ Add a class", height = 50.dp) { edit = classes.lastOrNull()?.let { fresh.copy(start = it.start, end = it.end) } ?: fresh }
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             GhostButton("📷 Read a photo of my timetable") { onOpen("timetablephoto") }
         }
         item {
@@ -194,9 +163,9 @@ private fun PlanList(plan: Timetable.Plan, classes: List<Timetable.Lesson>, all:
     val start = rememberStudyStart()
     val on = watch(App.lock) { App.lock.studyOn }
     AppCard(Modifier.fillMaxWidth(), onClick = if (on) onStudy else null) {
-        if (on) { Text("You study now", style = MaterialTheme.typography.titleMedium); Text("Tap to see the timer.", style = MaterialTheme.typography.bodySmall, color = extra.muted); return@AppCard }
+        if (on) { MediumTitle("You study now"); SupportingText("Tap to see the timer."); return@AppCard }
         if (plan.blocks.isEmpty()) {
-            Text(if (all.any { it.day == Time.today() }) "Nothing more for today" else "Nothing planned", style = MaterialTheme.typography.titleMedium)
+            MediumTitle(if (all.any { it.day == Time.today() }) "Nothing more for today" else "Nothing planned")
             Text(if (plan.left > 0) "There is no free time left before ${Time.hhmm(App.settings.planTo)}, or you did your minutes for today." else "Add an exam or a goal for a subject on the Study page. They come into this plan.",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted)
             return@AppCard
@@ -204,7 +173,7 @@ private fun PlanList(plan: Timetable.Plan, classes: List<Timetable.Lesson>, all:
         plan.blocks.forEachIndexed { i, b ->
             Row(Modifier.fillMaxWidth().clickable { App.settings.studySubject = b.need.key; start(App.settings.studyKind, b.need.key, b.min * 60) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(width = 4.dp, height = 40.dp).clip(RoundedCornerShape(2.dp)).background(tint(b.need.name.substringAfter(' '), classes)))
-                Spacer(Modifier.width(12.dp))
+                HorizontalGap(12.dp)
                 Text(Time.hhmm(b.start), style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.width(68.dp))
                 Column(Modifier.weight(1f)) {
                     Text("${b.need.name}, ${b.min} min", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -213,7 +182,7 @@ private fun PlanList(plan: Timetable.Plan, classes: List<Timetable.Lesson>, all:
                 Pill("Start", filled = i == 0)
             }
         }
-        if (plan.left > 0) Text("${plan.left} min do not fit today. The app divides them over the next days.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+        if (plan.left > 0) SupportingText("${plan.left} min do not fit today. The app divides them over the next days.", modifier = Modifier.padding(top = 6.dp))
     }
 }
 
@@ -225,10 +194,10 @@ fun TimetableCard(all: List<StudySession>, onOpen: () -> Unit) {
     AppCard(Modifier.fillMaxWidth(), onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             com.lockedin.morning.ui.theme.Pic("🗓️", 26.dp)
-            Spacer(Modifier.width(14.dp))
+            HorizontalGap(14.dp)
             Column(Modifier.weight(1f)) {
-                Text(if (classes.isEmpty()) "Plan around your classes" else next?.let { "${Time.hhmm(it.start)}, ${it.need.name.substringAfter(' ')}, ${it.min} min" } ?: "Nothing more for today", style = MaterialTheme.typography.titleMedium)
-                Text(if (classes.isEmpty()) "Type your timetable. The app finds the best time to study each day." else next?.need?.why ?: "Tap to see your week.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                MediumTitle(if (classes.isEmpty()) "Plan around your classes" else next?.let { "${Time.hhmm(it.start)}, ${it.need.name.substringAfter(' ')}, ${it.min} min" } ?: "Nothing more for today")
+                SupportingText(if (classes.isEmpty()) "Type your timetable. The app finds the best time to study each day." else next?.need?.why ?: "Tap to see your week.")
             }
         }
     }
@@ -250,12 +219,12 @@ internal fun ClassDialog(first: Timetable.Lesson, onDelete: (Timetable.Lesson) -
                     TimeBox("Ends", c.end, Modifier.weight(1f)) { time = "end" }
                 }
                 if (c.end <= c.start) Text("The end must be after the start.", style = MaterialTheme.typography.bodySmall, color = tone.Rose, modifier = Modifier.padding(top = 6.dp))
-                else Text("Is it at another time on another day? Add it again with the same name.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+                else SupportingText("Is it at another time on another day? Add it again with the same name.", modifier = Modifier.padding(top = 6.dp))
                 if (first.id.isNotEmpty()) TextButton(onClick = { onDelete(first); onClose() }) { Text("Delete this class", color = tone.Rose) }
             }
         },
-        confirmButton = { TextButton(enabled = c.name.isNotBlank() && c.days != 0 && c.end > c.start, onClick = { onSave(c.copy(name = c.name.trim())); onClose() }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        confirmButton = { TextAction("Save", enabled = c.name.isNotBlank() && c.days != 0 && c.end > c.start) { onSave(c.copy(name = c.name.trim())); onClose() } },
+        dismissButton = { TextAction("Cancel", onClick = onClose) },
     )
     time?.let { w ->
         TimeDialog(if (w == "start") "Starts" else "Ends", if (w == "start") c.start else c.end, onDismiss = { time = null }) {

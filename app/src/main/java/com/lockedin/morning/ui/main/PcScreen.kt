@@ -1,37 +1,20 @@
 package com.lockedin.morning.ui.main
 
 import android.content.Intent
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -52,22 +35,12 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.PcLine
 import com.lockedin.morning.core.PcLink
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.guard.Guard
-import com.lockedin.morning.guard.Study
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 private const val INSTALL = "curl -fsSL https://raw.githubusercontent.com/Pingobytes/Lockedin/main/pc/install.sh | bash"
@@ -108,7 +81,7 @@ private fun Connect(tell: PcLink.Tell) {
     var code by remember { mutableStateOf("") }
     Text("One timer for both screens", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
     Text("When you study on the phone, your PC is quiet too, and YouTube and the others go away there. A page on the PC shows the timer and your day, and you type cards on it. It works on Kubuntu and other Linux with KDE Plasma 6.", color = extra.muted, textAlign = TextAlign.Center)
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Step(1, "Open Konsole on the PC and run this") {
                 Code(INSTALL)
@@ -122,7 +95,7 @@ private fun Connect(tell: PcLink.Tell) {
             Step(2, "Then run this. It shows a code") { Code(PAIR) }
             Step(3, "Type the code here") {
                 OutlinedTextField(code, { t -> code = t.uppercase().filter { it.isLetterOrDigit() }.take(PcLine.LENGTH) }, Modifier.fillMaxWidth(), singleLine = true,
-                    placeholder = { Text("ABCDE-FGHJK", color = extra.muted) }, textStyle = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center),
+                    placeholder = { MutedText("ABCDE-FGHJK") }, textStyle = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center),
                     visualTransformation = Dash, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Password))
                 BigButton(if (tell == PcLink.Tell.TRYING) "Looking for the PC…" else "Connect", enabled = PcLine.whole(code) && tell != PcLink.Tell.TRYING) { scope.launch { PcLink.pair(code) } }
                 if (tell == PcLink.Tell.NO) Text("No PC answered to this code. Is the phone in the same Wi-Fi as the PC, or linked with a cable? If the PC has a firewall, run  lockedin-pc status  there: it shows the rule to add.", color = tone.Gold, style = MaterialTheme.typography.bodyMedium)
@@ -136,13 +109,13 @@ private fun Connect(tell: PcLink.Tell) {
 @Composable
 private fun OnThePc(ready: Boolean) {
     val clip = LocalClipboardManager.current
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (ready) "Type cards on the PC" else "New: a page on the PC", style = MaterialTheme.typography.titleMedium)
-            Text(if (ready) "Open LockedIn in the start menu of the PC. The page shows this timer and your day. Type a question, press Enter, type the answer, press Enter: the card goes to this phone."
-                else "It shows this timer and your day, and you type cards on it. Run this line again on the PC to get it. Your phone stays connected.", color = extra.muted)
+            MediumTitle(if (ready) "Type cards on the PC" else "New: a page on the PC")
+            MutedText(if (ready) "Open LockedIn in the start menu of the PC. The page shows this timer and your day. Type a question, press Enter, type the answer, press Enter: the card goes to this phone."
+                else "It shows this timer and your day, and you type cards on it. Run this line again on the PC to get it. Your phone stays connected.")
             if (!ready) { Code(INSTALL); GhostButton("Copy") { clip.setText(AnnotatedString(INSTALL)) } }
-            else Text("Over a cable or wireless debugging, the PC calls the phone by itself. Over Wi-Fi only, the cards come when you open this app or while you study.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            else SupportingText("Over a cable or wireless debugging, the PC calls the phone by itself. Over Wi-Fi only, the cards come when you open this app or while you study.")
         }
     }
 }
@@ -160,7 +133,7 @@ private fun Step(n: Int, title: String, content: @Composable () -> Unit) = Row(h
     Box(Modifier.size(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
         Text("$n", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
     }
-    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { Text(title, Modifier.padding(top = 3.dp), style = MaterialTheme.typography.titleMedium); content() }
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { MediumTitle(title, Modifier.padding(top = 3.dp)); content() }
 }
 
 @Composable
@@ -181,8 +154,8 @@ private fun Words() {
     }
     val w = PcLine.word(typed)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        OutlinedTextField(typed, { typed = it.replace("\n", "").replace(",", "").take(60) }, Modifier.weight(1f), singleLine = true, label = { Text("Another site or app") }, placeholder = { Text("chess.com", color = extra.muted) })
-        TextButton({ s.pcWords = mine + w; typed = ""; PcLink.poke() }, enabled = w.length > 1 && w !in mine && mine.size < 40) { Text("Add") }
+        OutlinedTextField(typed, { typed = it.replace("\n", "").replace(",", "").take(60) }, Modifier.weight(1f), singleLine = true, label = { Text("Another site or app") }, placeholder = { MutedText("chess.com") })
+        TextAction("Add", enabled = w.length > 1 && w !in mine && mine.size < 40) { s.pcWords = mine + w; typed = ""; PcLink.poke() }
     }
     Text("The PC looks at the title of a browser window, or at the name of an app. The titles stay on the PC.", style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center)
 }

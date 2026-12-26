@@ -9,20 +9,12 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -31,25 +23,18 @@ import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -58,22 +43,10 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Books
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 
@@ -130,12 +103,12 @@ private fun Shelf(shelf: Books.Shelf, books: List<Books.Book>) {
 private fun QuoteCard(label: String, b: Books.Book, q: Books.Quote) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(label, color = extra.muted, style = MaterialTheme.typography.bodyMedium)
-            Text("“${q.text}”", style = MaterialTheme.typography.titleMedium)
+            MediumTitle("“${q.text}”")
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(by(b), color = extra.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                SupportingText(by(b), modifier = Modifier.weight(1f))
                 IconButton(onClick = { scope.launch { sharePng(ctx, quotePicture(q.text, b), "quote", "Share the quote") } }) { Icon(Icons.Rounded.Share, "Share this quote as a picture") }
             }
         }
@@ -186,13 +159,13 @@ fun BooksScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Books"
     } else BigButton("Add a book", enabled = state.books.size < Books.MAX) { adding = true }
 
     val read = Books.finishedIn(state, today.year)
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(if (state.goal > 0) "$read of ${state.goal} books in ${today.year}" else "$read ${if (read == 1) "book" else "books"} finished in ${today.year}", style = MaterialTheme.typography.titleLarge)
             if (state.goal > 0) LinearProgressIndicator({ (read.toFloat() / state.goal).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().height(10.dp), color = tone.Mint)
             if (editGoal) {
                 OutlinedTextField(goal, { goal = digits(it).take(3) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Books this year") }, keyboardOptions = numbers)
-                TextButton(onClick = { Books.change { Books.setGoal(it, goal.toIntOrNull() ?: 0) }; editGoal = false }) { Text("Save goal") }
+                TextAction("Save goal") { Books.change { Books.setGoal(it, goal.toIntOrNull() ?: 0) }; editGoal = false }
             } else TextButton(onClick = { goal = if (state.goal > 0) state.goal.toString() else ""; editGoal = true }) { Text(if (state.goal > 0) "Change goal" else "Set a yearly goal") }
         }
     }
@@ -252,13 +225,13 @@ fun BookScreen(id: Long, onBack: () -> Unit) = LifePage("Book", onBack) {
     var page by rememberSaveable { mutableStateOf("") }
     var quote by rememberSaveable { mutableStateOf("") }
     var removing by rememberSaveable { mutableStateOf(false) }
-    if (b == null) { Text("This book is not here.", color = extra.muted); return@LifePage }
+    if (b == null) { MutedText("This book is not here."); return@LifePage }
     val today = Time.todayDate()
     val running = state.timed == b.id && state.started != 0L
     val now = rememberNow(if (running) 1000 else 60_000)
 
     Text(b.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-    if (b.author.isNotEmpty()) Text(b.author, color = extra.muted)
+    if (b.author.isNotEmpty()) MutedText(b.author)
     OpenBook(b.fraction)
 
     if (b.shelf == Books.Shelf.Finished) {
@@ -282,11 +255,11 @@ fun BookScreen(id: Long, onBack: () -> Unit) = LifePage("Book", onBack) {
             OutlinedTextField(page, { page = digits(it) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Page you are on") }, keyboardOptions = numbers)
             BigButton("Save page", enabled = page.isNotEmpty()) { page.toIntOrNull()?.let { p -> Books.change { Books.setPage(it, b.id, p, Books.today()) } }; page = "" }
         }
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Reading timer", color = extra.muted)
+                MutedText("Reading timer")
                 Text(Time.clock(if (running) (Books.ran(state, now) / 1000).toInt() else 0), style = MaterialTheme.typography.displayMedium)
-                Text("${Books.spent(b.sec)} in this book", color = extra.muted)
+                MutedText("${Books.spent(b.sec)} in this book")
                 if (running) BigButton("Stop") { Books.change { Books.stopTimer(it, Time.now()) } }
                 else GhostButton("Start timer") { Books.change { Books.startTimer(it, b.id, Time.now()) } }
             }
@@ -307,9 +280,9 @@ fun BookScreen(id: Long, onBack: () -> Unit) = LifePage("Book", onBack) {
     }
 
     if (removing) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = { Books.change { Books.remove(it, b.id) }; onBack() }) { Text("Yes, remove it and its quotes") }
-        TextButton(onClick = { removing = false }) { Text("Keep it") }
-    } else TextButton(onClick = { removing = true }) { Text("Remove book") }
+        TextAction("Yes, remove it and its quotes") { Books.change { Books.remove(it, b.id) }; onBack() }
+        TextAction("Keep it") { removing = false }
+    } else TextAction("Remove book") { removing = true }
 }
 
 private fun date(day: String): String = Time.parse(day)?.let {

@@ -1,22 +1,11 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.selection.toggleable
@@ -24,7 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
-import com.lockedin.morning.ui.theme.DatePickerDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,46 +22,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Blocks
-import com.lockedin.morning.learn.BrainDump
-import com.lockedin.morning.learn.EventCountdowns
-import com.lockedin.morning.learn.DecisionJournal
-import com.lockedin.morning.learn.GoalLadder
-import com.lockedin.morning.learn.Matrix
-import com.lockedin.morning.learn.MeetCost
-import com.lockedin.morning.learn.Slots
-import com.lockedin.morning.learn.Weekly
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.main.Confirm
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -82,7 +47,7 @@ import java.time.format.FormatStyle
 
 
 @Composable
-private fun Note(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Note(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 private val MEDIUM_DATE: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
@@ -102,7 +67,7 @@ internal fun ColumnScope.MatrixTool() {
 
     OutlinedTextField(text, { text = it.replace("\n", " ").take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("New task") },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-    Text("Tap the box for this task:", color = extra.muted)
+    MutedText("Tap the box for this task:")
     for (row in 0..1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         for (b in row * 2..row * 2 + 1) BigButton(Matrix.NAMES[b], Modifier.weight(1f), color = colors[b], enabled = text.isNotBlank() && !full, height = 48.dp) {
             save(Matrix.add(tasks, text, b)); text = ""
@@ -120,7 +85,7 @@ internal fun ColumnScope.MatrixTool() {
                 }
                 Text(Matrix.HINTS[b], style = MaterialTheme.typography.labelSmall, color = extra.muted)
                 val mine = Matrix.inBox(tasks, b)
-                if (mine.isEmpty()) Text("Empty", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                if (mine.isEmpty()) SupportingText("Empty")
                 mine.forEach { t ->
                     Text("• ${t.text}", Modifier.fillMaxWidth().heightIn(min = 40.dp)
                         .clickable(role = Role.Button, onClickLabel = "Remove") { save(Matrix.remove(tasks, t)) }
@@ -146,16 +111,16 @@ private fun ColumnScope.SlotList(n: Int, read: () -> String, write: (String) -> 
     fun cur() = Slots.read(read(), n, day)
     fun save(s: Slots.State) = write(Slots.write(s))
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("${Slots.doneCount(st)} of $n done", style = MaterialTheme.typography.titleLarge, color = tone.Gold)
         LinearProgressIndicator(progress = { Slots.doneCount(st).toFloat() / n }, Modifier.fillMaxWidth(), color = tone.Gold)
         if (streak) {
             val s = Slots.streak(st, day)
-            Text(if (s == 0) "No streak yet. Tick all $n to start one." else if (s == 1) "Streak: 1 day with all $n ticked" else "Streak: $s days in a row with all $n ticked", color = extra.muted)
+            MutedText(if (s == 0) "No streak yet. Tick all $n to start one." else if (s == 1) "Streak: 1 day with all $n ticked" else "Streak: $s days in a row with all $n ticked")
         }
     }
     for (i in 0 until n) {
-        heads[i]?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+        heads[i]?.let { MediumTitle(it) }
         key(i, st.day) {
             var text by rememberSaveable { mutableStateOf(st.texts[i]) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -196,15 +161,15 @@ internal fun ColumnScope.TimeBlockTool() {
     val colors = toolColors()
     val primary = MaterialTheme.colorScheme.primary
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("${Blocks.hoursText(Blocks.hours(blocks))} hours planned", style = MaterialTheme.typography.titleLarge, color = tone.Sky)
-        Text("${blocks.size} of ${Blocks.MAX} blocks", color = extra.muted)
+        MutedText("${blocks.size} of ${Blocks.MAX} blocks")
     }
-    Text(when {
+    MutedText(when {
         second >= 0 -> "Name the block below, then tap Add block."
         first >= 0 -> "Now tap the last slot of the block."
         else -> "Tap the first slot of a block."
-    }, color = extra.muted)
+    })
 
     val lo = if (first >= 0) minOf(first, if (second >= 0) second else first) else -1
     val hi = if (first >= 0) maxOf(first, if (second >= 0) second else first) else -1
@@ -240,7 +205,7 @@ internal fun ColumnScope.TimeBlockTool() {
     if (msg.isNotEmpty()) Text(msg, color = tone.Rose)
     if (second >= 0) {
         val s = minOf(first, second); val e = maxOf(first, second) + 1
-        Text("New block: ${Blocks.time(s)} to ${Blocks.time(e)}", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("New block: ${Blocks.time(s)} to ${Blocks.time(e)}")
         OutlinedTextField(name, { name = it.replace("\n", " ").take(Blocks.NAME_MAX) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name") },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -258,14 +223,14 @@ internal fun ColumnScope.TimeBlockTool() {
     if (first >= 0) GhostButton("Cancel this block") { first = -1; second = -1; msg = "" }
 
     if (blocks.isNotEmpty()) {
-        Text("Today's blocks", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("Today's blocks")
         blocks.forEachIndexed { i, b ->
             val c = colors[b.colour % colors.size]
             AppCard(Modifier.fillMaxWidth(), color = c.copy(alpha = 0.16f)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(b.name, fontWeight = FontWeight.Bold)
-                        Text("${Blocks.time(b.start)} to ${Blocks.time(b.end)} · ${Blocks.hoursText((b.end - b.start) / 2.0)} h", color = extra.muted)
+                        MutedText("${Blocks.time(b.start)} to ${Blocks.time(b.end)} · ${Blocks.hoursText((b.end - b.start) / 2.0)} h")
                     }
                     IconButton({ save(blocks.filterIndexed { k, _ -> k != i }) }) { Icon(Icons.Rounded.Close, "Remove block ${b.name}") }
                 }
@@ -284,15 +249,15 @@ internal fun ColumnScope.WeeklyTool() {
     var saved by rememberSaveable { mutableStateOf(false) }
 
     last?.let { r ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("Last review", style = MaterialTheme.typography.titleMedium, color = tone.Iris)
-            Text(MEDIUM_DATE.format(LocalDate.ofEpochDay(r.day)), color = extra.muted)
+            MutedText(MEDIUM_DATE.format(LocalDate.ofEpochDay(r.day)))
             Weekly.PROMPTS.forEachIndexed { i, p ->
                 if (r.answers[i].isNotEmpty()) { Text(p, style = MaterialTheme.typography.labelLarge, color = extra.muted); Text(r.answers[i]) }
             }
         }
     }
-    Text(if (last == null) "Your first review" else "New review", style = MaterialTheme.typography.titleMedium)
+    MediumTitle(if (last == null) "Your first review" else "New review")
     Weekly.PROMPTS.forEachIndexed { i, p ->
         OutlinedTextField(ans.get(i), { ans.set(i, it); saved = false }, Modifier.fillMaxWidth(), label = { Text(p) }, minLines = 2, maxLines = 4,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
@@ -334,27 +299,27 @@ internal fun ColumnScope.DecisionLogTool() {
     val check = DecisionJournal.later(today, DecisionJournal.AFTER[after].second)
 
     if (items.size < DecisionJournal.MAX) {
-        Text("New decision", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("New decision")
         OutlinedTextField(what, { what = it.replace("\n", " ").take(80) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("What did you decide?") },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
         OutlinedTextField(why, { why = it.replace("\n", " ").take(160) }, Modifier.fillMaxWidth(), label = { Text("Why?") }, maxLines = 3,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
         OutlinedTextField(expect, { expect = it.replace("\n", " ").take(160) }, Modifier.fillMaxWidth(), label = { Text("What do you expect?") }, maxLines = 3,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-        Text("Check back in:", color = extra.muted)
+        MutedText("Check back in:")
         Chips(DecisionJournal.AFTER.map { it.first }, after) { after = it }
-        Text("Check back on ${MEDIUM_DATE.format(check)}", color = extra.muted)
+        MutedText("Check back on ${MEDIUM_DATE.format(check)}")
         BigButton("Add decision", color = tone.Rose, enabled = what.isNotBlank()) {
             save(DecisionJournal.add(items, what, why, expect, check)); what = ""; why = ""; expect = ""
         }
     } else Note("You have ${DecisionJournal.MAX} decisions. Remove one to add a new one.")
 
-    if (items.isNotEmpty()) Text("Your decisions, by check date", style = MaterialTheme.typography.titleMedium)
+    if (items.isNotEmpty()) MediumTitle("Your decisions, by check date")
     items.forEachIndexed { i, x ->
         key(i, x.what, x.check) {
             val due = DecisionJournal.due(x, today)
             AppCard(Modifier.fillMaxWidth(), onClick = { open = if (open == i) -1 else i }) {
-                Text(x.what, style = MaterialTheme.typography.titleMedium)
+                MediumTitle(x.what)
                 Text("Check back on ${MEDIUM_DATE.format(x.check)}", color = if (due) tone.Gold else extra.muted)
                 if (due) Text("Time to check back. Tap to write the outcome.", color = tone.Gold, fontWeight = FontWeight.Bold)
                 if (x.outcome.isNotEmpty()) Text("Outcome: ${x.outcome}", color = tone.Mint)
@@ -389,17 +354,17 @@ internal fun ColumnScope.LadderTool() {
 
     OutlinedTextField(goal, { goal = it.replace("\n", " ").take(60); save(GoalLadder.setGoal(cur(), goal)) }, Modifier.fillMaxWidth(), singleLine = true,
         label = { Text("My goal") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("${GoalLadder.percent(all)}% of all steps done", style = MaterialTheme.typography.titleLarge, color = tone.Gold)
         LinearProgressIndicator(progress = { all }, Modifier.fillMaxWidth(), color = tone.Gold)
-        if (s.goal.isNotEmpty()) Text(s.goal, color = extra.muted)
+        if (s.goal.isNotEmpty()) MutedText(s.goal)
     }
     s.milestones.forEachIndexed { m, ms ->
         val c = colors[m % colors.size]
         AppCard(Modifier.fillMaxWidth(), color = c.copy(alpha = 0.12f)) {
             Text("Milestone ${m + 1}: ${ms.name}", style = MaterialTheme.typography.titleMedium, color = c)
             LinearProgressIndicator(progress = { GoalLadder.progress(ms) }, Modifier.fillMaxWidth(), color = c)
-            Text(if (ms.steps.isEmpty()) "No steps yet" else "${ms.steps.count { it.done }} of ${ms.steps.size} steps · ${GoalLadder.percent(GoalLadder.progress(ms))}%", color = extra.muted)
+            MutedText(if (ms.steps.isEmpty()) "No steps yet" else "${ms.steps.count { it.done }} of ${ms.steps.size} steps · ${GoalLadder.percent(GoalLadder.progress(ms))}%")
             ms.steps.forEachIndexed { i, st ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f).heightIn(min = 48.dp).toggleable(st.done, role = Role.Checkbox) { save(GoalLadder.toggleStep(cur(), m, i)) },
@@ -444,20 +409,20 @@ internal fun ColumnScope.MeetCostTool() {
     DecimalField(pay, "Average pay for one hour") { pay = it }
     OutlinedTextField(sign, { sign = it.replace("\n", "").take(4) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Currency sign (optional)") })
 
-    Text("Cost of a planned meeting", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Cost of a planned meeting")
     DecimalField(minutes, "Minutes") { minutes = it }
-    AppCard(Modifier.fillMaxWidth()) {
-        if (rate == null || mins == null) Text("Type the pay and the minutes.", color = extra.muted)
+    FullCard {
+        if (rate == null || mins == null) MutedText("Type the pay and the minutes.")
         else {
             val total = MeetCost.cost(people, rate, mins)
             Text("$sign${MeetCost.money(total)}", style = big, color = tone.Gold)
-            Text("$people people, ${MeetCost.money(rate)} an hour, ${minutes.trim()} minutes", color = extra.muted)
-            Text("Each person: $sign${MeetCost.money(MeetCost.cost(1, rate, mins))}", color = extra.muted)
+            MutedText("$people people, ${MeetCost.money(rate)} an hour, ${minutes.trim()} minutes")
+            MutedText("Each person: $sign${MeetCost.money(MeetCost.cost(1, rate, mins))}")
         }
     }
 
-    Text("Live cost", style = MaterialTheme.typography.titleMedium)
-    AppCard(Modifier.fillMaxWidth()) {
+    MediumTitle("Live cost")
+    FullCard {
         Text(MeetCost.clock(secs), style = big, color = tone.Sky)
         Text(if (rate == null) "Type the pay to see the cost." else "$sign${MeetCost.money(MeetCost.running(people, rate, secs))}",
             style = MaterialTheme.typography.headlineMedium, color = tone.Gold)
@@ -487,8 +452,8 @@ internal fun ColumnScope.CountdownsTool() {
         AppCard(Modifier.fillMaxWidth(), color = c.copy(alpha = 0.14f)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text(x.name, style = MaterialTheme.typography.titleMedium)
-                    Text(MEDIUM_DATE.format(x.date), color = extra.muted)
+                    MediumTitle(x.name)
+                    MutedText(MEDIUM_DATE.format(x.date))
                     if (d != 0L) Text(EventCountdowns.label(d), color = c, fontWeight = FontWeight.Bold)
                 }
                 Text(if (d == 0L) "today!" else "${kotlin.math.abs(d)}", style = MaterialTheme.typography.displayMedium.copy(fontSize = fixedSp(if (d == 0L) 30.dp else 44.dp), lineHeight = fixedSp(50.dp), fontFeatureSettings = "tnum"), color = c)
@@ -498,23 +463,23 @@ internal fun ColumnScope.CountdownsTool() {
     }
     if (items.isEmpty()) Note("No countdowns yet. Add an event below.")
     if (items.size < EventCountdowns.MAX) {
-        Text("New countdown", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("New countdown")
         OutlinedTextField(name, { name = it.replace("\n", " ").take(30) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Event name") },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
         AppCard(Modifier.fillMaxWidth(), onClick = { pick = true }) {
-            Text("Date", color = extra.muted)
-            Text(MEDIUM_DATE.format(LocalDate.ofEpochDay(day)), style = MaterialTheme.typography.titleMedium)
+            MutedText("Date")
+            MediumTitle(MEDIUM_DATE.format(LocalDate.ofEpochDay(day)))
         }
         BigButton("Add countdown", color = tone.Rose, enabled = name.isNotBlank()) { save(EventCountdowns.add(items, name, LocalDate.ofEpochDay(day))); name = "" }
     } else Note("You have ${EventCountdowns.MAX} countdowns. Remove one to add a new one.")
     if (pick) {
         val state = rememberDatePickerState(initialSelectedDateMillis = LocalDate.ofEpochDay(day).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
         DatePickerDialog({ pick = false }, confirmButton = {
-            TextButton({
+            TextAction("OK") {
                 state.selectedDateMillis?.let { day = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay() }
                 pick = false
-            }) { Text("OK") }
-        }, dismissButton = { TextButton({ pick = false }) { Text("Cancel") } }) { DatePicker(state) }
+            }
+        }, dismissButton = { TextAction("Cancel") { pick = false } }) { DatePicker(state) }
     }
     Note("Use this for any event. Birthdays have their own page, Dates to remember. It is saved on your phone.")
 }
@@ -537,14 +502,14 @@ internal fun ColumnScope.DumpTool() {
             OutlinedTextField(raw, { raw = it.take(3000) }, Modifier.fillMaxWidth(), minLines = 6, maxLines = 12, label = { Text("One thought on each line") },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
             val n = BrainDump.parse(raw).size
-            Text(if (n == 0) "Type or paste your thoughts. Use a new line for each one." else "$n thoughts" + if (n >= BrainDump.MAX) " (the most is ${BrainDump.MAX})" else "", color = extra.muted)
+            MutedText(if (n == 0) "Type or paste your thoughts. Use a new line for each one." else "$n thoughts" + if (n >= BrainDump.MAX) " (the most is ${BrainDump.MAX})" else "")
             BigButton("Start sorting", color = tone.Mint, enabled = n > 0) { itemsText = BrainDump.parse(raw).joinToString("\n"); picks = ""; copied = false }
         }
         choices.size < items.size -> {
             val at = choices.size
-            Text("Thought ${at + 1} of ${items.size}", color = extra.muted)
+            MutedText("Thought ${at + 1} of ${items.size}")
             LinearProgressIndicator(progress = { at.toFloat() / items.size }, Modifier.fillMaxWidth(), color = tone.Mint)
-            AppCard(Modifier.fillMaxWidth()) { Text(items[at], style = MaterialTheme.typography.headlineSmall) }
+            FullCard { Text(items[at], style = MaterialTheme.typography.headlineSmall) }
             for (row in 0..1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (g in row * 2..row * 2 + 1) BigButton(BrainDump.GROUPS[g], Modifier.weight(1f), color = colors[g], height = 56.dp) { picks += ('0' + g) }
             }
@@ -556,7 +521,7 @@ internal fun ColumnScope.DumpTool() {
                 val mine = BrainDump.group(items, choices, g)
                 AppCard(Modifier.fillMaxWidth(), color = colors[g].copy(alpha = 0.14f)) {
                     Text("${BrainDump.GROUPS[g]} (${mine.size})", style = MaterialTheme.typography.titleMedium, color = colors[g])
-                    if (mine.isEmpty()) Text("Nothing here.", color = extra.muted) else mine.forEach { Text("• $it") }
+                    if (mine.isEmpty()) MutedText("Nothing here.") else mine.forEach { Text("• $it") }
                 }
             }
             BigButton("Copy as text", color = tone.Mint) { copyText(ctx, "Brain dump", BrainDump.asText(items, choices)); copied = true }

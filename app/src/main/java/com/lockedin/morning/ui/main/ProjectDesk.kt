@@ -27,10 +27,7 @@ import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Row
 import java.io.File
 import java.time.LocalDateTime
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 private typealias SaveProject = (Project) -> Unit
 
@@ -128,14 +125,13 @@ internal fun ProjectDesk() {
             "Work" -> {
                 ProjectWork(p, ::save) { mode = it }
                 var confirm by remember { mutableStateOf(false) }
-                if (!confirm) TextButton(onClick = { confirm = true }) { Text("Delete project…") }
+                if (!confirm) TextAction("Delete project…") { confirm = true }
                 else {
                     DText(
                         "Delete this project, its bookings and all local working copies? Original files and existing backups remain unchanged."
                     )
-                    TextButton(onClick = { confirm = false }) { Text("Keep project") }
-                    TextButton(
-                        onClick = {
+                    TextAction("Keep project") { confirm = false }
+                    TextAction("Delete project and local copies") {
                             val cleared =
                                 p.files.all { f ->
                                     runCatching {
@@ -150,9 +146,6 @@ internal fun ProjectDesk() {
                                 switch("")
                             } else toast(ctx, "Some working copies could not be removed.")
                         }
-                    ) {
-                        Text("Delete project and local copies")
-                    }
                 }
             }
             "Milestones" -> Milestones(p, ::save) { mode = it }
@@ -271,9 +264,7 @@ private fun Milestones(p: Project, save: SaveProject, open: (String) -> Unit) {
             DField("Decision costly to reverse after this step", costly) { costly = it }
             DField("Mentor’s request for the next check-in", ask) { ask = it }
             if (m.picture.isNotBlank())
-                TextButton(onClick = { save(p.replace(m.copy(picture = ""))) }) {
-                    Text("Detach result photo")
-                }
+                TextAction("Detach result photo") { save(p.replace(m.copy(picture = ""))) }
             else
                 p.files
                     .filter {
@@ -306,7 +297,7 @@ private fun Milestones(p: Project, save: SaveProject, open: (String) -> Unit) {
                 )
                 chosen = ""
             }
-            TextButton(onClick = { chosen = "" }) { Text("Back to milestones") }
+            TextAction("Back to milestones") { chosen = "" }
             if (!m.core && !m.done)
                 p.core
                     .filter { !it.done }
@@ -381,7 +372,7 @@ private fun Milestones(p: Project, save: SaveProject, open: (String) -> Unit) {
         title = ""
         skill = ""
     }
-    if (p.complete) TextButton(onClick = { open("Work") }) { Text("Review prototype") }
+    if (p.complete) TextAction("Review prototype") { open("Work") }
 }
 
 @Composable
@@ -579,9 +570,7 @@ private fun Equipment(p: Project, all: List<Project>, save: SaveProject) {
     rows.forEach { (owner, b) ->
         DText("${b.item} · ${b.team} / ${owner.title}\n${b.date} until ${b.end}")
         if (owner.id == p.id)
-            TextButton(onClick = { save(p.copy(bookings = p.bookings - b)) }) {
-                Text("Release booking")
-            }
+            TextAction("Release booking") { save(p.copy(bookings = p.bookings - b)) }
     }
     DField("Equipment", item, 80) { item = it }
     DField("Team", team, 80) { team = it }
@@ -635,7 +624,7 @@ private fun Portfolio(p: Project) {
     DText(
         "Only the text below is exported. Check it for personal details. Working notes, local photos and mentor comments stay private."
     )
-    AppCard(Modifier.fillMaxWidth()) { Text(output) }
+    FullCard { Text(output) }
     BigButton("Save text portfolio") { export.launch("Portfolio.txt") }
     if (p.complete) p.followUp()?.let { DText("Next project · " + it) }
 }
@@ -738,8 +727,7 @@ private fun ProjectFiles(p: Project, save: SaveProject) {
                 }
                 var issue by rememberSaveable { mutableStateOf(file.issue) }
                 DField("Open design issue", issue) { issue = it }
-                TextButton(
-                    onClick = {
+                TextAction("Save issue") {
                         save(
                             p.copy(
                                 files =
@@ -749,9 +737,6 @@ private fun ProjectFiles(p: Project, save: SaveProject) {
                             )
                         )
                     }
-                ) {
-                    Text("Save issue")
-                }
             }
             var confirm by remember { mutableStateOf(false) }
             val used = p.plan.any { it.picture == file.id }
@@ -839,15 +824,8 @@ private fun FilePreview(file: Attachment, change: ((Attachment) -> Unit)? = null
         Text(rows[at - 1])
         if (change != null)
             Row {
-                TextButton(enabled = at > 1, onClick = { change(file.copy(paragraph = at - 1)) }) {
-                    Text("Previous")
-                }
-                TextButton(
-                    enabled = at < rows.size,
-                    onClick = { change(file.copy(paragraph = at + 1)) },
-                ) {
-                    Text("Next paragraph")
-                }
+                TextAction("Previous", enabled = at > 1) { change(file.copy(paragraph = at - 1)) }
+                TextAction("Next paragraph", enabled = at < rows.size) { change(file.copy(paragraph = at + 1)) }
             }
     }
 }

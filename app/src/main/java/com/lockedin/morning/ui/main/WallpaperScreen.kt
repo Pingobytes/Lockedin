@@ -1,44 +1,24 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -51,15 +31,8 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.Wallpaper
 import com.lockedin.morning.learn.Countdown
 import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.lockedin.morning.ui.theme.*
+import kotlinx.coroutines.*
 import java.io.File
 
 /** A preview of the countdown wallpaper, 3 looks, and the buttons to set or share it. */
@@ -78,10 +51,10 @@ fun WallpaperScreen(onBack: () -> Unit, onExam: () -> Unit) = GrowPage("Countdow
     if (exams.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(pad).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             EmptyCalendar(Modifier.size(180.dp))
-            Spacer(Modifier.height(20.dp))
+            VerticalGap(20.dp)
             Text("No exam yet", style = MaterialTheme.typography.headlineLarge)
             Text("Add an exam, and its countdown goes on your wallpaper.", color = extra.muted, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(24.dp))
+            VerticalGap(24.dp)
             BigButton("Add an exam", onClick = onExam)
         }
         return@GrowPage

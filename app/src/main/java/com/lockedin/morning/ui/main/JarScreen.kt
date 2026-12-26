@@ -1,41 +1,20 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -49,17 +28,7 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Jar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlin.math.sin
 
 private val WOOD = Color(0xFFB98552)
@@ -164,14 +133,14 @@ fun JarScreen(onBack: () -> Unit, onStudy: () -> Unit) = GrowPage("Reward jar", 
             JarPicture(0f, false, "An empty jar", Modifier.fillMaxWidth().height(200.dp))
             OutlinedTextField(reward, { reward = it.replace("\n", "").take(Jar.MAX_REWARD) }, Modifier.fillMaxWidth().padding(top = 8.dp), singleLine = true,
                 label = { Text("Your reward") }, placeholder = { Text("Get a coffee") })
-            Text("Fill the jar with", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp))
+            MediumTitle("Fill the jar with", modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Jar.HOURS.forEach { h -> SelectChip("$h hours", hours == h) { hours = h } }
             }
-            Spacer(Modifier.height(16.dp))
+            VerticalGap(16.dp)
             BigButton(if (jar == null) "Start the jar" else "Save", enabled = reward.isNotBlank()) { Jar.start(reward, hours); editing = false; claimed = "" }
             if (jar != null) GhostButton("Cancel", Modifier.padding(top = 10.dp)) { editing = false }
-            else Text("Only study time from now on counts.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
+            else SupportingText("Only study time from now on counts.", modifier = Modifier.padding(top = 8.dp))
         } else {
             val sec = Jar.seconds(sessions, jar.start)
             val full = Jar.full(sec, jar.hours)
@@ -181,7 +150,7 @@ fun JarScreen(onBack: () -> Unit, onStudy: () -> Unit) = GrowPage("Reward jar", 
                 Modifier.fillMaxWidth().height(320.dp))
             Text(if (full) "You earned it: ${jar.reward}" else "${amount(sec)} of ${jar.hours} h", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             Text(if (full) "Claim it, and a new jar starts." else "Each marble is ${Jar.minutesPerMarble(jar.hours)} min of study.", color = extra.muted, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(16.dp))
+            VerticalGap(16.dp)
             if (full) BigButton("Claim reward", color = tone.Gold) { claimed = jar.reward; Jar.claim(sec); Haptics.notice(ctx) }
             else BigButton("Study now", onClick = onStudy)
             GhostButton("Change the reward or size", Modifier.padding(top = 10.dp)) { editing = true }

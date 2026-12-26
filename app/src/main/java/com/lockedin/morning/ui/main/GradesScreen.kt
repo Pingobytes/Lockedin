@@ -1,19 +1,8 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -26,29 +15,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Grades
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlin.math.roundToInt
 
 /** Grade target calculator: enter coursework marks and see what you need on the final exam. */
@@ -79,17 +54,17 @@ fun GradesScreen(id: String, onBack: () -> Unit) = GrowPage("Grade goal", onBack
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Grades.TARGET_PRESETS.forEach { t -> SelectChip("$t%", plan.target == t) { Grades.setTarget(id, t) } }
         }
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             IntSlider("Exact target", plan.target, 40..100, format = { "$it%" }) { Grades.setTarget(id, it) }
         }
 
         if (calc.weightLeft > 0) {
             SectionTitle("What if you score…")
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 val predicted = Grades.finalWith(plan, whatIf)
                 val hit = predicted >= calc.target
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("$whatIf% on the final", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    MediumTitle("$whatIf% on the final", modifier = Modifier.weight(1f))
                     Text("→ $predicted%", style = MaterialTheme.typography.titleLarge, color = if (hit) tone.Mint else tone.Gold)
                 }
                 Slider(
@@ -117,8 +92,8 @@ fun GradesScreen(id: String, onBack: () -> Unit) = GrowPage("Grade goal", onBack
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(item.name, style = MaterialTheme.typography.titleMedium)
-                        Text("${item.weight}% weight · ${item.mark}% mark", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        MediumTitle(item.name)
+                        SupportingText("${item.weight}% weight · ${item.mark}% mark")
                     }
                     IconButton(onClick = { Grades.removeItem(id, idx) }) {
                         Icon(Icons.Rounded.Close, "Remove ${item.name}", Modifier.size(18.dp), tint = extra.muted)
@@ -127,9 +102,9 @@ fun GradesScreen(id: String, onBack: () -> Unit) = GrowPage("Grade goal", onBack
             }
         }
 
-        AppCard(Modifier.fillMaxWidth()) {
-            Text("Add an assignment or test", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(10.dp))
+        FullCard {
+            MediumTitle("Add an assignment or test")
+            VerticalGap(10.dp)
             OutlinedTextField(
                 name,
                 { name = it.replace("\n", "").take(40) },
@@ -137,7 +112,7 @@ fun GradesScreen(id: String, onBack: () -> Unit) = GrowPage("Grade goal", onBack
                 singleLine = true,
                 label = { Text("Name, for example Midterm") },
             )
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val num = KeyboardOptions(keyboardType = KeyboardType.Number)
                 OutlinedTextField(
@@ -159,7 +134,7 @@ fun GradesScreen(id: String, onBack: () -> Unit) = GrowPage("Grade goal", onBack
                     keyboardOptions = num,
                 )
             }
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             BigButton("Add mark", enabled = canAdd) {
                 Grades.addItem(id, name, wInt!!, mInt!!)
                 name = ""
@@ -209,15 +184,15 @@ private fun HeroCard(c: Grades.Calc) {
         c.weightDone == 0 -> "No coursework added yet, so the whole course counts."
         else -> "Current average: ${c.currentAverage}% across ${c.weightDone}%. ${c.weightLeft}% left."
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ring(ringValue, Modifier.size(92.dp), color = ringColor, stroke = 9.dp) {
                 Text(ringText, style = MaterialTheme.typography.titleLarge, color = ringColor)
             }
-            Spacer(Modifier.width(18.dp))
+            HorizontalGap(18.dp)
             Column(Modifier.weight(1f)) {
                 Text(headline, style = MaterialTheme.typography.titleLarge)
-                Text(detail, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
+                SupportingText(detail, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }

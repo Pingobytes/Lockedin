@@ -5,65 +5,37 @@ import android.media.AudioTrack
 import android.os.Build
 import android.os.Process
 import android.view.WindowManager
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.displayCutoutPadding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
@@ -77,17 +49,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Picks
-import com.lockedin.morning.learn.TapTest
-import com.lockedin.morning.learn.ToneMath
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 
 @Composable
@@ -146,7 +109,7 @@ internal fun ColumnScope.ToneTool() {
     fun set(v: Int) { hz = ToneMath.clamp(v); voice?.hz = hz }
     val midi = ToneMath.nearest(hz.toDouble())
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("$hz Hz", Modifier.fillMaxWidth(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text("Nearest note: ${ToneMath.noteName(midi)} (${GraphFmt.one(ToneMath.noteHz(midi))} Hz)", Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -242,7 +205,7 @@ internal fun ColumnScope.TouchTestTool() {
     val paper = extra.card; val line = extra.stroke
 
     Text("Touch points now: $now", style = MaterialTheme.typography.titleLarge)
-    Text("Most at one time: $most", color = extra.muted)
+    MutedText("Most at one time: $most")
     Canvas(Modifier.fillMaxWidth().height(380.dp).clip(RoundedCornerShape(16.dp)).background(paper).border(1.dp, line, RoundedCornerShape(16.dp))
         .semantics { contentDescription = "Touch area. Draw with one or more fingers." }
         .pointerInput(Unit) {
@@ -436,5 +399,5 @@ internal fun ColumnScope.KeyboardTool() {
         if (fresh) Text("New best score!", color = extra.success, style = MaterialTheme.typography.titleMedium)
         BigButton("Try again", color = tone.Sky) { phase = 0; taps = 0; startedAt = 0L; fresh = false }
     }
-    Text(if (best > 0) "Best score: $best taps in ${TapTest.SECONDS} seconds" else "No best score yet.", color = extra.muted)
+    MutedText(if (best > 0) "Best score: $best taps in ${TapTest.SECONDS} seconds" else "No best score yet.")
 }

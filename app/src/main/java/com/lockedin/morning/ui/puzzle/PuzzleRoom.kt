@@ -3,11 +3,10 @@ package com.lockedin.morning.ui.puzzle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
+import androidx.compose.material3.*
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -29,9 +28,7 @@ import com.lockedin.morning.ui.main.DField
 import com.lockedin.morning.ui.main.DLink
 import com.lockedin.morning.ui.main.DText
 import com.lockedin.morning.ui.main.LifePage
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.extra
+import com.lockedin.morning.ui.theme.*
 import kotlin.math.roundToInt
 
 internal val board = Color(0xff102c3c)
@@ -152,7 +149,7 @@ internal fun Scene(desc: String, ratio: Float = 1f, modifier: Modifier = Modifie
 /** The result of an attempt, in words and with a colour. */
 @Composable
 internal fun Verdict(ok: Boolean, text: String) =
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(if (ok) "✓ Correct" else "Not yet", color = if (ok) extra.success else extra.warning, fontWeight = FontWeight.Bold)
         Text(text)
     }

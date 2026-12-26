@@ -2,18 +2,10 @@ package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -44,14 +36,7 @@ import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Reread
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -131,10 +116,10 @@ fun RereadScreen(id: String, onBack: () -> Unit) = GrowPage("Re-read plan", onBa
                             Haptics.tick(ctx)
                             Exams.setDone(e.id, item.chapter.name, true)
                         }
-                        Spacer(Modifier.width(14.dp))
+                        HorizontalGap(14.dp)
                         Column(Modifier.weight(1f)) {
-                            Text(item.chapter.name, style = MaterialTheme.typography.titleMedium)
-                            Text("Tick when you finish reading it once", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                            MediumTitle(item.chapter.name)
+                            SupportingText("Tick when you finish reading it once")
                         }
                     }
                 }
@@ -212,7 +197,7 @@ private fun Hero(title: String, due: Int, soon: Int, ready: Int) {
         }
         Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 18.dp, top = 6.dp)) {
             Text(headline, style = MaterialTheme.typography.headlineMedium, color = if (due > 0) gold else mint)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 2.dp))
+            SupportingText(sub, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -229,12 +214,12 @@ private fun DueRow(it: Reread.Item, onMark: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(it.chapter.name, style = MaterialTheme.typography.titleMedium)
+            MediumTitle(it.chapter.name)
             Text(sub, style = MaterialTheme.typography.bodySmall, color = if (late > 0) tone.Rose else tone.Gold)
-            Spacer(Modifier.height(6.dp))
+            VerticalGap(6.dp)
             PassDots(it.passes.size)
         }
-        Spacer(Modifier.width(10.dp))
+        HorizontalGap(10.dp)
         TextButton(onClick = onMark) { Text("Done", color = tone.Mint) }
     }
 }
@@ -251,14 +236,14 @@ private fun SoonRow(it: Reread.Item, today: LocalDate, onMark: () -> Unit, onUnd
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(it.chapter.name, style = MaterialTheme.typography.titleMedium)
-            Text(nextLabel, style = MaterialTheme.typography.bodySmall, color = extra.muted)
-            Spacer(Modifier.height(6.dp))
+            MediumTitle(it.chapter.name)
+            SupportingText(nextLabel)
+            VerticalGap(6.dp)
             PassDots(it.passes.size)
         }
-        Spacer(Modifier.width(8.dp))
-        if (didToday) TextButton(onClick = onUndo) { Text("Undo", color = extra.muted) }
-        else TextButton(onClick = onMark) { Text("Done", color = extra.muted) }
+        HorizontalGap(8.dp)
+        if (didToday) TextButton(onClick = onUndo) { MutedText("Undo") }
+        else TextButton(onClick = onMark) { MutedText("Done") }
     }
 }
 
@@ -273,7 +258,7 @@ private fun ReadyRow(it: Reread.Item, today: LocalDate, onUndo: () -> Unit) {
     }
     LineRow(
         Icons.Rounded.Check, it.chapter.name, sub, tint = tone.Mint,
-        end = if (didToday) ({ TextButton(onClick = onUndo) { Text("Undo", color = extra.muted) } }) else null,
+        end = if (didToday) ({ TextButton(onClick = onUndo) { MutedText("Undo") } }) else null,
     )
 }
 

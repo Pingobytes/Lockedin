@@ -1,51 +1,28 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.CharacterKit
-import com.lockedin.morning.learn.Invent
-import com.lockedin.morning.learn.KeepList
-import com.lockedin.morning.learn.NameKit
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import kotlin.random.Random
 
 @Composable
-private fun Hint(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Hint(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 // ---------- Character maker
 
@@ -56,10 +33,10 @@ internal fun ColumnScope.CharacterTool() {
     var copied by remember { mutableStateOf(false) }
     val c = remember(seed) { CharacterKit.make(Random(seed)) }
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(c.name, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineMedium, color = tone.Iris, textAlign = TextAlign.Center)
         Text("${c.trait} ${c.cls}", Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         Text("Quirk: ${c.quirk}", Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
         Text("Goal: ${c.goal}", Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
     }
@@ -99,7 +76,7 @@ internal fun ColumnScope.NameTool() {
         val k = NameKit.key(kind, n)
         AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(start = 18.dp, top = 4.dp, bottom = 4.dp, end = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(n, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                MediumTitle(n, Modifier.weight(1f))
                 IconButton({ save(KeepList.toggle(kept.toSet(), k)) }, Modifier.size(48.dp)) {
                     Icon(if (k in kept) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                         if (k in kept) "Remove $n from kept names" else "Keep $n", tint = tone.Gold)
@@ -118,13 +95,13 @@ internal fun ColumnScope.NameTool() {
             }
         }
     }
-    Spacer(Modifier.height(4.dp))
+    VerticalGap(4.dp)
 }
 
 @Composable
 private fun NameLine(modifier: Modifier, title: String, small: String) = com.lockedin.morning.ui.theme.Column(modifier) {
-    Text(title, style = MaterialTheme.typography.titleMedium)
-    Text(small, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    MediumTitle(title)
+    SupportingText(small)
 }
 
 // ---------- Invent a word
@@ -136,13 +113,13 @@ internal fun ColumnScope.InventTool() {
     var copied by remember { mutableStateOf(false) }
     val made = remember(seed) { Invent.make(Random(seed)) }
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("A new word", Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, color = extra.muted, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         Text(made.word, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineMedium, color = tone.Iris, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         Text(made.meaning, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         Text("Parts: ${made.parts}", Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center)
     }
     BigButton("Another one") { seed = Random.nextLong(); copied = false }

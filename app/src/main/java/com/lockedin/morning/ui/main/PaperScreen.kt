@@ -1,42 +1,23 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -44,18 +25,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.learn.Confidence
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Paper
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.Progress
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 
 /** Time a real paper. The phone is the clock, and shows the mark that you should be at. */
@@ -106,7 +78,7 @@ fun PaperScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit = {}) =
                 2 -> {
                     val n = score.toIntOrNull()
                     Text(e.title, style = MaterialTheme.typography.headlineSmall)
-                    Text("You used ${Paper.clock(usedSec)}.", color = extra.muted, modifier = Modifier.padding(top = 4.dp))
+                    MutedText("You used ${Paper.clock(usedSec)}.", modifier = Modifier.padding(top = 4.dp))
                     OutlinedTextField(
                         score, { score = it.filter(Char::isDigit).take(3) }, Modifier.fillMaxWidth().padding(top = 20.dp), singleLine = true,
                         label = { Text("Your score") }, suffix = { Text("of $total") },
@@ -114,7 +86,7 @@ fun PaperScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit = {}) =
                         isError = n != null && n > total,
                         supportingText = { Text(if (n != null && n > total) "The score cannot be more than $total." else "Mark your paper. Type the marks that you got.") },
                     )
-                    Spacer(Modifier.height(16.dp))
+                    VerticalGap(16.dp)
                     BigButton("Save", Modifier.fillMaxWidth(), enabled = n != null && n in 0..total) {
                         val mins = Paper.writingMinutes(usedSec, read)
                         Paper.save(e.id, Paper.Attempt(Time.today(), mins, n!!, total))
@@ -141,7 +113,7 @@ private fun Setup(title: String, id: String, minutes: String, marks: String, rea
     val r = reading.toIntOrNull() ?: 0
     val ok = Paper.valid(m, t, r)
     Text(title, style = MaterialTheme.typography.headlineSmall)
-    Text("Print a real paper. Write on paper. The phone keeps the time.", color = extra.muted, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
+    MutedText("Print a real paper. Write on paper. The phone keeps the time.", modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         NumberField("Minutes", minutes, Modifier.weight(1f), "${Paper.MIN_MINUTES} to ${Paper.MAX_MINUTES}", m !in Paper.MIN_MINUTES..Paper.MAX_MINUTES, onMinutes)
         NumberField("Marks", marks, Modifier.weight(1f), "1 to ${Paper.MAX_MARKS}", t !in Paper.MIN_MARKS..Paper.MAX_MARKS, onMarks)
@@ -149,9 +121,9 @@ private fun Setup(title: String, id: String, minutes: String, marks: String, rea
     NumberField("Reading time (minutes)", reading, Modifier.fillMaxWidth().padding(top = 10.dp), "0 to ${Paper.MAX_READING}, part of the total time", r !in 0..Paper.MAX_READING || r >= m, onReading)
     if (ok) {
         val pace = Paper.pace(m, t, r)
-        Text("Pace: %.1f min for each mark. You write for %d min.".format(pace, m - r), color = extra.muted, modifier = Modifier.padding(top = 12.dp))
+        MutedText("Pace: %.1f min for each mark. You write for %d min.".format(pace, m - r), modifier = Modifier.padding(top = 12.dp))
     }
-    Spacer(Modifier.height(16.dp))
+    VerticalGap(16.dp)
     BigButton("Start the clock", Modifier.fillMaxWidth(), enabled = ok, onClick = onStart)
     if (history.isNotEmpty()) {
         SectionTitle("Your last papers")
@@ -205,7 +177,7 @@ private fun Running(elapsed: Int, totalMin: Int, marks: Int, readingMin: Int, pa
             }
         }
     }
-    Spacer(Modifier.height(12.dp))
+    VerticalGap(12.dp)
     val line = when {
         over -> "Time is up. Put the pen down."
         reading -> "Reading time"
@@ -214,18 +186,18 @@ private fun Running(elapsed: Int, totalMin: Int, marks: Int, readingMin: Int, pa
     Text(line, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, color = if (over) tone.Rose else MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth())
     if (reading) Text("Read the paper. Do not write yet. ${Paper.clock(readingMin * 60 - elapsed)} to go.", color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
-    Spacer(Modifier.height(16.dp))
+    VerticalGap(16.dp)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         steps.forEach { c ->
             val done = elapsed >= c.atSec
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(if (done) "✓ ${c.percent}%" else "${c.percent}%", style = MaterialTheme.typography.titleSmall, color = if (done) tone.Mint else MaterialTheme.colorScheme.onSurface)
-                Text("after ${Time.hm(c.atSec.toLong())}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Text("mark ${c.marks}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("after ${Time.hm(c.atSec.toLong())}")
+                SupportingText("mark ${c.marks}")
             }
         }
     }
-    Spacer(Modifier.height(24.dp))
+    VerticalGap(24.dp)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (!over) GhostButton(if (paused) "Go on" else "Pause", Modifier.weight(1f), onClick = onPause)
         // A wrong tap must not end a two-hour paper: before the time is up, ask first.
@@ -259,9 +231,9 @@ private fun Result(id: String, score: Int, marks: Int, usedSec: Int, onDone: () 
     }
     SectionTitle("Your papers")
     Bars(history.takeLast(10).map { it.percent })
-    Spacer(Modifier.height(20.dp))
+    VerticalGap(20.dp)
     BigButton("Done", Modifier.fillMaxWidth(), onClick = onDone)
-    Spacer(Modifier.height(10.dp))
+    VerticalGap(10.dp)
     GhostButton("Log mistakes", onClick = onLog)
 }
 

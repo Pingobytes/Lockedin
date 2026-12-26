@@ -1,26 +1,15 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -32,24 +21,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,16 +45,6 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.Social
 import com.lockedin.morning.learn.Duel
 import com.lockedin.morning.learn.Progress
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Brand
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.OneLine
-import com.lockedin.morning.ui.theme.Pill
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 val AVATARS = listOf("🙂", "😎", "🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐺", "🐲", "🚀", "⚡", "🔥", "🌱", "🎯", "🧠", "📚")
@@ -104,19 +73,19 @@ private fun JoinPane(pad: PaddingValues) {
             TabHeading("Friends", "Study together at your own pace", Modifier.padding(bottom = 12.dp))
             Town(Modifier.fillMaxWidth().height(170.dp).clip(MaterialTheme.shapes.large))
             Text("Learn with friends", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
-            Text("See who is up and studying, and cheer them on. Each week you also join a league of 20 learners. The top 5 go up on Monday.", color = extra.muted)
+            MutedText("See who is up and studying, and cheer them on. Each week you also join a league of 20 learners. The top 5 go up on Monday.")
         }
         item {
-            AppCard(Modifier.fillMaxWidth()) {
-                Text("Your name", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(8.dp))
+            FullCard {
+                MediumTitle("Your name")
+                VerticalGap(8.dp)
                 OutlinedTextField(name, { name = it.take(24) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("A name friends know") },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
                 com.lockedin.morning.ui.share.NicknameWarning(name)
-                Spacer(Modifier.height(14.dp))
-                Text("Your emoji", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(14.dp)
+                MediumTitle("Your emoji")
+                VerticalGap(8.dp)
                 EmojiPicker(emoji) { emoji = it }
             }
         }
@@ -200,8 +169,8 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
         }
         if (cheers.isNotEmpty()) item {
             AppCard(Modifier.fillMaxWidth(), color = tone.Gold.copy(alpha = 0.15f)) {
-                Text(if (cheers.any { it.note != null }) "News from friends" else "New cheers", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(6.dp))
+                MediumTitle(if (cheers.any { it.note != null }) "News from friends" else "New cheers")
+                VerticalGap(6.dp)
                 cheers.takeLast(5).forEach { c ->
                     Text(if (c.note != null) "🚨  ${c.fromEmoji} ${c.name} ${c.note}" else "${c.emoji}  ${c.fromEmoji} ${c.name} cheered you on",
                         style = MaterialTheme.typography.bodyMedium)
@@ -282,9 +251,9 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
             text = {
                 Column {
                     com.lockedin.morning.ui.theme.PicText("🔥 ${p.streak} day streak, Level ${p.level}, ${p.totalXp} XP", style = MaterialTheme.typography.bodyMedium)
-                    Text(if (p.lessonToday) "Did today's lesson ✓" else "No lesson yet today", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText(if (p.lessonToday) "Did today's lesson ✓" else "No lesson yet today")
                     val isPartner = friends?.firstOrNull { it.id == p.id }?.partner == true
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     Text(if (isPartner) "🤝 Your accountability partner. They get a notice when you give up early."
                         else "An accountability partner gets a notice when you use the emergency exit or end focus early.",
                         style = MaterialTheme.typography.bodySmall, color = extra.muted)
@@ -297,7 +266,7 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
                         }
                     }) {
                         Text(if (isPartner) "Stop being partners" else "Make accountability partner")
-                        if (!isPartner && !com.lockedin.morning.core.Pro.active) { Spacer(Modifier.width(6.dp)); ProBadge() }
+                        if (!isPartner && !com.lockedin.morning.core.Pro.active) { HorizontalGap(6.dp); ProBadge() }
                     }
                     TextButton(onClick = { picked = null; onOpen("duelnew/${p.id}") }) { com.lockedin.morning.ui.theme.PicText("🃏 Card duel") }
                     TextButton(onClick = { picked = null; study = p }) { com.lockedin.morning.ui.theme.PicText("📖 Study together now") }
@@ -313,9 +282,9 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
                             }
                         }) { com.lockedin.morning.ui.theme.PicText("☀️ Start a 7-day morning challenge") }
                     }
-                    Spacer(Modifier.height(14.dp))
+                    VerticalGap(14.dp)
                     Text("Send a cheer", style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.height(8.dp))
+                    VerticalGap(8.dp)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         CHEERS.forEach { e ->
                             Box(Modifier.size(42.dp).clip(CircleShape).background(extra.cardHigh).clickable {
@@ -329,7 +298,7 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { picked = null }) { Text("Close") } },
+            confirmButton = { TextAction("Close") { picked = null } },
             dismissButton = {
                 TextButton(onClick = {
                     scope.launch { try { Social.removeFriend(p.id) } catch (x: Exception) { toast(ctx, x.message) } }
@@ -359,20 +328,20 @@ private fun ChallengeCard(c: Social.Challenge) {
             busy = false
         }
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         com.lockedin.morning.ui.theme.PicText("☀️ Morning challenge with ${c.emoji} ${c.name}", style = MaterialTheme.typography.titleMedium)
         val start = c.start?.let { Time.parse(it) }
         when {
             start == null && c.mine -> {
                 Text("Waiting for ${c.name} to say yes.", style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-                TextButton(onClick = { answer(false) }, enabled = !busy) { Text("Take it back") }
+                TextAction("Take it back", enabled = !busy) { answer(false) }
             }
             start == null -> {
                 Text("Both of you do the morning lock for 7 days. It starts tomorrow." + if (!lockOn) " If you accept, your morning lock turns on: ${App.settings.morningMin} minutes." else "",
                     style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 BigButton("Accept", enabled = !busy, height = 48.dp) { answer(true) }
-                TextButton(onClick = { answer(false) }, enabled = !busy) { Text("No, thank you") }
+                TextAction("No, thank you", enabled = !busy) { answer(false) }
             }
             else -> {
                 val today = Time.todayDate()
@@ -383,7 +352,7 @@ private fun ChallengeCard(c: Social.Challenge) {
                     day < 1 -> "It starts tomorrow."
                     else -> "Day $day of 7"
                 }, style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 DayDots("You", start, c.me, today)
                 DayDots(c.name, start, c.them, today)
                 if (!lockOn && !over) Text("Your morning lock is off. Turn it on in Settings → Morning lock.", color = tone.Rose, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
@@ -396,7 +365,7 @@ private fun ChallengeCard(c: Social.Challenge) {
         title = { Text("Stop the challenge?") },
         text = { Text("It stops for ${c.name} too.") },
         confirmButton = { TextButton(onClick = { stop = false; answer(false) }) { Text("Stop", color = tone.Rose) } },
-        dismissButton = { TextButton(onClick = { stop = false }) { Text("Keep going") } },
+        dismissButton = { TextAction("Keep going") { stop = false } },
     )
 }
 
@@ -433,7 +402,7 @@ private fun CodeCard(code: String, onAdded: () -> Unit) {
             busy = false
         }
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Your friend code", style = MaterialTheme.typography.titleSmall, color = extra.muted)
@@ -448,13 +417,13 @@ private fun CodeCard(code: String, onAdded: () -> Unit) {
                     .putExtra(Intent.EXTRA_TEXT, Social.inviteText()), "Invite a friend"))
             })
         }
-        Spacer(Modifier.height(12.dp))
+        VerticalGap(12.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(add, { add = it.uppercase().filter { c -> c.isLetterOrDigit() }.take(6) }, singleLine = true,
                 modifier = Modifier.weight(1f), placeholder = { Text("Friend's code") },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }))
-            Spacer(Modifier.width(10.dp))
+            HorizontalGap(10.dp)
             BigButton(if (busy) "…" else "Add", Modifier.width(84.dp), enabled = add.length == 6 && !busy, height = 52.dp) { submit() }
         }
     }
@@ -463,10 +432,10 @@ private fun CodeCard(code: String, onAdded: () -> Unit) {
 @Composable
 private fun LeagueHeader(lg: Social.League) {
     val endsIn = remember(lg.ends) { Social.minutesAgo(lg.ends)?.let { -it } ?: 0 }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             com.lockedin.morning.ui.theme.Medal("🥇", 48.dp, TIER_COLORS[lg.tier.coerceIn(0, 5)])
-            Spacer(Modifier.width(12.dp))
+            HorizontalGap(12.dp)
             Column(Modifier.weight(1f)) {
                 Text("${Progress.TIERS[lg.tier.coerceIn(0, 5)]} league", style = MaterialTheme.typography.titleLarge)
                 Text("${lg.members.size} learners, ends in ${endsIn / 1440}d ${(endsIn % 1440) / 60}h",
@@ -486,7 +455,7 @@ private fun PersonRow(rank: Int, p: Social.Person, zone: Color?, onClick: () -> 
         Text("$rank", style = MaterialTheme.typography.titleMedium, color = zone ?: extra.muted,
             modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
         Box(Modifier.size(40.dp).clip(CircleShape).background(extra.cardHigh), contentAlignment = Alignment.Center) { Text(p.emoji, fontSize = 22.sp) }
-        Spacer(Modifier.width(12.dp))
+        HorizontalGap(12.dp)
         Column(Modifier.weight(1f)) {
             OneLine(if (p.me) "${p.name} (you)" else p.name, style = MaterialTheme.typography.titleSmall)
             OneLine("🔥 ${p.streak}, Lv ${p.level}" + (if (p.lessonToday) ", lesson ✓" else "") + (if (!p.me) ", ${Social.seen(p.lastSeen)}" else ""),
@@ -512,22 +481,22 @@ private fun GroupForms() {
             busy = false
         }
     }
-    AppCard(Modifier.fillMaxWidth()) {
-        Text("Study groups are private weekly boards with people you pick.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-        Spacer(Modifier.height(10.dp))
+    FullCard {
+        SupportingText("Study groups are private weekly boards with people you pick.")
+        VerticalGap(10.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(code, { code = it.uppercase().take(6) }, Modifier.weight(1f), singleLine = true, shape = RoundedCornerShape(14.dp),
                 placeholder = { Text("Group code") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters))
-            Spacer(Modifier.width(8.dp))
-            TextButton(enabled = code.length == 6 && !busy, onClick = { go { Social.joinGroup(code); code = ""; "You joined the group" } }) { Text("Join") }
+            HorizontalGap(8.dp)
+            TextAction("Join", enabled = code.length == 6 && !busy) { go { Social.joinGroup(code); code = ""; "You joined the group" } }
         }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         if (com.lockedin.morning.core.Pro.active) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(name, { name = it.take(30) }, Modifier.weight(1f), singleLine = true, shape = RoundedCornerShape(14.dp),
                     placeholder = { Text("New group name") })
-                Spacer(Modifier.width(8.dp))
-                TextButton(enabled = name.isNotBlank() && !busy, onClick = { go { val c = Social.createGroup(name.trim()); name = ""; "Group made. The code is $c" } }) { Text("Make") }
+                HorizontalGap(8.dp)
+                TextAction("Make", enabled = name.isNotBlank() && !busy) { go { val c = Social.createGroup(name.trim()); name = ""; "Group made. The code is $c" } }
             }
         } else ProHint("Pro lets you make your own groups. Anyone can join one.")
     }
@@ -540,13 +509,13 @@ private fun GroupHeader(g: Social.Group) {
     var leaving by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(g.name, style = MaterialTheme.typography.titleMedium)
-            Text("Code ${g.code}, ${g.members.size} ${if (g.members.size == 1) "person" else "people"}, this week", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            MediumTitle(g.name)
+            SupportingText("Code ${g.code}, ${g.members.size} ${if (g.members.size == 1) "person" else "people"}, this week")
         }
-        TextButton(onClick = {
+        TextAction("Invite") {
             ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, Social.groupInviteText(g)), "Invite to ${g.name}"))
-        }) { Text("Invite") }
+        }
         TextButton(onClick = { leaving = true }) { Text("Leave", color = tone.Rose) }
     }
     var study by remember { mutableStateOf(false) }
@@ -560,6 +529,6 @@ private fun GroupHeader(g: Social.Group) {
             leaving = false
             scope.launch { try { Social.leaveGroup(g.id) } catch (e: Exception) { toast(ctx, e.message) } }
         }) { Text("Leave", color = tone.Rose) } },
-        dismissButton = { TextButton(onClick = { leaving = false }) { Text("Cancel") } },
+        dismissButton = { TextAction("Cancel") { leaving = false } },
     )
 }

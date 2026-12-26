@@ -23,9 +23,7 @@ import com.lockedin.morning.core.toast
 import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Row
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 private const val demoMap =
     """Sunlight | Cause | Evaporation | Water cycle, step 1
@@ -83,15 +81,11 @@ internal fun ConceptDesk() {
             end = ""
         }
         if (text.isBlank())
-            TextButton(
-                onClick = {
+            TextAction("Try the water cycle example") {
                     save(demoMap)
                     focus = "Droplets"
                     page = "Explore"
                 }
-            ) {
-                Text("Try the water cycle example")
-            }
         DField("Edit map · one link per line", text, 12000) { save(it) }
         val invalid = lines.filter { ConceptMap.parse(it) == null }
         if (invalid.isNotEmpty())
@@ -402,9 +396,7 @@ private fun RoutePdf(steps: List<String>, links: List<ConceptMap.Link>) {
                 }
         }
     if (lines.size <= 30)
-        TextButton(onClick = { save.launch("Tomorrow.pdf") }) {
-            Text("Save tomorrow’s map · one page")
-        }
+        TextAction("Save tomorrow’s map · one page") { save.launch("Tomorrow.pdf") }
     else DText("Select a smaller goal to fit one page (30 steps).")
 }
 

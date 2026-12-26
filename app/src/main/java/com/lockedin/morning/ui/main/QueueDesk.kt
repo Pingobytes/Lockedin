@@ -12,9 +12,7 @@ import com.lockedin.morning.data.Genres
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.theme.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 @Composable
 internal fun QueueDesk() {
@@ -91,8 +89,7 @@ internal fun QueueDesk() {
                 .onFailure { toast(ctx, "Could not update this queue") }
         }
     }
-    TextButton(
-        onClick = {
+    TextAction("Save order and group by equipment") {
             p.edit().putString("queue.snapshot", queue.joinToString(",") { it.id }).apply()
             version++
             reorder(
@@ -101,11 +98,8 @@ internal fun QueueDesk() {
                     .map { it.id }
             )
         }
-    ) {
-        Text("Save order and group by equipment")
-    }
     if (saved != "")
-        TextButton(onClick = { reorder(saved.split(',')) }) { Text("Restore saved order") }
+        TextAction("Restore saved order") { reorder(saved.split(',')) }
     visible.forEach { v ->
         key(v.id) {
             val r = rules.getValue(v.id)
@@ -143,14 +137,10 @@ internal fun QueueDesk() {
                 var find by remember { mutableStateOf("") }
                 DField("Find prerequisite", find) { find = it }
                 if (r.after.isNotBlank())
-                    TextButton(
-                        onClick = {
+                    TextAction("Remove prerequisite") {
                             p.edit().remove(k + "after").apply()
                             version++
                         }
-                    ) {
-                        Text("Remove prerequisite")
-                    }
                 if (find.isNotBlank())
                     (queue + done)
                         .filter { it.id != v.id && it.title.contains(find, true) }
@@ -174,14 +164,10 @@ internal fun QueueDesk() {
                                 Text(prereq.title)
                             }
                         }
-                TextButton(
-                    onClick = {
+                TextAction("Refresh queue preview") {
                         version++
                         selected = ""
                     }
-                ) {
-                    Text("Refresh queue preview")
-                }
                 BigButton("Open without locking") {
                     Guard.startLesson(ctx, locking = false, requested = v.id)
                 }
@@ -285,7 +271,7 @@ private fun CreatorsDesk() {
             if (!selected.remove(name)) selected.add(name)
         }
     }
-    if (matching.size > limit) TextButton(onClick = { limit += 12 }) { Text("More channels") }
+    if (matching.size > limit) TextAction("More channels") { limit += 12 }
     ChannelRules.current().muted.forEach { name ->
         val value = field("mute.review.$name", "Review $name · YYYY-MM-DD", 10)
         if (Time.parse(value)?.let { it <= Time.todayDate() } == true)

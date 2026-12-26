@@ -99,14 +99,10 @@ private fun CurrentPass(cfg: Config, save: (Config) -> Unit) {
                 Time.clock(task.seconds) +
                 ". Resume from its gate today, while Locked In is still running."
         )
-        TextButton(
-            onClick = {
+        TextAction("Discard paused time") {
                 Passes.discard()
                 suspended = null
             }
-        ) {
-            Text("Discard paused time")
-        }
     }
     var receipt by remember { mutableStateOf("") }
     LaunchedEffect(started) {
@@ -163,14 +159,10 @@ private fun CurrentPass(cfg: Config, save: (Config) -> Unit) {
             Text(if (confirm) "Yes, use the remaining time" else "Change purpose")
         }
         if (confirm)
-            TextButton(
-                onClick = {
+            TextAction("Keep the original purpose") {
                     confirm = false
                     purpose = ""
                 }
-            ) {
-                Text("Keep the original purpose")
-            }
     }
     VisitSwitch("Ask again when changing purpose", cfg.secondThought) {
         save(cfg.copy(secondThought = it))
@@ -345,10 +337,10 @@ private fun VisitReport(cfg: Config, save: (Config) -> Unit) {
             val at = page.coerceAtMost((report.history.size - 1).coerceAtLeast(0) / 10)
             val entries = report.history.drop(at * 10).take(10)
             if (entries.isEmpty()) DText("No visits recorded.")
-            if (at > 0) TextButton(onClick = { page = at - 1 }) { Text("Newer visits") }
+            if (at > 0) TextAction("Newer visits") { page = at - 1 }
             entries.forEach { entry -> VisitLabel(entry, ::change) }
             if ((at + 1) * 10 < report.history.size)
-                TextButton(onClick = { page = at + 1 }) { Text("Older visits") }
+                TextAction("Older visits") { page = at + 1 }
         }
         "Projects" -> {
             val groups = report.history.filter { it.project.isNotBlank() }.groupBy { it.project }
@@ -396,7 +388,7 @@ private fun AccessSummary(access: Access) {
                 if (slot.active(now))
                     Time.clock(((slot.end - now + 999) / 1000).toInt()) + " remaining"
                 else "Starts " + stamp(slot.start)
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Text(slot.title.ifBlank { slot.kind } + " · " + label)
                 DText(
                     remember(slot.keys) { slot.keys.joinToString { passName(it) } } +
@@ -568,7 +560,7 @@ internal fun QuietStart(open: (String) -> Unit) {
         open("desk/session")
     }
     DLink("App passes", "Finish an active visit or review tasks for later") { open("desk/passes") }
-    TextButton(onClick = { Guard.goHome(ctx) }) { Text("Phone home screen") }
+    TextAction("Phone home screen") { Guard.goHome(ctx) }
 }
 
 @Composable
@@ -615,7 +607,7 @@ private fun Yesterday(
         ) {
             if (minutes != null) edit { it.copy(estimate = minutes) }
         }
-        TextButton(onClick = { skip = true }) { Text("Show visits without estimating") }
+        TextAction("Show visits without estimating") { skip = true }
         return
     }
     if (estimate != null) DText("Your estimate · $estimate min")
@@ -636,7 +628,7 @@ private fun Yesterday(
     if (day.unlabelled > 0) DText("Still to label · ${day.unlabelled}")
     var shown by rememberSaveable { mutableIntStateOf(8) }
     day.rows.take(shown).forEach { VisitLabel(it, change) }
-    if (day.rows.size > shown) TextButton(onClick = { shown += 8 }) { Text("Show more visits") }
+    if (day.rows.size > shown) TextAction("Show more visits") { shown += 8 }
 }
 
 @Composable
@@ -689,16 +681,9 @@ private fun ReviewWeek(week: PassReview, edit: (LocalDate, (Review) -> Review) -
                 var reason by
                     rememberSaveable(day.review.event) { mutableStateOf(day.review.event) }
                 DField("Planned event to leave out", reason, 100) { reason = it }
-                TextButton(
-                    enabled = reason.isNotBlank() && reason.trim() != day.review.event,
-                    onClick = { edit(day.date) { it.copy(event = reason) } },
-                ) {
-                    Text("Exclude this day")
-                }
+                TextAction("Exclude this day", enabled = reason.isNotBlank() && reason.trim() != day.review.event) { edit(day.date) { it.copy(event = reason) } }
                 if (day.review.event.isNotEmpty())
-                    TextButton(onClick = { edit(day.date) { it.copy(event = "") } }) {
-                        Text("Remove event and include again")
-                    }
+                    TextAction("Remove event and include again") { edit(day.date) { it.copy(event = "") } }
             }
     }
 }

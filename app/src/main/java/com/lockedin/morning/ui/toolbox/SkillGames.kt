@@ -1,27 +1,17 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -30,16 +20,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Reading
-import com.lockedin.morning.learn.Shuffle
-import com.lockedin.morning.learn.Typing
-import com.lockedin.morning.learn.WouldYouRather
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import java.util.Random
 
 private fun shownBest(v: Int) = if (v > 0) "$v wpm" else "none"
@@ -88,7 +70,7 @@ internal fun ColumnScope.TypingTool() {
                 textDecoration = if (i < typed.length && typed[i] != c) TextDecoration.Underline else null)) { append(c) }
         }
     }
-    AppCard(Modifier.fillMaxWidth()) { Text(line, style = MaterialTheme.typography.titleLarge) }
+    FullCard { Text(line, style = MaterialTheme.typography.titleLarge) }
     val elapsed = if (done) ended - started else if (started > 0) now - started else 0L
     val wpm = if (done) Typing.wpm(Typing.correct(target, typed), ended - started) else 0
     GameFacts("Time" to seconds(elapsed.toInt()), "Best" to shownBest(best))
@@ -138,7 +120,7 @@ internal fun ColumnScope.ReadingTool() {
         }
         1 -> {
             GameFacts("Time" to seconds((now - started).toInt()), "Words" to "$words")
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Text(passage.title, style = MaterialTheme.typography.titleMedium, color = tone.Gold)
                 Text(passage.text, style = MaterialTheme.typography.bodyLarge)
             }
@@ -147,7 +129,7 @@ internal fun ColumnScope.ReadingTool() {
         2 -> {
             val i = answers.length.coerceAtMost(passage.questions.size - 1)
             GameHint("Question ${i + 1} of ${passage.questions.size}: true or false?")
-            AppCard(Modifier.fillMaxWidth()) { Text(passage.questions[i].statement, style = MaterialTheme.typography.titleLarge) }
+            FullCard { Text(passage.questions[i].statement, style = MaterialTheme.typography.titleLarge) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BigButton("True", Modifier.weight(1f), color = tone.Mint) { answer(true) }
                 BigButton("False", Modifier.weight(1f), color = tone.Rose) { answer(false) }

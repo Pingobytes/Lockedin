@@ -144,7 +144,7 @@ private fun StudyNow(cards: List<Card>, open: (String) -> Unit) {
         Text("${round.right} recalled",color = extra.muted)
     }
     Bar(round.done.toFloat() / round.ids.size)
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(why, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
         Text(c.front, Modifier.padding(vertical = 12.dp), style = MaterialTheme.typography.titleLarge)
         if (show) {
@@ -170,7 +170,7 @@ private fun StudyNow(cards: List<Card>, open: (String) -> Unit) {
 
 @Composable
 internal fun ScoreRing(right: Int, total: Int, title: String) {
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             Ring(right.toFloat()/total.coerceAtLeast(1), Modifier.size(94.dp), color = tone.Mint, stroke = 8.dp) {
                 Text("$right / $total", style = MaterialTheme.typography.titleMedium)
@@ -195,7 +195,7 @@ private fun QuickRound(cards: List<Card>, id: String) {
         return
     }
     Bar(at.toFloat() / cards.size)
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("Practice  ·  ${at + 1} of ${cards.size}", color = extra.muted)
         Text(c.front, Modifier.padding(vertical = 12.dp), style = MaterialTheme.typography.titleLarge)
         if (show) {
@@ -290,7 +290,7 @@ private fun History(cards: List<Card>) {
         return if (n == 0) "No reviews" else "${100L * window.sumOf { it.reviewsRight } / n}% recalled · $n reviews"
     }
     DText("Months back · comparing 28 days ending on each date")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("$date   ${score(date)}")
         Text("Today   ${score(Time.todayDate())}")
     }

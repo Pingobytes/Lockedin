@@ -1,50 +1,25 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -55,22 +30,14 @@ import com.lockedin.morning.learn.NumberWords
 import com.lockedin.morning.learn.NumberWords.Kind
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 import java.util.Locale
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.*
 import kotlin.random.Random
 
 private val INK = Color(0xFF1B2440)
@@ -128,7 +95,7 @@ fun NumbersScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Numb
         val b = best["$tag/${k.id}"]
         Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(extra.card).clickable(role = Role.Button) { onOpen("numbers/$tag/${k.id}") }.padding(horizontal = 12.dp, vertical = 12.dp)) {
             Thing(k, SAMPLE.getValue(k), if (k == Kind.PHONE) "555 0142" else if (k == Kind.PRICE && tag != "ja-JP") "12.50" else SAMPLE.getValue(k).let { if (k == Kind.TIME) "10:15" else it }, INK, Modifier.fillMaxWidth().height(78.dp).semantics(true) {}, false)
-            Text(k.title, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
+            MediumTitle(k.title, Modifier.padding(top = 8.dp))
             Text(if (b == null) k.about else "Best: $b of ${NumberWords.ROUND}", color = if (b == NumberWords.ROUND) tone.Mint else extra.muted, style = MaterialTheme.typography.bodySmall)
         }
     } } }
@@ -173,7 +140,7 @@ fun NumbersRoundScreen(tag: String, kindId: String, onBack: () -> Unit) {
                 }
             }
             if (r == null) Keys({ c -> if (typed.length < NumberWords.length(kind)) typed += c }, { typed = typed.dropLast(1) }, typed.isNotEmpty()) { check() }
-            else { Spacer(Modifier.height(12.dp)); BigButton(if (at == asks.lastIndex) "See your result" else "Next") { next() }; Spacer(Modifier.height(10.dp)); GhostButton("Hear it again") { voice.say(ask.say, tag) } }
+            else { VerticalGap(12.dp); BigButton(if (at == asks.lastIndex) "See your result" else "Next") { next() }; VerticalGap(10.dp); GhostButton("Hear it again") { voice.say(ask.say, tag) } }
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
         }
     }
@@ -197,7 +164,7 @@ private fun Keys(onKey: (Char) -> Unit, onBack: () -> Unit, ready: Boolean, onOk
 private fun Done(kind: Kind, tag: String, asks: List<NumberWords.Ask>, marks: List<Boolean>, onMore: () -> Unit) = Column(Modifier.fillMaxWidth().padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     val n = marks.count { it }
     Text("$n of ${asks.size} right", style = MaterialTheme.typography.displaySmall)
-    Text(when { n == asks.size -> "You hear each number."; n * 10 >= asks.size * 7 -> "Good ears."; else -> "Listen slowly first, then at the normal speed." } + if (n * 10 >= asks.size * 7) " You get ${NumberWords.XP} points." else "", color = extra.muted)
+    MutedText(when { n == asks.size -> "You hear each number."; n * 10 >= asks.size * 7 -> "Good ears."; else -> "Listen slowly first, then at the normal speed." } + if (n * 10 >= asks.size * 7) " You get ${NumberWords.XP} points." else "")
     asks.forEachIndexed { i, a -> Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(extra.card).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(NumberWords.show(kind, a.answer, tag), Modifier.weight(0.42f), if (marks.getOrNull(i) == true) tone.Mint else tone.Rose, MaterialTheme.typography.titleMedium); Text(a.say, Modifier.weight(0.58f), style = MaterialTheme.typography.bodyMedium) } }
     BigButton("Another round") { onMore() }

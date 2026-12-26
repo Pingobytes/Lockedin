@@ -1,40 +1,24 @@
 package com.lockedin.morning.ui.main
 
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import android.app.Activity
 import android.content.Intent
 import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Mic
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -47,22 +31,12 @@ import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -75,19 +49,7 @@ import com.lockedin.morning.data.Habit
 import com.lockedin.morning.data.HabitMark
 import com.lockedin.morning.learn.Ai
 import com.lockedin.morning.learn.Grow
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Brand
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Pill
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 private val DAY_LETTERS = listOf("M", "T", "W", "T", "F", "S", "S")
 private val DAY_NAMES = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
@@ -132,7 +94,7 @@ fun GrowCard(onOpen: (String) -> Unit) {
                 com.lockedin.morning.ui.theme.PicText("💡 Use it today", style = MaterialTheme.typography.labelMedium, color = tone.Gold)
                 Text(i.text, style = MaterialTheme.typography.bodyMedium, maxLines = 4)
             }
-            TextButton(onClick = { Grow.ideaDone(i.text) }) { Text("I did it") }
+            TextAction("I did it") { Grow.ideaDone(i.text) }
         }
     }
 }
@@ -152,13 +114,13 @@ internal fun HabitRow(h: Habit, done: Boolean, sub: String? = null, onEdit: (() 
             Box(Modifier.size(26.dp).clip(CircleShape).background(if (done) tone.Mint else extra.muted.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
                 if (done) Text("✓", color = Brand.Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
-            Spacer(Modifier.width(12.dp))
+            HorizontalGap(12.dp)
             Column {
                 Text("${h.emoji} ${h.name}", style = MaterialTheme.typography.bodyMedium, color = if (done) extra.muted else MaterialTheme.colorScheme.onSurface)
-                if (line != null) Text(line, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                if (line != null) SupportingText(line)
             }
         }
-        if (onEdit != null) TextButton(onClick = onEdit) { Text("Edit") }
+        if (onEdit != null) TextAction("Edit", onClick = onEdit)
     }
 }
 
@@ -205,8 +167,8 @@ fun GrowScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Grow", 
 private fun Tile(emoji: String, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
     AppCard(modifier, onClick = onClick) {
         com.lockedin.morning.ui.theme.Pic(emoji, 26.dp)
-        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
-        Text(sub, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        MediumTitle(title, modifier = Modifier.padding(top = 6.dp))
+        SupportingText(sub)
     }
 }
 
@@ -220,30 +182,30 @@ private fun GoalSection() {
     var drop by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     SectionTitle("Goal", action = if (goal != null) "End goal" else null) { drop = true }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         if (goal == null) {
-            Text("What do you want to get better at?", style = MaterialTheme.typography.titleMedium)
-            Text("You get one small step a day. The plan changes each week to fit what worked.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-            Spacer(Modifier.height(12.dp))
+            MediumTitle("What do you want to get better at?")
+            SupportingText("You get one small step a day. The plan changes each week to fit what worked.")
+            VerticalGap(12.dp)
             BigButton("Set a goal", height = 50.dp) { edit = true }
-            return@AppCard
+            return@FullCard
         }
         val t = goal.today()
         val done = goal.thisWeek().count { it.result == Grow.DONE }
         Text(goal.title, style = MaterialTheme.typography.titleLarge)
-        if (goal.why.isNotBlank()) Text("Because: ${goal.why}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        if (goal.why.isNotBlank()) SupportingText("Because: ${goal.why}")
         Row(Modifier.padding(top = 10.dp, bottom = 6.dp)) {
             Text("Week ${goal.week}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
             Text("$done of ${goal.perWeek} steps", style = MaterialTheme.typography.labelLarge, color = extra.muted)
         }
         Bar(done.toFloat() / goal.perWeek, color = tone.Mint)
         if (goal.learned.isNotBlank()) com.lockedin.morning.ui.theme.PicText("🔁 ${goal.learned}", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 10.dp))
-        Spacer(Modifier.height(14.dp))
+        VerticalGap(14.dp)
         when {
             goal.reviewDue() -> {
-                Text("Week ${goal.week} is over", style = MaterialTheme.typography.titleMedium)
+                MediumTitle("Week ${goal.week} is over")
                 Text("You did $done of ${goal.perWeek} steps. The next plan uses what worked and what did not.", style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 if (busy) Busy("Planning your week…")
                 else BigButton("Plan next week", height = 50.dp) {
                     busy = true
@@ -260,7 +222,7 @@ private fun GoalSection() {
             }
             else -> {
                 Text("Today, ${goal.minutes} min", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                Text(goal.steps.getOrElse(goal.next) { "" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+                MediumTitle(goal.steps.getOrElse(goal.next) { "" }, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
                 BigButton("Done", height = 50.dp) { Grow.record(Grow.DONE) }
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GhostButton("Too hard", Modifier.weight(1f)) { Grow.record(Grow.HARD) }
@@ -274,15 +236,15 @@ private fun GoalSection() {
         onDismissRequest = { drop = false },
         title = { Text("End this goal?") },
         text = { Text("The plan and its steps are removed. Your XP stays.") },
-        confirmButton = { TextButton(onClick = { drop = false; Grow.save(null) }) { Text("End goal") } },
-        dismissButton = { TextButton(onClick = { drop = false }) { Text("Keep it") } },
+        confirmButton = { TextAction("End goal") { drop = false; Grow.save(null) } },
+        dismissButton = { TextAction("Keep it") { drop = false } },
     )
 }
 
 @Composable
 private fun Busy(text: String) = Row(verticalAlignment = Alignment.CenterVertically) {
     CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-    Spacer(Modifier.width(12.dp))
+    HorizontalGap(12.dp)
     Text(text, style = MaterialTheme.typography.bodyMedium)
 }
 
@@ -317,7 +279,7 @@ private fun GoalDialog(onClose: () -> Unit) {
                 } else {
                     OutlinedTextField(title, { title = it.take(100) }, Modifier.fillMaxWidth(), label = { Text("I want to…") },
                         placeholder = { Text("run 5 km, read more, sleep by 11") }, shape = RoundedCornerShape(14.dp))
-                    Spacer(Modifier.height(8.dp))
+                    VerticalGap(8.dp)
                     OutlinedTextField(why, { why = it.take(160) }, Modifier.fillMaxWidth(), label = { Text("Because… (optional)") }, shape = RoundedCornerShape(14.dp))
                     Text("Time for each step", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
                     Choices(listOf(5, 10, 20, 30), minutes, { "$it min" }) { minutes = it }
@@ -338,7 +300,7 @@ private fun GoalDialog(onClose: () -> Unit) {
                 }
             }) { Text(if (questions.isEmpty()) "Make my plan" else "Continue") }
         },
-        dismissButton = { if (busy == null) TextButton(onClick = onClose) { Text("Cancel") } },
+        dismissButton = { if (busy == null) TextAction("Cancel", onClick = onClose) },
     )
 }
 
@@ -360,10 +322,10 @@ private fun HabitsSection() {
     var edit by remember { mutableStateOf<Habit?>(null) }
     val new = Habit(name = "", createdDay = day)
     SectionTitle("Habits", action = "Add") { edit = new }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         if (habits.isEmpty()) {
             Text("Small things you do most days. Start with one.", style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             GhostButton("Add a habit") { edit = new }
         }
         habits.forEach { h ->
@@ -413,7 +375,7 @@ private fun HabitDialog(h: Habit, onClose: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth(), label = { Text("Habit") }, singleLine = true, shape = RoundedCornerShape(14.dp))
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 OutlinedTextField(cue, { cue = it.take(60) }, Modifier.fillMaxWidth(), label = { Text("After… (optional)") }, placeholder = { Text("I make coffee") },
                     singleLine = true, shape = RoundedCornerShape(14.dp))
                 Text("Days", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
@@ -437,13 +399,13 @@ private fun HabitDialog(h: Habit, onClose: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(enabled = name.isNotBlank() && days != 0, onClick = {
+            TextAction("Save", enabled = name.isNotBlank() && days != 0) {
                 val e = if (Grow.HABIT_IDEAS.any { it.emoji == emoji && it.name != name.trim() } && new) "✅" else emoji
                 App.scope.launch { App.db.grow().upsert(h.copy(name = name.trim(), emoji = e, cue = cue.trim(), days = days)) }
                 onClose()
-            }) { Text("Save") }
+            }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        dismissButton = { TextAction("Cancel", onClick = onClose) },
     )
 }
 
@@ -459,12 +421,12 @@ private fun CheckinSection() {
     val saved = row?.takeIf { it.mood > 0 }
     var open by remember(day) { mutableStateOf(false) }
     SectionTitle("Check-in", action = if (saved != null && !open) "Change" else null) { open = true }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         if (saved != null && !open) {
             Text("✓ Checked in today", style = MaterialTheme.typography.titleMedium, color = tone.Mint)
             if (saved.note.isNotBlank()) Text("\"${saved.note}\"", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
             WeekFaces(list)
-            return@AppCard
+            return@FullCard
         }
         var mood by remember(day) { mutableIntStateOf(row?.mood ?: 0) }
         var energy by remember(day) { mutableIntStateOf(row?.energy ?: 0) }
@@ -473,11 +435,11 @@ private fun CheckinSection() {
         Scale("How was your day?", MOODS, mood) { mood = it }
         Scale("Energy", ENERGY, energy) { energy = it }
         Scale("Last night's sleep", SLEEP, sleep) { sleep = it }
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         OutlinedTextField(note, { note = it.take(500) }, Modifier.fillMaxWidth(), label = { Text("One good thing today (optional)") }, shape = RoundedCornerShape(14.dp),
             trailingIcon = { MicButton { t -> note = "$note $t".trim().take(500) } })
-        Text("Only on this phone and in your backups.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
-        Spacer(Modifier.height(12.dp))
+        SupportingText("Only on this phone and in your backups.", modifier = Modifier.padding(top = 4.dp))
+        VerticalGap(12.dp)
         BigButton("Save", height = 50.dp, enabled = mood > 0) {
             App.scope.launch { Grow.checkIn(Checkin(day, mood, energy, sleep, note.trim())) }
             open = false
@@ -530,44 +492,44 @@ private fun ExperimentSection() {
     var pick by remember { mutableStateOf(false) }
     var stop by remember { mutableStateOf(false) }
     SectionTitle("7-day experiment", action = if (cur != null && !cur.over()) "Stop" else null) { stop = true }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         if (cur == null) {
             Text("Change one thing for a week. Then see if it helped you.", style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             GhostButton("Pick an experiment") { pick = true }
         } else {
             val out by produceState<Grow.Outcome?>(null, cur, Time.today()) { value = Grow.outcome(cur) }
-            Text(cur.title, style = MaterialTheme.typography.titleMedium)
+            MediumTitle(cur.title)
             if (cur.over()) {
-                val o = out ?: return@AppCard
+                val o = out ?: return@FullCard
                 val text = Grow.resultText(cur.metric, o)
                 Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp),
                     color = if (o.verdict == Grow.Verdict.HELPED) tone.Mint else MaterialTheme.colorScheme.onSurface)
-                Text("You did it on ${cur.did.size} of ${Grow.EXPERIMENT_DAYS} days. One week is a hint, not proof.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Spacer(Modifier.height(12.dp))
+                SupportingText("You did it on ${cur.did.size} of ${Grow.EXPERIMENT_DAYS} days. One week is a hint, not proof.")
+                VerticalGap(12.dp)
                 BigButton("Keep it as a habit", height = 50.dp) {
                     val e = Grow.EXPERIMENTS.firstOrNull { it.title == cur.title }?.emoji ?: "🧪"
                     App.scope.launch { App.db.grow().upsert(Habit(name = cur.title, emoji = e, createdDay = Time.today())) }
                     Grow.closeExperiment(text)
                 }
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 GhostButton("Finish") { Grow.closeExperiment(text) }
             } else {
-                Text("Day ${cur.dayNumber()} of ${Grow.EXPERIMENT_DAYS}, watching ${cur.metric.label}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Spacer(Modifier.height(8.dp))
+                SupportingText("Day ${cur.dayNumber()} of ${Grow.EXPERIMENT_DAYS}, watching ${cur.metric.label}")
+                VerticalGap(8.dp)
                 Bar(cur.dayNumber().toFloat() / Grow.EXPERIMENT_DAYS, color = tone.Sky)
                 SwitchRow("I did it today", Time.today() in cur.did) { Grow.markExperiment(it) }
                 out?.takeIf { it.verdict != Grow.Verdict.UNKNOWN }?.let {
                     Text("So far: ${Grow.num(cur.metric, it.before)} → ${Grow.num(cur.metric, it.after)} a day", style = MaterialTheme.typography.bodyMedium)
                 }
-                if (cur.metric.checkin) Text("Check in each day, or there is nothing to compare.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                if (cur.metric.checkin) SupportingText("Check in each day, or there is nothing to compare.")
             }
         }
         val past = all.filter { it.closed }.takeLast(5).reversed()
         if (past.isNotEmpty()) Text("Past experiments", style = MaterialTheme.typography.labelLarge, color = extra.muted, modifier = Modifier.padding(top = 16.dp))
         past.forEach {
             Text(it.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
-            Text(it.result, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText(it.result)
         }
     }
     if (pick) ExperimentDialog { pick = false }
@@ -575,8 +537,8 @@ private fun ExperimentSection() {
         onDismissRequest = { stop = false },
         title = { Text("Stop this experiment?") },
         text = { Text("It is removed, and there is no result.") },
-        confirmButton = { TextButton(onClick = { stop = false; Grow.closeExperiment("") }) { Text("Stop") } },
-        dismissButton = { TextButton(onClick = { stop = false }) { Text("Keep going") } },
+        confirmButton = { TextAction("Stop") { stop = false; Grow.closeExperiment("") } },
+        dismissButton = { TextAction("Keep going") { stop = false } },
     )
 }
 
@@ -608,8 +570,8 @@ private fun ExperimentDialog(onClose: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(enabled = title.isNotBlank(), onClick = { Grow.startExperiment(title, metric); onClose() }) { Text("Start today") } },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        confirmButton = { TextAction("Start today", enabled = title.isNotBlank()) { Grow.startExperiment(title, metric); onClose() } },
+        dismissButton = { TextAction("Cancel", onClick = onClose) },
     )
 }
 
@@ -621,12 +583,12 @@ private fun HelpsSection() {
     val links by produceState<List<Grow.Link>?>(null, checkins) { value = Grow.links() }
     val n = checkins.count { it.mood > 0 }
     SectionTitle("What helps you")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         val l = links
         when {
             n < 8 -> {
                 Text("Check in on ${8 - n} more ${if (n == 7) "day" else "days"} to see what goes with your better days.", style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 Bar(n / 8f, color = tone.Gold)
             }
             l.isNullOrEmpty() -> Text("No clear pattern yet. Keep checking in.", style = MaterialTheme.typography.bodyMedium)

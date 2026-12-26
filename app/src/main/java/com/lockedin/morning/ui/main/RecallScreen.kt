@@ -1,18 +1,11 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import androidx.activity.compose.BackHandler
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -25,14 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,10 +27,6 @@ import com.lockedin.morning.App
 import com.lockedin.morning.data.StudySession
 import com.lockedin.morning.learn.Ai
 import com.lockedin.morning.learn.Recall
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
 import kotlinx.coroutines.launch
 
 /** For a session from the list on the Study page. */
@@ -69,18 +51,18 @@ fun RecallForm(row: StudySession, modifier: Modifier = Modifier, onClose: () -> 
 
     Column(modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp)) {
         val list = cards
-        Spacer(Modifier.height(12.dp))
+        VerticalGap(12.dp)
         if (list == null) {
             Text("What did you learn?", style = MaterialTheme.typography.headlineMedium)
-            Text("${row.subject}. Close the book. Write 1 to 3 things that you remember.", color = extra.muted, modifier = Modifier.padding(top = 6.dp))
-            Spacer(Modifier.height(16.dp))
+            MutedText("${row.subject}. Close the book. Write 1 to 3 things that you remember.", modifier = Modifier.padding(top = 6.dp))
+            VerticalGap(16.dp)
             OutlinedTextField(text, ::write, Modifier.fillMaxWidth(), enabled = !busy, minLines = 6, shape = RoundedCornerShape(18.dp),
                 placeholder = { Text("One idea in each sentence") }, trailingIcon = { MicButton { write("$text $it".trim()) } })
             Text(if (Ai.configured()) (if (Ai.stays()) "The AI on this phone writes the cards from your text. You can change them before you save." else "Your text goes to your AI, and it writes the cards. You can change them before you save.") else "The app makes a simple card from each sentence. You can change them before you save.",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
-            Spacer(Modifier.height(18.dp))
+            VerticalGap(18.dp)
             if (busy) Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text("Making your cards…")
+                CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); HorizontalGap(12.dp); Text("Making your cards…")
             } else {
                 BigButton("Make flashcards", enabled = text.count { it.isLetter() } >= 10) {
                     busy = true
@@ -89,7 +71,7 @@ fun RecallForm(row: StudySession, modifier: Modifier = Modifier, onClose: () -> 
                         cards = m.cards.ifEmpty { listOf(Recall.QA("", "")) }; error = m.error; busy = false
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 GhostButton("Not now", color = extra.muted, onClick = onClose)
             }
         } else {
@@ -100,7 +82,7 @@ fun RecallForm(row: StudySession, modifier: Modifier = Modifier, onClose: () -> 
                 onClose()
             }
         }
-        Spacer(Modifier.height(32.dp))
+        VerticalGap(32.dp)
     }
 }
 
@@ -110,9 +92,9 @@ fun CheckCards(list: List<Recall.QA>, error: String?, onChange: (List<Recall.QA>
     BackHandler { onChange(null) }
     val good = list.filter { it.front.isNotBlank() && it.back.isNotBlank() }
     Text("Check your cards", style = MaterialTheme.typography.headlineMedium)
-    Text("Correct them if you need to. They come back in Review just before you forget them.", color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+    MutedText("Correct them if you need to. They come back in Review just before you forget them.", modifier = Modifier.padding(top = 6.dp))
     error?.let { Text("The AI did not write the cards ($it). The app made simple ones.", style = MaterialTheme.typography.bodySmall, color = tone.Gold, modifier = Modifier.padding(top = 8.dp)) }
-    Spacer(Modifier.height(14.dp))
+    VerticalGap(14.dp)
     list.forEachIndexed { i, c ->
         fun edit(n: Recall.QA) { onChange(list.toMutableList().also { it[i] = n }) }
         AppCard(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
@@ -121,12 +103,12 @@ fun CheckCards(list: List<Recall.QA>, error: String?, onChange: (List<Recall.QA>
                 IconButton(onClick = { onChange(list.filterIndexed { k, _ -> k != i }) }, Modifier.size(32.dp)) { Icon(Icons.Rounded.Close, "Remove card ${i + 1}", tint = extra.muted) }
             }
             OutlinedTextField(c.front, { edit(c.copy(front = it.take(400))) }, Modifier.fillMaxWidth(), label = { Text("Question") })
-            Spacer(Modifier.height(8.dp))
+            VerticalGap(8.dp)
             OutlinedTextField(c.back, { edit(c.copy(back = it.take(400))) }, Modifier.fillMaxWidth(), label = { Text("Answer") })
         }
     }
     if (list.size < Recall.MAX_CARDS) GhostButton("+ Add a card") { onChange(list + Recall.QA("", "")) }
-    Spacer(Modifier.height(12.dp))
+    VerticalGap(12.dp)
     var saved by remember { mutableStateOf(false) }
     BigButton(if (good.size == 1) "Save 1 card" else "Save ${good.size} cards", enabled = good.isNotEmpty() && !saved) { saved = true; onSave(good) }
 }

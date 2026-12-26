@@ -32,10 +32,7 @@ import com.lockedin.morning.ui.make.AddPhoto
 import com.lockedin.morning.ui.make.TapPhoto
 import com.lockedin.morning.ui.puzzle.Fine
 import com.lockedin.morning.ui.theme.BigButton
-import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 /** Counts the time on a page where the learner asks questions. */
 @Composable

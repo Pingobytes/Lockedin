@@ -1,20 +1,11 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.runtime.collectAsState
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
@@ -22,9 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -35,29 +24,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.learn.Bag
-import com.lockedin.morning.learn.Books
-import com.lockedin.morning.learn.Care
-import com.lockedin.morning.learn.Challenges
-import com.lockedin.morning.learn.Chores
-import com.lockedin.morning.learn.Hobbies
-import com.lockedin.morning.learn.KeyDates
-import com.lockedin.morning.learn.Meals
-import com.lockedin.morning.learn.Money
-import com.lockedin.morning.learn.Touch
-import com.lockedin.morning.learn.Upkeep
-import com.lockedin.morning.learn.Trips
-import com.lockedin.morning.learn.WaitBuy
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.DayUse
-import com.lockedin.morning.learn.HealthDays
-import com.lockedin.morning.learn.Places
-import com.lockedin.morning.learn.Tags
-import com.lockedin.morning.learn.Yours
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import java.time.YearMonth
 import java.util.Locale
 
@@ -264,7 +233,7 @@ private fun Grid(tiles: List<Tile>, per: Int, sub: Boolean, onOpen: (String) -> 
                         horizontalAlignment = if (sub) Alignment.Start else Alignment.CenterHorizontally,
                     ) {
                         LifeGlyph(t.glyph, t.color, Modifier.size(if (sub) 44.dp else 34.dp))
-                        Spacer(Modifier.height(8.dp))
+                        VerticalGap(8.dp)
                         Text(t.title, style = if (sub) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,
                             textAlign = if (sub) TextAlign.Start else TextAlign.Center)
                         if (sub) Text(t.sub, style = MaterialTheme.typography.bodySmall, color = if (t.due) t.color else extra.muted, maxLines = 2)

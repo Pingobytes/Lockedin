@@ -27,15 +27,11 @@ internal fun RuleBanner(open: (String) -> Unit) {
     if (receipt.isNotBlank()) {
         DText(receipt)
         Row {
-            TextButton(onClick = { RuleCheck.undo() }) { Text("Undo rule changes") }
-            TextButton(
-                onClick = {
+            TextAction("Undo rule changes") { RuleCheck.undo() }
+            TextAction("Keep") {
                     s.changedRules = ""
                     s.previousRules = ""
                 }
-            ) {
-                Text("Keep")
-            }
         }
     }
     if (watch { s.confirmNight } && Night.awaiting() != null) {
@@ -86,7 +82,7 @@ internal fun RulesDesk() {
             Text(if (ready) "Confirm enabling saved rules" else "I reviewed the settings · enable")
         }
         if (note.isNotBlank())
-            TextButton(onClick = { s.ruleReview = "" }) { Text("Keep restrictions off") }
+            TextAction("Keep restrictions off") { s.ruleReview = "" }
     }
     when (page) {
         "Check" -> {
@@ -103,8 +99,8 @@ internal fun RulesDesk() {
                     DText(
                         "Tonight’s restriction can run until ${com.lockedin.morning.guard.Rescue.time(n.end)}. It allows calls and selected essential apps."
                     )
-                    TextButton(onClick = { Night.confirm() }) { Text("Confirm for tonight") }
-                    TextButton(onClick = { Night.skipCurrent() }) { Text("Skip tonight") }
+                    TextAction("Confirm for tonight") { Night.confirm() }
+                    TextAction("Skip tonight") { Night.skipCurrent() }
                 }
             val offset = Dial("offset", "Days ahead", 1, 0, 14) {}
             val minute = Dial("minute", "Time to check", 480, 0, 1439, clock = true) {}
@@ -139,17 +135,13 @@ internal fun RulesDesk() {
             DText(
                 "Without optional permissions you can study built-in lessons, write notes, practise cards, use timers in the app and inspect files you select. Blocking other apps requires the accessibility service. Alerts, recordings, places and automatic calendar imports use separate permissions."
             )
-            TextButton(
-                onClick = {
+            TextAction("Clear expired timer notification") {
                     toast(
                         ctx,
                         if (GuardService.clearExpired(ctx)) "Expired timer notification cleared"
                         else "A timer is still active",
                     )
                 }
-            ) {
-                Text("Clear expired timer notification")
-            }
         }
         "Rules" -> {
             DText(
@@ -181,7 +173,7 @@ internal fun RulesDesk() {
                 toast(ctx, "Saved · undo on Today")
             }
             if (watch { s.changedRules }.isNotBlank())
-                TextButton(onClick = { RuleCheck.undo() }) { Text("Undo last changes") }
+                TextAction("Undo last changes") { RuleCheck.undo() }
         }
         "Exceptions" -> {
             val days = Dial("holiday", "Days including today", 7, 1, 60) {}
@@ -204,14 +196,10 @@ internal fun RulesDesk() {
                     "Available through ${Instant.ofEpochMilli(expires-1).atZone(zone).toLocalDate()}"
                 )
                 essential.forEach { DText(Guard.appName(ctx, it)) }
-                TextButton(
-                    onClick = {
+                TextAction("End temporary access") {
                         s.tempThrough = 0
                         s.tempEssentials = emptySet()
                     }
-                ) {
-                    Text("End temporary access")
-                }
             }
             TextButton(onClick = { choose = true }) {
                 Text("Choose temporary essentials for $days days")
@@ -236,9 +224,7 @@ internal fun RulesDesk() {
             DText("${watch{s.observedOpens}} potential interruptions")
             if (observe > now) {
                 DText("Observation ends ${Time.dayOf(observe)}. Existing rules then resume.")
-                TextButton(onClick = { s.observeUntil = 0 }) {
-                    Text("End observation and resume regular settings")
-                }
+                TextAction("End observation and resume regular settings") { s.observeUntil = 0 }
             } else {
                 DText(
                     "Starting ends current restrictions privately. An active shared session will end visibly."

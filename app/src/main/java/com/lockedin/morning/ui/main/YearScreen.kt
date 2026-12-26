@@ -10,35 +10,18 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,17 +31,11 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Year
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.lockedin.morning.ui.theme.*
+import kotlinx.coroutines.*
 import java.io.File
 import java.time.LocalDate
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.*
 
 private class Look(val name: String, val back: Pair<Int, Int>, val ink: Int, val soft: Int, /** From January to December. */ val ray: List<Int>)
 
@@ -88,13 +65,13 @@ fun YearScreen(onBack: () -> Unit) {
             if (p != null) Image(p.asImageBitmap(), sum?.let { s -> "Your ${s.year}: " + s.facts.joinToString { "${it.value} ${it.label}" } },
                 Modifier.fillMaxWidth(0.86f).aspectRatio(W / H.toFloat()).clip(RoundedCornerShape(24.dp)))
             else Spacer(Modifier.fillMaxWidth(0.86f).aspectRatio(W / H.toFloat()))
-            Spacer(Modifier.height(14.dp))
+            VerticalGap(14.dp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LOOKS.forEachIndexed { i, l -> SelectChip(l.name, look == i) { look = i } }
                 if (App.settings.name.isNotBlank()) SelectChip("My name", name) { name = !name }
                 if (years.size > 1) years.forEach { y -> SelectChip("$y", year == y) { year = y } }
             }
-            Spacer(Modifier.height(14.dp))
+            VerticalGap(14.dp)
             BigButton("Share the picture", enabled = p != null && (sum?.active ?: 0) > 0) { if (p != null) scope.launch { share(ctx, p, year) } }
             Text("Each ray is one day. A long ray is a day on which you learned a lot. Your phone makes the picture. It leaves your phone only if you share it.",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 10.dp, bottom = 24.dp))

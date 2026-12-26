@@ -5,7 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.PracticeDesk.Turn
@@ -43,14 +42,10 @@ internal fun PairDesk() {
                 DText(old)
                 var gone by remember { mutableStateOf(false) }
                 if (!gone)
-                    TextButton(
-                        onClick = {
+                    TextAction("Forget recap") {
                             p.edit().remove("pair.recap").apply()
                             gone = true
                         }
-                    ) {
-                        Text("Forget recap")
-                    }
             }
             entry("Question to solve", question) { question = it }
             entry("Shared passage or problem", source) { source = it }
@@ -94,7 +89,7 @@ internal fun PairDesk() {
             listOf(first, second)
                 .let { if (reverse) it.reversed() else it }
                 .forEachIndexed { i, t ->
-                    AppCard(Modifier.fillMaxWidth()) {
+                    FullCard {
                         Text(
                             if (!revealed) "Solution ${i+1}"
                             else if ((i == 1) == reverse) "A" else "B"
@@ -215,14 +210,10 @@ internal fun HabitDesk() {
                 entered.isNotBlank() &&
                 prefs.getLong("habit.maintenance", 0) == 0L
         )
-            TextButton(
-                onClick = {
+            TextAction("Try only the new cue for 7 days") {
                     prefs.edit().putLong("habit.trial", today.toEpochDay()).apply()
                     view = "Today"
                 }
-            ) {
-                Text("Try only the new cue for 7 days")
-            }
         if (entered.isNotBlank() && prefs.getLong("habit.maintenance", 0) == 0L) {
             val days = Dial("season", "Seasonal pause · days", 30, 1, 365) {}
             TextButton(
@@ -254,14 +245,10 @@ internal fun HabitDesk() {
         }
         if (rest > today.toEpochDay()) {
             DText("Paused until ${LocalDate.ofEpochDay(rest)}. Your previous attempts are saved.")
-            TextButton(
-                onClick = {
+            TextAction("Resume early") {
                     prefs.edit().remove("habit.return").apply()
                     view = "Record"
                 }
-            ) {
-                Text("Resume early")
-            }
             return
         }
         Text(name, style = MaterialTheme.typography.headlineMedium)

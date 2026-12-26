@@ -3,25 +3,12 @@ package com.lockedin.morning.ui.main
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,25 +16,16 @@ import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -59,18 +37,7 @@ import com.lockedin.morning.core.CookAlarms
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.CookTimers
 import com.lockedin.morning.learn.Meals
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -129,30 +96,30 @@ fun MealsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Meals"
     if (open.isEmpty() && free != null) BigButton(if (free == today) "Plan tonight" else "Plan ${dayName(free)}") { edit(free) }
     days.forEach { d ->
         val dinner = state.dinner(d)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Column(Modifier.fillMaxWidth().clickable { if (open == d.toString()) open = "" else edit(d) }) {
                 Text(if (d == today) "Tonight" else dayName(d), style = MaterialTheme.typography.labelLarge, color = if (d == today) MaterialTheme.colorScheme.primary else extra.muted)
                 Text(dinner.ifEmpty { "Tap to plan" }, style = MaterialTheme.typography.titleMedium, color = if (dinner.isEmpty()) extra.muted else MaterialTheme.colorScheme.onSurface)
             }
             if (open == d.toString()) {
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 OutlinedTextField(typed, { typed = it.replace("\n", "").take(Meals.MAX_NAME) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Dinner") }, keyboardOptions = words)
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 BigButton("Save") { Meals.plan(d, typed); open = "" }
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 GhostButton("Surprise me") {
                     val pick = Meals.surprise(state, d) { n -> (0 until n).random() }
                     if (pick != null) { Meals.plan(d, pick); typed = pick; none = "" }
                     else none = if (state.meals.isEmpty()) "Save some meals in My meals first." else "All your meals are used this week."
                 }
-                if (none.isNotEmpty()) Text(none, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                if (none.isNotEmpty()) SupportingText(none)
                 if (state.meals.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
+                    VerticalGap(8.dp)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         state.meals.forEach { m -> SelectChip(m.name, dinner.equals(m.name, ignoreCase = true)) { Meals.plan(d, m.name); open = "" } }
                     }
                 }
-                if (dinner.isNotEmpty()) TextButton(onClick = { Meals.plan(d, ""); open = "" }) { Text("Clear this day") }
+                if (dinner.isNotEmpty()) TextAction("Clear this day") { Meals.plan(d, ""); open = "" }
             }
         }
     }
@@ -259,9 +226,9 @@ fun ShoppingScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Sho
         state.shop.sortedBy { it.done }.forEachIndexed { i, x ->
             if (i > 0) GroupLine(16.dp)
             Row(Modifier.fillMaxWidth().toggleable(x.done, role = Role.Checkbox) { _ -> Meals.change { Meals.tick(it, x.id) } }, verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.width(14.dp))
+                HorizontalGap(14.dp)
                 Icon(if (x.done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null, tint = if (x.done) tone.Mint else extra.muted)
-                Spacer(Modifier.width(12.dp))
+                HorizontalGap(12.dp)
                 androidx.compose.material3.Text(x.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
                     color = if (x.done) extra.muted else MaterialTheme.colorScheme.onSurface, textDecoration = if (x.done) TextDecoration.LineThrough else null)
                 IconButton(onClick = { Meals.change { Meals.removeShop(it, x.id) } }) { Icon(Icons.Rounded.Close, "Remove ${x.name}", tint = extra.muted) }
@@ -290,14 +257,14 @@ fun CookTimersScreen(onBack: () -> Unit) = LifePage("Cook timers", onBack) {
     if (timers.isEmpty()) PotArt()
     timers.sortedBy { it.end }.forEach { t ->
         val done = t.done(now)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Ring(if (done) 1f else t.leftMs(now).toFloat() / t.length, Modifier.size(72.dp), color = if (done) tone.Mint else tone.Flame, stroke = 8.dp) {
                     if (done) Icon(Icons.Rounded.CheckCircle, "Done", tint = tone.Mint)
                 }
-                Spacer(Modifier.width(14.dp))
+                HorizontalGap(14.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(t.name, style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(t.name)
                     Text(if (done) "Ready" else Time.clock(((t.leftMs(now) + 999) / 1000).toInt()), style = MaterialTheme.typography.headlineMedium)
                 }
                 IconButton(onClick = { CookAlarms.cancel(ctx, t.id); CookTimers.save(CookTimers.all().filter { it.id != t.id }) }) {
@@ -317,9 +284,9 @@ fun CookTimersScreen(onBack: () -> Unit) = LifePage("Cook timers", onBack) {
         CookTimers.MINUTES.forEach { m -> SelectChip("$m min", min == m) { min = m } }
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("Minutes", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        MediumTitle("Minutes", Modifier.weight(1f))
         TextButton(onClick = { min = (min - 1).coerceIn(CookTimers.LENGTHS) }, Modifier.semantics { contentDescription = "One minute less" }) { Text("−", style = MaterialTheme.typography.titleLarge) }
-        Text("$min", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("$min")
         TextButton(onClick = { min = (min + 1).coerceIn(CookTimers.LENGTHS) }, Modifier.semantics { contentDescription = "One minute more" }) { Text("+", style = MaterialTheme.typography.titleLarge) }
     }
     Text("Timers go on when the app is closed. The sound is your notification sound.", style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center)

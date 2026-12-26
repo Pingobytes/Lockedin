@@ -4,24 +4,16 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,19 +24,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.lockedin.morning.learn.Deals
-import com.lockedin.morning.learn.Percent
-import com.lockedin.morning.learn.Split
-import com.lockedin.morning.learn.WaitBuy
-import com.lockedin.morning.learn.shortNumber
-import com.lockedin.morning.learn.typedNumber
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import java.util.Locale
 
 @Composable
@@ -82,12 +63,12 @@ internal fun ColumnScope.BillTool() {
     if (cents > 0) {
         Text("To pay ${WaitBuy.money(parts.sum(), locale)}", style = MaterialTheme.typography.headlineMedium, color = tone.Gold)
         val spare = parts.sum() - Math.round(cents * (1 + extraPct / 100))
-        if (spare > 0) Text("Rounding adds ${WaitBuy.money(spare, locale)}.", color = extra.muted)
+        if (spare > 0) MutedText("Rounding adds ${WaitBuy.money(spare, locale)}.")
     }
     SectionTitle("Shares")
-    Text("Had more? Give that person 2 or 3 shares.", Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Had more? Give that person 2 or 3 shares.", Modifier.fillMaxWidth())
     shares.forEachIndexed { i, s ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(16.dp).clip(CircleShape).background(colors[i % colors.size]))
                 Text("Person ${i + 1}", Modifier.weight(1f))
@@ -139,8 +120,8 @@ internal fun ColumnScope.BestPriceTool() {
         }, style = MaterialTheme.typography.titleMedium, color = if (winners.isNotEmpty()) mint else extra.muted,
     )
     items.forEachIndexed { i, x ->
-        AppCard(Modifier.fillMaxWidth()) {
-            Text("Item ${letter(i)}" + (prices[i]?.let { " · ${shown(it)} ${Deals.perLabel(units[i].kind)}" } ?: ""), style = MaterialTheme.typography.titleMedium)
+        FullCard {
+            MediumTitle("Item ${letter(i)}" + (prices[i]?.let { " · ${shown(it)} ${Deals.perLabel(units[i].kind)}" } ?: ""))
             DecimalField(x[0], "Price") { set(i, 0, it) }
             DecimalField(x[1], "Size or number") { set(i, 1, it) }
             Chips(Deals.Size.values().map { it.label }, units[i].ordinal) { set(i, 2, Deals.Size.values()[it].name) }
@@ -184,16 +165,16 @@ internal fun ColumnScope.PercentTool() {
         // Two bars: before and after.
         val old = tone.Sky; val new = if ((b ?: 0.0) >= (a ?: 0.0)) tone.Mint else tone.Rose
         val top = maxOf(abs(a ?: 0.0), abs(b ?: 0.0)).coerceAtLeast(1e-9)
-        Text("Before", color = extra.muted)
+        MutedText("Before")
         Bar((abs(a ?: 0.0) / top).toFloat(), Modifier.fillMaxWidth(), old, 24.dp)
-        Text("After", color = extra.muted)
+        MutedText("After")
         Bar((abs(b ?: 0.0) / top).toFloat(), Modifier.fillMaxWidth(), new, 24.dp)
     } else {
         val part = when (mode) { 0 -> a ?: 0.0; 1 -> if (a != null && b != null) Percent.what(a, b) ?: 0.0 else 0.0; else -> b ?: 0.0 }
         Donut((part / 100).toFloat(), tone.Iris, "$answer. $note")
     }
     Text(answer, style = MaterialTheme.typography.displaySmall, color = tone.Gold)
-    Text(note, color = extra.muted)
+    MutedText(note)
     DecimalField(x, labels.first) { x = it }
     DecimalField(y, labels.second) { y = it }
 }

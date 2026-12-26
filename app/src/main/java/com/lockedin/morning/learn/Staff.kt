@@ -1,11 +1,7 @@
 package com.lockedin.morning.learn
 
 import com.lockedin.morning.App
-import kotlin.math.PI
-import kotlin.math.exp
-import kotlin.math.hypot
-import kotlin.math.pow
-import kotlin.math.sin
+import kotlin.math.*
 import kotlin.random.Random
 
 /** Read music: notes on a staff, and training for the ear. A note is a number of white keys from middle C: C = 0, D = 1, the B below = -1. */

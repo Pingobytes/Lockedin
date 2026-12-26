@@ -9,32 +9,18 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Place
-import com.lockedin.morning.ui.theme.AlertDialog
+import androidx.compose.material.icons.rounded.*
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -50,19 +36,8 @@ import com.lockedin.morning.core.PlaceWatch
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Places
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 @Composable
@@ -97,9 +72,9 @@ fun PlacesScreen(onBack: () -> Unit) = LifePage("Places", onBack) {
         GhostButton("Open the app settings") { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))) }
         return@LifePage
     }
-    if (!all && list.isNotEmpty()) AppCard(Modifier.fillMaxWidth()) {
-        Text("One more permission", style = MaterialTheme.typography.titleMedium)
-        Text("You arrive at a place while the app is closed. So Android must allow the location all the time. On the next page, choose “Allow all the time”.", color = extra.muted, modifier = Modifier.padding(vertical = 10.dp))
+    if (!all && list.isNotEmpty()) FullCard {
+        MediumTitle("One more permission")
+        MutedText("You arrive at a place while the app is closed. So Android must allow the location all the time. On the next page, choose “Allow all the time”.", modifier = Modifier.padding(vertical = 10.dp))
         BigButton("Allow it all the time") { if (Build.VERSION.SDK_INT >= 29) askAll.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) }
     }
     if (all) error?.let { Text(it, color = tone.Gold, modifier = Modifier.fillMaxWidth()) }
@@ -138,14 +113,14 @@ private fun Edit(p: Places.Place, old: Boolean, onClose: () -> Unit, onSave: (Pl
     var sure by remember { mutableStateOf(false) }
     AlertDialog(onDismissRequest = onClose, title = { Text(if (old) p.name else "New place") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(name, { name = it.replace("\n", "").take(30) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name") }, placeholder = { Text("Library", color = extra.muted) })
+            OutlinedTextField(name, { name = it.replace("\n", "").take(30) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name") }, placeholder = { MutedText("Library") })
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Places.Does.entries.forEach { d -> SelectChip(d.title, d == does, Modifier.fillMaxWidth()) { does = d } } }
             Text(does.sub, style = MaterialTheme.typography.bodyMedium, color = extra.muted)
             Text("How big is it?", style = MaterialTheme.typography.titleSmall)
             Chips { Places.SIZES.forEach { m -> SelectChip("$m m", m == size) { size = m } } }
             if (old) TextButton({ if (sure) { s.places = Places.drop(s.places, p.id); if (App.lock.placeFocus == p.id) App.lock.placeFocus = ""; onClose() } else sure = true }) { Text(if (sure) "Tap again to delete" else "Delete", color = tone.Rose) }
         }
-    }, confirmButton = { TextButton({ onSave(p.copy(name = name.trim().ifEmpty { "Place" }, does = does, radius = size)) }) { Text("Save") } }, dismissButton = { TextButton(onClose) { Text("Cancel") } })
+    }, confirmButton = { TextAction("Save") { onSave(p.copy(name = name.trim().ifEmpty { "Place" }, does = does, radius = size)) } }, dismissButton = { TextButton(onClose) { Text("Cancel") } })
 }
 
 @Composable
@@ -159,9 +134,9 @@ private fun Search(onClose: () -> Unit, onPick: (String, Double, Double) -> Unit
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(text, { text = it.replace("\n", "").take(120) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Street and town") })
             hits?.forEach { (n, a, o) -> SelectChip(n, false, Modifier.fillMaxWidth()) { onPick(n, a, o) } }
-            Text(says, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText(says)
         }
-    }, confirmButton = { TextButton({ scope.launch { try { hits = PlaceWatch.find(ctx, text.trim()); says = if (hits!!.isEmpty()) "Nothing found. Add the town." else "Tap the right one." } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; says = "The search did not answer. Check the internet." } } }, enabled = text.isNotBlank()) { Text("Search") } },
+    }, confirmButton = { TextAction("Search", enabled = text.isNotBlank()) { scope.launch { try { hits = PlaceWatch.find(ctx, text.trim()); says = if (hits!!.isEmpty()) "Nothing found. Add the town." else "Tap the right one." } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; says = "The search did not answer. Check the internet." } } } },
         dismissButton = { TextButton(onClose) { Text("Cancel") } })
 }
 

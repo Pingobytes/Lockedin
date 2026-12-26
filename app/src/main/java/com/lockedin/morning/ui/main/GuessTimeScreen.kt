@@ -1,15 +1,7 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
@@ -17,17 +9,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -41,16 +27,10 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.GuessTime
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlin.math.ceil
 
 /** A stopwatch. [turn] is the part of a minute that the hand shows. */
@@ -137,7 +117,7 @@ private fun Chart(done: List<GuessTime.Done>) {
             done.forEach { drawCircle(if (it.minutes > it.guess) over else under, 5.dp.toPx(), at(it.guess.toFloat(), it.minutes)) }
         }
         Text("Guess, up to $max min", Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelMedium, color = extra.muted, textAlign = TextAlign.End)
-        Text("Dashed line: a right guess. Dot above it: it took longer.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("Dashed line: a right guess. Dot above it: it took longer.")
     }
 }
 
@@ -161,12 +141,12 @@ fun GuessTimeScreen(onBack: () -> Unit) {
             Text(Time.clock(sec.toInt()), style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
             Text("Your guess: ${running.guess} min. The clock runs also when you close this page.", color = extra.muted, textAlign = TextAlign.Center)
             BigButton("Done") { GuessTime.finish(); last = GuessTime.state().done.lastOrNull()?.id ?: 0L }
-            TextButton(onClick = { GuessTime.cancel() }) { Text("Stop without saving") }
+            TextAction("Stop without saving") { GuessTime.cancel() }
         } else {
             val result = state.done.firstOrNull { it.id == last }
-            if (result != null) AppCard(Modifier.fillMaxWidth()) {
+            if (result != null) FullCard {
                 Text(result.name, style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 Bars(result)
             }
             if (state.done.isEmpty()) {
@@ -176,7 +156,7 @@ fun GuessTimeScreen(onBack: () -> Unit) {
             }
             OutlinedTextField(name, { name = it.replace("\n", "").take(GuessTime.MAX_NAME) }, Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text("Task") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-            Text("Your guess in minutes", style = MaterialTheme.typography.titleMedium)
+            MediumTitle("Your guess in minutes")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(5, 10, 15, 25, 40, 60).forEach { m -> SelectChip("$m min", guess == "$m", Modifier.heightIn(min = 48.dp)) { guess = "$m" } }
             }
@@ -188,7 +168,7 @@ fun GuessTimeScreen(onBack: () -> Unit) {
             }
             if (state.done.isNotEmpty() && factor == null) {
                 val more = GuessTime.NEED - state.done.size
-                Text("$more more ${if (more == 1) "task" else "tasks"} to see your factor.", color = extra.muted)
+                MutedText("$more more ${if (more == 1) "task" else "tasks"} to see your factor.")
             }
             if (factor != null) {
                 SectionTitle("Your factor")
@@ -198,11 +178,11 @@ fun GuessTimeScreen(onBack: () -> Unit) {
             }
             if (state.done.isNotEmpty()) SectionTitle("Your tasks")
             state.done.asReversed().forEach { d ->
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(d.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("Guess ${d.guess} min, took ${Time.clock(d.real.toInt())}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                            SupportingText("Guess ${d.guess} min, took ${Time.clock(d.real.toInt())}")
                         }
                         IconButton(onClick = { drop = d.id }, Modifier.size(48.dp)) { Icon(Icons.Rounded.Delete, "Delete ${d.name}", tint = extra.muted) }
                     }

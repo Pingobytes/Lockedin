@@ -62,7 +62,7 @@ internal fun CombinedHabitCue(habits: List<Habit>, marks: List<HabitMark>, today
                     .isFailure
         }
     }
-    TextButton(onClick = { dismissed = true }) { Text("Keep separate") }
+    TextAction("Keep separate") { dismissed = true }
 }
 
 private val prefs
@@ -118,7 +118,7 @@ internal fun HabitEffort(id: String, limit: Int) {
             now = Time.now()
             set(effort.copy(started = now))
         }
-        TextButton(onClick = { set(effort.add(1, limit)) }) { Text("Add one minute already done") }
+        TextAction("Add one minute already done") { set(effort.add(1, limit)) }
     }
     var raised by remember(id) { mutableStateOf(prefs.contains("$id.target")) }
     if (raised && goal > 0) DText("Next goal · $goal min. Today’s target stays at $target min.")
@@ -241,26 +241,18 @@ internal fun HabitOptions(today: LocalDate, limit: Int, done: () -> Unit) {
     if (!more) return
     val goal = prefs.getInt("habit.goal", 0)
     if (goal == 0) {
-        TextButton(
-            onClick = {
+        TextAction("Build up from one minute a day") {
                 prefs.edit().putInt("habit.goal", 1).apply()
                 done()
             }
-        ) {
-            Text("Build up from one minute a day")
-        }
     } else {
         DText(
             "Daily goal · ${minOf(goal,limit)} min. Increase only after you meet it and mark it manageable."
         )
-        TextButton(
-            onClick = {
+        TextAction("Stop tracking a daily goal") {
                 prefs.edit().remove("habit.goal").apply()
                 done()
             }
-        ) {
-            Text("Stop tracking a daily goal")
-        }
     }
     if (checklist("habit.anchor", "Anchor to local wake time")) {
         val offset = prefs.getInt("habit.offset", 30)
@@ -361,20 +353,12 @@ internal fun Maintenance(today: LocalDate, check: Long, done: () -> Unit) {
     val note = prefs.getString("habit.retiredNote", "").orEmpty()
     if (note.isNotBlank()) DText(note)
     if (due)
-        TextButton(
-            onClick = {
+        TextAction("Still automatic · check in 30 days") {
                 prefs.edit().putLong("habit.maintenance", today.plusDays(30).toEpochDay()).apply()
                 done()
             }
-        ) {
-            Text("Still automatic · check in 30 days")
-        }
-    TextButton(
-        onClick = {
+    TextAction("Resume tracking now") {
             prefs.edit().remove("habit.maintenance").apply()
             done()
         }
-    ) {
-        Text("Resume tracking now")
-    }
 }

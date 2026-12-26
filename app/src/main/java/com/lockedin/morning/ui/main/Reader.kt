@@ -17,9 +17,7 @@ import com.lockedin.morning.core.toast
 import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Row
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 @Composable
 internal fun Reader(id: String, title: String) {
@@ -96,9 +94,9 @@ internal fun Reader(id: String, title: String) {
     }
     DText("$stamp · ${pos+1} / ${all.size}")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        TextButton(onClick = { go(pos - 1) }, enabled = pos > 0) { Text("Previous") }
+        TextAction("Previous", enabled = pos > 0) { go(pos - 1) }
         TextButton(onClick = { auto = !auto }) { Text(if (auto) "Stop" else "Auto read") }
-        TextButton(onClick = { go(pos + 1) }, enabled = pos < all.lastIndex) { Text("Next") }
+        TextAction("Next", enabled = pos < all.lastIndex) { go(pos + 1) }
     }
     if (pos > 0) DText(prompt(corrected(all[pos - 1].text)))
     key(version) {
@@ -224,24 +222,15 @@ internal fun Reader(id: String, title: String) {
             DText("${matches.size} matching passages")
             if (matches.isNotEmpty()) {
                 Row {
-                    TextButton(
-                        onClick = { go(matches.lastOrNull { it < pos } ?: matches.last()) }
-                    ) {
-                        Text("Previous hit")
-                    }
-                    TextButton(
-                        onClick = { go(matches.firstOrNull { it > pos } ?: matches.first()) }
-                    ) {
-                        Text("Next hit")
-                    }
+                    TextAction("Previous hit") { go(matches.lastOrNull { it < pos } ?: matches.last()) }
+                    TextAction("Next hit") { go(matches.firstOrNull { it > pos } ?: matches.first()) }
                 }
             }
         }
         "Annotate" -> {
             field("note.$key", "Annotation")
             checklist("include.$key", "Include in excerpt")
-            TextButton(
-                onClick = {
+            TextAction("Copy selected annotations and passages") {
                     val output =
                         all.mapIndexedNotNull { i, line ->
                             val k = "line.$id.$i"
@@ -270,9 +259,6 @@ internal fun Reader(id: String, title: String) {
                         toast(ctx, "Annotated passages copied")
                     } else toast(ctx, "Select at least one annotated passage")
                 }
-            ) {
-                Text("Copy selected annotations and passages")
-            }
         }
         "Language" -> {
             var hidden by
@@ -282,12 +268,10 @@ internal fun Reader(id: String, title: String) {
             if (hidden) {
                 var attempt by rememberSaveable(key) { mutableStateOf("") }
                 DField("Try translating this phrase", attempt) { attempt = it }
-                TextButton(enabled = attempt.isNotBlank(), onClick = { hidden = false }) {
-                    Text("Reveal translation")
-                }
+                TextAction("Reveal translation", enabled = attempt.isNotBlank()) { hidden = false }
             } else {
                 field("translate.$key", "Personal translation or idiom")
-                TextButton(onClick = { hidden = true }) { Text("Test me") }
+                TextAction("Test me") { hidden = true }
             }
             DText("Spelling check · select a word, then spell it from memory.")
             var target by remember(key) { mutableStateOf("") }
@@ -303,14 +287,10 @@ internal fun Reader(id: String, title: String) {
                         else
                             "First difference at letter ${attempt.lowercase().commonPrefixWith(target.lowercase()).length+1} · $target"
                     )
-                TextButton(
-                    onClick = {
+                TextAction("Keep word and sentence") {
                         p.edit().putString("word.$key.$target", "$target · $source\n$text").apply()
                         toast(ctx, "Word and source saved")
                     }
-                ) {
-                    Text("Keep word and sentence")
-                }
             }
             p.all
                 .filterKeys { it.startsWith("word.line.$id.") }
@@ -330,16 +310,12 @@ internal fun Reader(id: String, title: String) {
             }
             Dial("line", "Line height", p.getInt("line", 26), 22, 50) { save("line", it) }
             Dial("wpm", "Words per minute", wpm, 60, 360) { save("wpm", it) }
-            TextButton(
-                onClick = {
+            TextAction("Toggle high contrast") {
                     p.edit().putBoolean("contrast", !p.getBoolean("contrast", false)).apply()
                     version++
                 }
-            ) {
-                Text("Toggle high contrast")
-            }
             field("substitutions", "Reader corrections · one original=replacement per line", 1800)
-            TextButton(onClick = { version++ }) { Text("Apply to all local reading copies") }
+            TextAction("Apply to all local reading copies") { version++ }
         }
     }
 }
@@ -464,5 +440,5 @@ private fun PassageTimeline(id: String, all: List<Workflows.Cue>, pos: Int, go: 
             go(at)
         }
     }
-    if (breaks.size > amount) TextButton(onClick = { amount += 10 }) { Text("More sections") }
+    if (breaks.size > amount) TextAction("More sections") { amount += 10 }
 }

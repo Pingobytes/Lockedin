@@ -2,45 +2,22 @@ package com.lockedin.morning.ui.main
 
 import android.graphics.Bitmap
 import android.graphics.Paint
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,11 +25,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -71,17 +46,10 @@ import com.lockedin.morning.learn.Formula
 import com.lockedin.morning.ui.text.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Tabs
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 /** A scientific calculator and a function plotter in one page. */
 @Composable
@@ -159,7 +127,7 @@ private fun CalcPane() {
             if (past.isEmpty()) {
                 if (input.isEmpty()) Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                     CurveArt()
-                    Text("Type a sum with the keys.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText("Type a sum with the keys.")
                 }
             } else LazyColumn(Modifier.fillMaxWidth(), reverseLayout = true) {
                 items(past) { p ->
@@ -421,7 +389,7 @@ private fun GraphPane() {
             }
             if (curves.all { it == null }) Column(Modifier.fillMaxSize().background(extra.card), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 CurveArt()
-                Text("Type a function below, for example x^2 − 3.", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+                SupportingText("Type a function below, for example x^2 − 3.")
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -448,10 +416,10 @@ private fun GraphPane() {
             val wrong = compiled[i].second
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(14.dp).clip(RoundedCornerShape(7.dp)).background(colours[i]))
-                Spacer(Modifier.width(8.dp))
+                HorizontalGap(8.dp)
                 OutlinedTextField(
                     v, { change(i, it) }, Modifier.weight(1f).onFocusChanged { if (it.isFocused) focus = i }, singleLine = true,
-                    prefix = { Text("y${i + 1} = ", color = extra.muted) }, isError = wrong != null,
+                    prefix = { MutedText("y${i + 1} = ") }, isError = wrong != null,
                     supportingText = if (wrong != null) ({ Text(wrong) }) else null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false),
                 )
@@ -471,9 +439,9 @@ private fun GraphPane() {
         }
         if (shown >= 0) {
             val f = found
-            if (f == null) Text("Looking for points…", color = extra.muted)
+            if (f == null) MutedText("Looking for points…")
             else {
-                Text("y${shown + 1} in this view. Angles are in radians.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("y${shown + 1} in this view. Angles are in radians.")
                 Points("Zeros", f.zeros)
                 Points("Highest points", f.highs)
                 Points("Lowest points", f.lows)

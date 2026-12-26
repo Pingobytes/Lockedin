@@ -1,35 +1,18 @@
 package com.lockedin.morning.ui.main
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -47,17 +30,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Capsule
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 
@@ -191,8 +167,8 @@ fun CapsuleScreen(onBack: () -> Unit) {
                     label = { Text("Title") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
                 OutlinedTextField(text, { text = it.take(Capsule.MAX_TEXT) }, Modifier.fillMaxWidth().heightIn(min = 140.dp),
                     label = { Text("Message to yourself") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-                Text("${text.length}/${Capsule.MAX_TEXT}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Text("When does it open?", style = MaterialTheme.typography.titleMedium)
+                SupportingText("${text.length}/${Capsule.MAX_TEXT}")
+                MediumTitle("When does it open?")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("1 month", "6 months", "1 year").forEachIndexed { i, label -> SelectChip(label, span == i, Modifier.heightIn(min = 48.dp)) { span = i } }
                     SelectChip("Pick a day", span == PICK, Modifier.heightIn(min = 48.dp)) { span = PICK; pick = true }
@@ -213,9 +189,9 @@ fun CapsuleScreen(onBack: () -> Unit) {
                     val anim = remember(item.id) { Animatable(if (opening == item.id) 0f else 1f) }
                     LaunchedEffect(item.id) { anim.animateTo(1f, tween(1600, easing = FastOutSlowInEasing)) }
                     Chest(1f, anim.value.coerceAtLeast(0.001f), "An open chest with your letter")
-                    if (anim.value > 0.85f) AppCard(Modifier.fillMaxWidth()) {
+                    if (anim.value > 0.85f) FullCard {
                         Text("You wrote this on ${Time.parse(item.made)?.let { shortDay(it) } ?: item.made}", style = MaterialTheme.typography.labelMedium, color = extra.muted)
-                        Spacer(Modifier.height(8.dp))
+                        VerticalGap(8.dp)
                         Text(item.text, style = MaterialTheme.typography.bodyLarge)
                     }
                 } else {
@@ -239,7 +215,7 @@ fun CapsuleScreen(onBack: () -> Unit) {
                     AppCard(Modifier.fillMaxWidth(), onClick = { id = c.id; opening = 0L; page = VIEW }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Seed(c.progress(today), c.opened)
-                            Spacer(Modifier.width(14.dp))
+                            HorizontalGap(14.dp)
                             Column(Modifier.weight(1f)) {
                                 Text(c.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text(if (c.opened) "Opened. Tap to read it." else whenOpens(c.left(today)), style = MaterialTheme.typography.bodySmall,

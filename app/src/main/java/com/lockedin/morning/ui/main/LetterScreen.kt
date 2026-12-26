@@ -3,12 +3,7 @@ package com.lockedin.morning.ui.main
 import com.lockedin.morning.core.toast
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -19,12 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -40,12 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.Letter
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 // Paper is paper: the same cream and ink in the dark and the light theme.
 private val PAPER = Color(0xFFFBF3DC)
@@ -109,22 +95,22 @@ fun LetterScreen(onBack: () -> Unit) = GrowPage("Letter to yourself", onBack) { 
     Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Text("Write why you want this. You see it when you try to open a blocked app. It stays on your phone and in your backups.",
             style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-        Spacer(Modifier.height(14.dp))
+        VerticalGap(14.dp)
         NoteCard(Letter.clean(text).ifEmpty { "I want this because…" })
-        Spacer(Modifier.height(16.dp))
+        VerticalGap(16.dp)
         OutlinedTextField(text, { text = Letter.limit(it) }, Modifier.fillMaxWidth(), label = { Text("Your letter") }, minLines = 4,
             shape = RoundedCornerShape(16.dp), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             supportingText = { Text("${text.length} / ${Letter.MAX}") })
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         BigButton("Save", enabled = Letter.clean(text).isNotEmpty() && Letter.clean(text) != saved) {
             App.settings.letter = Letter.clean(text)
             text = App.settings.letter
             toast(ctx, "Saved.")
         }
         if (saved.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             GhostButton("Delete the letter") { App.settings.letter = ""; text = "" }
         }
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
     }
 }

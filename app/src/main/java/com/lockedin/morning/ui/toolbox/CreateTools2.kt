@@ -1,27 +1,15 @@
 package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
@@ -31,17 +19,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.lockedin.morning.learn.Chords
-import com.lockedin.morning.learn.Haiku
-import com.lockedin.morning.learn.Rhymes
-import com.lockedin.morning.learn.Syllables
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 
 @Composable
-private fun Hint(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Hint(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 // ---------- Syllable counter
 
@@ -56,7 +38,7 @@ internal fun ColumnScope.SyllableTool() {
     val rows = Haiku.rows(text)
     if (rows.isEmpty()) Hint("Type some words to count their syllables.")
     else if (haiku) {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             for ((i, r) in rows.withIndex()) {
                 val target = r.target
                 val gap = if (target == null) 0 else r.count - target
@@ -69,7 +51,7 @@ internal fun ColumnScope.SyllableTool() {
                 Text("Line ${i + 1}: ${r.count}${if (target != null) " of $target" else ""}", style = MaterialTheme.typography.titleMedium,
                     color = if (r.ok) tone.Mint else MaterialTheme.colorScheme.onSurface)
                 Text("${r.text}\n$verdict", style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-                if (i < rows.lastIndex) Spacer(Modifier.height(10.dp))
+                if (i < rows.lastIndex) VerticalGap(10.dp)
             }
         }
         Text(
@@ -84,11 +66,11 @@ internal fun ColumnScope.SyllableTool() {
     } else {
         val total = rows.sumOf { it.count }
         val words = rows.sumOf { Syllables.words(it.text).size }
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("$total syllables", style = MaterialTheme.typography.headlineSmall, color = tone.Iris)
             Text("$words ${if (words == 1) "word" else "words"} in ${rows.size} ${if (rows.size == 1) "line" else "lines"}", style = MaterialTheme.typography.bodyMedium, color = extra.muted)
         }
-        for ((i, r) in rows.take(40).withIndex()) AppCard(Modifier.fillMaxWidth()) {
+        for ((i, r) in rows.take(40).withIndex()) FullCard {
             Text("Line ${i + 1}: ${r.count}", style = MaterialTheme.typography.titleSmall)
             Text(Syllables.perWord(r.text).take(60).joinToString("  ·  ") { "${it.first} ${it.second}" }, style = MaterialTheme.typography.bodyMedium, color = extra.muted)
         }
@@ -106,12 +88,12 @@ internal fun ColumnScope.RhymeTool() {
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None))
     val family = Rhymes.find(word)
     if (word.isBlank()) Hint("Type a word, like light or cat. The tool shows words that end the same way.")
-    else if (family == null) AppCard(Modifier.fillMaxWidth()) {
-        Text("No rhymes for “${word.trim()}” yet.", style = MaterialTheme.typography.titleMedium)
+    else if (family == null) FullCard {
+        MediumTitle("No rhymes for “${word.trim()}” yet.")
         Text("Try a word that is like one of the endings below.", style = MaterialTheme.typography.bodyMedium, color = extra.muted)
     } else {
         val list = Rhymes.rhymesFor(word)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("Ends like “-${family.ending}”", style = MaterialTheme.typography.labelLarge, color = extra.muted)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (w in list) com.lockedin.morning.ui.theme.SelectChip(w, false) { word = w }
@@ -140,13 +122,13 @@ internal fun ColumnScope.ChordTool() {
     Chips(Chords.ROOT_LABELS, root) { root = it }
     SectionTitle("Type")
     Chips(types.map { it.label }, typeAt) { typeAt = it }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(Chords.fullName(root, type), style = MaterialTheme.typography.labelLarge, color = extra.muted)
         Text(notes.joinToString("  "), style = MaterialTheme.typography.headlineMedium, color = tone.Iris)
         Text("Chord symbol: ${Chords.title(root, type)}", style = MaterialTheme.typography.bodyMedium, color = extra.muted)
     }
     if (shape != null) {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("Guitar shape", style = MaterialTheme.typography.labelLarge, color = extra.muted)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { ChordDiagram(Chords.title(root, type), shape) }
             val first = firstFret(shape)
@@ -155,7 +137,7 @@ internal fun ColumnScope.ChordTool() {
             Text("x = do not play. 0 = open string.", Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center)
         }
     } else Hint("There is no picture for this chord. Play the notes above.")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("Major scale of ${Chords.rootName(root, false)}", style = MaterialTheme.typography.labelLarge, color = extra.muted)
         Text(Chords.majorScale(root).joinToString("  "), style = MaterialTheme.typography.titleLarge)
     }

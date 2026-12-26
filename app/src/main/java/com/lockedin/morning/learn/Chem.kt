@@ -1,12 +1,7 @@
 package com.lockedin.morning.learn
 
 import com.lockedin.morning.App
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.max
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /** Chemistry: balance an equation, and build a molecule from atoms. */
 object Chem {

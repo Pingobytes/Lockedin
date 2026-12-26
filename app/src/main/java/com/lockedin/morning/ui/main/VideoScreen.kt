@@ -1,19 +1,11 @@
 package com.lockedin.morning.ui.main
 
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,15 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,13 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.data.CardKind
 import com.lockedin.morning.data.VideoStatus
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Pill
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.Thumb
-import com.lockedin.morning.ui.theme.extra
 import kotlinx.coroutines.launch
 
 @Composable
@@ -78,26 +55,26 @@ fun VideoScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit, onQuiz
             item {
                 if (!study) {
                     Thumb(v.id, Modifier.fillMaxWidth(), corner = 20.dp)
-                    Spacer(Modifier.height(12.dp))
+                    VerticalGap(12.dp)
                 }
                 Text(v.title, style = MaterialTheme.typography.headlineSmall)
                 Text(if (study) "Study, ${com.lockedin.morning.core.Time.dayOf(v.completedAt)}" else v.channel, style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (v.quizTotal > 0) Pill("Quiz ${v.quizScore}/${v.quizTotal}", color = tone.Mint)
                     if (v.explainScore >= 0) Pill("Explained ${v.explainScore}/100", color = tone.Sky)
                     if (cards.isNotEmpty()) Pill("${cards.size} cards")
                 }
-                Spacer(Modifier.height(14.dp))
+                VerticalGap(14.dp)
                 val hasQuiz = remember(v.status, v.quizTotal) { v.status == VideoStatus.DONE && com.lockedin.morning.learn.Lessons.loadPack(v.id) != null }
                 if (hasQuiz) {
                     BigButton(if (v.quizTotal > 0) "Take the quiz again" else "Take the quiz", height = 50.dp, onClick = onQuiz)
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                 }
                 if (com.lockedin.morning.learn.Toons.isToon(v.id)) GhostButton("Watch it again") { onOpen("explainer/${v.id.removePrefix(com.lockedin.morning.learn.Toons.PREFIX)}") }
                 else if (!com.lockedin.morning.learn.Notes.isNote(v.id)) GhostButton("Open on YouTube") { openSource(ctx, "https://www.youtube.com/watch?v=${v.id}") }
                 if (v.status == VideoStatus.QUEUED) {
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     QueueControls(v)
                     BigButton("Remove from queue", color = tone.Rose.copy(alpha = 0.2f), textColor = tone.Rose, height = 50.dp) {
                         scope.launch { App.db.videos().dismiss(v.id); onBack() }
@@ -106,12 +83,12 @@ fun VideoScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit, onQuiz
             }
             if (v.summary.isNotBlank() || v.takeaways.isNotBlank()) item {
                 SectionTitle("Key points")
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     if (v.summary.isNotBlank()) Text(v.summary, style = MaterialTheme.typography.bodyLarge)
                     v.takeaways.lines().filter { it.isNotBlank() }.forEach { t ->
                         Row(Modifier.padding(top = 10.dp)) {
                             Text("•", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyLarge)
-                            Spacer(Modifier.width(10.dp))
+                            HorizontalGap(10.dp)
                             Text(t, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
@@ -119,20 +96,20 @@ fun VideoScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit, onQuiz
             }
             if (v.explainText.isNotBlank()) item {
                 SectionTitle("Your explanation")
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Text("“${v.explainText}”", style = MaterialTheme.typography.bodyMedium)
                     if (v.explainFeedback.isNotBlank()) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(v.explainFeedback, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        VerticalGap(10.dp)
+                        SupportingText(v.explainFeedback)
                     }
                 }
             }
             item {
                 SectionTitle("Your notes")
-                com.lockedin.morning.core.Library.plannedLine(v.id).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(bottom = 6.dp)) }
+                com.lockedin.morning.core.Library.plannedLine(v.id).takeIf { it.isNotEmpty() }?.let { SupportingText(it, modifier = Modifier.padding(bottom = 6.dp)) }
                 OutlinedTextField(notes ?: "", { notes = it }, Modifier.fillMaxWidth().height(140.dp),
                     placeholder = { Text("What will you do with this?") }, shape = RoundedCornerShape(16.dp))
-                if ((notes ?: "") != v.notes) TextButton(onClick = { scope.launch { App.db.videos().saveNotes(v.id, notes.orEmpty()) } }) { Text("Save notes") }
+                if ((notes ?: "") != v.notes) TextAction("Save notes") { scope.launch { App.db.videos().saveNotes(v.id, notes.orEmpty()) } }
             }
             if (cards.isNotEmpty()) item {
                 SectionTitle("Cards", action = "Share") { shareList(ctx, v.title, cards) }

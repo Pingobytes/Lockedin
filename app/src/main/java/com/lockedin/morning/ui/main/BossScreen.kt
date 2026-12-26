@@ -1,52 +1,21 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.PhotoCamera
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameMillis
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -64,30 +33,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.learn.Boss
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Toon
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.sin
+import kotlinx.coroutines.*
+import kotlin.math.*
 
 /** The drawing of a boss. The first page that needs it reads the script, not on the main thread. */
 @Composable
@@ -165,40 +119,40 @@ fun BossScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                         val s = if (n < 0.12f) 0.5f + n * 5.4f else 1.15f; scaleX = s; scaleY = s
                     }, color = if (change < 0) Color(0xFFFFE27A) else Color(0xFF9BF2B5), fontSize = 52.sp, fontWeight = FontWeight.Black)
                 }
-                Spacer(Modifier.height(16.dp))
+                VerticalGap(16.dp)
                 Row(verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f)) {
                         Text(form.boss, style = MaterialTheme.typography.headlineMedium)
-                        Text("The boss of ${e.title}" + if (left >= 0) ", ${Exams.inDays(left)}" else "", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        SupportingText("The boss of ${e.title}" + if (left >= 0) ", ${Exams.inDays(left)}" else "")
                     }
                     Text("${life.value.toInt()}", style = MaterialTheme.typography.headlineMedium)
-                    Text(" of ${f.most}", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(bottom = 5.dp))
+                    SupportingText(" of ${f.most}", modifier = Modifier.padding(bottom = 5.dp))
                 }
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 LifeBar(Modifier.fillMaxWidth().height(20.dp).semantics { contentDescription = "Life of the boss: ${f.life} of ${f.most}" }) { life.value / f.most }
-                Spacer(Modifier.height(14.dp))
+                VerticalGap(14.dp)
                 Speech(Boss.talk(f, today, left))
-                Spacer(Modifier.height(18.dp))
+                VerticalGap(18.dp)
             }
             if (f.beaten != null) item(key = "won") {
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Text("You beat it", style = MaterialTheme.typography.titleLarge)
                     val early = java.time.temporal.ChronoUnit.DAYS.between(f.beaten, e.day).toInt()
                     Text(if (early > 0) "On ${nice(f.beaten)}, $early ${if (early == 1) "day" else "days"} before the exam." else "On ${nice(f.beaten)}, the day of the exam.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
-                    Text((if (prize) "You get ${Boss.PRIZE} XP. " else "") + if (left > 0) "It stays down. Review your cards until the exam, so that you do not forget." else "It is with your trophies.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
+                    SupportingText((if (prize) "You get ${Boss.PRIZE} XP. " else "") + if (left > 0) "It stays down. Review your cards until the exam, so that you do not forget." else "It is with your trophies.", modifier = Modifier.padding(top = 4.dp))
                 }
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 BigButton("See all bosses") { onOpen("bosses") }
             } else if (left < 0) item(key = "away") {
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Text("It got away", style = MaterialTheme.typography.titleLarge)
                     Text("It had ${(f.part * 100).toInt()}% of its life left. You hit it for ${f.hits} in all.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
                 }
             } else {
                 item(key = "hits") {
                     val need = Boss.pace(f, left); val done = f.days.lastOrNull()?.takeIf { it.day == today }?.hit ?: 0
-                    Text(if (done >= need) "You hit it for $done today. This is fast enough." else "Hit it for $need each day, and it falls before the exam." + if (done > 0) " Today: $done." else "", style = MaterialTheme.typography.titleMedium)
-                    Text("If you do nothing for a day, it gets ${Boss.HEAL}% of its life back.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 2.dp, bottom = 12.dp))
+                    MediumTitle(if (done >= need) "You hit it for $done today. This is fast enough." else "Hit it for $need each day, and it falls before the exam." + if (done > 0) " Today: $done." else "")
+                    SupportingText("If you do nothing for a day, it gets ${Boss.HEAL}% of its life back.", modifier = Modifier.padding(top = 2.dp, bottom = 12.dp))
                     BigButton(e.open.firstOrNull()?.let { "Study ${it.name}" } ?: "Study for this exam") { Exams.unchoose(); App.settings.studySubject = e.key; onOpen("study") }
                     SectionTitle("What hits it", Modifier.padding(top = 8.dp))
                     Group {
@@ -240,8 +194,8 @@ private fun FightLog(f: Boss.Fight) {
     val best = days.maxOfOrNull { it.hit } ?: 0; val top = maxOf(best, 20); val low = maxOf(days.maxOfOrNull { it.healed } ?: 0, 1)
     val hit = MaterialTheme.colorScheme.primary; val heal = tone.Rose; val line = extra.stroke
     val off = days.count { it.healed > 0 }
-    AppCard(Modifier.fillMaxWidth()) {
-        if (f.hits == 0) { Text("No hits yet. The first one is the hardest.", style = MaterialTheme.typography.bodyMedium, color = extra.muted); return@AppCard }
+    FullCard {
+        if (f.hits == 0) { Text("No hits yet. The first one is the hardest.", style = MaterialTheme.typography.bodyMedium, color = extra.muted); return@FullCard }
         Canvas(Modifier.fillMaxWidth().height(112.dp).semantics { contentDescription = "Your best day was $best. It got life back on $off of the last ${days.size} days." }) {
             val n = days.size.coerceAtLeast(7); val step = size.width / n; val w = minOf(step * 0.68f, 22.dp.toPx()); val y = size.height * 0.78f
             days.forEachIndexed { i, d ->
@@ -251,12 +205,12 @@ private fun FightLog(f: Boss.Fight) {
             }
             drawLine(line, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx())
         }
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         val b = days.maxByOrNull { it.hit }!!
         Text("Best day: ${b.hit}, on ${b.day.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))}" + listOfNotNull(
             b.minutes.takeIf { it > 0 }?.let { "$it min of study" }, b.right.takeIf { it > 0 }?.let { "$it right cards" }, b.chapters.takeIf { it > 0 }?.let { if (it == 1) "1 chapter" else "$it chapters" }, b.tests.takeIf { it > 0 }?.let { "a test" },
         ).joinToString(", ", " (", ")"), style = MaterialTheme.typography.bodyMedium)
-        Text(if (off == 0) "It got no life back. You did something every day." else if (off == 1) "It got life back on 1 day off." else "It got life back on $off days off.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 2.dp))
+        SupportingText(if (off == 0) "It got no life back. You did something every day." else if (off == 1) "It got life back on 1 day off." else "It got life back on $off days off.", modifier = Modifier.padding(top = 2.dp))
     }
 }
 
@@ -271,7 +225,7 @@ internal fun BossCard(e: Exams.Exam, onOpen: (String) -> Unit, name: Boolean = f
     AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(10.dp), onClick = { onOpen("boss/${e.id}") }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BossFace(form, f?.mood ?: Boss.Mood.Strong, Modifier.size(92.dp, 80.dp).clip(RoundedCornerShape(16.dp)))
-            Spacer(Modifier.width(14.dp))
+            HorizontalGap(14.dp)
             Column(Modifier.weight(1f).padding(end = 6.dp)) {
                 Text(if (name) "${form.boss}, boss of ${e.title}" else "Exam boss: ${form.boss}", style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (f != null) {
@@ -295,7 +249,7 @@ fun BossesScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Exam 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 val clock = pageClock()
                 Box(Modifier.fillMaxWidth().aspectRatio(Toon.W / Toon.H).clip(RoundedCornerShape(28.dp)).background(extra.card)) { drawing(Boss.Form.Fur, Boss.Mood.Strong)?.let { ToonPicture(it, Modifier.fillMaxSize()) { 1000 + clock.value } } }
-                Spacer(Modifier.height(16.dp))
+                VerticalGap(16.dp)
                 Speech("No exam? Then you have no boss to fight. Yet.")
                 Text("Add an exam, and it becomes a boss. Your study time, your right cards and your chapters take its life.", style = MaterialTheme.typography.bodyMedium, color = extra.muted, modifier = Modifier.padding(vertical = 14.dp))
                 BigButton("Add an exam") { onOpen("exam") }
@@ -325,7 +279,7 @@ private fun Trophy(e: Exams.Exam, modifier: Modifier, onClick: () -> Unit) {
         BossFace(form, if (won) Boss.Mood.Beaten else f?.mood ?: Boss.Mood.Strong, Modifier.fillMaxWidth().aspectRatio(1.3f).graphicsLayer { alpha = if (won) 1f else 0.55f })
         Column(Modifier.padding(12.dp)) {
             Text(e.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (f == null) "" else if (won) "You beat ${form.boss}" else "${form.boss} got away with ${(f.part * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText(if (f == null) "" else if (won) "You beat ${form.boss}" else "${form.boss} got away with ${(f.part * 100).toInt()}%")
         }
     }
 }

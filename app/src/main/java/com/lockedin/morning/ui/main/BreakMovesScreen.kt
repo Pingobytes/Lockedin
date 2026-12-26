@@ -1,38 +1,18 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,11 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.learn.Moves
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 
 /** Draws [p] in the square in the middle of the canvas. */
@@ -121,7 +97,7 @@ fun BreakMoves(modifier: Modifier = Modifier) {
             }
             Text(if (left > 0) "$left s" else "Done", style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(top = 8.dp))
             Text(if (left > 0) "Look at something far away." else "Your eyes had a rest.", color = extra.muted, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(18.dp))
+            VerticalGap(18.dp)
             BigButton("Back to the stretches") { eyes = false }
         } else {
             val move = Moves.ALL[at]
@@ -132,10 +108,10 @@ fun BreakMoves(modifier: Modifier = Modifier) {
                 Moves.ALL.indices.forEach { i -> Box(Modifier.height(6.dp).width(if (i == at) 22.dp else 6.dp).clip(RoundedCornerShape(3.dp)).background(if (i == at) tone.Mint else extra.stroke)) }
             }
             BigButton("Next stretch") { at = Moves.next(at) }
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             GhostButton("Rest your eyes for ${Moves.EYES} seconds") { left = Moves.EYES; eyes = true }
         }
-        Text("Stop if something hurts.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 12.dp))
+        SupportingText("Stop if something hurts.", modifier = Modifier.padding(top = 12.dp))
     }
 }
 

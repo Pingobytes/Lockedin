@@ -1,50 +1,27 @@
 package com.lockedin.morning.ui.main
 
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import com.lockedin.morning.ui.theme.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Haptics
-import com.lockedin.morning.learn.Ai
-import com.lockedin.morning.learn.Lessons
-import com.lockedin.morning.learn.Notes
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.lock.OptionRow
 import com.lockedin.morning.ui.lock.OptionState
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
 import kotlinx.coroutines.launch
 
 /** Make a lesson from your own material: paste text or a link, or pick a PDF. */
@@ -78,21 +55,21 @@ fun NoteScreen(onBack: () -> Unit, onDone: (String) -> Unit) = GrowPage("From yo
     Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Text("Turn your own material into a quiz and flashcards. Paste text or a link, or pick a PDF. You can also share a page or a PDF to Locked In from another app.",
             style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-        Spacer(Modifier.height(14.dp))
+        VerticalGap(14.dp)
         GhostButton("📄 Pick a PDF") { pdf.launch(arrayOf("application/pdf")) }
-        Spacer(Modifier.height(12.dp))
+        VerticalGap(12.dp)
         OutlinedTextField(title, { title = it.take(120) }, Modifier.fillMaxWidth(), label = { Text("Title (optional)") }, singleLine = true, shape = RoundedCornerShape(14.dp))
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         OutlinedTextField(text, { text = it.take(Notes.MAX_CHARS) }, Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 320.dp),
             label = { Text("Text or a link") }, shape = RoundedCornerShape(14.dp))
-        Text(when {
+        SupportingText(when {
             link != null -> "A link. The app opens the page and reads the text."
             text.isBlank() -> ""
             text.length < Notes.MIN_CHARS -> "${text.length} of at least ${Notes.MIN_CHARS} characters"
             else -> "${text.split(Regex("\\s+")).size} words, about ${Notes.questions(text)} questions"
-        }, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+        }, modifier = Modifier.padding(top = 6.dp))
         error?.let { Text(it, color = tone.Rose, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 10.dp)) }
-        Spacer(Modifier.height(14.dp))
+        VerticalGap(14.dp)
         if (text.isNotBlank() && text.length < 1500 && link == null) {
             val errand = com.lockedin.morning.learn.Dawn.errand(text)
             GhostButton("Errand for tomorrow morning: ${errand.take(50)}") { com.lockedin.morning.learn.Dawn.add(com.lockedin.morning.core.Time.todayDate().plusDays(1), errand); com.lockedin.morning.core.toast(ctx, "It is the first task of tomorrow"); onBack() }
@@ -122,21 +99,21 @@ fun QuizScreen(id: String, onBack: () -> Unit) = GrowPage("Quiz", onBack) { pad 
     var right by remember(round) { mutableIntStateOf(0) }
     var xp by remember(round) { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        if (qs.isEmpty()) { Text("The quiz of this lesson is gone.", color = extra.muted); return@Column }
+        if (qs.isEmpty()) { MutedText("The quiz of this lesson is gone."); return@Column }
         if (index >= qs.size) {
             com.lockedin.morning.ui.theme.Medal(if (right == qs.size) "🎉" else "🔁", tint = if (right == qs.size) tone.Mint else tone.Gold)
             Text("$right of ${qs.size} right", style = MaterialTheme.typography.headlineMedium)
-            Text(xp?.takeIf { it > 0 }?.let { "+$it XP. The cards are in Review now." } ?: "The cards come back in Review.", color = extra.muted, modifier = Modifier.padding(top = 6.dp, bottom = 20.dp))
+            MutedText(xp?.takeIf { it > 0 }?.let { "+$it XP. The cards are in Review now." } ?: "The cards come back in Review.", modifier = Modifier.padding(top = 6.dp, bottom = 20.dp))
             BigButton("Done", onClick = onBack)
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             GhostButton("Try again") { round++ }
             return@Column
         }
         val q = qs[index]
         Bar(index / qs.size.toFloat(), Modifier.fillMaxWidth(), color = tone.Mint)
-        Spacer(Modifier.height(18.dp))
+        VerticalGap(18.dp)
         Text(q.q, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(16.dp))
+        VerticalGap(16.dp)
         q.options.forEachIndexed { i, o ->
             OptionRow(o, when { picked < 0 -> OptionState.Idle; i == q.answer -> OptionState.Right; i == picked -> OptionState.Wrong; else -> OptionState.Faded }) {
                 if (picked < 0) { picked = i; if (i == q.answer) { right++; Haptics.tick(ctx) } }

@@ -20,10 +20,8 @@ import com.lockedin.morning.learn.Paths
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.main.MainActivity
 import com.lockedin.morning.ui.main.chosenSubject
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 
 /** What the widget shows. */
 data class WidgetData(

@@ -1,11 +1,6 @@
 package com.lockedin.morning.learn
 
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.min
-import kotlin.math.sin
+import kotlin.math.*
 
 /**
  * The explainer videos (assets/lessons): short animated lessons. A lesson is a text file, not a film, so 40 of them are

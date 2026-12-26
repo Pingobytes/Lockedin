@@ -31,16 +31,8 @@ import com.lockedin.morning.learn.Lessons
 import com.lockedin.morning.learn.Texts
 import com.lockedin.morning.learn.Walk
 import com.lockedin.morning.ui.main.MainActivity
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 
 /** Reads your cards to you: the question, time to think, then the answer. It uses the voice of the phone. */

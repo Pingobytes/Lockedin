@@ -2,7 +2,6 @@ package com.lockedin.morning.ui.main
 
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
@@ -47,7 +46,7 @@ internal fun SafetyDesk() {
         "Why now" -> {
             val l = remember { Safety.live() }
             if (l.isEmpty()) DText("No rule is active now.")
-            l.forEach { x -> CardBox { Text(x.name, style = MaterialTheme.typography.titleMedium); Text(x.why); DText(if (x.until > 0) "It ends at ${Rescue.time(x.until)}." else "It has no fixed end.") } }
+            l.forEach { x -> CardBox { MediumTitle(x.name); Text(x.why); DText(if (x.until > 0) "It ends at ${Rescue.time(x.until)}." else "It has no fixed end.") } }
             Head("The lock service"); Text(remember { Safety.service(ctx) }); Link("Open the accessibility settings") { runCatching { ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } }
             DText("If the app and the service do not agree, the app chooses the answer with fewer limits and ends the lock.")
         }
@@ -57,7 +56,7 @@ internal fun SafetyDesk() {
             val l = st.spans.asReversed().filter { s -> q.isBlank() || listOf(s.name, s.why, s.how).any { it.contains(q.trim(), true) } }
             if (l.isEmpty()) DText("Nothing here yet.")
             var n by remember { mutableIntStateOf(20) }
-            l.take(n).forEach { s -> CardBox { Text("${s.name} · ${Time.dayOf(s.start)}", style = MaterialTheme.typography.titleMedium)
+            l.take(n).forEach { s -> CardBox { MediumTitle("${s.name} · ${Time.dayOf(s.start)}")
                 Text("${Rescue.time(s.start)} Start: ${s.why}"); s.more.forEach { Text("${Rescue.time(it)} It got longer.") }
                 Text(if (s.end > 0) "${Rescue.time(s.end)} End: ${s.how}." else if (s.until > 0) "It is on until ${Rescue.time(s.until)}." else "It is on.") } }
             if (l.size > n) Link("Show more") { n += 40 }

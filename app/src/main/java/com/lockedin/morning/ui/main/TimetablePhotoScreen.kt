@@ -2,32 +2,14 @@ package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -36,37 +18,18 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Box
-import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import android.net.Uri
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.ui.text.style.TextOverflow
-import com.lockedin.morning.learn.Ai
-import com.lockedin.morning.learn.Photo
-import com.lockedin.morning.learn.Timetable
-import com.lockedin.morning.learn.TimetablePhoto
+import com.lockedin.morning.learn.*
 
 /** A paper timetable that becomes the week in the app. */
 @Composable
@@ -138,7 +101,7 @@ fun TimetablePhotoScreen(onBack: () -> Unit) = LifePage("Photo of my timetable",
     val f = found
     val b = busy
     when {
-        b != null -> { PaperToWeek(); Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text(b) } }
+        b != null -> { PaperToWeek(); Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); HorizontalGap(12.dp); Text(b) } }
         list != null -> {
             if (list.isNotEmpty()) Week(list, Timetable.Plan(emptyList(), 0), -1) { edit = it }
             Text(if (list.isEmpty()) "There are no classes left." else "Check each class. Tap a class to change it.", color = extra.muted, textAlign = TextAlign.Center)
@@ -164,8 +127,8 @@ fun TimetablePhotoScreen(onBack: () -> Unit) = LifePage("Photo of my timetable",
             Text("When are these lessons?", style = MaterialTheme.typography.headlineSmall)
             Text("The photo shows no times. Set them one time for each row.", color = extra.muted, textAlign = TextAlign.Center)
             f.rows.forEachIndexed { i, name ->
-                AppCard(Modifier.fillMaxWidth()) {
-                    Text(name, style = MaterialTheme.typography.titleMedium)
+                FullCard {
+                    MediumTitle(name)
                     Text(f.cells.filter { it.row == i }.joinToString(", ") { it.name }, style = MaterialTheme.typography.bodySmall, color = extra.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         TimeBox("Starts", times[i].first, Modifier.weight(1f)) { time = i to true }

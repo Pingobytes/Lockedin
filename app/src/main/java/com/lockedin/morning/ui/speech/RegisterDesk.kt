@@ -2,7 +2,6 @@ package com.lockedin.morning.ui.speech
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +22,6 @@ import com.lockedin.morning.learn.speech.Register
 import com.lockedin.morning.ui.kit.*
 import com.lockedin.morning.ui.main.*
 import com.lockedin.morning.ui.theme.*
-import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
 import kotlin.math.hypot
@@ -50,7 +48,7 @@ private fun Repairs() {
     Choices(Register.languages, lang) { v -> s.edit { copy(lang = v) } }; Choices(Register.mixes.map { it.scene }, m.scene) { v -> n = Register.mixes.indexOfFirst { it.scene == v } }
     key(lang, n) {
         val said = remember { mutableStateListOf<Pair<Boolean, String>>().apply { add(false to m.opener.getValue(lang)) } }; var t by remember { mutableStateOf("") }; var help by remember { mutableStateOf("") }; var done by remember { mutableStateOf(false) }; var tries by remember { mutableIntStateOf(0) }
-        Text(m.task, style = MaterialTheme.typography.titleMedium); DText("The other person understands you wrongly. Repair it, and stay in $lang.")
+        MediumTitle(m.task); DText("The other person understands you wrongly. Repair it, and stay in $lang.")
         said.forEach { (me, x) -> Bubble(me, x) }; if (help.isNotEmpty()) Text(help, color = tone.Gold)
         if (!done) { DField("Your sentence in $lang", t, 200) { t = it }; Link("Say it", t.isNotBlank()) { val bad = Register.foreign(t, lang)
             if (bad.isNotEmpty()) help = "These words are not $lang: ${bad.joinToString(", ")}. Say it in a different way."

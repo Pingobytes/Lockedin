@@ -1,72 +1,32 @@
 package com.lockedin.morning.ui.main
 
 import android.media.AudioTrack
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Practice
 import com.lockedin.morning.learn.Staff
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import com.lockedin.morning.ui.toolbox.monoTrack
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import kotlin.random.Random
 
 /** Plays the notes. The sound is made on the phone, there is no sound file. */
@@ -116,7 +76,7 @@ fun ReadMusicScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Re
                     Staff.MODES.filter { it.group == "Read" && it.clef == clef }.forEach { m ->
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(extra.card).clickable(role = Role.Button) { onOpen("readmusic/${m.id}") }) {
                             StaffPicture(clef, listOf(m.notes.first, m.notes.last), Modifier.fillMaxWidth().aspectRatio(1.05f), crop = true, from = 78f)
-                            Column(Modifier.padding(10.dp)) { Text(m.title, style = MaterialTheme.typography.titleSmall); Text(m.about, color = extra.muted, style = MaterialTheme.typography.bodySmall); Text(say(m), color = if (m.id in best) tone.Mint else extra.muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp)) }
+                            Column(Modifier.padding(10.dp)) { Text(m.title, style = MaterialTheme.typography.titleSmall); SupportingText(m.about); Text(say(m), color = if (m.id in best) tone.Mint else extra.muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp)) }
                         }
                     }
                 }
@@ -169,7 +129,7 @@ fun MusicRoundScreen(id: String, onBack: () -> Unit) {
                     Text(if (prize) "You get ${Staff.XP} points." else "Get 7 of 10 right for ${Staff.XP} points.", color = extra.muted, style = MaterialTheme.typography.bodyMedium)
                     val missed = asks.filterIndexed { k, _ -> marks.getOrNull(k) == false }.distinctBy { it.say }
                     if (missed.isNotEmpty()) { SectionTitle("Look at these again"); missed.forEach { Text(it.say, style = MaterialTheme.typography.bodyLarge) } }
-                    if (right >= 8 && then != null) Text("You are ready for the next step: ${then.title.lowercase()}.", style = MaterialTheme.typography.titleMedium)
+                    if (right >= 8 && then != null) MediumTitle("You are ready for the next step: ${then.title.lowercase()}.")
                     BigButton("Another round") { asks = deal(); at = 0; marks = emptyList(); pick = null; prize = false }
                     GhostButton("All of Read music") { onBack() }
                     Spacer(Modifier.navigationBarsPadding().height(16.dp))
@@ -185,17 +145,17 @@ fun MusicRoundScreen(id: String, onBack: () -> Unit) {
                 if (read || pick != null) StaffPicture(if (read) m.clef else Staff.Clef.TREBLE, ask.notes, Modifier.fillMaxSize(), ask.together, name = "A note on the staff") { if (pick == null) BLUE else if (good) GREEN else RED }
                 else Loud(true) { piano.play(ask) }
             }
-            Spacer(Modifier.height(14.dp))
+            VerticalGap(14.dp)
             if (read) Keys(if (pick != null) ask.answer else null, if (good) null else pick, pick == null) { k -> piano.play(listOf(listOf(Staff.midi(k + if (m.clef == Staff.Clef.BASS) -7 else 0)))); choose(Staff.LETTERS[k]) }
             else ask.options.chunked(if (ask.options.size == 3) 3 else 2).forEach { row ->
                 Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { o ->
                         val c = when { pick == null -> null; o == ask.answer -> tone.Mint; o == pick -> tone.Rose; else -> null }
-                        Box(Modifier.weight(1f).heightIn(min = 60.dp).clip(RoundedCornerShape(18.dp)).background(c?.copy(alpha = 0.2f) ?: extra.card).border(1.5.dp, c ?: extra.stroke, RoundedCornerShape(18.dp)).clickable(enabled = pick == null, role = Role.Button) { choose(o) }, contentAlignment = Alignment.Center) { Text(o, style = MaterialTheme.typography.titleMedium) }
+                        Box(Modifier.weight(1f).heightIn(min = 60.dp).clip(RoundedCornerShape(18.dp)).background(c?.copy(alpha = 0.2f) ?: extra.card).border(1.5.dp, c ?: extra.stroke, RoundedCornerShape(18.dp)).clickable(enabled = pick == null, role = Role.Button) { choose(o) }, contentAlignment = Alignment.Center) { MediumTitle(o) }
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             Box(Modifier.fillMaxWidth().heightIn(min = 54.dp)) { if (pick != null && !good) BigButton(if (at == asks.lastIndex) "See your result" else "Next") { next() } else if (!read && pick == null) GhostButton("Hear it again") { piano.play(ask) } }
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
         }

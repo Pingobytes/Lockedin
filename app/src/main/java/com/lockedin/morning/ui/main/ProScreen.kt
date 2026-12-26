@@ -1,27 +1,14 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.ui.theme.tone
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.ui.theme.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,31 +17,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Pro
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 /** Open the Pro screen from anywhere in the main app. */
@@ -73,8 +46,8 @@ fun ProHint(text: String, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { openPro() }.padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         ProBadge()
-        Spacer(Modifier.width(8.dp))
-        Text(text, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        HorizontalGap(8.dp)
+        SupportingText(text)
     }
 }
 
@@ -141,24 +114,24 @@ fun ProScreen(onBack: () -> Unit) {
             AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ProBadge()
-                    Spacer(Modifier.width(10.dp))
-                    Text(Pro.status(), style = MaterialTheme.typography.titleMedium)
+                    HorizontalGap(10.dp)
+                    MediumTitle(Pro.status())
                 }
                 if (waiting) {
-                    Spacer(Modifier.height(12.dp))
+                    VerticalGap(12.dp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.width(10.dp))
+                        HorizontalGap(10.dp)
                         Text("Waiting for your payment. Pro turns on by itself when it is done.", style = MaterialTheme.typography.bodyMedium)
                     }
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     GhostButton("Check now") {
                         run { if (Pro.checkPurchase()) "Pro is on. Thank you!" else "No payment yet. If you paid, wait a minute and try again." }
                     }
                 } else if (!active && s.proKind != "trial" && s.proKey.isEmpty()) {
-                    Spacer(Modifier.height(12.dp))
+                    VerticalGap(12.dp)
                     Text("Try every Pro feature free for 7 days. No card needed.", style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-                    Spacer(Modifier.height(12.dp))
+                    VerticalGap(12.dp)
                     BigButton(if (busy) "Starting…" else "Start the free trial", enabled = !busy, height = 52.dp) {
                         run { Pro.startTrial(); "Your 7-day trial is on." }
                     }
@@ -167,15 +140,15 @@ fun ProScreen(onBack: () -> Unit) {
 
             if ((!active || Pro.trial) && plans.isNotEmpty()) {
                 SectionTitle(if (Pro.trial) "Keep Pro after the trial" else "Get Pro", Modifier.padding(top = 16.dp, start = 4.dp))
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     plans.forEachIndexed { i, p ->
-                        if (i > 0) Spacer(Modifier.height(10.dp))
+                        if (i > 0) VerticalGap(10.dp)
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { openUrl(ctx, Pro.buyUrl(p)) }
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(p.label, style = MaterialTheme.typography.titleSmall)
-                                p.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = extra.muted) }
+                                p.note?.let { SupportingText(it) }
                             }
                             Text(p.price, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
@@ -186,14 +159,14 @@ fun ProScreen(onBack: () -> Unit) {
             }
 
             SectionTitle("What you get", Modifier.padding(top = 16.dp, start = 4.dp))
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 FEATURES.forEach { (e, t, d) ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
-                        com.lockedin.morning.ui.theme.Pic(e, 24.dp); Spacer(Modifier.width(12.dp))
-                        Spacer(Modifier.width(8.dp))
+                        com.lockedin.morning.ui.theme.Pic(e, 24.dp); HorizontalGap(12.dp)
+                        HorizontalGap(8.dp)
                         Column {
                             Text(t, style = MaterialTheme.typography.titleSmall)
-                            Text(d, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                            SupportingText(d)
                         }
                     }
                 }
@@ -201,12 +174,12 @@ fun ProScreen(onBack: () -> Unit) {
 
             if (active) {
                 SectionTitle("Cloud backup", Modifier.padding(top = 16.dp, start = 4.dp))
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Text(lastCloud?.let { "Last backup: " + java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(it) }
                         ?: "No cloud backup yet.", style = MaterialTheme.typography.bodyMedium)
                     Text("The app backs up once a day by itself. The backup is locked with your key, so only you can open it.",
                         style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GhostButton("Back up now", Modifier.weight(1f)) {
                             run { val kb = Pro.cloudBackup(); lastCloud = Time.now(); "Backed up ($kb KB)." }
@@ -217,29 +190,29 @@ fun ProScreen(onBack: () -> Unit) {
             }
 
             SectionTitle(if (active) "Your key" else "Have a key?", Modifier.padding(top = 16.dp, start = 4.dp))
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 if (active && s.proKey.isNotEmpty() && !Pro.trial) {
-                    Text(s.proKey, style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(s.proKey)
                     Text("Keep this key. Type it on another phone to get Pro and your cloud backup there. One key works on up to 3 phones.",
                         style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
                     if (Pro.subscription) Text("To cancel, use the link in your Stripe receipt email. Pro stays on until the paid time ends.",
                         style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     GhostButton("Remove key from this phone") { confirmRemove = true }
                 } else {
                     OutlinedTextField(key, { key = it.uppercase().take(20) }, Modifier.fillMaxWidth(), singleLine = true,
                         placeholder = { Text("LI-XXXX-XXXX-XXXX") }, shape = RoundedCornerShape(14.dp))
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     BigButton("Use this key", enabled = key.length >= 14 && !busy, height = 50.dp) {
                         run { Pro.redeem(key); key = ""; "Pro is on. Thank you!" }
                     }
-                    TextButton(onClick = { askEmail = true }, modifier = Modifier.padding(top = 4.dp)) { Text("Lost your key? Email it to me") }
+                    TextAction("Lost your key? Email it to me", modifier = Modifier.padding(top = 4.dp)) { askEmail = true }
                 }
             }
 
             if (busy) Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() }
             msg?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp, start = 4.dp)) }
-            Spacer(Modifier.height(32.dp))
+            VerticalGap(32.dp)
         }
     }
 
@@ -247,16 +220,16 @@ fun ProScreen(onBack: () -> Unit) {
         onDismissRequest = { confirmRestore = false },
         title = { Text("Restore from the cloud?") },
         text = { Text("This replaces everything in Locked In with your last cloud backup. The app then restarts.") },
-        confirmButton = { TextButton(onClick = { confirmRestore = false; run { Pro.cloudRestore(); null } }) { Text("Restore") } },
-        dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancel") } },
+        confirmButton = { TextAction("Restore") { confirmRestore = false; run { Pro.cloudRestore(); null } } },
+        dismissButton = { TextAction("Cancel") { confirmRestore = false } },
     )
 
     if (confirmRemove) AlertDialog(
         onDismissRequest = { confirmRemove = false },
         title = { Text("Remove the key from this phone?") },
         text = { Text("Pro turns off on this phone. You can use the key on another phone. Type it again here to turn Pro back on.") },
-        confirmButton = { TextButton(onClick = { confirmRemove = false; run { Pro.release(); "The key is removed from this phone." } }) { Text("Remove") } },
-        dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("Cancel") } },
+        confirmButton = { TextAction("Remove") { confirmRemove = false; run { Pro.release(); "The key is removed from this phone." } } },
+        dismissButton = { TextAction("Cancel") { confirmRemove = false } },
     )
 
     if (askEmail) {
@@ -267,18 +240,18 @@ fun ProScreen(onBack: () -> Unit) {
             text = {
                 Column {
                     Text("Type the email you used to pay. If it bought Pro, we send the key to it.", style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     OutlinedTextField(email, { email = it.take(120) }, Modifier.fillMaxWidth(), singleLine = true,
                         placeholder = { Text("you@example.com") }, shape = RoundedCornerShape(14.dp))
                 }
             },
             confirmButton = {
-                TextButton(enabled = email.contains('@'), onClick = {
+                TextAction("Send", enabled = email.contains('@')) {
                     askEmail = false
                     run { Pro.recover(email); "If that email bought Pro, the key is on its way. Look in your inbox and spam folder." }
-                }) { Text("Send") }
+                }
             },
-            dismissButton = { TextButton(onClick = { askEmail = false }) { Text("Cancel") } },
+            dismissButton = { TextAction("Cancel") { askEmail = false } },
         )
     }
 }

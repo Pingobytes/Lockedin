@@ -1,38 +1,21 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,9 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.Find
 import com.lockedin.morning.ui.main.LifePage
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 private fun toggle(id: String) {
     val f = App.settings.toolFavs
@@ -60,7 +41,7 @@ fun ToolboxScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Tool
     val words = Find.words(q)
     if (words.isNotEmpty()) {
         val hits = Toolbox.ALL.filter { t -> words.all { it in Find.plain("${t.title} ${t.line}") } }
-        if (hits.isEmpty()) Text("No tool has that name.", color = extra.muted)
+        if (hits.isEmpty()) MutedText("No tool has that name.")
         ToolGrid(hits, favs, onOpen)
         return@LifePage
     }
@@ -76,7 +57,7 @@ fun ToolboxScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Tool
             ToolGrid(tools, favs, onOpen)
         }
     }
-    Text("Press and hold a tool, or tap its star, to keep it at the top.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Press and hold a tool, or tap its star, to keep it at the top.")
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -96,9 +77,9 @@ private fun ToolGrid(tools: List<Tool>, favs: Set<String>, onOpen: (String) -> U
                     ) {
                         Column(Modifier.padding(14.dp)) {
                             Canvas(Modifier.size(44.dp)) { Pen(this, color).(t.glyph)() }
-                            Spacer(Modifier.height(8.dp))
-                            Text(t.title, style = MaterialTheme.typography.titleMedium)
-                            Text(t.line, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                            VerticalGap(8.dp)
+                            MediumTitle(t.title)
+                            SupportingText(t.line)
                         }
                         IconButton({ toggle(t.id) }, Modifier.align(Alignment.TopEnd)) {
                             Icon(if (fav) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (fav) "Remove ${t.title} from favourites" else "Add ${t.title} to favourites",
@@ -117,7 +98,7 @@ private fun ToolGrid(tools: List<Tool>, favs: Set<String>, onOpen: (String) -> U
 fun ToolScreen(id: String, onBack: () -> Unit) {
     val tool = Toolbox.byId(id)
     LifePage(tool?.title ?: "Toolbox", onBack) {
-        if (tool == null) Text("This tool is not here.", color = extra.muted) else {
+        if (tool == null) MutedText("This tool is not here.") else {
             HowTo(tool)
             tool.screen(this)
         }
@@ -136,7 +117,7 @@ private fun HowTo(tool: Tool) {
             end = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     com.lockedin.morning.ui.video.pageVideos().firstOrNull()?.let { com.lockedin.morning.ui.video.WatchChip(it) }
-                    Spacer(Modifier.width(10.dp))
+                    HorizontalGap(10.dp)
                     Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, if (open) "Close" else "Open", tint = extra.muted)
                 }
             })

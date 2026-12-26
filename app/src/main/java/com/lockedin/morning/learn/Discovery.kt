@@ -152,7 +152,8 @@ object Trail {
         }
     }
     fun visitPage(route: String) {
-        if (!App.settings.adaptLibrary || route.contains('{')) return
+        // Today is the landing page, never a library item.
+        if (route == "today" || !App.settings.adaptLibrary || route.contains('{')) return
         if (route == "podcast") visit(route)
         else if (Yours.PARTS.any { part -> part.items.any { it.key == route } }) visit("library:$route")
     }

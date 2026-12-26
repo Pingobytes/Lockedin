@@ -40,14 +40,11 @@ import com.lockedin.morning.ui.make.AddPhoto
 import com.lockedin.morning.ui.make.photo
 import com.lockedin.morning.ui.puzzle.Fine
 import com.lockedin.morning.ui.theme.*
-import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
 import kotlin.math.hypot
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 // ---------------------------------------------------------------------- in the review itself
 
@@ -353,7 +350,7 @@ private fun Evidence(d: Desk) {
     d.s.disputes.forEachIndexed { i, x ->
         fun set(n: Order.Dispute?) = d.edit { s -> s.copy(disputes = s.disputes.mapIndexedNotNull { j, o -> if (i == j) n else o }) }
         CardBox {
-            Text(x.claim, style = MaterialTheme.typography.titleMedium)
+            MediumTitle(x.claim)
             listOf(true to "For", false to "Against").forEach { (side, t) -> val l = x.proofs.filter { it.supports == side }; Text("$t · ${l.size}", color = if (side) tone.Mint else tone.Rose); l.forEach { p -> Text("“${p.text}”"); DText(p.source); Link("Remove") { set(x.copy(proofs = x.proofs - p)) } } }
             if (x.open) {
                 var q by remember(x.claim) { mutableStateOf("") }
@@ -461,7 +458,7 @@ private fun Things(d: Desk) {
     CardBox { Head("A real object for an idea"); DText("For example: a pair of scissors for the lever."); DField("Principle", idea, 60) { idea = it }; DField("Where do you see it in the object?", note, 200) { note = it }
         if (idea.isNotBlank()) AddPhoto("Add the photo") { f -> d.edit { it.copy(things = listOf(Order.Thing(idea.trim(), f, note.trim())) + it.things) }; idea = ""; note = "" } }
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    d.s.things.forEach { t -> CardBox { Text(t.principle, style = MaterialTheme.typography.titleMedium); photo(t.photo)?.let { b -> androidx.compose.foundation.Image(b.asImageBitmap(), "Photo for ${t.principle}", Modifier.fillMaxWidth().aspectRatio(b.width / b.height.toFloat())) }; if (t.note.isNotBlank()) Text(t.note)
+    d.s.things.forEach { t -> CardBox { MediumTitle(t.principle); photo(t.photo)?.let { b -> androidx.compose.foundation.Image(b.asImageBitmap(), "Photo for ${t.principle}", Modifier.fillMaxWidth().aspectRatio(b.width / b.height.toFloat())) }; if (t.note.isNotBlank()) Text(t.note)
         Delete(t.photo) { d.edit { it.copy(things = it.things - t) }; com.lockedin.morning.core.PictureFiles.delete(ctx, t.photo) } } }
 }
 

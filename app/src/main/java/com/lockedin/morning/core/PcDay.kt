@@ -15,12 +15,8 @@ import com.lockedin.morning.learn.Homework
 import com.lockedin.morning.learn.Mine
 import com.lockedin.morning.learn.Plans
 import com.lockedin.morning.learn.Timetable
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 

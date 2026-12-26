@@ -5,7 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.theme.*
@@ -71,7 +70,7 @@ internal fun MockPaper() {
                     .coerceAtMost(total / 60 - 1)
             com.lockedin.morning.ui.exam.TimePlan(rows, total - reserve * 60)
             if (test.isNotBlank() && !p.getString("$test.raw", "").isNullOrBlank()) {
-                TextButton(onClick = { stage = "Mark" }) { Text("Open last attempt") }
+                TextAction("Open last attempt") { stage = "Mark" }
             }
             BigButton("Begin unlocked practice", enabled = rows.isNotEmpty()) {
                 test = "exam." + Time.now()
@@ -95,7 +94,7 @@ internal fun MockPaper() {
         "Write" -> {
             com.lockedin.morning.ui.ease.Assessment()
             if (paper.isEmpty() || q !in paper.indices) {
-                TextButton(onClick = { stage = "Plan" }) { Text("Return to plan") }
+                TextAction("Return to plan") { stage = "Plan" }
                 return
             }
             val read = stage == "Read"
@@ -126,11 +125,7 @@ internal fun MockPaper() {
             if (!read && time <= reserve * 60) {
                 DText("Review period · ${flagged.size} flagged")
                 if (flagged.isNotEmpty())
-                    TextButton(
-                        onClick = { to(flagged.firstOrNull { it > q } ?: flagged.first()) }
-                    ) {
-                        Text("Next flag")
-                    }
+                    TextAction("Next flag") { to(flagged.firstOrNull { it > q } ?: flagged.first()) }
             }
             Text("${q+1} / ${paper.size} · ${item.marks} marks · ${item.kind}")
             Text(item.task, style = MaterialTheme.typography.titleLarge)
@@ -147,18 +142,11 @@ internal fun MockPaper() {
                     Text(if (show) "Close sheet" else "Reference sheet")
                 }
                 if (show) DText(p.getString("sheet", "").orEmpty())
-                TextButton(onClick = { aid = false }) { Text("Simulate losing this aid") }
+                TextAction("Simulate losing this aid") { aid = false }
             }
             Row {
-                TextButton(enabled = q > 0, onClick = { if (read) q-- else to(q - 1) }) {
-                    Text("Previous")
-                }
-                TextButton(
-                    enabled = q < paper.lastIndex,
-                    onClick = { if (read) q++ else to(q + 1) },
-                ) {
-                    Text("Next")
-                }
+                TextAction("Previous", enabled = q > 0) { if (read) q-- else to(q - 1) }
+                TextAction("Next", enabled = q < paper.lastIndex) { if (read) q++ else to(q + 1) }
             }
             if (read)
                 BigButton("Start writing") {
@@ -168,7 +156,7 @@ internal fun MockPaper() {
                     p.edit().putLong("$test.from", start).putLong("$test.zero", start).apply()
                     stage = "Write"
                 }
-            else TextButton(onClick = { finish() }) { Text("Finish now") }
+            else TextAction("Finish now") { finish() }
         }
         "Debrief" -> {
             Text("Before checking solutions", style = MaterialTheme.typography.headlineSmall)
@@ -222,7 +210,7 @@ internal fun MockPaper() {
                     val k = "$test.score.$i"
                     val guess = p.getBoolean("$test.guess.$i", false)
                     val retry = p.getString("$test.retry.$i", "").orEmpty()
-                    AppCard(Modifier.fillMaxWidth()) {
+                    FullCard {
                         Text("${i+1} · ${item.task} · ${item.marks} marks")
                         DText(
                             "${Time.clock(p.getInt("$test.sec.$i",0))} · " +
@@ -232,7 +220,7 @@ internal fun MockPaper() {
                         var reveal by remember { mutableStateOf(false) }
                         if (!reveal) {
                             field("$test.retry.$i", "Untimed attempt", 4000)
-                            TextButton(onClick = { reveal = true }) { Text("Compare answers") }
+                            TextAction("Compare answers") { reveal = true }
                         } else {
                             DText("Original · " + p.getString("$test.answer.$i", ""))
                             if (retry.isNotBlank()) DText("Untimed · $retry")

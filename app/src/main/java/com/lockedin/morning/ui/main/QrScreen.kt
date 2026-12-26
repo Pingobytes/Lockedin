@@ -13,32 +13,16 @@ import android.os.Build
 import android.os.PersistableBundle
 import android.view.WindowManager
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -53,28 +37,15 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.StudySession
 import com.lockedin.morning.guard.Scan
-import com.lockedin.morning.learn.Hard
-import com.lockedin.morning.learn.Qr
-import com.lockedin.morning.learn.Recall
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Tabs
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** The scanner answers here, so the answer also arrives after the page is built again. */
 private val scanAnswer = MutableStateFlow<Pair<String?, String?>?>(null)
@@ -153,7 +124,7 @@ private fun Make() {
             val list = decks
             val picked = list?.firstOrNull { it.id == deck }
             if (list == null) CircularProgressIndicator()
-            else if (list.isEmpty()) Text("You have no cards yet. Make cards in Study first.", color = extra.muted)
+            else if (list.isEmpty()) MutedText("You have no cards yet. Make cards in Study first.")
             else if (picked == null) Group {
                 list.forEach { d -> LineRow(null, d.title, "${d.cards.size} ${if (d.cards.size == 1) "card" else "cards"}", onClick = { deck = d.id; part = 0 }, end = { More() }) }
             } else {
@@ -162,7 +133,7 @@ private fun Make() {
                 title = picked.title
                 val fit = remember(packed) { packed.sumOf { Qr.part(it)?.cards?.size ?: 0 } }
                 Text(picked.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                if (fit < picked.cards.size) Text("$fit of ${picked.cards.size} cards fit.", color = extra.muted)
+                if (fit < picked.cards.size) MutedText("$fit of ${picked.cards.size} cards fit.")
                 GhostButton("Choose other cards") { deck = ""; part = 0 }
             }
         }
@@ -187,7 +158,7 @@ private fun Make() {
         Bright()
         CodePicture(code)
         if (codes.size > 1) {
-            Text("Part ${at + 1} of ${codes.size}", style = MaterialTheme.typography.titleMedium)
+            MediumTitle("Part ${at + 1} of ${codes.size}")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f)) { GhostButton("Previous code") { part = (at + codes.size - 1) % codes.size } }
                 Box(Modifier.weight(1f)) { GhostButton("Next code") { part = (at + 1) % codes.size } }
@@ -301,7 +272,7 @@ private fun ScanTab(onOpen: (String) -> Unit) {
     when (val r = Qr.read(last)) {
         is Qr.Read.Link -> ScanCard("A link") {
             Text(r.url)
-            Text("Read the address before you open it.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText("Read the address before you open it.")
             BigButton("Open the link") {
                 try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(r.url).normalizeScheme())) }
                 catch (_: Exception) { toast(ctx, "No app can open this link.") }
@@ -310,9 +281,9 @@ private fun ScanTab(onOpen: (String) -> Unit) {
         }
         is Qr.Read.Wifi -> ScanCard("A Wi-Fi network") {
             Text(r.name, style = MaterialTheme.typography.titleLarge)
-            if (r.password.isEmpty()) Text("No password", color = extra.muted)
+            if (r.password.isEmpty()) MutedText("No password")
             else BigButton("Copy password") { copy(ctx, r.password, secret = true) }
-            Text("Join this network in the Wi-Fi settings of your phone.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText("Join this network in the Wi-Fi settings of your phone.")
         }
         is Qr.Read.Cards -> {
             val deck = Qr.join(seen) ?: return
@@ -332,23 +303,23 @@ private fun ScanTab(onOpen: (String) -> Unit) {
                 }
             }
             deck.cards.take(100).forEach { c ->
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Text(c.question, style = MaterialTheme.typography.titleSmall)
-                    Text(c.answer, color = extra.muted)
+                    MutedText(c.answer)
                 }
             }
-            if (deck.cards.size > 100) Text("And ${deck.cards.size - 100} more.", color = extra.muted)
+            if (deck.cards.size > 100) MutedText("And ${deck.cards.size - 100} more.")
         }
         is Qr.Read.Plain -> ScanCard("Text") {
             Text(r.text)
             GhostButton("Copy text") { copy(ctx, r.text) }
         }
     }
-    Spacer(Modifier.height(4.dp))
+    VerticalGap(4.dp)
 }
 
 @Composable
-private fun ScanCard(title: String, content: @Composable () -> Unit) = AppCard(Modifier.fillMaxWidth()) {
+private fun ScanCard(title: String, content: @Composable () -> Unit) = FullCard {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.Start) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         content()

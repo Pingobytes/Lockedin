@@ -7,28 +7,16 @@ import android.content.Context
 import android.os.Build
 import android.os.PersistableBundle
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -38,24 +26,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.lockedin.morning.learn.Loan
-import com.lockedin.morning.learn.NumSys
-import com.lockedin.morning.learn.Ruler
-import com.lockedin.morning.learn.Savings
-import com.lockedin.morning.learn.TextStats
-import com.lockedin.morning.learn.TripCost
-import com.lockedin.morning.learn.typedNumber
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import java.util.Locale
 
 internal fun money2(x: Double): String = String.format(Locale.getDefault(), "%,.2f", x)
@@ -99,30 +74,30 @@ internal fun ColumnScope.LoanTool() {
     val y = typedNumber(years) ?: 0.0
     if (mode == 0) {
         val res = Loan.repay(p, r, y)
-        if (res == null) Text("Type the amount and the years. A rate of 0 is fine.", color = extra.muted) else {
+        if (res == null) MutedText("Type the amount and the years. A rate of 0 is fine.") else {
             Text(money2(res.monthly), style = MaterialTheme.typography.displaySmall, color = tone.Gold)
-            Text("to pay each month", color = extra.muted)
+            MutedText("to pay each month")
             SplitBar((p / res.total).toFloat(), tone.Sky, tone.Rose, "The loan is ${(100 * p / res.total).toInt()} percent of what you pay. The rest is interest.")
             Group {
-                LineRow(null, "Total paid", end = { Text(money2(res.total), style = MaterialTheme.typography.titleMedium) })
+                LineRow(null, "Total paid", end = { MediumTitle(money2(res.total)) })
                 LineRow(null, "Total interest", end = { Text(money2(res.interest), style = MaterialTheme.typography.titleMedium, color = tone.Rose) })
             }
-            Text("Blue: the money you borrow. Red: interest.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText("Blue: the money you borrow. Red: interest.")
         }
     } else {
         val res = Savings.grow(p, typedNumber(add) ?: 0.0, r, y)
-        if (res == null) Text("Type a start amount or a monthly add, and the years.", color = extra.muted) else {
+        if (res == null) MutedText("Type a start amount or a monthly add, and the years.") else {
             Text(money2(res.end), style = MaterialTheme.typography.displaySmall, color = tone.Gold)
-            Text("at the end", color = extra.muted)
+            MutedText("at the end")
             SplitBar((res.own / res.end).toFloat(), tone.Sky, tone.Mint, "${(100 * res.own / res.end).toInt()} percent is your own money. The rest is interest.")
             Group {
-                LineRow(null, "Your own money", end = { Text(money2(res.own), style = MaterialTheme.typography.titleMedium) })
+                LineRow(null, "Your own money", end = { MediumTitle(money2(res.own)) })
                 LineRow(null, "Interest", end = { Text(money2(res.interest), style = MaterialTheme.typography.titleMedium, color = tone.Mint) })
             }
-            Text("Blue: your own money. Green: interest.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText("Blue: your own money. Green: interest.")
         }
     }
-    Text("Interest is worked out each month. This is a guide, not advice from a bank.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Interest is worked out each month. This is a guide, not advice from a bank.")
 }
 
 @Composable
@@ -138,14 +113,14 @@ internal fun ColumnScope.TripCostTool() {
     Stepper("People", people, 1..12) { people = it }
     SelectChip("Return trip", back) { back = !back }
     val res = TripCost.work(typedNumber(distance) ?: 0.0, typedNumber(use) ?: 0.0, typedNumber(price) ?: 0.0, people, back)
-    if (res == null) Text("Type the distance, the fuel use and the price.", color = extra.muted) else {
+    if (res == null) MutedText("Type the distance, the fuel use and the price.") else {
         Text(money2(res.perPerson), style = MaterialTheme.typography.displaySmall, color = tone.Gold)
-        Text(if (people == 1) "for you" else "for each of $people people", color = extra.muted)
+        MutedText(if (people == 1) "for you" else "for each of $people people")
         Group {
-            LineRow(null, "Fuel cost", end = { Text(money2(res.cost), style = MaterialTheme.typography.titleMedium) })
-            LineRow(null, "Fuel needed", end = { Text("${shortLitres(res.litres)} L", style = MaterialTheme.typography.titleMedium) })
+            LineRow(null, "Fuel cost", end = { MediumTitle(money2(res.cost)) })
+            LineRow(null, "Fuel needed", end = { MediumTitle("${shortLitres(res.litres)} L") })
         }
-        if (back) Text("The distance is counted twice.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        if (back) SupportingText("The distance is counted twice.")
     }
 }
 
@@ -162,7 +137,7 @@ internal fun ColumnScope.RulerTool() {
     val measurer = rememberTextMeasurer()
     val label = TextStyle(fontSize = fixedSp(11.dp), color = ink)
     val lengthMm = 160f
-    Text("Left edge: centimetres. Right edge: inches.", color = extra.muted)
+    MutedText("Left edge: centimetres. Right edge: inches.")
     Canvas(Modifier.fillMaxWidth().height(with(density) { Ruler.px(lengthMm, dpi).toDp() })
         .semantics { contentDescription = "A ruler of 16 centimetres, with centimetres on the left and inches on the right" }) {
         val thin = 1.dp.toPx()
@@ -190,7 +165,7 @@ internal fun ColumnScope.RulerTool() {
         }
     }
     SectionTitle("Bank card check")
-    Text("Put a real bank card on the outline. A card is 85.6 × 54 mm. If it does not fit, the scale is a little off.", color = extra.muted)
+    MutedText("Put a real bank card on the outline. A card is 85.6 × 54 mm. If it does not fit, the scale is a little off.")
     Canvas(Modifier.fillMaxWidth().height(with(density) { Ruler.px(Ruler.CARD_W, dpi).toDp() + 8.dp })
         .semantics { contentDescription = "Outline of a bank card, 54 millimetres wide and 85.6 millimetres tall" }) {
         val w = Ruler.px(Ruler.CARD_H, dpi)
@@ -214,7 +189,7 @@ internal fun ColumnScope.NumberSystemsTool() {
     val problem = NumSys.problem(text, base)
     val value = NumSys.parse(text, base)
     if (problem != null) Text(problem, color = tone.Rose)
-    else if (value == null) Text("Type a number to see it in other systems.", color = extra.muted)
+    else if (value == null) MutedText("Type a number to see it in other systems.")
     else Group {
         LineRow(null, "Binary", NumSys.show(value, 2))
         LineRow(null, "Octal", NumSys.show(value, 8))
@@ -235,7 +210,7 @@ internal fun ColumnScope.TextTool() {
     OutlinedTextField(text, { text = it.take(20000); copied = false }, Modifier.fillMaxWidth(), minLines = 6, label = { Text("Paste or type your text") })
     GameFacts("Words" to "${TextStats.words(text)}", "Characters" to "${TextStats.characters(text)}")
     GameFacts("Sentences" to "${TextStats.sentences(text)}", "Reading time" to TextStats.readingLabel(TextStats.readingSeconds(text)))
-    Text("Reading time is for 200 words a minute.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Reading time is for 200 words a minute.")
     SectionTitle("Change the text")
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SelectChip("UPPER", false) { change(TextStats::upper) }

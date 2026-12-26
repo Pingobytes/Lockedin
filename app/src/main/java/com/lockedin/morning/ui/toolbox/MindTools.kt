@@ -1,21 +1,14 @@
 package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,41 +17,21 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Habits
-import com.lockedin.morning.learn.Mind
-import com.lockedin.morning.learn.SelfCare
-import com.lockedin.morning.learn.Strengths
-import com.lockedin.morning.learn.ThoughtRecord
-import com.lockedin.morning.learn.Values
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
 import java.time.LocalDate
 import java.util.Random
 
 @Composable
-internal fun MindNote(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+internal fun MindNote(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 /** The line for tools about thoughts and feelings. */
 @Composable
@@ -76,9 +49,9 @@ internal fun ColumnScope.HabitTool() {
     if (habits.isEmpty()) Nothing("Add a habit, for example: drink water, walk, read. Add up to ${Habits.MAX}.")
     habits.forEachIndexed { i, h ->
         val done = today in h.days
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(h.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                MediumTitle(h.name, Modifier.weight(1f))
                 IconButton({ removing = i }) { Icon(Icons.Rounded.Close, "Remove habit ${h.name}") }
             }
             Text("Streak ${Habits.current(h.days, today)} · Best ${Habits.best(h.days)}", style = MaterialTheme.typography.bodyMedium, color = tone.Gold)
@@ -102,8 +75,8 @@ internal fun ColumnScope.HabitTool() {
             onDismissRequest = { removing = -1 },
             title = { Text("Remove ${h.name}?") },
             text = { Text("Its streak and history go away.") },
-            confirmButton = { TextButton({ save(Habits.remove(habits, gone)); removing = -1 }) { Text("Remove") } },
-            dismissButton = { TextButton({ removing = -1 }) { Text("Keep") } },
+            confirmButton = { TextAction("Remove") { save(Habits.remove(habits, gone)); removing = -1 } },
+            dismissButton = { TextAction("Keep") { removing = -1 } },
         )
     }
     MindNote("The dots show the last 14 days. A streak does not break until a whole day passes with no tick. The app keeps ${Habits.DAYS} days on this phone.")
@@ -122,7 +95,7 @@ internal fun ColumnScope.ThoughtTool() {
     if (at >= steps.size) {
         val text = ThoughtRecord.summary(answers, steps.mapIndexed { i, s -> if (s.rated) ratings[i] else -1 })
         SectionTitle("Your summary")
-        AppCard(Modifier.fillMaxWidth()) { Text(text, style = MaterialTheme.typography.bodyLarge) }
+        FullCard { Text(text, style = MaterialTheme.typography.bodyLarge) }
         BigButton(if (copied) "Copied" else "Copy") { copyText(ctx, "Thought record", text, sensitive = true); copied = true }
         GhostButton("Back") { at = steps.size - 1 }
         GhostButton("Start again") { answers = List(steps.size) { "" }; ratings = List(steps.size) { 5 }; copied = false; at = 0 }
@@ -137,7 +110,7 @@ internal fun ColumnScope.ThoughtTool() {
     OutlinedTextField(answers[at], { v -> answers = answers.mapIndexed { i, a -> if (i == at) v.take(600) else a } }, Modifier.fillMaxWidth(),
         minLines = 3, label = { Text(if (s.rated) "The feeling" else s.title) })
     if (s.rated) {
-        Text("How strong: ${ratings[at]} out of 10", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("How strong: ${ratings[at]} out of 10")
         Slider(ratings[at].toFloat(), { v -> ratings = ratings.mapIndexed { i, r -> if (i == at) v.toInt() else r } }, valueRange = 0f..10f, steps = 9)
     }
     BigButton(if (at == steps.size - 1) "See the summary" else "Next") { at++ }
@@ -180,7 +153,7 @@ internal fun ColumnScope.ValuesTool() {
             SectionTitle("Your top ${Values.TOP}")
             if (saved.isEmpty()) Nothing("You have no values saved yet.")
             saved.forEachIndexed { i, v ->
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Text("${i + 1}. $v", style = MaterialTheme.typography.titleLarge, color = tone.Iris)
                     Text(Values.prompt(v), style = MaterialTheme.typography.bodyLarge)
                 }
@@ -229,7 +202,7 @@ internal fun ColumnScope.SelfCareTool() {
     Text("Done today: ${done.size} of ${SelfCare.COUNT}", style = MaterialTheme.typography.titleLarge, color = tone.Mint)
     BigButton("Pick one for me") { idea = SelfCare.pick(done, Random()) ?: -1 }
     if (idea in 0 until SelfCare.COUNT) AppCard(Modifier.fillMaxWidth(), color = tone.Gold.copy(alpha = 0.18f)) {
-        Text("Try this: ${SelfCare.text(idea)}", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("Try this: ${SelfCare.text(idea)}")
         if (idea !in done) GhostButton("I did it", Modifier.padding(top = 8.dp)) { flip(idea); idea = -1 }
     }
     else if (done.size == SelfCare.COUNT) Nothing("You ticked every idea. Well done. Rest now.")

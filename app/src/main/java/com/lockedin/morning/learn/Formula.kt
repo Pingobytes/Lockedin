@@ -4,10 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
 import java.math.MathContext
-import kotlin.math.abs
-import kotlin.math.floor
-import kotlin.math.log10
-import kotlin.math.pow
+import kotlin.math.*
 
 /** The sums of the graph calculator: a small parser, the number format and the search for points on a curve. */
 object Formula {

@@ -1,27 +1,15 @@
 package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -34,11 +22,7 @@ import com.lockedin.morning.App
 import com.lockedin.morning.learn.Keep
 import com.lockedin.morning.learn.Meter
 import com.lockedin.morning.ui.main.shortDay
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -114,7 +98,7 @@ internal fun ColumnScope.LentTool() {
         stick(u, 50f, 18f, 50f, 32f, box); stick(u, 42f, 25f, 58f, 25f, box)
     }
     if (pad.all.isEmpty()) Nothing("Lent a book or borrowed a drill? Note it, so that it finds its way home.")
-    else Text("You lent $lent and borrowed ${out.size - lent}.", style = MaterialTheme.typography.titleMedium)
+    else MediumTitle("You lent $lent and borrowed ${out.size - lent}.")
     BigButton("Add an item", enabled = !pad.full) { pad.edit(Keep.Rec().with("way" to "lent", "date" to today.toString())) }
     val shown = searched(pad.all, listOf("name", "who"), "Find an item or a person")
     @Composable fun card(r: Keep.Rec) {
@@ -175,10 +159,10 @@ internal fun ColumnScope.ParkedTool() {
             car["row"].let { if (it.isEmpty()) "" else "Row $it" }).ifEmpty { "Parked" }, style = MaterialTheme.typography.headlineMedium)
         if (car["note"].isNotEmpty()) Text(car["note"])
         val time = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
-        Text("Parked at ${time.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))}", color = extra.muted)
+        MutedText("Parked at ${time.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))}")
         if (left != null) {
             Text(if (left > 0) Meter.text(left) else "Meter over by ${Meter.text(left)}", style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), color = meter)
-            Text("The time shows here only. The app sends no notice.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText("The time shows here only. The app sends no notice.")
         }
         GhostButton("Edit") { pad.edit(car) }
         GhostButton("I'm back at the car", color = tone.Rose) { pad.askRemove(car) }

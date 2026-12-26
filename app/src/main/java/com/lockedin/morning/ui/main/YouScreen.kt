@@ -1,79 +1,36 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.SelfImprovement
-import com.lockedin.morning.ui.theme.tone
+import androidx.compose.material.icons.rounded.*
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.Medal
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.Pic
-import com.lockedin.morning.ui.theme.SkyBar
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.learn.Progress
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BarChart
-import com.lockedin.morning.ui.theme.Heatmap
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.Stat
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -134,10 +91,10 @@ fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit =
                     listOf(Time.hm(focus * 60L) to "in focus", "$backOuts" to "times you left an app", "$totalXp" to "XP"),
                 )
                 rows.forEachIndexed { i, r ->
-                    if (i > 0) Spacer(Modifier.height(16.dp))
+                    if (i > 0) VerticalGap(16.dp)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { r.forEach { (v, l) -> Column(Modifier.weight(1f)) {
                         Text(v, style = MaterialTheme.typography.headlineMedium, maxLines = 1, modifier = Modifier.height(40.dp))
-                        Text(l, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        SupportingText(l)
                     } } }
                 }
             }
@@ -164,22 +121,22 @@ fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit =
                 AppCard(side.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Medal("🥇", 48.dp, TIER_COLORS[lg.tier])
-                        Spacer(Modifier.width(12.dp))
+                        HorizontalGap(12.dp)
                         Column(Modifier.weight(1f)) {
                             Text("${Progress.TIERS[lg.tier]} league", style = MaterialTheme.typography.titleLarge)
-                            Text("You compete with your own recent weeks.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                            SupportingText("You compete with your own recent weeks.")
                         }
                     }
-                    Spacer(Modifier.height(14.dp))
+                    VerticalGap(14.dp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("This week", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                         Text("${lg.weekXp} / ${lg.target} XP", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
-                    Spacer(Modifier.height(6.dp))
+                    VerticalGap(6.dp)
                     Bar(lg.weekXp.toFloat() / lg.target.coerceAtLeast(1), color = if (lg.weekXp >= lg.target) tone.Mint else MaterialTheme.colorScheme.primary)
                     Text(if (lg.weekXp >= lg.target) "On track to move up on Monday." else "Reach ${lg.target} XP by Sunday to move up.",
                         style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
-                    Spacer(Modifier.height(14.dp))
+                    VerticalGap(14.dp)
                     BarChart((lg.lastWeeks + lg.weekXp).map { it.toFloat() }, listOf("−4w", "−3w", "−2w", "−1w", "Now"))
                 }
             }
@@ -208,15 +165,15 @@ fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit =
                 val mins = last7.map { ((byDay[Time.format(it)]?.distractSec ?: 0) / 60f) }
                 Text("${mins.sum().toInt()} min this week, ${byDay.values.filter { it.day >= from7 }.sumOf { it.backOuts }} times you left",
                     style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 BarChart(mins, last7.map { it.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()) }, color = tone.Rose)
                 val perApp = appTimes.groupBy { it.pkg }.mapValues { (_, l) -> l.sumOf { it.sec } to l.sumOf { it.opens } }
                     .entries.sortedByDescending { it.value.first }.take(5)
-                if (perApp.isNotEmpty()) Spacer(Modifier.height(12.dp))
+                if (perApp.isNotEmpty()) VerticalGap(12.dp)
                 perApp.forEach { (pkg, v) ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                         Text(Guard.appName(ctx, pkg), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                        Text("${v.first / 60} min, ${v.second} opens", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        SupportingText("${v.first / 60} min, ${v.second} opens")
                     }
                 }
             }
@@ -227,7 +184,7 @@ fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit =
             SectionTitle("Badges, ${badges.count { it.earned }} of ${badges.size}", side)
             AppCard(side.fillMaxWidth()) {
                 badges.chunked(3).forEachIndexed { i, row ->
-                    if (i > 0) Spacer(Modifier.height(18.dp))
+                    if (i > 0) VerticalGap(18.dp)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { b ->
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -264,12 +221,12 @@ internal val TIER_COLORS = listOf(Color(0xFFD08B5B), Color(0xFFA9B7C9), Color(0x
 @Composable
 private fun Insights() {
     SectionTitle("The last 6 months")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         if (!com.lockedin.morning.core.Pro.active) {
             Text("See your trend month by month: learning against distracting time, your best month and your best day of the week.",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted)
             ProHint("Unlock Insights with Pro.")
-            return@AppCard
+            return@FullCard
         }
         val start = Time.todayDate().withDayOfMonth(1).minusMonths(5)
         val days by produceState(emptyList<com.lockedin.morning.data.DayStat>()) { value = App.db.days().sinceNow(Time.format(start)) }
@@ -289,7 +246,7 @@ private fun Insights() {
                     modifier = Modifier.width(40.dp))
                 Column(Modifier.weight(1f)) {
                     Bar(l.toFloat() / top, color = tone.Mint)
-                    Spacer(Modifier.height(3.dp))
+                    VerticalGap(3.dp)
                     Bar(d.toFloat() / top, color = tone.Rose)
                 }
                 Text("${l}m, ${d}m", style = MaterialTheme.typography.labelSmall, color = extra.muted,
@@ -299,11 +256,11 @@ private fun Insights() {
         val best = rows.filter { it.second > 0 }.maxByOrNull { it.second }
         val byDow = days.groupBy { java.time.LocalDate.parse(it.day).dayOfWeek }.mapValues { (_, l) -> l.sumOf { it.xp } / l.size.coerceAtLeast(1) }
         val bestDow = byDow.maxByOrNull { it.value }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         if (best != null) Text("Best month: ${best.first.month.getDisplayName(TextStyle.FULL, Locale.getDefault())}, ${best.second} min learning.",
             style = MaterialTheme.typography.bodyMedium)
         if (bestDow != null && bestDow.value > 0) Text("Best day: ${bestDow.key.getDisplayName(TextStyle.FULL, Locale.getDefault())}s, ${bestDow.value} XP on average.",
             style = MaterialTheme.typography.bodyMedium)
-        if (best == null) Text("Not enough data yet. Check back after a few lessons.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        if (best == null) SupportingText("Not enough data yet. Check back after a few lessons.")
     }
 }

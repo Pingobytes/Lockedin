@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.review
 
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -9,35 +9,17 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,15 +29,11 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.data.Card
 import com.lockedin.morning.data.CardKind
 import com.lockedin.morning.learn.Fsrs
 import com.lockedin.morning.learn.Lessons
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.extra
 import kotlinx.coroutines.launch
 
 /**
@@ -87,11 +65,11 @@ fun ReviewSession(limit: Int, modifier: Modifier = Modifier, repeatMissed: Boole
     if (list.isEmpty()) {
         Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             com.lockedin.morning.ui.theme.Medal("🎉", tint = tone.Mint)
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             Text("Nothing to review right now", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             Text("Finish a lesson to get new cards. Cards come back just before you'd forget them.",
                 style = MaterialTheme.typography.bodyMedium, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
-            Spacer(Modifier.height(24.dp))
+            VerticalGap(24.dp)
             BigButton("Done") { onFinish(0, 0) }
         }
         return
@@ -226,14 +204,14 @@ private fun CardView(card: Card, onRate: (Int) -> Unit) {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Spacer(Modifier.height(8.dp))
+            VerticalGap(8.dp)
             Text(
                 (if (card.state == Fsrs.NEW) "New card. " else "") + title.value,
                 style = MaterialTheme.typography.bodySmall, color = extra.muted, maxLines = 1,
             )
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             Text(card.front, style = MaterialTheme.typography.headlineSmall)
-            Spacer(Modifier.height(20.dp))
+            VerticalGap(20.dp)
             if (card.kind == CardKind.MCQ) {
                 card.optionList().forEachIndexed { i, opt ->
                     val state = when {
@@ -276,7 +254,7 @@ private fun CardView(card: Card, onRate: (Int) -> Unit) {
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).padding(18.dp)) {
                     Text(card.back, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 }
-                if (card.at.isNotBlank()) Text("From the video at ${card.at}", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
+                if (card.at.isNotBlank()) SupportingText("From the video at ${card.at}", modifier = Modifier.padding(top = 8.dp))
             } else if (typing) {
                 androidx.compose.material3.OutlinedTextField(
                     typed, { typed = it.take(120) }, Modifier.fillMaxWidth(),
@@ -290,7 +268,7 @@ private fun CardView(card: Card, onRate: (Int) -> Unit) {
             } else {
                 Text("Say the answer in your head, then flip.", style = MaterialTheme.typography.bodyMedium, color = extra.muted)
             }
-            Spacer(Modifier.height(16.dp))
+            VerticalGap(16.dp)
         }
         Box(Modifier.fillMaxWidth().padding(bottom = 20.dp, top = 8.dp)) {
             when {

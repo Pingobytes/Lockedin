@@ -3,27 +3,15 @@ package com.lockedin.morning.ui.main
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -39,14 +27,8 @@ import com.lockedin.morning.core.Health
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.HealthDays
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 
 @Composable
 fun HealthScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Real sleep and steps", onBack) {
@@ -76,23 +58,23 @@ fun HealthScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Real 
     }
     val sleep = days.map { it.first to it.second.sleep }; val steps = days.map { it.first to it.second.steps }
     says?.let { Text(it, color = tone.Gold) }
-    if (sleep.all { it.second == 0 } && steps.all { it.second == 0 }) AppCard(Modifier.fillMaxWidth()) {
-        Text("Health Connect is empty", style = MaterialTheme.typography.titleMedium)
-        Text("Your health app must write to it first. In Samsung Health: Settings, Health Connect, and allow sleep and steps. The first numbers can take an hour.", color = extra.muted, modifier = Modifier.padding(vertical = 10.dp))
+    if (sleep.all { it.second == 0 } && steps.all { it.second == 0 }) FullCard {
+        MediumTitle("Health Connect is empty")
+        MutedText("Your health app must write to it first. In Samsung Health: Settings, Health Connect, and allow sleep and steps. The first numbers can take an hour.", modifier = Modifier.padding(vertical = 10.dp))
         GhostButton("Open Health Connect") { Health.open(ctx) }
     }
     if (sleep.any { it.second > 0 }) {
         val usual = HealthDays.usual(sleep.map { it.second }); val last = sleep.last { it.second > 0 }
         SectionTitle("Sleep")
         Text(HealthDays.hours(last.second), style = MaterialTheme.typography.displaySmall, modifier = Modifier.fillMaxWidth())
-        Text(if (sleep.last().second > 0) "Last night. A usual night has ${HealthDays.hours(usual)}." else "The last night that Health Connect knows. A usual night has ${HealthDays.hours(usual)}.", color = extra.muted, modifier = Modifier.fillMaxWidth())
+        MutedText(if (sleep.last().second > 0) "Last night. A usual night has ${HealthDays.hours(usual)}." else "The last night that Health Connect knows. A usual night has ${HealthDays.hours(usual)}.", modifier = Modifier.fillMaxWidth())
         Night(sleep, usual, tone.Iris, tone.Gold, extra.muted)
     }
     if (steps.any { it.second > 0 }) {
         val usual = HealthDays.usual(steps.dropLast(1).map { it.second })
         SectionTitle("Steps")
         Text(HealthDays.count(steps.last().second), style = MaterialTheme.typography.displaySmall, modifier = Modifier.fillMaxWidth())
-        Text(if (usual > 0) "Today so far. A usual day has ${HealthDays.count(usual)}." else "Today so far.", color = extra.muted, modifier = Modifier.fillMaxWidth())
+        MutedText(if (usual > 0) "Today so far. A usual day has ${HealthDays.count(usual)}." else "Today so far.", modifier = Modifier.fillMaxWidth())
         Trail(steps, tone.Mint, extra.muted)
     }
     BigButton("See what helps you") { onOpen("grow") }

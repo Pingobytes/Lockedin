@@ -1,30 +1,15 @@
 package com.lockedin.morning.ui.main
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,18 +28,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.Verbs
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlin.random.Random
 
 private const val START = 0
@@ -143,7 +121,7 @@ fun VerbsScreen(onBack: () -> Unit) {
                 val v = lang.verbs[table.coerceIn(0, lang.verbs.lastIndex)]
                 Text(v.word, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
                 Text("${v.english}. ${lang.label}, present tense.", color = extra.muted, textAlign = TextAlign.Center)
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     v.forms.forEachIndexed { p, form ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
                             Text(lang.persons[p], Modifier.weight(1f), color = extra.muted, style = MaterialTheme.typography.titleMedium)
@@ -170,7 +148,7 @@ fun VerbsScreen(onBack: () -> Unit) {
                 }
 
                 Text("Question ${at + 1} of ${codes.size}", style = MaterialTheme.typography.labelLarge, color = extra.muted)
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("$person (${v.word}) = ?", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                         Text(v.english, color = extra.muted, textAlign = TextAlign.Center)
@@ -217,8 +195,8 @@ fun VerbsScreen(onBack: () -> Unit) {
                     val q = Verbs.Q.of(code)
                     val v = lang.verbs[q.verb]
                     AppCard(Modifier.fillMaxWidth(), onClick = { table = q.verb; page = TABLE }) {
-                        Text(Verbs.joined(lang, q.person, v.forms[q.person]), style = MaterialTheme.typography.titleMedium)
-                        Text("${v.word}, ${v.english}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        MediumTitle(Verbs.joined(lang, q.person, v.forms[q.person]))
+                        SupportingText("${v.word}, ${v.english}")
                     }
                 }
                 BigButton("Drill again") { start() }
@@ -245,11 +223,11 @@ fun VerbsScreen(onBack: () -> Unit) {
                     }
                 }
                 SectionTitle("All forms")
-                Text("Tap a verb to see its table.", color = extra.muted)
+                MutedText("Tap a verb to see its table.")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     lang.verbs.forEachIndexed { i, v -> SelectChip(v.word, false, Modifier.heightIn(min = 48.dp)) { table = i; page = TABLE } }
                 }
-                Spacer(Modifier.height(4.dp))
+                VerticalGap(4.dp)
             }
         }
     }

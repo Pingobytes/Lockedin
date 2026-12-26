@@ -3,14 +3,11 @@ package com.lockedin.morning.ui.main
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -23,9 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -219,7 +214,7 @@ internal fun ActionsScreen(initial: String?, words: String = "", back: () -> Uni
                         Modifier.weight(1f),
                         color = extra.muted,
                     )
-                    TextButton(onClick = { carry = "" }) { Text("Discard") }
+                    TextAction("Discard") { carry = "" }
                 }
             LazyColumn(
                 Modifier.weight(1f),
@@ -269,14 +264,14 @@ internal fun ActionsScreen(initial: String?, words: String = "", back: () -> Uni
                                         tint = c,
                                     )
                                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                                        Text(g, style = MaterialTheme.typography.titleMedium)
+                                        MediumTitle(g)
                                         Text(
                                             actions.first().title,
                                             color = extra.muted,
                                             style = MaterialTheme.typography.bodySmall,
                                         )
                                     }
-                                    Text(actions.size.toString(), color = extra.muted)
+                                    MutedText(actions.size.toString())
                                     More()
                                 }
                             }
@@ -307,7 +302,7 @@ internal fun ActionsScreen(initial: String?, words: String = "", back: () -> Uni
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text(a.title, style = MaterialTheme.typography.titleMedium)
+                                MediumTitle(a.title)
                                 if (group.isBlank())
                                     Text(
                                         a.group,
@@ -508,19 +503,10 @@ private fun Runner(
                 if (editor)
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
                         if (value.isEmpty())
-                            TextButton(onClick = { update(a.example) }, enabled = !loading) {
-                                Text("Try example")
-                            }
+                            TextAction("Try example", enabled = !loading) { update(a.example) }
                         else
-                            TextButton(onClick = { update("") }, enabled = !loading) {
-                                Text("Clear")
-                            }
-                        TextButton(
-                            onClick = { picking = true },
-                            enabled = !loading && value.isEmpty(),
-                        ) {
-                            Text("From notes")
-                        }
+                            TextAction("Clear", enabled = !loading) { update("") }
+                        TextAction("From notes", enabled = !loading && value.isEmpty()) { picking = true }
                     }
             }
         item {
@@ -534,7 +520,7 @@ private fun Runner(
         if (notice.isNotBlank()) item { DText(notice) }
         if (output.isNotBlank())
             item {
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             "Result",
@@ -546,27 +532,18 @@ private fun Runner(
                                 output.lines().size <= 300 &&
                                 !output.endsWith("… Result shortened.")
                         ) {
-                            TextButton(onClick = { reuse(output) }) { Text("Next action →") }
+                            TextAction("Next action →") { reuse(output) }
                         }
                     }
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        TextButton(
-                            onClick = {
+                        TextAction("Copy") {
                                 clip.setText(AnnotatedString(output))
                                 notice = "Copied"
                             }
-                        ) {
-                            Text("Copy")
-                        }
                         val complete = "… Result shortened." !in output
-                        TextButton(
-                            onClick = { export.launch("${a.id}.${a.extension}") },
-                            enabled = complete,
-                        ) {
-                            Text("Save file")
-                        }
+                        TextAction("Save file", enabled = complete) { export.launch("${a.id}.${a.extension}") }
                         if (editor && complete && output.length <= 12000)
-                            TextButton(onClick = { update(output) }) { Text("Replace input") }
+                            TextAction("Replace input") { update(output) }
                     }
                     val mono =
                         a.group == "Pixel workshop" ||
@@ -624,7 +601,7 @@ private fun Runner(
                         }
                 }
             },
-            confirmButton = { TextButton(onClick = { picking = false }) { Text("Close") } },
+            confirmButton = { TextAction("Close") { picking = false } },
         )
     }
 }

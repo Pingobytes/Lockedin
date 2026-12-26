@@ -2,16 +2,11 @@ package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
@@ -21,14 +16,8 @@ import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,29 +33,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.DebtPayoff
-import com.lockedin.morning.learn.FxPairs
-import com.lockedin.morning.learn.GoalDate
-import com.lockedin.morning.learn.NetWorthSum
-import com.lockedin.morning.learn.OvertimePay
-import com.lockedin.morning.learn.PayRate
-import com.lockedin.morning.learn.RentShare
-import com.lockedin.morning.learn.StackedDiscount
-import com.lockedin.morning.learn.SubList
-import com.lockedin.morning.learn.Timesheet
-import com.lockedin.morning.learn.cash
-import com.lockedin.morning.learn.shortNumber
-import com.lockedin.morning.learn.typedNumber
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.main.PlanDay
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.askTime
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -79,7 +48,7 @@ import java.util.Locale
 
 @Composable
 private fun GuideLine() =
-    Text("A guide only, not financial advice.", Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("A guide only, not financial advice.", Modifier.fillMaxWidth())
 
 @Composable
 private fun Line(label: String, value: String, color: Color = Color.Unspecified, big: Boolean = false) =
@@ -118,14 +87,14 @@ internal fun ColumnScope.SalaryTool() {
     DecimalField(hours, "Hours per week") { hours = it }
     DecimalField(weeks, "Weeks per year") { weeks = it }
     if (r == null) {
-        Text("Type your pay. Hours per week can be 1 to 168. Weeks per year can be 1 to 53.", color = extra.muted)
-    } else AppCard(Modifier.fillMaxWidth()) {
+        MutedText("Type your pay. Hours per week can be 1 to 168. Weeks per year can be 1 to 53.")
+    } else FullCard {
         Line("Per hour", cash(r.hour), tone.Gold)
         Line("Per week", cash(r.week), tone.Sky)
         Line("Per month", cash(r.month), tone.Mint)
         Line("Per year", cash(r.year), tone.Iris)
     }
-    Text("All amounts are before tax. A month is one twelfth of a year. Paid holiday and extra pay are not in these sums.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("All amounts are before tax. A month is one twelfth of a year. Paid holiday and extra pay are not in these sums.")
     GuideLine()
 }
 
@@ -143,15 +112,15 @@ internal fun ColumnScope.OvertimeTool() {
     DecimalField(rate, "Base pay per hour") { rate = it }
     DecimalField(regular, "Regular hours") { regular = it }
     DecimalField(over, "Overtime hours") { over = it }
-    Text("Overtime multiplier", color = extra.muted)
+    MutedText("Overtime multiplier")
     Chips(OvertimePay.MULTIPLIERS.map { "×${shortNumber(it)}" } + "Custom", mult) { mult = it }
     if (mult >= OvertimePay.MULTIPLIERS.size) DecimalField(custom, "Custom multiplier (1 or more)") { custom = it }
-    if (pay == null) Text("Type your base pay per hour.", color = extra.muted) else AppCard(Modifier.fillMaxWidth()) {
+    if (pay == null) MutedText("Type your base pay per hour.") else FullCard {
         Line("Regular pay", cash(pay.regular))
         Line("Overtime pay", cash(pay.overtime), tone.Flame)
         Line("Total", cash(pay.total), tone.Gold, big = true)
     }
-    Text("Before tax. Your contract may use other rules for overtime.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Before tax. Your contract may use other rules for overtime.")
     GuideLine()
 }
 
@@ -176,20 +145,20 @@ internal fun ColumnScope.TimesheetTool() {
         }
     }
 
-    AppCard(Modifier.fillMaxWidth()) {
-        Text("This week", color = extra.muted)
+    FullCard {
+        MutedText("This week")
         Text(Timesheet.hm(week), style = MaterialTheme.typography.headlineMedium, color = tone.Sky, fontWeight = FontWeight.Bold)
         if (pay != null) Line("Pay before tax", cash(pay), tone.Gold)
     }
     DecimalField(rate, "Pay per hour (optional)") { rate = it; save(current().copy(rate = it)) }
-    Text("Unpaid break for the next entry", color = extra.muted)
+    MutedText("Unpaid break for the next entry")
     Chips(Timesheet.BREAKS.map { if (it == 0) "None" else "$it min" }, brk) { brk = it }
     sheet.days.forEachIndexed { d, entries ->
         val date = monday.plusDays(d.toLong())
         val dayName = DayOfWeek.of(d + 1).getDisplayName(TextStyle.FULL, locale)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$dayName ${date.format(DateTimeFormatter.ofPattern("d MMM", locale))}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                MediumTitle("$dayName ${date.format(DateTimeFormatter.ofPattern("d MMM", locale))}", Modifier.weight(1f))
                 if (entries.isNotEmpty()) Text(Timesheet.hm(Timesheet.dayMinutes(entries)), color = tone.Sky, fontWeight = FontWeight.Bold)
             }
             entries.forEachIndexed { i, e ->
@@ -201,7 +170,7 @@ internal fun ColumnScope.TimesheetTool() {
             if (entries.size < Timesheet.MAX_ENTRIES) TextButton({ pick(d) }) { Text("Add hours on $dayName") }
         }
     }
-    Text("The app keeps this week only. A new week starts empty. A night shift that ends after midnight counts to the next day.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("The app keeps this week only. A new week starts empty. A night shift that ends after midnight counts to the next day.")
     GuideLine()
 }
 
@@ -221,13 +190,13 @@ internal fun ColumnScope.DiscountsTool() {
     if (steps >= 2) DecimalField(d2, "Second discount %") { d2 = it }
     if (steps >= 3) DecimalField(d3, "Third discount %") { d3 = it }
     if (steps < StackedDiscount.MAX_STEPS) GhostButton("Add another discount") { steps++ }
-    if (steps > 1) TextButton({ steps--; if (steps < 3) d3 = ""; if (steps < 2) d2 = "" }) { Text("Remove the last discount") }
-    if (r == null) Text("Type a price.", color = extra.muted) else AppCard(Modifier.fillMaxWidth()) {
+    if (steps > 1) TextAction("Remove the last discount") { steps--; if (steps < 3) d3 = ""; if (steps < 2) d2 = "" }
+    if (r == null) MutedText("Type a price.") else FullCard {
         Line("You pay", cash(r.finalPrice), tone.Mint, big = true)
         Bar((r.finalPrice / (r.finalPrice + r.saved)).toFloat(), color = tone.Mint, height = 14.dp)
         Line("You save", cash(r.saved), tone.Gold)
         Line("Same as", "${shortNumber(Math.round(r.effectivePercent * 100) / 100.0)}% off", tone.Sky)
-        Text("Each discount takes a share of the price that is left, so two discounts add up to less than their sum.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("Each discount takes a share of the price that is left, so two discounts add up to less than their sum.")
     }
     GuideLine()
 }
@@ -255,25 +224,25 @@ internal fun ColumnScope.FxTool() {
     }
     DecimalField(rate, "Rate: 1 $a is worth how many $b?") { rate = it }
     DecimalField(amount, "Amount") { amount = it }
-    if (rt != null && amt != null) AppCard(Modifier.fillMaxWidth()) {
+    if (rt != null && amt != null) FullCard {
         Line("${cash(amt)} $a", "${cash(FxPairs.forward(amt, rt) ?: 0.0)} $b", tone.Mint, big = true)
         Line("${cash(amt)} $b", "${cash(FxPairs.backward(amt, rt) ?: 0.0)} $a", tone.Sky, big = true)
-        Text("1 $b = ${shortNumber(1 / rt)} $a", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-    } else Text("Type a rate and an amount.", color = extra.muted)
+        SupportingText("1 $b = ${shortNumber(1 / rt)} $a")
+    } else MutedText("Type a rate and an amount.")
     GhostButton(if (pairs.any { it.from == from && it.to == to }) "Update this saved pair" else "Save this pair", Modifier.semantics { contentDescription = "Save this pair of money types with its rate" }) {
         if (rt != null && from.isNotBlank() && to.isNotBlank()) save(FxPairs.add(pairs, FxPairs.Pair(from, to, rt)))
     }
-    if (pairs.isEmpty()) Text("Type both codes and a rate to save a pair. You can keep ${FxPairs.MAX}.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    if (pairs.isEmpty()) SupportingText("Type both codes and a rate to save a pair. You can keep ${FxPairs.MAX}.")
     else SectionTitle("Saved pairs")
     pairs.forEach { p ->
         AppCard(Modifier.fillMaxWidth(), onClick = { from = p.from; to = p.to; rate = shortNumber(p.rate) }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${p.from} → ${p.to} · ${shortNumber(p.rate)}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                MediumTitle("${p.from} → ${p.to} · ${shortNumber(p.rate)}", Modifier.weight(1f))
                 CloseButton("pair ${p.from} to ${p.to}") { save(pairs - p) }
             }
         }
     }
-    if (pairs.isNotEmpty()) Text("Tap a pair to use it. Rates change, so type a fresh rate each time.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    if (pairs.isNotEmpty()) SupportingText("Tap a pair to use it. Rates change, so type a fresh rate each time.")
     GuideLine()
 }
 
@@ -290,27 +259,27 @@ internal fun ColumnScope.SubsTool() {
     val sorted = SubList.sorted(subs)
     val top = sorted.firstOrNull()?.monthly ?: 1.0
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Line("Each month", cash(SubList.monthly(subs)), tone.Gold, big = true)
         Line("Each year", cash(SubList.yearly(subs)), tone.Sky)
-        Text("${subs.size} of ${SubList.MAX} subscriptions", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("${subs.size} of ${SubList.MAX} subscriptions")
     }
     OutlinedTextField(name, { name = it.replace("\n", "").take(SubList.MAX_NAME) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name") },
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
     DecimalField(price, "Price") { price = it }
-    Text("How often do you pay?", color = extra.muted)
+    MutedText("How often do you pay?")
     Chips(SubList.Cycle.values().map { "Each ${it.label.lowercase()}" }, cycle) { cycle = it }
     BigButton("Add subscription", enabled = name.isNotBlank() && p != null && p > 0 && subs.size < SubList.MAX) {
         save(SubList.add(subs, SubList.Sub(name, p ?: 0.0, SubList.Cycle.values()[cycle]))); name = ""; price = ""
     }
-    if (subs.size >= SubList.MAX) Text("The list is full. Remove one to add another.", color = extra.muted)
+    if (subs.size >= SubList.MAX) MutedText("The list is full. Remove one to add another.")
     if (sorted.isNotEmpty()) SectionTitle("Dearest first")
     sorted.forEach { s ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(s.name, style = MaterialTheme.typography.titleMedium)
-                    Text("${cash(s.price)} each ${s.cycle.label.lowercase()} · ${cash(s.yearly)} a year", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    MediumTitle(s.name)
+                    SupportingText("${cash(s.price)} each ${s.cycle.label.lowercase()} · ${cash(s.yearly)} a year")
                 }
                 Text(cash(s.monthly), color = tone.Gold, fontWeight = FontWeight.Bold)
                 CloseButton(s.name) { save(subs - s) }
@@ -318,8 +287,8 @@ internal fun ColumnScope.SubsTool() {
             Bar((s.monthly / top).toFloat(), color = tone.Gold)
         }
     }
-    if (sorted.isNotEmpty()) Text("The first number on the right is the cost of one month. A week counts as 52 a year.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-    Text("This list stays on your phone.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    if (sorted.isNotEmpty()) SupportingText("The first number on the right is the cost of one month. A week counts as 52 a year.")
+    SupportingText("This list stays on your phone.")
     GuideLine()
 }
 
@@ -348,8 +317,8 @@ internal fun ColumnScope.RentTool() {
     DecimalField(total, "Total rent") { total = it }
     Chips(RentShare.Mode.values().map { it.label }, mode) { mode = it }
     Stepper("People", count, 2..max) { count = it }
-    if (kind == RentShare.Mode.Income) Text("Type what each person earns in a month. Use the same unit for all.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-    if (kind == RentShare.Mode.Room) Text("Type the size of each room, in the same unit for all.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    if (kind == RentShare.Mode.Income) SupportingText("Type what each person earns in a month. Use the same unit for all.")
+    if (kind == RentShare.Mode.Room) SupportingText("Type the size of each room, in the same unit for all.")
     if (parts.isNotEmpty()) {
         Canvas(Modifier.fillMaxWidth().height(18.dp).clip(CircleShape).semantics { contentDescription = "Bar of the shares of the rent" }) {
             var x = 0f
@@ -361,21 +330,21 @@ internal fun ColumnScope.RentTool() {
         }
     }
     repeat(count) { i ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(16.dp).clip(CircleShape).background(colors[i % colors.size]))
-                Text(at(names, i).ifBlank { "Person ${i + 1}" }, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                MediumTitle(at(names, i).ifBlank { "Person ${i + 1}" }, Modifier.weight(1f))
                 if (parts.isNotEmpty()) Text(cash(parts[i] / 100.0), style = MaterialTheme.typography.titleLarge, color = tone.Gold, fontWeight = FontWeight.Bold)
             }
             OutlinedTextField(at(names, i), { names = put(names, i, it.replace(SEP, "").take(24)) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name (optional)") })
             if (kind != RentShare.Mode.Equal) DecimalField(at(weights, i), kind.weight) { weights = put(weights, i, it) }
-            if (parts.isNotEmpty()) Text("${Math.round(parts[i] * 100.0 / sum)}% of the rent", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            if (parts.isNotEmpty()) SupportingText("${Math.round(parts[i] * 100.0 / sum)}% of the rent")
         }
     }
-    if (rent == null) Text("Type the total rent.", color = extra.muted)
-    else if (!ready) Text("Type a number above 0 for each person.", color = extra.muted)
-    else Text("The shares add up to the full rent, to the cent.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-    Text("This is a fair-share guide. Housemates can agree on any split they like.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    if (rent == null) MutedText("Type the total rent.")
+    else if (!ready) MutedText("Type a number above 0 for each person.")
+    else SupportingText("The shares add up to the full rent, to the cent.")
+    SupportingText("This is a fair-share guide. Housemates can agree on any split they like.")
     GuideLine()
 }
 
@@ -391,7 +360,7 @@ internal fun ColumnScope.NetWorthTool() {
     val a = typedNumber(amount)
     val assets = NetWorthSum.assets(lines); val debts = NetWorthSum.debts(lines); val total = NetWorthSum.total(lines)
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Line("Net worth", cash(total), if (total < 0) tone.Rose else tone.Mint, big = true)
         val mint = tone.Mint; val rose = tone.Rose
         if (assets + debts > 0) Canvas(Modifier.fillMaxWidth().height(14.dp).clip(CircleShape).semantics { contentDescription = "Assets compared with debts" }) {
@@ -410,14 +379,14 @@ internal fun ColumnScope.NetWorthTool() {
     BigButton(if (debt == 0) "Add asset" else "Add debt", enabled = name.isNotBlank() && a != null && a > 0 && lines.size < NetWorthSum.MAX) {
         save(NetWorthSum.add(lines, NetWorthSum.Line(debt == 1, name, a ?: 0.0))); name = ""; amount = ""
     }
-    Text("${lines.size} of ${NetWorthSum.MAX} lines", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("${lines.size} of ${NetWorthSum.MAX} lines")
     for (isDebt in listOf(false, true)) {
         val group = lines.filter { it.debt == isDebt }
         if (group.isNotEmpty()) SectionTitle(if (isDebt) "Debts" else "Assets")
         group.forEach { l ->
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(l.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(l.name, Modifier.weight(1f))
                     Text(cash(l.amount), color = if (isDebt) tone.Rose else tone.Mint, fontWeight = FontWeight.Bold)
                     CloseButton(l.name) { save(lines - l) }
                 }
@@ -447,10 +416,10 @@ internal fun ColumnScope.PayoffTool() {
     val methods = DebtPayoff.Method.values()
     val results = if (valid.isEmpty()) emptyList() else methods.map { DebtPayoff.run(valid.map { it.second }, ex, it) }
 
-    Text("Snowball pays the smallest debt first. Avalanche pays the highest rate first. Everything else gets its minimum.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Snowball pays the smallest debt first. Avalanche pays the highest rate first. Everything else gets its minimum.")
     items.forEachIndexed { i, x ->
-        AppCard(Modifier.fillMaxWidth()) {
-            Text(letter(i), style = MaterialTheme.typography.titleMedium)
+        FullCard {
+            MediumTitle(letter(i))
             DecimalField(x[0], "Balance") { set(i, 0, it) }
             DecimalField(x[1], "Yearly rate %") { set(i, 1, it) }
             DecimalField(x[2], "Minimum each month") { set(i, 2, it) }
@@ -459,9 +428,9 @@ internal fun ColumnScope.PayoffTool() {
     if (items.size < DebtPayoff.MAX_DEBTS) GhostButton("Add a debt") { rows += "\n;;" }
     if (items.size > 1) TextButton({ rows = rows.substringBeforeLast("\n") }) { Text("Remove ${letter(items.lastIndex)}") }
     DecimalField(extraText, "Extra each month (on top of the minimums)") { extraText = it }
-    Text("Your pick", color = extra.muted)
+    MutedText("Your pick")
     Chips(methods.map { it.label }, pick) { pick = it }
-    if (results.isEmpty()) Text("Type a balance, a rate and a minimum for at least one debt.", color = extra.muted)
+    if (results.isEmpty()) MutedText("Type a balance, a rate and a minimum for at least one debt.")
     results.forEachIndexed { k, res ->
         val best = results.minOf { it.interest }
         val chosen = k == pick
@@ -471,14 +440,14 @@ internal fun ColumnScope.PayoffTool() {
                 Line("Debt-free in", monthsText(res.months), tone.Mint, big = true)
                 Line("Interest in total", cash(res.interest), tone.Rose)
                 if (results.size == 2 && res.interest <= best + 0.005 && Math.abs(results[0].interest - results[1].interest) > 0.005) Text("Less interest", color = tone.Mint, style = MaterialTheme.typography.labelLarge)
-                if (chosen && res.order.size > 1) Text("Order: " + res.order.joinToString(", then ") { letter(valid[it].first) }, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                if (chosen && res.order.size > 1) SupportingText("Order: " + res.order.joinToString(", then ") { letter(valid[it].first) })
             } else {
                 Text("Not paid off in ${DebtPayoff.MAX_MONTHS} months (50 years). The payments are too small for the interest. Try a bigger minimum or extra amount.", color = tone.Rose)
                 Line("Interest so far", cash(res.interest), tone.Rose)
             }
         }
     }
-    Text("The sums use a fixed rate and the same payment each month. Real loans can differ, for example in fees and in the day that interest counts.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("The sums use a fixed rate and the same payment each month. Real loans can differ, for example in fees and in the day that interest counts.")
     GuideLine()
 }
 
@@ -505,14 +474,14 @@ internal fun ColumnScope.GoalDateTool() {
     DecimalField(saved, "Already saved") { saved = it }
     DecimalField(monthly, "You add each month") { monthly = it }
     DecimalField(rate, "Yearly interest rate % (0 if none)") { rate = it }
-    if (g == null) Text("Type your goal amount.", color = extra.muted) else AppCard(Modifier.fillMaxWidth()) {
+    if (g == null) MutedText("Type your goal amount.") else FullCard {
         when {
             months == null -> Text("With these numbers you do not reach the goal in 100 years. Add more each month.", color = tone.Rose)
             months == 0 -> Text("You have already saved enough.", style = MaterialTheme.typography.titleLarge, color = tone.Mint)
             else -> {
-                Text("You reach your goal in", color = extra.muted)
+                MutedText("You reach your goal in")
                 Text(GoalDate.reach(YearMonth.from(today), months).format(fmt), style = MaterialTheme.typography.headlineMedium, color = tone.Mint, fontWeight = FontWeight.Bold)
-                Text("That is in ${monthsText(months)}.", color = extra.muted)
+                MutedText("That is in ${monthsText(months)}.")
                 val points = remember(g, s, add, pct, months) {
                     val i = pct / 1200
                     val step = (months / 120).coerceAtLeast(1)
@@ -544,24 +513,24 @@ internal fun ColumnScope.GoalDateTool() {
             GhostButton(if (target == 0L) "Choose a date" else LocalDate.ofEpochDay(target).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)), Modifier.weight(1f)) {
                 pickDay = true
             }
-            if (target != 0L) TextButton({ target = 0L }) { Text("Clear") }
+            if (target != 0L) TextAction("Clear") { target = 0L }
         }
         if (pickDay) PlanDay(if (target == 0L) today.plusYears(1) else LocalDate.ofEpochDay(target), today, today.plusYears(40), { pickDay = false }) { target = it.toEpochDay() }
         if (target != 0L) {
             val n = GoalDate.monthsBetween(today, LocalDate.ofEpochDay(target))
             val need = GoalDate.monthlyNeeded(g, s, pct, n)
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 when {
-                    need == null -> Text("Choose a date in a later month.", color = extra.muted)
+                    need == null -> MutedText("Choose a date in a later month.")
                     need <= 0.0 -> Text("Your savings alone reach the goal by then. You do not need to add more.", color = tone.Mint)
                     else -> {
-                        Text("Add each month for ${monthsText(n)}", color = extra.muted)
+                        MutedText("Add each month for ${monthsText(n)}")
                         Text(cash(Math.ceil(need * 100) / 100), style = MaterialTheme.typography.headlineMedium, color = tone.Gold, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
     }
-    Text("Interest is added each month, then your deposit. Real accounts, fees and tax differ. Past gains do not promise future ones.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Interest is added each month, then your deposit. Real accounts, fees and tax differ. Past gains do not promise future ones.")
     GuideLine()
 }

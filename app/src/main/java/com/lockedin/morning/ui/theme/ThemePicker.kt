@@ -2,18 +2,8 @@ package com.lockedin.morning.ui.theme
 
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -43,10 +33,10 @@ fun ThemePicker() {
     Preview()
     com.lockedin.morning.ui.main.SwitchRow("Reduce motion", watch { s.lowMotion },
         "Use still navigation, quieter controls and stepped walkthroughs.") { s.lowMotion = it }
-    Spacer(Modifier.height(12.dp))
+    VerticalGap(12.dp)
 
     Text("Mode", style = MaterialTheme.typography.titleSmall)
-    Spacer(Modifier.height(8.dp))
+    VerticalGap(8.dp)
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(extra.cardHigh).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -66,9 +56,9 @@ fun ThemePicker() {
         }
     }
 
-    Spacer(Modifier.height(18.dp))
+    VerticalGap(18.dp)
     Text("Colour", style = MaterialTheme.typography.titleSmall)
-    Spacer(Modifier.height(10.dp))
+    VerticalGap(10.dp)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Themes.ACCENTS.forEach { a -> Swatch(a.name, Brush.linearGradient(listOf(a.heroA, a.heroB)), accent == a.id) { s.accent = a.id } }
         Themes.PRO_ACCENTS.forEach { a ->

@@ -19,9 +19,7 @@ import com.lockedin.morning.ui.theme.Row
 import java.io.File
 import java.time.Instant
 import java.time.format.DateTimeFormatter
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import org.json.JSONArray
 
 @Composable
@@ -66,17 +64,12 @@ internal fun RevisionDesk(title: String, draft: String) {
                 var reason by rememberSaveable { mutableStateOf("") }
                 DField("Source removed", source) { source = it }
                 DField("Reason for removal", reason) { reason = it }
-                TextButton(
-                    enabled = source.isNotBlank() && reason.isNotBlank(),
-                    onClick = {
+                TextAction("Record removal", enabled = source.isNotBlank() && reason.isNotBlank()) {
                         history = "${Time.today()} · $source — $reason\n" + history
                         p.edit().putString(logKey, history).apply()
                         source = ""
                         reason = ""
-                    },
-                ) {
-                    Text("Record removal")
-                }
+                    }
                 if (history.isNotBlank()) DText(history)
             }
             "Feedback" -> Feedback(root, draft)
@@ -104,9 +97,7 @@ internal fun RevisionDesk(title: String, draft: String) {
                                 Modifier.fillMaxSize().padding(20.dp)
                             ) {
                                 item {
-                                    TextButton(onClick = { reviewing = false }) {
-                                        Text("Close preview")
-                                    }
+                                    TextAction("Close preview") { reviewing = false }
                                 }
                                 item { Text(clean) }
                             }
@@ -162,7 +153,7 @@ internal fun RevisionDesk(title: String, draft: String) {
                                         else if (n < slides.lastIndex) "Next cue" else "Finish"
                                     )
                                 }
-                                TextButton(onClick = { live = false }) { Text("End rehearsal") }
+                                TextAction("End rehearsal") { live = false }
                             }
                         }
                 }
@@ -343,24 +334,14 @@ private fun Receipts(name: String) {
             AppCard {
                 Text(r.fileName)
                 DText("$date · ${r.length} bytes\n${r.confirmation}")
-                TextButton(
-                    enabled = !busy,
-                    onClick = {
+                TextAction("Compare current file", enabled = !busy) {
                         target = r.id
                         pick.launch(arrayOf("*/*"))
-                    },
-                ) {
-                    Text("Compare current file")
-                }
-                TextButton(
-                    enabled = !busy,
-                    onClick = {
+                    }
+                TextAction("Save exact copy", enabled = !busy) {
                         target = r.id
                         export.launch(r.fileName)
-                    },
-                ) {
-                    Text("Save exact copy")
-                }
+                    }
                 var remove by remember { mutableStateOf(false) }
                 TextButton(
                     enabled = !busy,

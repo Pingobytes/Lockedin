@@ -6,23 +6,16 @@ import android.content.Intent
 import android.provider.CalendarContract
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -30,9 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -58,7 +49,7 @@ fun ExamSeason(exams: List<Exams.Exam>, today: LocalDate, onOpen: (String) -> Un
 
     AppCard(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Exam season", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            MediumTitle("Exam season", modifier = Modifier.weight(1f))
             Text("Share", style = MaterialTheme.typography.labelLarge, color = primary, modifier = Modifier.clickable { onOpen("timeline") }.padding(vertical = 4.dp, horizontal = 4.dp))
         }
         Text(

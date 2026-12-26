@@ -10,9 +10,7 @@ import android.os.Build
 import android.os.PersistableBundle
 import android.util.Log
 import com.lockedin.morning.App
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.io.File
 
 /** Background work with Android's own job scheduler: the hourly check, and a notice that must be fetched again. */

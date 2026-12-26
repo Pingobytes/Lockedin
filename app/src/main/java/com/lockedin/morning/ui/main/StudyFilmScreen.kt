@@ -11,46 +11,23 @@ import android.os.Build
 import android.widget.VideoView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -68,19 +45,11 @@ import com.lockedin.morning.core.StudyFilm
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Film
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -172,8 +141,8 @@ fun StudyFilmScreen(onBack: () -> Unit, onStudy: () -> Unit) = LifePage("Study f
     } else {
         if (films.isEmpty()) DeskPicture()
         state.making?.let { p ->
-            AppCard(Modifier.fillMaxWidth()) {
-                Text("The phone makes your film", style = MaterialTheme.typography.titleMedium)
+            FullCard {
+                MediumTitle("The phone makes your film")
                 Bar(p, Modifier.padding(top = 10.dp))
             }
         }
@@ -212,7 +181,7 @@ private fun FilmCard(f: File, m: Film.Made, onPlay: () -> Unit, onDelete: () -> 
             }
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(m.subject, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                Text("${m.sec / 60} min, ${java.time.Instant.ofEpochMilli(m.at).atZone(Time.zone()).format(java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm"))}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("${m.sec / 60} min, ${java.time.Instant.ofEpochMilli(m.at).atZone(Time.zone()).format(java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm"))}")
                 Row {
                     IconButton({ share(ctx, f) }) { Icon(Icons.Rounded.Share, "Share", tint = MaterialTheme.colorScheme.primary) }
                     if (Build.VERSION.SDK_INT >= 29) IconButton({ saved = StudyFilm.toGallery(ctx, f, m) }) { Icon(Icons.Rounded.Download, "Save to the gallery", tint = MaterialTheme.colorScheme.primary) }
@@ -257,7 +226,7 @@ internal fun FilmDot(modifier: Modifier = Modifier) {
     var ask by remember { mutableStateOf(false) }
     Row(modifier.heightIn(min = 44.dp).clip(CircleShape).background(extra.card).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(if (state.error.isEmpty()) tone.Rose else extra.muted))
-        Spacer(Modifier.width(10.dp))
+        HorizontalGap(10.dp)
         Text(state.error.ifEmpty { "Filming, ${state.shots / Film.FPS} s of film" }, style = MaterialTheme.typography.labelLarge)
         IconButton({ ask = true }) { Icon(Icons.Rounded.Close, "Stop filming", tint = extra.muted) }
     }

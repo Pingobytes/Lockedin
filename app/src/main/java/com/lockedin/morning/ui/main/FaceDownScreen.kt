@@ -14,31 +14,18 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -55,11 +42,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.FaceDown
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 private tailrec fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()
 
@@ -93,7 +76,7 @@ fun FaceDownScreen(onBack: () -> Unit) = GrowPage("Face down", onBack) { pad ->
     Column(Modifier.fillMaxSize().padding(pad).padding(horizontal = 20.dp).padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             PhoneFlip(flipped = on, Modifier.fillMaxWidth().weight(1f, fill = false).height(220.dp))
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             when {
                 sensor == null -> {
                     Text("No motion sensor", style = MaterialTheme.typography.headlineMedium)
@@ -118,7 +101,7 @@ fun FaceDownScreen(onBack: () -> Unit) = GrowPage("Face down", onBack) { pad ->
             listOf(span(stats.best) to "best run", span(stats.total) to "in total", "${stats.runs}" to if (stats.runs == 1) "run" else "runs").forEach { (v, l) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(v, style = MaterialTheme.typography.headlineSmall, maxLines = 1)
-                    Text(l, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText(l)
                 }
             }
         }

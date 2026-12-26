@@ -2,19 +2,15 @@ package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.DatePicker
-import com.lockedin.morning.ui.theme.DatePickerDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,22 +18,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -50,30 +37,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Coffee
-import com.lockedin.morning.learn.Fridge
-import com.lockedin.morning.learn.Laundry
-import com.lockedin.morning.learn.Pans
-import com.lockedin.morning.learn.Room
-import com.lockedin.morning.learn.Scaler
-import com.lockedin.morning.learn.typedNumber
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
+import kotlin.math.*
 
 @Composable
-private fun Note(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Note(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 private fun one(x: Double) = String.format(Locale.getDefault(), "%.1f", x)
 private fun two(x: Double) = String.format(Locale.getDefault(), "%.2f", x)
@@ -116,7 +88,7 @@ internal fun ColumnScope.FridgeTool() {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(14.dp).clip(CircleShape).background(color))
                 Column(Modifier.weight(1f)) {
-                    Text(food.name, style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(food.name)
                     Text("${Fridge.label(left)} · ${show(food.day)}", style = MaterialTheme.typography.bodySmall, color = color)
                 }
                 IconButton({ save(items - food) }) { Icon(Icons.Rounded.Close, "Remove ${food.name}") }
@@ -133,12 +105,12 @@ internal fun ColumnScope.FridgeTool() {
         DatePickerDialog(
             onDismissRequest = { picking = false },
             confirmButton = {
-                TextButton(enabled = state.selectedDateMillis != null, onClick = {
+                TextAction("OK", enabled = state.selectedDateMillis != null) {
                     state.selectedDateMillis?.let { date = Math.floorDiv(it, 86_400_000L) }
                     picking = false
-                }) { Text("OK") }
+                }
             },
-            dismissButton = { TextButton({ picking = false }) { Text("Cancel") } },
+            dismissButton = { TextAction("Cancel") { picking = false } },
         ) { DatePicker(state) }
     }
 }
@@ -166,9 +138,9 @@ internal fun ColumnScope.CoffeeTool() {
         drawRoundRect(wet, Offset.Zero, size, r)
         drawRoundRect(bean, Offset.Zero, Size(max(size.width * part, 14.dp.toPx()), size.height), r)
     }
-    Text("1 part coffee, ${b.water} parts water. ${b.grind}.", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+    SupportingText("1 part coffee, ${b.water} parts water. ${b.grind}.")
     if (coffee != null && water != null) {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("${one(coffee)} g of coffee", style = MaterialTheme.typography.headlineMedium, color = tone.Gold)
             Text("for ${Scaler.tidy(water)} g of water. That is about ${Scaler.tidy(coffee / 5)} level tablespoons.")
         }
@@ -219,7 +191,7 @@ internal fun ColumnScope.PanTool() {
         Text("Recipe pan", color = sky, fontWeight = FontWeight.Bold)
         Text("Your pan", color = gold, fontWeight = FontWeight.Bold)
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         if (abs(f - 1) < 0.03) {
             Text("About the same size", style = MaterialTheme.typography.headlineSmall, color = tone.Mint)
             Text("Use the recipe as it is.")
@@ -265,7 +237,7 @@ internal fun ColumnScope.PaintTool() {
         if (l != null && w != null && h != null && c != null) {
             val area = Room.wallArea(l, w, h, doors, windows)
             val litres = Room.litres(area, coats, c)
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Text("${one(area)} sq m of wall", style = MaterialTheme.typography.titleLarge, color = tone.Sky)
                 Text("${two(litres)} litres for $coats coats", style = MaterialTheme.typography.headlineSmall, color = tone.Gold)
                 Text("Buy about ${one(Room.toBuy(litres))} litres.", color = tone.Mint)
@@ -281,12 +253,12 @@ internal fun ColumnScope.PaintTool() {
             val area = Room.floorArea(l, w)
             val plain = Room.tilesNoSpare(area, tw ?: 0.0, th ?: 0.0)
             val buy = Room.tiles(area, tw ?: 0.0, th ?: 0.0, spare)
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Text("${one(area)} sq m of floor", style = MaterialTheme.typography.titleLarge, color = tone.Sky)
                 if (plain != null && buy != null) {
                     Text("$buy tiles to buy", style = MaterialTheme.typography.headlineSmall, color = tone.Gold)
                     Text("$plain tiles fill the floor. The other ${buy - plain} are the $spare% spare.", color = tone.Mint)
-                } else Text("Type the size of one tile.", color = extra.muted)
+                } else MutedText("Type the size of one tile.")
             }
         } else Note("Type the length and width of the floor.")
         Note("Guide only. Gaps, cuts and the pattern change the count. Buy the spare tiles in the same batch.")
@@ -382,17 +354,17 @@ internal fun ColumnScope.LaundryTool() {
     var q by rememberSaveable { mutableStateOf("") }
     val hits = Laundry.find(q)
     OutlinedTextField(q, { q = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Search, for example iron or bleach") })
-    Text(if (q.isBlank()) "${Laundry.ALL.size} symbols" else "${hits.size} found", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+    SupportingText(if (q.isBlank()) "${Laundry.ALL.size} symbols" else "${hits.size} found")
     if (hits.isEmpty()) Note("Nothing found. Try one word, like wash or dry.")
     for (g in Laundry.Group.values()) {
         val rows = hits.filter { it.group == g }
         if (rows.isEmpty()) continue
         SectionTitle(g.title)
-        for (s in rows) AppCard(Modifier.fillMaxWidth()) {
+        for (s in rows) FullCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 CareSymbol(s)
                 Column(Modifier.weight(1f)) {
-                    Text(s.name, style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(s.name)
                     Text(s.meaning)
                 }
             }

@@ -14,9 +14,7 @@ import com.lockedin.morning.learn.TermPlan.Unit as Event
 import com.lockedin.morning.ui.theme.*
 import java.time.Instant
 import java.time.LocalDateTime
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 @Composable
 internal fun TermCalendarPage(rows: List<Event>, refresh: () -> Unit) {
@@ -92,7 +90,7 @@ internal fun TermCalendarPage(rows: List<Event>, refresh: () -> Unit) {
                         if (event.id in selected) selected - event.id else selected + event.id
                 }
             }
-        if (limit < fresh.size) TextButton(onClick = { limit += 25 }) { Text("See more") }
+        if (limit < fresh.size) TextAction("See more") { limit += 25 }
         BigButton("Save ${selected.size} selected entries", enabled = selected.isNotEmpty()) {
             val edit = p.edit()
             fresh.filter { it.id in selected }.forEach { edit.putString(it.id, it.json()) }
@@ -101,7 +99,7 @@ internal fun TermCalendarPage(rows: List<Event>, refresh: () -> Unit) {
             report = "Calendar saved. Select Imported to edit the entries."
             refresh()
         }
-        TextButton(onClick = { review = null }) { Text("Discard preview") }
+        TextAction("Discard preview") { review = null }
         return
     }
     val now = Instant.ofEpochMilli(Time.now()).atZone(Time.zone()).toLocalDateTime()

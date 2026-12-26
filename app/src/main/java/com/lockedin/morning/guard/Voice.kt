@@ -1,9 +1,6 @@
 package com.lockedin.morning.guard
 
-import kotlin.math.abs
-import kotlin.math.log10
-import kotlin.math.log2
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /**
  * Hears if people talk. It works on the phone, keeps no sound, and knows no words: it only looks for the pattern of a

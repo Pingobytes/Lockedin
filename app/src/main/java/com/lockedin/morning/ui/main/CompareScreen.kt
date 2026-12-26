@@ -3,14 +3,7 @@ package com.lockedin.morning.ui.main
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -20,12 +13,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -33,9 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,21 +34,12 @@ import com.lockedin.morning.data.StudySession
 import com.lockedin.morning.learn.Compare
 import com.lockedin.morning.learn.Recall
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AlertDialog
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 /** Two circles that overlap. The part that is picked is brighter. [part] is -1 for none. */
 @Composable
@@ -189,19 +167,19 @@ fun CompareScreen(onBack: () -> Unit) {
             if (p == null) {
                 val right = (order.size - missed.size).coerceAtLeast(0)
                 Text("$right of ${order.size}", style = MaterialTheme.typography.displayMedium)
-                Text(if (missed.isEmpty()) "You got every point right." else "Look at these again:", color = extra.muted)
+                MutedText(if (missed.isEmpty()) "You got every point right." else "Look at these again:")
                 missed.toList().mapNotNull { duo.points.getOrNull(it) }.forEach { m ->
-                    AppCard(Modifier.fillMaxWidth()) {
-                        Text(m.text, style = MaterialTheme.typography.titleMedium)
+                    FullCard {
+                        MediumTitle(m.text)
                         Text(duo.name(m.part), color = tone.Mint)
                     }
                 }
                 BigButton("Test me again") { test(duo) }
                 GhostButton("Back to the diagram") { mode = CMP_VIEW }
             } else {
-                Text("Point ${at + 1} of ${order.size}", color = extra.muted)
+                MutedText("Point ${at + 1} of ${order.size}")
                 VennArt(if (picked >= 0) p.part else -1, Modifier.fillMaxWidth().height(120.dp))
-                AppCard(Modifier.fillMaxWidth()) { Text(p.text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center) }
+                FullCard { Text(p.text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center) }
                 if (picked < 0) (Compare.FIRST..Compare.SECOND).forEach { c ->
                     GhostButton(duo.name(c)) {
                         picked = c
@@ -218,7 +196,7 @@ fun CompareScreen(onBack: () -> Unit) {
             com.lockedin.morning.ui.ease.PartsList((Compare.FIRST..Compare.SECOND).map { k -> com.lockedin.morning.learn.ease.Parts.Part("${duo.name(k)}, ${duo.count(k)} points", when (k) { Compare.FIRST -> .2f; Compare.SECOND -> .8f; else -> .5f }, .5f) })
             SectionTitle(if (part == Compare.BOTH) "Both have" else "Only ${duo.name(part)}")
             val here = duo.points.filter { it.part == part }
-            if (here.isEmpty()) Text("No points here yet. Add one below, or tap another part.", color = extra.muted)
+            if (here.isEmpty()) MutedText("No points here yet. Add one below, or tap another part.")
             here.forEach { p ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(p.text, Modifier.weight(1f))
@@ -233,7 +211,7 @@ fun CompareScreen(onBack: () -> Unit) {
             if (error.isNotEmpty()) Text(error, color = tone.Rose)
             BigButton("Add") { add(duo) }
             if (duo.points.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 GhostButton("Test me") { test(duo) }
                 GhostButton("Make cards") { makeCards(duo) }
             }
@@ -249,9 +227,9 @@ fun CompareScreen(onBack: () -> Unit) {
             if (duos.isNotEmpty()) SectionTitle("Saved")
             duos.asReversed().forEach { d ->
                 AppCard(Modifier.fillMaxWidth(), onClick = { open(d.id) }) {
-                    Text(d.title, style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(d.title)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (d.points.size == 1) "1 point" else "${d.points.size} points", Modifier.weight(1f), color = extra.muted)
+                        MutedText(if (d.points.size == 1) "1 point" else "${d.points.size} points", Modifier.weight(1f))
                         TextButton(onClick = { ask = d.id }) { Text("Delete", color = tone.Rose) }
                     }
                 }
@@ -263,7 +241,7 @@ fun CompareScreen(onBack: () -> Unit) {
         onDismissRequest = { ask = 0L },
         title = { Text("Delete this comparison?") },
         text = { Text(duos.firstOrNull { it.id == ask }?.title ?: "") },
-        confirmButton = { TextButton(onClick = { App.settings.compares = Compare.delete(App.settings.compares, ask); ask = 0L }) { Text("Delete") } },
-        dismissButton = { TextButton(onClick = { ask = 0L }) { Text("Keep it") } },
+        confirmButton = { TextAction("Delete") { App.settings.compares = Compare.delete(App.settings.compares, ask); ask = 0L } },
+        dismissButton = { TextAction("Keep it") { ask = 0L } },
     )
 }

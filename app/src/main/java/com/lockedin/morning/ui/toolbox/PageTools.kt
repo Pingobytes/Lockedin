@@ -1,20 +1,12 @@
 package com.lockedin.morning.ui.toolbox
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,40 +19,23 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Keep
-import com.lockedin.morning.learn.Lines
-import com.lockedin.morning.learn.Recipes
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.main.shortDay
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -114,7 +89,7 @@ internal fun ColumnScope.RecipesTool() {
         searched(pad.all, listOf("name", "ingredients"), "Find a recipe or an ingredient").forEach { r ->
             RecCard(pad, r, lines = listOf("${Recipes.lines(r["ingredients"]).size} ingredients · serves ${servings(r)}"),
                 onClick = { open = r.id; ticked = ""; wanted = servings(r) }) {
-                TextButton({ open = r.id; ticked = ""; wanted = servings(r) }) { Text("Cook") }
+                TextAction("Cook") { open = r.id; ticked = ""; wanted = servings(r) }
             }
         }
     } else {
@@ -131,11 +106,11 @@ internal fun ColumnScope.RecipesTool() {
         if (total == 0) Nothing("No ingredients or steps yet. Tap Edit to add them.")
         if (ingredients.isNotEmpty()) {
             SectionTitle("Ingredients")
-            AppCard(Modifier.fillMaxWidth()) { ingredients.forEachIndexed { i, l -> Tick(Recipes.scale(l, factor), "i$i" in done) { flip("i$i") } } }
+            FullCard { ingredients.forEachIndexed { i, l -> Tick(Recipes.scale(l, factor), "i$i" in done) { flip("i$i") } } }
         }
         if (steps.isNotEmpty()) {
             SectionTitle("Steps")
-            AppCard(Modifier.fillMaxWidth()) { steps.forEachIndexed { i, l -> Tick("${i + 1}. $l", "s$i" in done) { flip("s$i") } } }
+            FullCard { steps.forEachIndexed { i, l -> Tick("${i + 1}. $l", "s$i" in done) { flip("s$i") } } }
         }
         if (done.isNotEmpty()) GhostButton("Untick all") { ticked = "" }
         GhostButton("Edit") { ticked = ""; pad.edit(cook) }
@@ -172,7 +147,7 @@ internal fun ColumnScope.OneLineTool() {
     }
     val first = WeekFields.of(locale).firstDayOfWeek
     val lead = (month.atDay(1).dayOfWeek.value - first.value + 7) % 7
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row { for (i in 0..6) Text(first.plus(i.toLong()).getDisplayName(TextStyle.NARROW, locale), Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = fixedSp(12.dp), color = extra.muted) }
         (0 until lead + month.lengthOfMonth()).chunked(7).forEach { week ->
             Row {
@@ -201,7 +176,7 @@ internal fun ColumnScope.OneLineTool() {
     if (pad.all.isEmpty()) Nothing("One short line each day. In a year, you can read what you did on this day.")
     BigButton(if (now == null) "Write today's line" else "Change today's line", enabled = now != null || !pad.full) { write(today) }
     Lines.yearAgo(pad.all, today)?.let { r ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("This day last year", style = MaterialTheme.typography.labelLarge, color = moodColor(r["mood"]))
             Text(r.name, style = MaterialTheme.typography.titleLarge)
         }

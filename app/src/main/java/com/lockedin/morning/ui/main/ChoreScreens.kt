@@ -5,16 +5,9 @@ import android.media.ToneGenerator
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -24,22 +17,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -55,18 +37,7 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Chores
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 
 /** A house. With a low [tidy] it has a cobweb, clutter and a dull window. Each done chore takes some of that away. */
@@ -173,7 +144,7 @@ fun ChoresScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Chore
             if (i > 0) GroupLine(16.dp)
             LineRow(null, c.name, status(c, today), end = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { Chores.done(c.id) }) { Text("Done") }
+                    TextAction("Done") { Chores.done(c.id) }
                     IconButton(onClick = { Chores.change { Chores.remove(it, c.id) } }) { Icon(Icons.Rounded.Close, "Remove ${c.name}", tint = extra.muted) }
                 }
             })
@@ -182,7 +153,7 @@ fun ChoresScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Chore
     if (adding || all.isEmpty()) {
         OutlinedTextField(name, { name = it.replace("\n", "").take(Chores.MAX_NAME) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Chore") },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-        Text("How often", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
+        MediumTitle("How often", modifier = Modifier.fillMaxWidth())
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Chores.EVERY.forEach { (d, label) -> SelectChip(label, days == d) { days = d } }
         }
@@ -191,7 +162,7 @@ fun ChoresScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Chore
     } else GhostButton("Add a chore") { adding = true }
     val ideas = Chores.IDEAS.filter { (n, _) -> all.none { it.name.equals(n, ignoreCase = true) } }
     if ((adding || all.isEmpty()) && ideas.isNotEmpty()) {
-        Text("Or tap an idea", color = extra.muted, modifier = Modifier.fillMaxWidth())
+        MutedText("Or tap an idea", modifier = Modifier.fillMaxWidth())
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ideas.forEach { (n, d) -> SelectChip(n, false) { Chores.add(n, d); adding = true } }
         }
@@ -202,7 +173,7 @@ fun ChoresScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Chore
         Group {
             done.forEachIndexed { i, c ->
                 if (i > 0) GroupLine(16.dp)
-                LineRow(null, c.name, faded = true, end = { TextButton(onClick = { Chores.change { Chores.undo(it, c.id, Time.todayDate()) } }) { Text("Undo") } })
+                LineRow(null, c.name, faded = true, end = { TextAction("Undo") { Chores.change { Chores.undo(it, c.id, Time.todayDate()) } } })
             }
         }
     }
@@ -260,9 +231,9 @@ fun TidyScreen(onBack: () -> Unit) = LifePage("Ten minute tidy", onBack) {
             BigButton("Finish") { tidyEnd = 0; skipped = emptyList(); onBack() }
         }
         else -> {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(if (started) "Now" else "First", color = extra.muted)
+                    MutedText(if (started) "Now" else "First")
                     Text(c.name, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 }
             }
@@ -270,7 +241,7 @@ fun TidyScreen(onBack: () -> Unit) = LifePage("Ten minute tidy", onBack) {
             else {
                 BigButton("Done") { Chores.done(c.id) }
                 GhostButton("Skip") { skipped = skipped - c.id + c.id }
-                TextButton(onClick = { tidyEnd = 0; skipped = emptyList() }) { Text("Stop") }
+                TextAction("Stop") { tidyEnd = 0; skipped = emptyList() }
             }
         }
     }

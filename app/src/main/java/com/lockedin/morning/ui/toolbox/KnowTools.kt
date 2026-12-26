@@ -2,21 +2,9 @@ package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,7 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.DatePicker
-import com.lockedin.morning.ui.theme.DatePickerDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,17 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,29 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Animals
-import com.lockedin.morning.learn.Body
-import com.lockedin.morning.learn.BigSeconds
-import com.lockedin.morning.learn.Braille
-import com.lockedin.morning.learn.FDisc
-import com.lockedin.morning.learn.FPoly
-import com.lockedin.morning.learn.FRect
-import com.lockedin.morning.learn.FStar
-import com.lockedin.morning.learn.FlagSpec
-import com.lockedin.morning.learn.Flags
-import com.lockedin.morning.learn.History
-import com.lockedin.morning.learn.Idioms
-import com.lockedin.morning.learn.Nato
-import com.lockedin.morning.learn.Planets
-import com.lockedin.morning.learn.Prefixes
-import com.lockedin.morning.learn.WhyItWorks
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -94,7 +52,7 @@ import kotlin.random.Random
 // ---------- Shared parts
 
 @Composable
-private fun Note(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Note(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 @Composable
 private fun SearchBox(q: String, label: String, set: (String) -> Unit) =
@@ -103,7 +61,7 @@ private fun SearchBox(q: String, label: String, set: (String) -> Unit) =
 @Composable
 private fun FactRow(label: String, value: String) =
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(label, Modifier.weight(0.4f), color = extra.muted)
+        MutedText(label, Modifier.weight(0.4f))
         Text(value, Modifier.weight(0.6f))
     }
 
@@ -122,7 +80,7 @@ private fun planetSpots(width: Float, gap: Float, minR: Float): List<Pair<Float,
 internal fun ColumnScope.PlanetsTool() {
     var at by rememberSaveable { mutableIntStateOf(2) }
     val p = Planets.ALL[at]
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         val ring = MaterialTheme.colorScheme.onSurface
         Canvas(
             Modifier.fillMaxWidth().height(128.dp)
@@ -143,10 +101,10 @@ internal fun ColumnScope.PlanetsTool() {
                 if (i == at) drawCircle(ring, r + 4.dp.toPx(), c, style = Stroke(2.dp.toPx()))
             }
         }
-        Text("Tap a planet, or pick one below. The sizes are to the same scale.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("Tap a planet, or pick one below. The sizes are to the same scale.")
     }
     Chips(Planets.ALL.map { it.name }, at) { at = it }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(p.name, style = MaterialTheme.typography.headlineSmall, color = tone.Sky)
         Text(p.fact, Modifier.padding(top = 4.dp, bottom = 8.dp), style = MaterialTheme.typography.bodyLarge)
         FactRow("From the Sun", "Planet number ${p.order} of 8")
@@ -167,12 +125,12 @@ internal fun ColumnScope.AnimalsTool() {
     Chips(listOf("All") + Animals.GROUPS, g) { g = it }
     SearchBox(q, "Search the animals") { q = it }
     val hits = Animals.search(q, if (g == 0) null else Animals.GROUPS[g - 1])
-    Text(if (hits.size == 1) "1 animal" else "${hits.size} animals", color = extra.muted)
-    if (hits.isEmpty()) Text("No animal found.", color = extra.muted)
+    MutedText(if (hits.size == 1) "1 animal" else "${hits.size} animals")
+    if (hits.isEmpty()) MutedText("No animal found.")
     hits.forEach { a ->
         key(a.name) {
-            AppCard(Modifier.fillMaxWidth()) {
-                Text(a.name, style = MaterialTheme.typography.titleMedium)
+            FullCard {
+                MediumTitle(a.name)
                 Text(a.fact, style = MaterialTheme.typography.bodyLarge)
                 Text(a.group, style = MaterialTheme.typography.labelMedium, color = extra.muted)
             }
@@ -188,7 +146,7 @@ internal fun ColumnScope.BodyTool() {
     var q by rememberSaveable { mutableStateOf("") }
     var g by rememberSaveable { mutableIntStateOf(0) }
     var pick by rememberSaveable { mutableIntStateOf(Random.nextInt(Body.ALL.size)) }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("Did you know?", style = MaterialTheme.typography.labelLarge, color = extra.muted)
         Text(Body.ALL[pick].text, Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.titleLarge)
         Text(Body.ALL[pick].group, style = MaterialTheme.typography.labelMedium, color = tone.Rose)
@@ -202,11 +160,11 @@ internal fun ColumnScope.BodyTool() {
     Chips(listOf("All") + Body.GROUPS, g) { g = it }
     SearchBox(q, "Search the facts") { q = it }
     val hits = Body.search(q, if (g == 0) null else Body.GROUPS[g - 1])
-    Text(if (hits.size == 1) "1 fact" else "${hits.size} facts", color = extra.muted)
-    if (hits.isEmpty()) Text("No fact found.", color = extra.muted)
+    MutedText(if (hits.size == 1) "1 fact" else "${hits.size} facts")
+    if (hits.isEmpty()) MutedText("No fact found.")
     hits.forEach { f ->
         key(f.text) {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Text(f.text, style = MaterialTheme.typography.bodyLarge)
                 Text(f.group, style = MaterialTheme.typography.labelMedium, color = extra.muted)
             }
@@ -225,8 +183,8 @@ internal fun ColumnScope.NatoTool() {
     OutlinedTextField(text, { text = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Type a word or a code") },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None))
     val spelled = Nato.spell(text)
-    AppCard(Modifier.fillMaxWidth()) {
-        if (spelled.isEmpty()) Text("Type letters or digits. The code word for each one shows here.", color = extra.muted)
+    FullCard {
+        if (spelled.isEmpty()) MutedText("Type letters or digits. The code word for each one shows here.")
         else {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 spelled.forEach { s ->
@@ -244,13 +202,13 @@ internal fun ColumnScope.NatoTool() {
     SectionTitle("The table")
     SearchBox(q, "Search a letter or a word") { q = it }
     val rows = Nato.search(q)
-    if (rows.isEmpty()) Text("Nothing found.", color = extra.muted)
+    if (rows.isEmpty()) MutedText("Nothing found.")
     rows.forEach { s ->
         key(s.symbol) {
             AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text(s.symbol.toString(), Modifier.widthIn(min = 28.dp), style = MaterialTheme.typography.headlineSmall, color = tone.Sky, fontWeight = FontWeight.Bold)
-                    Text(if (s.say == s.word) s.word else "${s.word} (say ${s.say})", style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(if (s.say == s.word) s.word else "${s.word} (say ${s.say})")
                 }
             }
         }
@@ -288,8 +246,8 @@ internal fun ColumnScope.BrailleTool() {
     OutlinedTextField(text, { text = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Type some text") },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None))
     val cells = Braille.encode(text)
-    AppCard(Modifier.fillMaxWidth()) {
-        if (cells.isEmpty()) Text("Type letters or digits. The braille cells show here.", color = extra.muted)
+    FullCard {
+        if (cells.isEmpty()) MutedText("Type letters or digits. The braille cells show here.")
         else FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             cells.forEachIndexed { i, c -> key(i) { BrailleCell(c.dots, c.label) } }
         }
@@ -298,7 +256,7 @@ internal fun ColumnScope.BrailleTool() {
     SectionTitle("The alphabet")
     SearchBox(q, "Search a letter or a digit") { q = it }
     val hits = Braille.search(q)
-    if (hits.isEmpty()) Text("Nothing found.", color = extra.muted)
+    if (hits.isEmpty()) MutedText("Nothing found.")
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         hits.forEach { (c, d) -> key(c) { BrailleCell(d, c.toString(), 38.dp) } }
     }
@@ -314,15 +272,15 @@ internal fun ColumnScope.PrefixesTool() {
     var secs by rememberSaveable { mutableStateOf("") }
     SectionTitle("Convert")
     DecimalField(value, "A number") { value = it }
-    Text("This number is in:", color = extra.muted)
+    MutedText("This number is in:")
     Chips(Prefixes.ALL.map { it.name }, from) { from = it }
     val f = Prefixes.ALL[from]
-    AppCard(Modifier.fillMaxWidth()) {
-        if (value.isBlank()) Text("Type a number. It shows in every other prefix.", color = extra.muted)
-        else if (Prefixes.convert(value, f, f) == null) Text("Type a number with digits only.", color = extra.muted)
+    FullCard {
+        if (value.isBlank()) MutedText("Type a number. It shows in every other prefix.")
+        else if (Prefixes.convert(value, f, f) == null) MutedText("Type a number with digits only.")
         else Prefixes.ALL.forEach { p ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (p.symbol.isEmpty()) p.name else "${p.name} (${p.symbol})", Modifier.weight(0.4f), color = extra.muted)
+                MutedText(if (p.symbol.isEmpty()) p.name else "${p.name} (${p.symbol})", Modifier.weight(0.4f))
                 Text(Prefixes.convert(value, f, p) ?: "", Modifier.weight(0.6f), style = MaterialTheme.typography.titleSmall)
             }
         }
@@ -331,22 +289,22 @@ internal fun ColumnScope.PrefixesTool() {
 
     SectionTitle("How big is a million?")
     BigSeconds.EXAMPLES.forEach { (name, s) ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("$name seconds", style = MaterialTheme.typography.labelLarge, color = extra.muted)
             Text("about " + BigSeconds.plain(s), style = MaterialTheme.typography.titleLarge, color = tone.Gold)
         }
     }
     DecimalField(secs, "Try your own number of seconds") { secs = it }
     secs.replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0 }?.let {
-        Text("about " + BigSeconds.plain(it), style = MaterialTheme.typography.titleMedium)
+        MediumTitle("about " + BigSeconds.plain(it))
     }
     Note("A year here is 365.25 days. The times are rounded.")
 
     SectionTitle("The prefixes")
     Prefixes.ALL.forEach { p ->
         key(p.name) {
-            AppCard(Modifier.fillMaxWidth()) {
-                Text(if (p.symbol.isEmpty()) "Base unit" else "${p.name} (${p.symbol})", style = MaterialTheme.typography.titleMedium)
+            FullCard {
+                MediumTitle(if (p.symbol.isEmpty()) "Base unit" else "${p.name} (${p.symbol})")
                 Text(if (p.power == 0) "10⁰ = 1" else "10^${p.power}", color = tone.Gold)
                 Text(p.example, style = MaterialTheme.typography.bodyMedium)
             }
@@ -370,10 +328,10 @@ internal fun ColumnScope.WhyTool() {
     }
     if (pick < 0) SearchBox(q, "Search the questions") { q = it }
     val hits = if (pick >= 0) listOf(WhyItWorks.ALL[pick]) else WhyItWorks.search(q)
-    if (hits.isEmpty()) Text("Nothing found.", color = extra.muted)
+    if (hits.isEmpty()) MutedText("Nothing found.")
     hits.forEach { w ->
         key(w.question) {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Text(w.question, style = MaterialTheme.typography.titleMedium, color = tone.Sky)
                 Text(w.answer, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge)
             }
@@ -394,26 +352,26 @@ internal fun ColumnScope.HistoryTool() {
     var open by rememberSaveable { mutableStateOf(false) }
     val date = LocalDate.ofEpochDay(epoch)
     AppCard(Modifier.fillMaxWidth(), onClick = { open = true }) {
-        Text(if (date == today) "Today" else "Chosen day", color = extra.muted)
+        MutedText(if (date == today) "Today" else "Chosen day")
         Text(DAY_LONG.format(date), style = MaterialTheme.typography.titleLarge)
-        Text("Tap to pick another day", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("Tap to pick another day")
     }
     if (date != today) GhostButton("Back to today", Modifier.fillMaxWidth()) { epoch = today.toEpochDay() }
     if (open) {
         val state = rememberDatePickerState(initialSelectedDateMillis = date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
         DatePickerDialog({ open = false }, confirmButton = {
-            TextButton({
+            TextAction("OK") {
                 state.selectedDateMillis?.let { epoch = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay() }
                 open = false
-            }) { Text("OK") }
-        }, dismissButton = { TextButton({ open = false }) { Text("Cancel") } }) { DatePicker(state) }
+            }
+        }, dismissButton = { TextAction("Cancel") { open = false } }) { DatePicker(state) }
     }
     val found = History.on(date)
     val shown = LocalDate.of(2024, found.month, found.day)
     if (!found.exact) Note("This day has no events in the list. Here is the next day that has some: ${DAY_LONG.format(shown)}.")
     found.events.forEach { e ->
         key(e.year to e.text) {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(e.year.toString(), Modifier.widthIn(min = 56.dp), style = MaterialTheme.typography.titleLarge, color = tone.Gold, fontWeight = FontWeight.Bold)
                     Text(e.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
@@ -465,14 +423,14 @@ internal fun ColumnScope.IdiomsTool() {
     if (q.isBlank()) Note("Type a word to search. For example: cat, happy or start.")
     else {
         val hits = Idioms.search(q)
-        if (hits.isEmpty()) Text("No idiom found.", color = extra.muted)
+        if (hits.isEmpty()) MutedText("No idiom found.")
         hits.forEach { h -> key(h) { IdiomCard(h, favs, full, ::save) } }
     }
 
     SectionTitle("Your favourites (${favs.size})")
     if (favs.isEmpty()) Note("Tap the star to keep an idiom here. Your favourite idioms stay on your phone.")
     favs.sorted().forEach { f -> key(f) { IdiomCard(f, favs, full, ::save) } }
-    Spacer(Modifier.height(4.dp))
+    VerticalGap(4.dp)
 }
 
 // ---------- Flag colours
@@ -512,8 +470,8 @@ private fun ColumnScope.FlagList() {
     var q by rememberSaveable { mutableStateOf("") }
     SearchBox(q, "Search a country or a colour") { q = it }
     val hits = Flags.search(q)
-    Text("${hits.size} countries", color = extra.muted)
-    if (hits.isEmpty()) Text("No country found.", color = extra.muted)
+    MutedText("${hits.size} countries")
+    if (hits.isEmpty()) MutedText("No country found.")
     hits.forEach { f ->
         key(f.name) {
             AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(14.dp)) {
@@ -524,7 +482,7 @@ private fun ColumnScope.FlagList() {
                         else Text("Not drawn", style = MaterialTheme.typography.labelMedium, color = extra.muted)
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(f.name, style = MaterialTheme.typography.titleMedium)
+                        MediumTitle(f.name)
                         Text(f.colours.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium, color = extra.muted)
                     }
                 }
@@ -543,9 +501,9 @@ private fun ColumnScope.FlagQuiz() {
     val question = remember(seed) { Flags.question(Random(seed)) }
     val answered = picked.isNotEmpty()
     GameScore(right, asked)
-    AppCard(Modifier.fillMaxWidth()) {
-        Text("Which country is this flag?", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(10.dp))
+    FullCard {
+        MediumTitle("Which country is this flag?")
+        VerticalGap(10.dp)
         FlagView(question.answer.spec!!, Modifier.widthIn(max = 260.dp).fillMaxWidth().align(Alignment.CenterHorizontally))
     }
     question.choices.forEach { c ->

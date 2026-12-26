@@ -1,41 +1,16 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,12 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -57,18 +27,11 @@ import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.learn.Chem
 import com.lockedin.morning.learn.Toon
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlin.math.sin
 
 // The dark green of a lab bench, in both themes: the white atoms need it.
@@ -130,7 +93,7 @@ fun ChemScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Chemist
                     Chem.EQUATIONS.filter { it.level == l }.forEachIndexed { i, e ->
                         if (i > 0) GroupLine(16.dp)
                         Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen("chem/e/${e.id}") }.heightIn(min = 62.dp).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text(e.title, style = MaterialTheme.typography.titleMedium); Text(e.text, color = extra.muted, style = MaterialTheme.typography.bodyMedium) }
+                            Column(Modifier.weight(1f)) { MediumTitle(e.title); Text(e.text, color = extra.muted, style = MaterialTheme.typography.bodyMedium) }
                             if ("e:${e.id}" in done) Icon(Icons.Rounded.Check, "Done", tint = tone.Mint)
                         }
                     }
@@ -270,11 +233,11 @@ fun MoleculeScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                         val el = Chem.ELEMENTS.getValue(e); val on = pick == e
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else extra.card).border(1.5.dp, if (on) MaterialTheme.colorScheme.primary else extra.stroke, RoundedCornerShape(18.dp)).semantics(true) { contentDescription = "${el.name}, ${el.bonds} ${if (el.bonds == 1) "bond" else "bonds"}"; selected = on }
                             .clickable(role = Role.Button) { pick = e }.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Atom(e, Modifier.size(30.dp)); Text(e, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium); Text(if (el.bonds == 1) "1 bond" else "${el.bonds} bonds", color = extra.muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            Atom(e, Modifier.size(30.dp)); MediumTitle(e, Modifier.padding(top = 4.dp)); Text(if (el.bonds == 1) "1 bond" else "${el.bonds} bonds", color = extra.muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                         }
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
             }
             if (won) { val then = Chem.MOLECULES.getOrNull(Chem.MOLECULES.indexOf(m) + 1); if (then != null) BigButton("Next: ${then.name.lowercase()}") { onOpen("chem/m/${then.id}") } else BigButton("All of Chemistry", onClick = onBack) }
             else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { GhostButton("Undo", Modifier.weight(1f)) { past.lastOrNull()?.let { b = it; past = past.dropLast(1) } }; GhostButton("Show me", Modifier.weight(1f)) { shown = true; b = m.board } }

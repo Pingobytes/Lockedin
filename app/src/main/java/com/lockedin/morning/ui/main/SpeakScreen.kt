@@ -10,23 +10,9 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Mic
@@ -34,25 +20,15 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
@@ -62,24 +38,11 @@ import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.learn.Speak
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.Ring
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Tabs
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.onColor
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import java.util.Locale
 
 /** Says a sentence, listens to you, and gives back what it heard. Speaking practice and Dictation use it, on the main thread. */
@@ -205,7 +168,7 @@ private fun Say(voice: Voice, tag: String, lines: List<Speak.Line>, at: Int, go:
                 Text("${Speak.language(tag).name}, ${at + 1} of ${lines.size}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
                 if (best != null) Text("Best: $best%", style = MaterialTheme.typography.labelLarge, color = extra.muted)
             }
-            Spacer(Modifier.height(26.dp))
+            VerticalGap(26.dp)
             val r = result
             val gap = if (tag.startsWith("ja")) 1.dp else 9.dp
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -216,7 +179,7 @@ private fun Say(voice: Voice, tag: String, lines: List<Speak.Line>, at: Int, go:
                 }
             }
             if (line.meaning.isNotEmpty()) Text(line.meaning, style = MaterialTheme.typography.bodyLarge, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
-            Spacer(Modifier.height(22.dp))
+            VerticalGap(22.dp)
             // Your voice as it comes in. Without a voice, a quiet line.
             val on = MaterialTheme.colorScheme.primary; val off = MaterialTheme.colorScheme.surfaceContainerHighest
             Canvas(Modifier.fillMaxWidth().height(84.dp).semantics { contentDescription = if (voice.listening) "The phone listens" else "" }) {
@@ -227,7 +190,7 @@ private fun Say(voice: Voice, tag: String, lines: List<Speak.Line>, at: Int, go:
                     drawLine(if (v > 0.03f) on else off, Offset(x, (size.height - h) / 2), Offset(x, (size.height + h) / 2), step * 0.5f, StrokeCap.Round)
                 }
             }
-            Spacer(Modifier.height(18.dp))
+            VerticalGap(18.dp)
             if (voice.problem.isNotEmpty()) Text(voice.problem, color = tone.Gold, textAlign = TextAlign.Center)
             else if (r != null) {
                 Text("${Speak.word(r.percent)}: ${r.percent}%", style = MaterialTheme.typography.headlineSmall, color = if (r.percent >= 75) tone.Mint else tone.Gold)
@@ -277,11 +240,11 @@ private fun Lines(tag: String, lines: List<Speak.Line>, setLang: (String) -> Uni
             }
         }
         SectionTitle("Your own sentences")
-        AppCard(Modifier.fillMaxWidth()) {
-            Text("Write one sentence on each line. Add the meaning after “=”, if you want.", color = extra.muted)
-            OutlinedTextField(own, { own = it.take(6000) }, Modifier.fillMaxWidth().padding(vertical = 12.dp), minLines = 3, placeholder = { Text("Hasta luego = See you later", color = extra.muted) })
+        FullCard {
+            MutedText("Write one sentence on each line. Add the meaning after “=”, if you want.")
+            OutlinedTextField(own, { own = it.take(6000) }, Modifier.fillMaxWidth().padding(vertical = 12.dp), minLines = 3, placeholder = { MutedText("Hasta luego = See you later") })
             BigButton("Save") { s.speakOwn = Speak.setOwn(s.speakOwn, tag, own) }
         }
-        Text("The speech service of your phone changes your voice into words. On some phones, it sends the sound to its maker, for example Google.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 12.dp))
+        SupportingText("The speech service of your phone changes your voice into words. On some phones, it sends the sound to its maker, for example Google.", modifier = Modifier.padding(top = 12.dp))
     }
 }

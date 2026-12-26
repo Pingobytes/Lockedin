@@ -2,6 +2,7 @@ package com.lockedin.morning.ui.puzzle
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,9 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.puzzle.*
 import com.lockedin.morning.ui.main.Choices
 import com.lockedin.morning.ui.main.DText
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.extra
+import com.lockedin.morning.ui.theme.*
 import kotlin.random.Random
 
 private val dash = PathEffect.dashPathEffect(floatArrayOf(12f, 10f))
@@ -154,7 +153,7 @@ internal fun EventGame(seed: Int, win: () -> Unit) {
             Text("$value · ${if (most) "at most" else "at least"} $goal", color = if (ok) extra.success else extra.warning)
         }
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         meter("Money", cost, l.budget, true)
         meter("Guests", guests, l.guests, false)
         meter("Hours of work", hours, l.hours, true)
@@ -186,7 +185,7 @@ internal fun DealGame(seed: Int, win: () -> Unit) {
     val over = deal != null || round > Bargain.ROUNDS
     fun words(s: List<Int>) = Bargain.things.indices.filter { s[it] > 0 }.joinToString { "${s[it]} ${Bargain.things[it].first}" }.ifBlank { "nothing" }
     DText("You move into a room with Robin. There are 1 desk, 2 shelves and 3 plants. You see your own points. You do not see Robin’s points. Both of you have 10 points in total.")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Bargain.things.forEachIndexed { i, (name, count) ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("$name · ${l.mine[i]} ${if (l.mine[i] == 1) "point" else "points"} each", Modifier.weight(1f))
@@ -246,7 +245,7 @@ internal fun VoteGame(win: () -> Unit) {
         val points = Ballot.points(e, rule)
         val w = Ballot.winner(e, rule)
         val m = rememberTextMeasurer()
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("${e.name} · ${w?.let { "$it wins" } ?: "Tie"}", style = MaterialTheme.typography.titleSmall)
             DText(e.note + " " + e.ranks.joinToString { (n, o) -> "$n voters: ${o.toList().joinToString(" › ")}" })
             Scene("Points: " + points.entries.joinToString { "${it.key} ${it.value}" }, 3.4f) {
@@ -260,7 +259,7 @@ internal fun VoteGame(win: () -> Unit) {
             }
         }
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         checks.forEach { Text((if (it.ok) "✓ " else "✗ ") + it.text, color = if (it.ok) extra.success else extra.muted) }
     }
     if (good == 3) Verdict(true, "Three of four is the most that you can get here. In “Circle”, somebody always wins only because a loser takes part. For three or more people, no ranking rule is fair in every way. Kenneth Arrow proved a result of this kind in 1951.")

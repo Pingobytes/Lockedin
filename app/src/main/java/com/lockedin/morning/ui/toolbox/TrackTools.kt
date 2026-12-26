@@ -2,48 +2,27 @@ package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.DatePicker
-import com.lockedin.morning.ui.theme.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -51,16 +30,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.DateSums
-import com.lockedin.morning.learn.Scoreboard
-import com.lockedin.morning.learn.World
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.main.Confirm
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -69,9 +40,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.*
 
 @Composable
 private fun Crown(on: Boolean) {
@@ -100,7 +69,7 @@ internal fun ColumnScope.ScoreTool() {
 
     board.players.forEachIndexed { i, p ->
         key(i) {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(p.name, Modifier.weight(1f).clickable(onClickLabel = "Change the name") { renaming = i },
                         style = MaterialTheme.typography.titleLarge, color = colors[i % colors.size])
@@ -117,14 +86,14 @@ internal fun ColumnScope.ScoreTool() {
     }
     Stepper("Players", board.players.size, Scoreboard.MIN_PLAYERS..Scoreboard.MAX_PLAYERS) { save(Scoreboard.count(board, it)) }
     val steps = listOf(1, 2, 5, 10)
-    Text("Points for each tap", color = extra.muted)
+    MutedText("Points for each tap")
     Chips(steps.map { "$it" }, steps.indexOf(board.step)) { own = ""; save(board.copy(step = steps[it])) }
     OutlinedTextField(own, { v ->
         own = v.filter { it.isDigit() }.take(4)
         own.toIntOrNull()?.takeIf { it in 1..1000 }?.let { save(board.copy(step = it)) }
     }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Your own step, 1 to 1000") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
     GhostButton("Reset the scores") { reset = true }
-    Text("Tap a name to change it. The scores are saved.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Tap a name to change it. The scores are saved.")
 
     if (reset) Confirm("Reset the scores?", "All scores go back to 0. The names stay.", "Reset", { reset = false }) { save(Scoreboard.reset(board)) }
     board.players.getOrNull(renaming)?.let { p ->
@@ -133,8 +102,8 @@ internal fun ColumnScope.ScoreTool() {
             onDismissRequest = { renaming = -1 },
             title = { Text("Name of the player") },
             text = { OutlinedTextField(name, { name = it.take(20) }, singleLine = true, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)) },
-            confirmButton = { TextButton({ save(Scoreboard.rename(board, renaming, name)); renaming = -1 }) { Text("Save") } },
-            dismissButton = { TextButton({ renaming = -1 }) { Text("Cancel") } },
+            confirmButton = { TextAction("Save") { save(Scoreboard.rename(board, renaming, name)); renaming = -1 } },
+            dismissButton = { TextAction("Cancel") { renaming = -1 } },
         )
     }
 }
@@ -174,38 +143,38 @@ internal fun ColumnScope.WorldClockTool() {
     val here = ZoneId.systemDefault()
     fun save(list: List<String>) { App.settings.toolCities = World.write(list) }
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             DayDial(mine)
             Column(Modifier.weight(1f)) {
-                Text(if (quarter < 0) "Your time now" else "At my time", color = extra.muted)
+                MutedText(if (quarter < 0) "Your time now" else "At my time")
                 Text(CLOCK.format(mine), style = MaterialTheme.typography.headlineMedium)
             }
         }
         Slider((if (quarter < 0) mine.hour * 4 + mine.minute / 15 else quarter).toFloat(), { quarter = it.toInt() },
             Modifier.semantics { contentDescription = "Choose a time of today" }, valueRange = 0f..95f, steps = 94)
-        if (quarter >= 0) TextButton({ quarter = -1 }) { Text("Back to now") }
+        if (quarter >= 0) TextAction("Back to now") { quarter = -1 }
     }
     cities.forEach { id ->
         key(id) {
             val t = World.at(mine, here, ZoneId.of(id))
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     DayDial(t.time)
                     Column(Modifier.weight(1f)) {
-                        Text(World.city(id), style = MaterialTheme.typography.titleMedium)
+                        MediumTitle(World.city(id))
                         Text(CLOCK.format(t.time), style = MaterialTheme.typography.headlineMedium)
-                        Text("${World.day(t.dayShift)}, ${World.ahead(t.aheadMinutes).lowercase()}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        SupportingText("${World.day(t.dayShift)}, ${World.ahead(t.aheadMinutes).lowercase()}")
                     }
                 }
-                TextButton({ save(cities - id) }) { Text("Remove") }
+                TextAction("Remove") { save(cities - id) }
             }
         }
     }
     if (cities.size < World.MAX) {
         OutlinedTextField(q, { q = it.take(30) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Add a city") })
         val hits = World.search(zones, q).filter { it !in cities }
-        if (q.isNotBlank() && hits.isEmpty()) Text("No city found. Try a big city in the same time zone.", color = extra.muted)
+        if (q.isNotBlank() && hits.isEmpty()) MutedText("No city found. Try a big city in the same time zone.")
         hits.take(8).forEach { id -> GhostButton("${World.city(id)} (${id.substringBefore('/')})") { save(cities + id); q = "" } }
     }
 }
@@ -217,17 +186,17 @@ private val LONG_DATE = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
 private fun DateRow(label: String, day: Long, set: (Long) -> Unit) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
     AppCard(Modifier.fillMaxWidth(), onClick = { open = true }) {
-        Text(label, color = extra.muted)
-        Text(LONG_DATE.format(LocalDate.ofEpochDay(day)), style = MaterialTheme.typography.titleMedium)
+        MutedText(label)
+        MediumTitle(LONG_DATE.format(LocalDate.ofEpochDay(day)))
     }
     if (open) {
         val state = rememberDatePickerState(initialSelectedDateMillis = LocalDate.ofEpochDay(day).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
         DatePickerDialog({ open = false }, confirmButton = {
-            TextButton({
+            TextAction("OK") {
                 state.selectedDateMillis?.let { set(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()) }
                 open = false
-            }) { Text("OK") }
-        }, dismissButton = { TextButton({ open = false }) { Text("Cancel") } }) { DatePicker(state) }
+            }
+        }, dismissButton = { TextAction("Cancel") { open = false } }) { DatePicker(state) }
     }
 }
 
@@ -256,9 +225,9 @@ private fun Leaf(date: LocalDate) {
 }
 
 @Composable
-private fun Answer(big: String, more: String) = AppCard(Modifier.fillMaxWidth()) {
+private fun Answer(big: String, more: String) = FullCard {
     Text(big, style = MaterialTheme.typography.headlineMedium, color = tone.Gold)
-    Spacer(Modifier.height(4.dp))
+    VerticalGap(4.dp)
     Text(more)
 }
 

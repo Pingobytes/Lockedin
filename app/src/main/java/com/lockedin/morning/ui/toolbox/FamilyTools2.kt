@@ -1,21 +1,11 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -27,15 +17,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,36 +29,23 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Allowance
-import com.lockedin.morning.learn.Fam
-import com.lockedin.morning.learn.FairChores
-import com.lockedin.morning.learn.Feelings
-import com.lockedin.morning.learn.ISpy
-import com.lockedin.morning.learn.NoRepeat
-import com.lockedin.morning.learn.Scavenger
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.main.Confirm
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import java.time.LocalDate
 import java.util.Random
 
 private fun today(): Long = LocalDate.now().toEpochDay()
 
 @Composable
-private fun Note(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Note(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 // ---------- Allowance tracker
 
@@ -94,15 +64,15 @@ internal fun ColumnScope.AllowanceTool() {
     val balance = Allowance.balance(s)
     val today = today()
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(if (s.child.isBlank()) "Balance" else "${s.child}'s balance", style = MaterialTheme.typography.labelLarge, color = extra.muted)
         Text(Fam.money(balance.coerceIn(-9_999_999L, 99_999_999L).toInt()), Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.displayMedium.copy(fontSize = fixedSp(52.dp), lineHeight = fixedSp(58.dp), fontFeatureSettings = "tnum"),
             color = if (balance < 0) tone.Rose else tone.Mint)
         if (s.goal > 0) {
             LinearProgressIndicator(progress = { Allowance.progress(s) }, Modifier.fillMaxWidth(), color = tone.Gold)
-            Text("${if (s.goalName.isBlank()) "Savings goal" else s.goalName}: ${Fam.money(s.goal)}" +
-                if (balance >= s.goal) ". You did it!" else ". ${(Allowance.progress(s) * 100).toInt()}% there.", color = extra.muted)
+            MutedText("${if (s.goalName.isBlank()) "Savings goal" else s.goalName}: ${Fam.money(s.goal)}" +
+                if (balance >= s.goal) ". You did it!" else ". ${(Allowance.progress(s) * 100).toInt()}% there.")
         }
     }
 
@@ -116,7 +86,7 @@ internal fun ColumnScope.AllowanceTool() {
     }
     if (s.weekly > 0) GhostButton("Add the weekly amount (${Fam.money(s.weekly)})") { save(Allowance.add(s, s.weekly, today, "Weekly amount")) }
 
-    Text("Set up", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Set up")
     OutlinedTextField(child, { child = it.replace("\n", "").take(20); save(s.copy(child = Fam.clean(child, 20))) }, Modifier.fillMaxWidth(), singleLine = true,
         label = { Text("Child name") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
     OutlinedTextField(weekly, { weekly = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(10); save(s.copy(weekly = Fam.cents(weekly) ?: 0)) },
@@ -127,7 +97,7 @@ internal fun ColumnScope.AllowanceTool() {
         Modifier.fillMaxWidth(), singleLine = true, label = { Text("Savings goal amount") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
 
     if (s.lines.isNotEmpty()) {
-        Text("Last lines", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("Last lines")
         s.lines.take(20).forEachIndexed { i, l ->
             key(i) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -135,7 +105,7 @@ internal fun ColumnScope.AllowanceTool() {
                         color = if (l.cents > 0) tone.Mint else tone.Rose)
                     Column(Modifier.weight(1f)) {
                         Text(l.note.ifBlank { "—" })
-                        Text(dayName(l.day, today), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        SupportingText(dayName(l.day, today))
                     }
                     IconButton({ save(s.copy(lines = s.lines.filterIndexed { k, _ -> k != i })) }) { Icon(Icons.Rounded.Close, "Delete the line ${l.note}") }
                 }
@@ -226,10 +196,10 @@ internal fun ColumnScope.ChoreTool() {
         return if (w.isEmpty() || list.size >= max || list.any { it.equals(w, true) }) list.joinToString("\n") else (list + w).joinToString("\n")
     }
 
-    Text("Who helps?", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Who helps?")
     AddField("Name", names.size < 12) { people = add(names, it, 12) }
     WordChips(names) { i -> people = names.filterIndexed { k, _ -> k != i }.joinToString("\n") }
-    Text("What are the chores?", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("What are the chores?")
     AddField("Chore, for example Set the table", jobs.size < 30) { chores = add(jobs, it, 30) }
     WordChips(jobs) { i -> chores = jobs.filterIndexed { k, _ -> k != i }.joinToString("\n") }
 
@@ -238,11 +208,11 @@ internal fun ColumnScope.ChoreTool() {
         return
     }
     val result = remember(people, chores, seed) { FairChores.assign(names, jobs, Random(seed)) }
-    Text("Who does what", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Who does what")
     names.forEachIndexed { i, n ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text(n, style = MaterialTheme.typography.titleMedium, color = colors[i % colors.size])
-            if (result[i].isEmpty()) Text("Free time today!", color = extra.muted) else result[i].forEach { Text("• $it") }
+            if (result[i].isEmpty()) MutedText("Free time today!") else result[i].forEach { Text("• $it") }
         }
     }
     BigButton("Reshuffle", color = tone.Iris) { seed = Random().nextLong() }
@@ -302,7 +272,7 @@ private fun DrawScope.drawFace(k: Int, base: Color, ink: Color, drop: Color, pin
 @Composable
 internal fun ColumnScope.FeelingsTool() {
     var sel by rememberSaveable { mutableIntStateOf(-1) }
-    Text("How do you feel? Tap a face.", color = extra.muted)
+    MutedText("How do you feel? Tap a face.")
     Feelings.ALL.indices.chunked(3).forEach { row ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             row.forEach { k ->
@@ -318,13 +288,13 @@ internal fun ColumnScope.FeelingsTool() {
         }
     }
     Feelings.ALL.getOrNull(sel)?.let { f ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Face(sel, Modifier.size(72.dp))
                 Text(f.name, style = MaterialTheme.typography.headlineSmall)
             }
             Text(f.line, style = MaterialTheme.typography.bodyLarge)
-            Text("Things to try", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            MediumTitle("Things to try", modifier = Modifier.padding(top = 8.dp))
             f.tries.forEach { Text("• $it") }
         }
     }

@@ -6,82 +6,31 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AccessibilityNew
-import androidx.compose.material.icons.rounded.BatteryStd
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.FlashlightOn
-import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Photo
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -100,27 +49,21 @@ import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.guard.Morning
 import com.lockedin.morning.guard.Night
 import com.lockedin.morning.guard.Study
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Mine
-import com.lockedin.morning.learn.Parking
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.lock.DoneInfo
 import com.lockedin.morning.ui.lock.LockActivity
 import com.lockedin.morning.ui.lock.LockPage
 import com.lockedin.morning.ui.lock.PlayerState
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.LockTheme
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
 import com.lockedin.morning.ui.widget.HomeWidget
 import com.lockedin.morning.ui.widget.LockedInWidgetReceiver
 import com.lockedin.morning.ui.widget.SkyWidgetReceiver
 import com.lockedin.morning.ui.widget.StudyWidgetReceiver
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 /**
  * Pages that are not in the app: the lock screens (the real ones), the home screen of the phone, the notifications,
@@ -293,7 +236,7 @@ private fun Shade(what: String, s: Show) {
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
+        VerticalGap(6.dp)
         when (what) {
             "card" -> PocketNote()
             "live" -> LiveNote()
@@ -334,13 +277,13 @@ private fun LiveNote() {
             AppBadge(Modifier.size(34.dp))
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(App.lock.studySubject.substringAfter(' ').ifEmpty { "Biology" }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
-                Text(if (run) "The timer runs" else "The timer is stopped", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+                SupportingText(if (run) "The timer runs" else "The timer is stopped")
             }
             Text(Time.clock(left), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
         }
         val part = 1f - left / App.lock.studyGoalSec.coerceAtLeast(1).toFloat(); val c = MaterialTheme.colorScheme.primary; val t = extra.cardHigh
         Canvas(Modifier.fillMaxWidth().padding(vertical = 12.dp).height(8.dp)) { drawRoundRect(t, cornerRadius = CornerRadius(size.height)); drawRoundRect(c, size = Size(size.width * part.coerceIn(0.02f, 1f), size.height), cornerRadius = CornerRadius(size.height)) }
-        Row { TextButton({ if (Study.running()) Study.hold() else Study.resume() }) { Text(if (run) "Pause" else "Start") }; TextButton({ Study.breakNow() }) { Text("Take a break") } }
+        Row { TextButton({ if (Study.running()) Study.hold() else Study.resume() }) { Text(if (run) "Pause" else "Start") }; TextAction("Take a break") { Study.breakNow() } }
     }
 }
 
@@ -430,7 +373,7 @@ private fun AndroidSettings(what: String, s: Show) {
             rows.forEach { (i, t) ->
                 Row(Modifier.fillMaxWidth().clickable { if (t == "Locked In") page = 1 }.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (t == "Locked In") AppBadge(Modifier.size(30.dp)) else Icon(i, null, Modifier.size(30.dp), extra.muted)
-                    Column(Modifier.padding(start = 16.dp)) { Text(t, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium); Text(if (t == "Locked In" && on) "On" else "Off", color = extra.muted, style = MaterialTheme.typography.bodySmall) }
+                    Column(Modifier.padding(start = 16.dp)) { Text(t, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium); SupportingText(if (t == "Locked In" && on) "On" else "Off") }
                 }
             }
         } else {
@@ -440,7 +383,7 @@ private fun AndroidSettings(what: String, s: Show) {
             Text("Locked In uses this to see which app is open, so that it can show the lesson and the gate. It never reads your messages.", Modifier.padding(6.dp, 16.dp), extra.muted, MaterialTheme.typography.bodyMedium)
         }
     }
-    if (ask) AlertDialog({ ask = false }, { TextButton({ ask = false; on = true }) { Text("Allow") } }, title = { Text("Allow Locked In to have full control of your device?") }, dismissButton = { TextButton({ ask = false }) { Text("Deny") } })
+    if (ask) AlertDialog({ ask = false }, { TextAction("Allow") { ask = false; on = true } }, title = { Text("Allow Locked In to have full control of your device?") }, dismissButton = { TextAction("Deny") { ask = false } })
 }
 
 // ------------------------------------------------------------------ the PC and the sticker

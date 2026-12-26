@@ -1,45 +1,28 @@
 package com.lockedin.morning.ui.main
 
 import android.app.AlarmManager
-import com.lockedin.morning.ui.theme.askTime
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.ui.theme.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -51,12 +34,6 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.Checkin
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Sleep
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 private val MOON = Color(0xFFFFE6AE)
@@ -143,7 +120,7 @@ fun SleepScreen(onBack: () -> Unit) = GrowPage("Sleep check", onBack) { pad ->
         NightChart(nights)
         val avg = Sleep.average(nights)
         Text(if (avg == null) "No average yet" else "Average: %.1f of 5".format(avg), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
-        Text(Sleep.line(nights), color = extra.muted, modifier = Modifier.padding(top = 4.dp))
+        MutedText(Sleep.line(nights), modifier = Modifier.padding(top = 4.dp))
 
         SectionTitle("How did you sleep?")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -168,21 +145,21 @@ fun SleepScreen(onBack: () -> Unit) = GrowPage("Sleep check", onBack) { pad ->
 
         SectionTitle("Bedtime tonight")
         val (wake, from) = Sleep.wake(remember(day) { alarmMin(ctx) }, own, s.nightLock, s.nightUntilMin)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text(Time.hhmm(Sleep.bedtime(wake, hours)), style = MaterialTheme.typography.displayMedium)
             Text("Wake at ${Time.hhmm(wake)}, from ${from.label}. This gives $hours hours of sleep and ${Sleep.SETTLE} minutes to fall asleep.",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted)
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(7, 8, 9).forEach { h -> SelectChip("$h hours", hours == h) { s.sleepHours = h } }
             }
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             GhostButton("Set my wake time") {
                 val start = if (own >= 0) own else wake
                 askTime(ctx, start) { s.wakeAt = it }
             }
             if (own >= 0) GhostButton("Clear my wake time", Modifier.padding(top = 8.dp), color = extra.muted) { s.wakeAt = -1 }
         }
-        Text("These are your own answers. This is not medical advice.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 14.dp))
+        SupportingText("These are your own answers. This is not medical advice.", modifier = Modifier.padding(top = 14.dp))
     }
 }

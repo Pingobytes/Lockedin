@@ -4,42 +4,26 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Close
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -56,19 +40,6 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Money
 import com.lockedin.morning.learn.WaitBuy
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Tabs
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -149,7 +120,7 @@ private fun Spending(state: Money.State) {
         GhostButton("Cancel") { adding = false }
     }
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton({ back++ }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Month before") }
             Text(month.format(DateTimeFormatter.ofPattern("MMMM yyyy")), Modifier.weight(1f), textAlign = TextAlign.Center, color = extra.muted)
@@ -167,7 +138,7 @@ private fun Spending(state: Money.State) {
             val budget = state.budgets[c] ?: 0L
             val over = budget > 0 && spent > budget
             Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Set the budget") { budgetFor = c }.semantics(mergeDescendants = true) {}.run { this }, verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.width(16.dp))
+                HorizontalGap(16.dp)
                 Envelope(if (budget > 0) 1f - spent.toFloat() / budget else null, over, tone.Gold, Modifier.size(52.dp, 56.dp))
                 Column(Modifier.weight(1f)) {
                     LineRow(null, c, when {
@@ -177,7 +148,7 @@ private fun Spending(state: Money.State) {
                     })
                 }
             }
-            if (budget > 0) Row { Spacer(Modifier.width(16.dp)); Bar(spent.toFloat() / budget, Modifier.weight(1f), if (over) tone.Rose else tone.Gold, 5.dp); Spacer(Modifier.width(16.dp)) }
+            if (budget > 0) Row { HorizontalGap(16.dp); Bar(spent.toFloat() / budget, Modifier.weight(1f), if (over) tone.Rose else tone.Gold, 5.dp); HorizontalGap(16.dp) }
         }
     }
 
@@ -187,10 +158,10 @@ private fun Spending(state: Money.State) {
             onDismissRequest = { budgetFor = null },
             title = { Text("$c budget for a month") },
             text = { AmountField(text, "Amount") { text = it } },
-            confirmButton = { TextButton(enabled = (parse(text) ?: 0L) > 0, onClick = { Money.change { Money.budget(it, c, parse(text) ?: 0L) }; budgetFor = null }) { Text("Save") } },
+            confirmButton = { TextAction("Save", enabled = (parse(text) ?: 0L) > 0) { Money.change { Money.budget(it, c, parse(text) ?: 0L) }; budgetFor = null } },
             dismissButton = {
-                if (c in state.budgets) TextButton(onClick = { Money.change { Money.budget(it, c, 0) }; budgetFor = null }) { Text("Remove") }
-                else TextButton(onClick = { budgetFor = null }) { Text("Cancel") }
+                if (c in state.budgets) TextAction("Remove") { Money.change { Money.budget(it, c, 0) }; budgetFor = null }
+                else TextAction("Cancel") { budgetFor = null }
             },
         )
     }
@@ -272,18 +243,18 @@ private fun Savings(state: Money.State) {
     } else BigButton("New goal", enabled = state.goals.size < Money.MAX_GOALS) { adding = true }
 
     state.goals.forEach { g ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SavingsJar(g.fill, Modifier.size(76.dp, 92.dp))
-                Spacer(Modifier.width(14.dp))
+                HorizontalGap(14.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(g.name, style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(g.name)
                     Text("${money(g.saved)} of ${money(g.target)}", style = MaterialTheme.typography.bodyMedium)
                     Text(if (g.full) "Goal reached" else "${money(g.target - g.saved)} to go", style = MaterialTheme.typography.bodySmall, color = if (g.full) tone.Mint else extra.muted)
                 }
                 Remove(g.name) { Money.change { Money.removeGoal(it, g.id) } }
             }
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             GhostButton("Add or take out") { moveFor = g.id }
         }
     }
@@ -295,8 +266,8 @@ private fun Savings(state: Money.State) {
             onDismissRequest = { moveFor = 0 },
             title = { Text(g.name) },
             text = { AmountField(text, "Amount") { text = it } },
-            confirmButton = { TextButton(enabled = v > 0, onClick = { Money.change { Money.save(it, g.id, v) }; moveFor = 0 }) { Text("Add") } },
-            dismissButton = { TextButton(enabled = v > 0 && g.saved > 0, onClick = { Money.change { Money.save(it, g.id, -v) }; moveFor = 0 }) { Text("Take out") } },
+            confirmButton = { TextAction("Add", enabled = v > 0) { Money.change { Money.save(it, g.id, v) }; moveFor = 0 } },
+            dismissButton = { TextAction("Take out", enabled = v > 0 && g.saved > 0) { Money.change { Money.save(it, g.id, -v) }; moveFor = 0 } },
         )
     }
 }
@@ -330,10 +301,10 @@ private fun Bills(state: Money.State) {
     var amount by rememberSaveable { mutableStateOf("") }
     var day by rememberSaveable { mutableStateOf("") }
 
-    AppCard(Modifier.fillMaxWidth()) {
-        Text("Each month", color = extra.muted)
+    FullCard {
+        MutedText("Each month")
         Text(money(Money.billsTotal(state)), style = MaterialTheme.typography.displaySmall)
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         MonthDots(state.bills)
     }
     if (adding || state.bills.isEmpty()) {

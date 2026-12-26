@@ -3,37 +3,20 @@ package com.lockedin.morning.ui.toolbox
 import android.media.AudioTrack
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -50,25 +33,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Countdowns
-import com.lockedin.morning.learn.Dinner
-import com.lockedin.morning.learn.Eggs
-import com.lockedin.morning.learn.Oven
-import com.lockedin.morning.learn.Scaler
-import com.lockedin.morning.learn.Swaps
-import com.lockedin.morning.learn.typedNumber
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
 @Composable
-private fun Note(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Note(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 /** A one line text box that works with the kitchen tools. */
 @Composable
@@ -97,7 +68,7 @@ internal fun ColumnScope.ScalerTool() {
         style = MaterialTheme.typography.titleMedium, color = if (f != null) tone.Gold else extra.muted)
     lines.forEachIndexed { i, x ->
         val amount = Scaler.parse(x[0])
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WordField(x[0], "Amount", Modifier.weight(0.8f)) { set(i, 0, it.filter { c -> c.isDigit() || c in "./, " }) }
                 WordField(x[1], "Unit", Modifier.weight(1f)) { set(i, 1, it) }
@@ -135,7 +106,7 @@ internal fun ColumnScope.OvenTool() {
 
     SectionTitle("Gas mark table")
     Note("Tap a row to use it. A fan oven is about 20 °C lower.")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         for (g in Oven.GAS) {
             val here = t?.gas === g
             val color = if (here) tone.Gold else MaterialTheme.colorScheme.onSurface
@@ -146,16 +117,16 @@ internal fun ColumnScope.OvenTool() {
                 Text("${g.f} °F", Modifier.weight(1f), color = color)
                 Text("${g.fan} fan", Modifier.weight(1f), color = color)
             }
-            Text(g.word, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText(g.word)
         }
     }
     Note("Guide only. Ovens differ. An oven thermometer shows the real heat.")
 }
 
 @Composable
-private fun Result(label: String, value: String) = AppCard(Modifier.fillMaxWidth()) {
+private fun Result(label: String, value: String) = FullCard {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), color = extra.muted)
+        MutedText(label, Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.titleLarge, color = tone.Gold)
     }
 }
@@ -241,9 +212,9 @@ internal fun ColumnScope.SwapTool() {
     var q by rememberSaveable { mutableStateOf("") }
     val hits = Swaps.find(q)
     OutlinedTextField(q, { q = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Search, for example egg or sugar") })
-    Text(if (q.isBlank()) "${Swaps.ALL.size} swaps" else "${hits.size} found", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+    SupportingText(if (q.isBlank()) "${Swaps.ALL.size} swaps" else "${hits.size} found")
     if (hits.isEmpty()) Note("Nothing found. Try one word, like milk or flour.")
-    for (s in hits) AppCard(Modifier.fillMaxWidth()) {
+    for (s in hits) FullCard {
         Text(s.item, style = MaterialTheme.typography.titleMedium, color = tone.Mint)
         Text(s.use)
     }
@@ -280,11 +251,11 @@ internal fun ColumnScope.DinnerTool() {
             IconButton({ save(favs - f) }) { Icon(Icons.Rounded.Close, "Remove from saved dinners: ${Dinner.MEALS[f].name}") }
         }
     }
-    Spacer(Modifier.height(4.dp))
+    VerticalGap(4.dp)
 }
 
 @Composable
 private fun Column1(title: String, small: String, modifier: Modifier) = com.lockedin.morning.ui.theme.Column(modifier) {
     Text(title, style = MaterialTheme.typography.bodyLarge)
-    Text(small, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText(small)
 }

@@ -4,31 +4,17 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -39,14 +25,7 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.KeyDates
 import com.lockedin.morning.learn.Upkeep
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import java.time.format.DateTimeFormatter
 
 /** A ring that fills as the job comes due, with a picture of the job inside. */
@@ -123,18 +102,18 @@ fun UpkeepScreen(onBack: () -> Unit) = LifePage("Car and home", onBack) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             listOf(Upkeep.Pic.Alarm to 0.3f, Upkeep.Pic.Car to 0.65f, Upkeep.Pic.Washer to 0.9f).forEach { (p, f) -> DueRing(f, p, tone.Gold, Modifier.size(84.dp)) }
         }
-        Text("Small jobs stop big repairs. Pick one below to start.", color = extra.muted)
+        MutedText("Small jobs stop big repairs. Pick one below to start.")
     }
 
     jobs.forEach { j ->
         val left = j.left(today)
         val color = when { left <= 0 -> tone.Rose; j.part(today) >= 0.75f -> tone.Gold; else -> tone.Mint }
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 DueRing(j.part(today), j.pic, color, Modifier.size(76.dp))
-                Spacer(Modifier.width(14.dp))
+                HorizontalGap(14.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(j.name, style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(j.name)
                     Text(when {
                         j.doneOn(today) -> "Done today"
                         j.last.isEmpty() -> "Due now"
@@ -142,17 +121,17 @@ fun UpkeepScreen(onBack: () -> Unit) = LifePage("Car and home", onBack) {
                         left == 0L -> "Due today"
                         else -> "Due ${KeyDates.inWords(left)}"
                     }, style = MaterialTheme.typography.bodyMedium, color = color)
-                    Text(Upkeep.every(j.every, j.months), style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                    Text(if (j.history.isEmpty()) "Last done: not sure" else "Done: " + j.history.asReversed().take(4).joinToString(", ") {
+                    SupportingText(Upkeep.every(j.every, j.months))
+                    SupportingText(if (j.history.isEmpty()) "Last done: not sure" else "Done: " + j.history.asReversed().take(4).joinToString(", ") {
                         Time.parse(it)?.format(DateTimeFormatter.ofPattern("d MMM yy")) ?: it
-                    }, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    })
                 }
             }
             FlowRow(Modifier.fillMaxWidth()) {
-                if (j.doneOn(today)) TextButton(onClick = { Upkeep.change { Upkeep.undo(it, j.id, Time.todayDate()) } }) { Text("Undo") }
-                else TextButton(onClick = { Upkeep.change { Upkeep.done(it, j.id, Time.todayDate()) } }) { Text("Done today") }
-                TextButton(onClick = { start(j.id, j.name, j.every.toString(), j.months, j.last, j.pic) }) { Text("Edit") }
-                TextButton(onClick = { removing = j.id }) { Text("Remove") }
+                if (j.doneOn(today)) TextAction("Undo") { Upkeep.change { Upkeep.undo(it, j.id, Time.todayDate()) } }
+                else TextAction("Done today") { Upkeep.change { Upkeep.done(it, j.id, Time.todayDate()) } }
+                TextAction("Edit") { start(j.id, j.name, j.every.toString(), j.months, j.last, j.pic) }
+                TextAction("Remove") { removing = j.id }
             }
         }
     }

@@ -2,12 +2,7 @@ package com.lockedin.morning.learn
 
 import com.lockedin.morning.App
 import java.util.Locale
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.exp
-import kotlin.math.ln
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /** The science lab: small experiments with sliders. Here are the rules of nature, the page draws them. */
 object Lab {

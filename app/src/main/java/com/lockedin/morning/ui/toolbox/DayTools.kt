@@ -4,28 +4,14 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -38,22 +24,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Daily
-import com.lockedin.morning.learn.Days
-import com.lockedin.morning.learn.Keep
-import com.lockedin.morning.learn.Kind
-import com.lockedin.morning.learn.Questions
-import com.lockedin.morning.learn.Talk
-import com.lockedin.morning.learn.WordList
-import com.lockedin.morning.learn.Words
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.main.shortDay
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlin.math.abs
@@ -64,7 +37,7 @@ private const val MAX_ENTRIES = 1500
 @Composable
 internal fun BigCard(label: String, text: String, modifier: Modifier = Modifier) = AppCard(modifier.fillMaxWidth().heightIn(min = 140.dp)) {
     Text(label, Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, color = extra.muted, textAlign = TextAlign.Center)
-    Spacer(Modifier.height(10.dp))
+    VerticalGap(10.dp)
     Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
 }
 
@@ -116,7 +89,7 @@ internal fun ColumnScope.WinsTool() {
         if (r["day"] != last) { last = r["day"]; SectionTitle(if (last == today.toString()) "Today" else Keep.day(last)?.let(::shortDay) ?: "Some day") }
         RecCard(pad, r)
     }
-    if (n > more) TextButton({ more += 30 }) { Text("Show more") }
+    if (n > more) TextAction("Show more") { more += 30 }
     pad.Dialogs("win", listOf(Field.Line("name", "Your win"), Field.Day("day", "Day")))
 }
 
@@ -156,7 +129,7 @@ internal fun ColumnScope.KindTool() {
         BigCard("Today's kind act", Kind.ACTS[Daily.index(today, Kind.ACTS.size)])
         if (today in done) {
             Text("Done. That was kind of you.", style = MaterialTheme.typography.titleMedium, color = tone.Mint)
-            TextButton({ App.settings.toolKindDone = Days.write(done - today) }) { Text("Undo") }
+            TextAction("Undo") { App.settings.toolKindDone = Days.write(done - today) }
         } else BigButton("I did it") { App.settings.toolKindDone = Days.write(done + today) }
     }
     Text("Kind acts done: ${done.size}", style = MaterialTheme.typography.titleLarge)
@@ -230,7 +203,7 @@ internal fun ColumnScope.TalkTool() {
     }
     BigButton("Next question") { go(1) }
     GhostButton("Back one") { go(-1) }
-    Text("You can also swipe the card.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("You can also swipe the card.")
 }
 
 // ---------- Word of the day
@@ -256,12 +229,12 @@ internal fun ColumnScope.WordTool() {
         }
         if (fav) drawPath(Path().apply { moveTo(72f * u, 2f * u); lineTo(80f * u, 2f * u); lineTo(80f * u, 18f * u); lineTo(76f * u, 14f * u); lineTo(72f * u, 18f * u); close() }, star)
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(word.word, style = MaterialTheme.typography.headlineLarge, color = tone.Mint)
-        Spacer(Modifier.height(8.dp))
-        Text(word.meaning, style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        Text("“${word.example}”", color = extra.muted)
+        VerticalGap(8.dp)
+        MediumTitle(word.meaning)
+        VerticalGap(8.dp)
+        MutedText("“${word.example}”")
     }
     BigButton(if (fav) "Remove from favourites" else "Save to favourites") {
         App.settings.toolWords = Words.write(if (fav) saved - word.word else listOf(word.word) + saved)
@@ -270,11 +243,11 @@ internal fun ColumnScope.WordTool() {
     saved.mapNotNull(WordList::find).forEach { w ->
         val shown = open == w.word
         AppCard(Modifier.fillMaxWidth(), onClick = { open = if (shown) "" else w.word }) {
-            Text(w.word, style = MaterialTheme.typography.titleMedium)
+            MediumTitle(w.word)
             if (shown) {
                 Text(w.meaning)
-                Text("“${w.example}”", color = extra.muted)
-                TextButton({ App.settings.toolWords = Words.write(saved - w.word) }) { Text("Remove") }
+                MutedText("“${w.example}”")
+                TextAction("Remove") { App.settings.toolWords = Words.write(saved - w.word) }
             }
         }
     }

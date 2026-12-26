@@ -1,33 +1,14 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,16 +34,8 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Calm
 import com.lockedin.morning.learn.Grow
 import com.lockedin.morning.learn.Progress
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.isActive
-import androidx.compose.runtime.withFrameMillis
-import androidx.compose.foundation.layout.width
 
 private val WORDS = mapOf(
     Calm.Phase.In to "Breathe in", Calm.Phase.Hold to "Hold",
@@ -120,7 +93,7 @@ fun CalmScreen(onBack: () -> Unit) = GrowPage("Calm", onBack) { pad ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Calm.PATTERNS.forEach { p -> SelectChip(p.name, p == pattern) { pattern = p; done = false } }
             }
-            Spacer(Modifier.height(8.dp))
+            VerticalGap(8.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Calm.LENGTHS.forEach { m -> SelectChip("$m min", m == minutes) { minutes = m; done = false } }
             }
@@ -138,7 +111,7 @@ fun CalmScreen(onBack: () -> Unit) = GrowPage("Calm", onBack) { pad ->
             else pattern.about,
             style = MaterialTheme.typography.bodyMedium, color = extra.muted, textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(16.dp))
+        VerticalGap(16.dp)
         if (running) GhostButton("Stop") { running = false }
         else BigButton(if (done) "Again" else "Start", color = if (high) tone.Sky else MaterialTheme.colorScheme.primary) { done = false; running = true }
 
@@ -146,7 +119,7 @@ fun CalmScreen(onBack: () -> Unit) = GrowPage("Calm", onBack) { pad ->
             SectionTitle("Check in")
             CheckIn(level, stress) { l -> Calm.save(l); stress = App.settings.stress }
         }
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
     }
 }
 
@@ -169,10 +142,10 @@ private fun BreathCircle(size: Float, running: Boolean) {
 
 @Composable
 private fun CheckIn(level: Int?, json: String, onPick: (Int) -> Unit) {
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Column {
-            Text("How do you feel about your exams today?", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(12.dp))
+            MediumTitle("How do you feel about your exams today?")
+            VerticalGap(12.dp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 for (l in 1..5) Face(l, l == level) { onPick(l) }
             }
@@ -181,9 +154,9 @@ private fun CheckIn(level: Int?, json: String, onPick: (Int) -> Unit) {
                     "That is a lot. You are not alone. Try a breathing session now, then take a short walk.",
                     Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium, color = extra.muted,
                 )
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 StressChart(Calm.last(json, Time.todayDate()))
-                Text("Last 14 days. This stays on your phone.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("Last 14 days. This stays on your phone.")
             }
         }
     }

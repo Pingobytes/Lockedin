@@ -1,22 +1,12 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.MaterialTheme
@@ -27,9 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -43,17 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Timetable
-import com.lockedin.morning.learn.Week
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.Medal
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle as DayStyle
 import java.util.Locale
@@ -80,13 +59,13 @@ fun WeekScreen(onBack: () -> Unit, onShare: () -> Unit = {}) = GrowPage("Week pl
         if (exams.isEmpty()) {
             Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Medal("🗓️", tint = tone.Sky)
-                Spacer(Modifier.height(14.dp))
+                VerticalGap(14.dp)
                 Text("No week plan yet", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 Text("Add an exam in Study. Then the app plans your next 7 days around your classes.", color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             }
             return@Column
         }
-        Text("Study blocks for the next 7 days. Soft blocks are your classes.", color = extra.muted, modifier = Modifier.padding(bottom = 12.dp))
+        MutedText("Study blocks for the next 7 days. Soft blocks are your classes.", modifier = Modifier.padding(bottom = 12.dp))
         Grid(days, today, colors)
         Row(Modifier.padding(top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             val used = days.flatMap { d -> d.blocks.map { it.key } }.toSet()
@@ -97,11 +76,11 @@ fun WeekScreen(onBack: () -> Unit, onShare: () -> Unit = {}) = GrowPage("Week pl
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        if (blocks == 0) Text("No free time is left for study in the next 7 days. Change your study hours in Settings.", color = extra.muted, modifier = Modifier.padding(vertical = 12.dp))
+        VerticalGap(8.dp)
+        if (blocks == 0) MutedText("No free time is left for study in the next 7 days. Change your study hours in Settings.", modifier = Modifier.padding(vertical = 12.dp))
         val day = DateTimeFormatter.ofPattern("EEEE d MMMM")
         for (d in days.filter { it.blocks.isNotEmpty() }) {
-            Text((if (d.date == today) "Today, " else "") + d.date.format(day), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
+            MediumTitle((if (d.date == today) "Today, " else "") + d.date.format(day), modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
             Group {
                 d.blocks.forEachIndexed { i, b ->
                     if (i > 0) GroupLine()
@@ -111,14 +90,14 @@ fun WeekScreen(onBack: () -> Unit, onShare: () -> Unit = {}) = GrowPage("Week pl
             }
         }
         if (blocks > 0) {
-            Spacer(Modifier.height(20.dp))
+            VerticalGap(20.dp)
             BigButton("Add to your calendar", Modifier.fillMaxWidth()) {
                 try { Week.share(ctx, days) } catch (x: Exception) { toast(ctx, "Could not share the plan: ${x.message}", true) }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         GhostButton("Share timeline with a friend", onClick = onShare)
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
     }
 }
 

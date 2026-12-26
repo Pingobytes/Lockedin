@@ -1,14 +1,9 @@
 package com.lockedin.morning.ui.lock
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.*
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -17,10 +12,7 @@ import com.lockedin.morning.learn.Ai
 import com.lockedin.morning.learn.Workflows
 import com.lockedin.morning.learn.quiz.Evidence
 import com.lockedin.morning.learn.quiz.Skill
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Pill
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

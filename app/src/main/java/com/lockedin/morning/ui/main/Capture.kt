@@ -8,32 +8,19 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,9 +38,7 @@ import com.lockedin.morning.guard.Night
 import com.lockedin.morning.guard.Study
 import com.lockedin.morning.learn.Mine
 import com.lockedin.morning.learn.Parking
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.LockedInTheme
+import com.lockedin.morning.ui.theme.*
 
 /** Small ways into the app from outside. They stay shut while a lock holds the phone, so that they are no way around it. */
 private fun blocked(ctx: Context): Boolean {
@@ -107,7 +92,7 @@ class ThoughtActivity : ComponentActivity() {
                             .background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(20.dp),
                     ) {
                         Text("Park a thought", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
-                        Spacer(Modifier.height(12.dp))
+                        VerticalGap(12.dp)
                         OutlinedTextField(
                             text, { text = it.replace("\n", " ").take(Parking.MAX_TEXT) },
                             Modifier.fillMaxWidth().focusRequester(focus),
@@ -115,9 +100,9 @@ class ThoughtActivity : ComponentActivity() {
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { save() }),
                         )
-                        Spacer(Modifier.height(12.dp))
+                        VerticalGap(12.dp)
                         BigButton("Save", enabled = text.isNotBlank()) { save() }
-                        Spacer(Modifier.height(10.dp))
+                        VerticalGap(10.dp)
                         GhostButton("Cancel") { finish() }
                     }
                 }

@@ -4,45 +4,23 @@ import com.lockedin.morning.core.toast
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -50,9 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -64,20 +40,11 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Chores
 import com.lockedin.morning.learn.Meals
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Tabs
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -152,11 +119,11 @@ private fun Door() {
     Tabs(listOf("Make a home", "I have a code"), join) { join = it }
     if (join == 0) OutlinedTextField(name, { name = it.replace("\n", "").take(24) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name of your home") })
     else OutlinedTextField(code, { code = it.filter { c -> c.isLetterOrDigit() }.uppercase().take(8) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("The code of 8 letters and numbers") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false))
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         OutlinedTextField(me, { me = it.replace("\n", "").take(24) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Your name at home") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
-        Spacer(Modifier.height(12.dp))
+        VerticalGap(12.dp)
         EmojiPicker(emoji) { emoji = it }
-        if (s.socialOn) Text("Your friends see this name and emoji too.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
+        if (s.socialOn) SupportingText("Your friends see this name and emoji too.", modifier = Modifier.padding(top = 8.dp))
     }
     BigButton(if (busy) "One moment…" else if (join == 0) "Make our home" else "Join this home", enabled = !busy && me.isNotBlank() && (if (join == 0) name.isNotBlank() else code.length == 8)) {
         busy = true
@@ -185,9 +152,9 @@ private fun Inside(h: Household.Home) {
     House(h.members.map { it.emoji })
     Text(h.name, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
     Text(h.members.joinToString(", ") { if (it.me) "you" else it.name }.replaceFirstChar { it.uppercase() }, color = extra.muted, textAlign = TextAlign.Center)
-    if (h.members.size == 1) AppCard(Modifier.fillMaxWidth()) {
-        Text("Now ask the others in", style = MaterialTheme.typography.titleMedium)
-        Text("They need the app and this code:", color = extra.muted, modifier = Modifier.padding(top = 2.dp))
+    if (h.members.size == 1) FullCard {
+        MediumTitle("Now ask the others in")
+        MutedText("They need the app and this code:", modifier = Modifier.padding(top = 2.dp))
         Text(h.code, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(vertical = 8.dp))
         BigButton("Send the code", height = 48.dp) { share() }
     }
@@ -208,9 +175,9 @@ private val done = KeyboardOptions(capitalization = KeyboardCapitalization.Sente
 private fun ShopList(h: Household.Home) {
     var item by rememberSaveable { mutableStateOf("") }
     fun add() { val l = Meals.ingredients(item); if (l.isNotEmpty()) Household.add("shop", l); item = "" }
-    OutlinedTextField(item, { item = it.replace("\n", "").take(200) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Add to the shared list") }, placeholder = { Text("Milk, eggs, bread", color = extra.muted) },
+    OutlinedTextField(item, { item = it.replace("\n", "").take(200) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Add to the shared list") }, placeholder = { MutedText("Milk, eggs, bread") },
         keyboardOptions = done, keyboardActions = KeyboardActions(onDone = { add() }), trailingIcon = { if (item.isNotBlank()) IconButton(onClick = { add() }) { Icon(Icons.Rounded.CheckCircle, "Add", tint = MaterialTheme.colorScheme.primary) } })
-    if (h.shop.isEmpty()) Text("Nothing to buy.", color = extra.muted)
+    if (h.shop.isEmpty()) MutedText("Nothing to buy.")
     else Lines(h.shop, { it.done }, { if (it.done) (if (it.byMe) "You have it" else if (it.by.isNotEmpty()) "${it.by} has it" else null) else null })
     if (h.shop.any { it.done }) GhostButton("Clear ticked") { Household.change(Household.Op("clear")) }
     val mine = watch { Meals.state() }
@@ -236,8 +203,8 @@ private fun ChoreList(h: Household.Home) {
         val state = if (c.day == today.toString()) "" else if (late > 0 && c.day.isNotEmpty()) (if (late == 1L) "1 day late" else "$late days late") else if (late >= 0) "due today" else "in ${-late} days"
         listOf(state, last).filter { it.isNotEmpty() }.joinToString(", ").replaceFirstChar { it.uppercase() }
     }) { it.chore().due(today) }
-    AppCard(Modifier.fillMaxWidth()) {
-        OutlinedTextField(name, { name = it.replace("\n", "").take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("A new chore") }, placeholder = { Text("Take out the bins", color = extra.muted) }, keyboardOptions = done, keyboardActions = KeyboardActions(onDone = { add() }))
+    FullCard {
+        OutlinedTextField(name, { name = it.replace("\n", "").take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("A new chore") }, placeholder = { MutedText("Take out the bins") }, keyboardOptions = done, keyboardActions = KeyboardActions(onDone = { add() }))
         Chips(Modifier.fillMaxWidth().padding(vertical = 10.dp)) { Chores.EVERY.forEach { (d, n) -> SelectChip(n, every == d) { every = d } } }
         BigButton("Add for all of us", enabled = name.isNotBlank(), height = 48.dp) { add() }
     }
@@ -254,12 +221,12 @@ private fun Lines(list: List<Household.Item>, ticked: (Household.Item) -> Boolea
         if (i > 0) GroupLine(16.dp)
         val on = ticked(x)
         Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox) { Household.tick(x, it) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.width(14.dp))
+            HorizontalGap(14.dp)
             Icon(if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null, tint = if (on) tone.Mint else if (due(x)) tone.Gold else extra.muted)
-            Spacer(Modifier.width(12.dp))
+            HorizontalGap(12.dp)
             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                 androidx.compose.material3.Text(x.name, style = MaterialTheme.typography.titleMedium, color = if (on) extra.muted else MaterialTheme.colorScheme.onSurface, textDecoration = if (on && x.kind == "shop") TextDecoration.LineThrough else null, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                sub(x)?.takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = extra.muted) }
+                sub(x)?.takeIf { it.isNotEmpty() }?.let { SupportingText(it) }
             }
             IconButton(onClick = { Household.remove(x) }) { Icon(Icons.Rounded.Close, "Remove ${x.name}", tint = extra.muted) }
         }

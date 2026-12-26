@@ -6,13 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import com.lockedin.morning.core.Practice
+import com.lockedin.morning.core.Profiles
+import com.lockedin.morning.core.Updater
 import com.lockedin.morning.data.AppDb
 import com.lockedin.morning.data.LockState
 import com.lockedin.morning.data.Settings
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.io.File
 
 /** App-wide singletons: database, settings, lock state, and a background scope. */
@@ -24,10 +23,10 @@ class App : Application() {
         if (Practice.on) { Practice.root(super.getCacheDir()).deleteRecursively(); Practice.noInternet(); return }
         if (Practice.process().endsWith(":restart")) return
         com.lockedin.morning.core.Crash.install(this)
-        runCatching { com.lockedin.morning.core.Profiles.tidy(this) }
+        runCatching { profiles.tidy(this) }
         val vault = com.lockedin.morning.core.Vault
         vault.phase("Rules of the locks") { runCatching { com.lockedin.morning.guard.RuleCheck.startup() }.onFailure { App.settings.enabled=false } }
-        runCatching { com.lockedin.morning.guard.Safety.startup(com.lockedin.morning.core.Updater.currentBuild(this).toInt()) }
+        runCatching { com.lockedin.morning.guard.Safety.startup(Updater.currentBuild) }
         vault.phase("Check after a restart") { com.lockedin.morning.guard.Rescue.recover() }
         vault.phase("Privacy list") { runCatching { vault.watch(this); vault.listen() } }
         scope.launch { kotlinx.coroutines.delay(120_000); com.lockedin.morning.guard.Safety.works() }
@@ -39,13 +38,14 @@ class App : Application() {
 
     // In the process of the mini videos, everything that is saved goes to other files, and nothing goes out.
     private fun aside(dir: String) = File(Practice.root(super.getCacheDir()), dir).apply { mkdirs() }
-    /** The files of the profile that is open (see core/Profiles.kt). */
-    private fun who(): String { com.lockedin.morning.core.Profiles.start(super.getNoBackupFilesDir()); return com.lockedin.morning.core.Profiles.id }
-    override fun getFilesDir(): File = if (Practice.on) aside("files") else if (who().isEmpty()) super.getFilesDir() else com.lockedin.morning.core.Profiles.folder("files")
+    // Providers may ask for preferences before onCreate. A profile switch restarts
+    // this process, so all subsequent lookups can safely use the same profile.
+    private val profiles by lazy { Profiles.start(super.getNoBackupFilesDir()); Profiles }
+    override fun getFilesDir(): File = if (Practice.on) aside("files") else if (profiles.id.isEmpty()) super.getFilesDir() else profiles.folder("files")
     override fun getCacheDir(): File = if (Practice.on) aside("cache") else super.getCacheDir()
     override fun getNoBackupFilesDir(): File = if (Practice.on) aside("files") else super.getNoBackupFilesDir()
-    override fun getDatabasePath(name: String): File = if (Practice.on) File(aside("db"), name) else if (who().isEmpty() || !name.startsWith("lockedin")) super.getDatabasePath(name) else File(com.lockedin.morning.core.Profiles.folder("db"), name)
-    override fun getSharedPreferences(name: String, mode: Int): SharedPreferences = super.getSharedPreferences(if (Practice.on) "video_$name" else if (name.startsWith("com.google")) name else { who(); com.lockedin.morning.core.Profiles.prefs(name) }, mode)
+    override fun getDatabasePath(name: String): File = if (Practice.on) File(aside("db"), name) else if (!name.startsWith("lockedin") || profiles.id.isEmpty()) super.getDatabasePath(name) else File(profiles.folder("db"), name)
+    override fun getSharedPreferences(name: String, mode: Int): SharedPreferences = super.getSharedPreferences(if (Practice.on) "video_$name" else if (name.startsWith("com.google")) name else profiles.prefs(name), mode)
     override fun getSystemService(name: String): Any? = if (Practice.on && Practice.blocked(name)) null else super.getSystemService(name)
     override fun checkSelfPermission(permission: String): Int = if (Practice.on) Practice.permission(permission) else super.checkSelfPermission(permission)
     override fun startActivity(intent: Intent) { if (Practice.on) Practice.onOpen(intent) else super.startActivity(intent) }

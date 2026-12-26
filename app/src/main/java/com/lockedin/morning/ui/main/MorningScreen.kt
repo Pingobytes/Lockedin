@@ -5,26 +5,12 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.AlarmClock
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
@@ -32,14 +18,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -51,15 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Morning
 import com.lockedin.morning.learn.Morning.Kind
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 /** The morning of an exam, worked out backwards from the start time. Change a number, and the times change. */
 @Composable
@@ -122,7 +96,7 @@ fun MorningScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = Gr
             try { ctx.startActivity(alarm) }
             catch (_: ActivityNotFoundException) { toast(ctx, "No clock app found") }
         }
-        Text("Your clock app sets the alarm. You can check it there.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
+        SupportingText("Your clock app sets the alarm. You can check it there.", modifier = Modifier.padding(top = 8.dp))
     }
 }
 
@@ -165,8 +139,8 @@ private fun Hero(wake: Int, start: Int) {
         }
         Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 18.dp, top = 2.dp)) {
             Text(Morning.clock(wake), style = MaterialTheme.typography.displayMedium, color = tone.Gold)
-            Text("Wake up", style = MaterialTheme.typography.titleMedium)
-            Text("The exam starts at ${Morning.clock(start)}", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 2.dp))
+            MediumTitle("Wake up")
+            SupportingText("The exam starts at ${Morning.clock(start)}", modifier = Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -196,10 +170,10 @@ private fun TimelineRow(s: Morning.Step, first: Boolean, last: Boolean, onClick:
             },
         )
         Column(Modifier.weight(1f).padding(vertical = 14.dp)) {
-            Text(s.title, style = MaterialTheme.typography.titleMedium)
-            Text(s.sub, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            MediumTitle(s.title)
+            SupportingText(s.sub)
         }
-        if (onClick != null) { Spacer(Modifier.width(10.dp)); Box(Modifier.align(Alignment.CenterVertically)) { More() } }
+        if (onClick != null) { HorizontalGap(10.dp); Box(Modifier.align(Alignment.CenterVertically)) { More() } }
     }
 }
 
@@ -207,7 +181,7 @@ private fun TimelineRow(s: Morning.Step, first: Boolean, last: Boolean, onClick:
 @Composable
 private fun Stepper(label: String, value: String, canLess: Boolean, canMore: Boolean, onLess: () -> Unit, onMore: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        MediumTitle(label, modifier = Modifier.weight(1f))
         RoundButton(Icons.Rounded.Remove, "Less: $label", canLess, onLess)
         Text(value, style = MaterialTheme.typography.titleMedium, color = tone.Gold, maxLines = 1,
             modifier = Modifier.width(68.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)

@@ -1,8 +1,6 @@
 package com.lockedin.morning.learn
 
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.*
 import kotlin.random.Random
 
 /** A shape of a flag, in the units of the flag. The flag is [FlagSpec.w] wide and [FlagSpec.h] high. */

@@ -1,59 +1,33 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lockedin.morning.ui.theme.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.lockedin.morning.App
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.Pic
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Icon
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.core.view.WindowCompat
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 
 /**
  * The popup after an update. Add new builds first in lockedin/releases.tsv.
@@ -120,7 +94,7 @@ fun WhatsNewDialog(notes: List<WhatsNew.Note>, tour: Boolean, onClose: () -> Uni
                         if (notes.isNotEmpty()) SectionTitle("All features", Modifier.padding(top = 14.dp))
                         Group { WhatsNew.TOUR.forEachIndexed { i, sec -> if (i > 0) GroupLine(16.dp); Part(sec, go) } }
                     }
-                    Spacer(Modifier.height(16.dp))
+                    VerticalGap(16.dp)
                 }
             }
             // The clock stays readable when the text goes under it.
@@ -154,9 +128,9 @@ private fun Part(sec: WhatsNew.Section, go: (String) -> Unit) {
 private fun Entry(i: WhatsNew.Item, go: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top) {
         Pic(i.emoji, 24.dp)
-        Spacer(Modifier.width(14.dp))
+        HorizontalGap(14.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(i.title, style = MaterialTheme.typography.titleMedium)
+            MediumTitle(i.title)
             Text(i.text, style = MaterialTheme.typography.bodyMedium, color = extra.muted)
             val all = com.lockedin.morning.ui.video.allVideos()
             val v = androidx.compose.runtime.remember(all, i) { com.lockedin.morning.ui.video.Videos.forItem(all, i.title, i.route) }

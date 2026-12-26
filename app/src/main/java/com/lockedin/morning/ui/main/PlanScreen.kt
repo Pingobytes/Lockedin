@@ -1,35 +1,18 @@
 package com.lockedin.morning.ui.main
 
-import com.lockedin.morning.ui.theme.tone
-import androidx.compose.foundation.layout.Arrangement
+import com.lockedin.morning.ui.theme.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,15 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.Plans
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 
 private class Preset(val name: String, val first: Int, val last: Int, val per: Int)
 
@@ -101,11 +75,11 @@ fun PlanScreen(onBack: () -> Unit) = GrowPage("New reading plan", onBack) { pad 
                 val name = PRESETS.firstOrNull { it.first == first && it.last == last }?.name ?: Plans.BOOKS[first].name
                 val plan = Plans.Plan("", name, Plans.BIBLE, r.first, r.last, chapters)
                 SectionTitle("How much")
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     IntSlider("Chapters each session", chapters, 1..10, format = { "$it" }) { chapters = it }
                     Summary(plan)
                 }
-                Spacer(Modifier.height(16.dp))
+                VerticalGap(16.dp)
                 BigButton("Start: $name") { start(Plans.add(name, Plans.BIBLE, r.first, r.last, chapters)) }
             }
         } else item {
@@ -113,20 +87,20 @@ fun PlanScreen(onBack: () -> Unit) = GrowPage("New reading plan", onBack) { pad 
             val b = to.toIntOrNull() ?: 0
             val ok = title.isNotBlank() && a >= 1 && b >= a
             OutlinedTextField(title, { title = it.replace("\n", "").take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Book, for example Biology") })
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val num = KeyboardOptions(keyboardType = KeyboardType.Number)
                 OutlinedTextField(from, { from = it.filter(Char::isDigit).take(4) }, Modifier.weight(1f), singleLine = true, label = { Text("First page") }, keyboardOptions = num)
                 OutlinedTextField(to, { to = it.filter(Char::isDigit).take(4) }, Modifier.weight(1f), singleLine = true, label = { Text("Last page") }, keyboardOptions = num,
                     isError = b in 1 until a)
             }
-            Spacer(Modifier.height(14.dp))
-            AppCard(Modifier.fillMaxWidth()) {
+            VerticalGap(14.dp)
+            FullCard {
                 IntSlider("Pages each session", pages, 1..50, format = { "$it" }) { pages = it }
                 if (ok) Summary(Plans.Plan("", title.trim(), Plans.PAGES, a, b, pages))
-                else Text("Type the name of the book and the last page.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                else SupportingText("Type the name of the book and the last page.")
             }
-            Spacer(Modifier.height(16.dp))
+            VerticalGap(16.dp)
             BigButton("Start the plan", enabled = ok) { start(Plans.add(title, Plans.PAGES, a, b, pages)) }
         }
     }
@@ -135,7 +109,7 @@ fun PlanScreen(onBack: () -> Unit) = GrowPage("New reading plan", onBack) { pad 
 @Composable
 private fun Summary(p: Plans.Plan) {
     Text("${sessions(p.sessions)}. The first one is ${p.next()}.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
-    Text("If you miss a day, the plan waits for you.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 2.dp))
+    SupportingText("If you miss a day, the plan waits for you.", modifier = Modifier.padding(top = 2.dp))
 }
 
 /** One plan on the Study page. */
@@ -145,10 +119,10 @@ fun PlanCard(p: Plans.Plan) {
     AppCard(Modifier.fillMaxWidth(), onClick = { open = true }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ring(p.fraction, Modifier.size(48.dp), color = tone.Mint, stroke = 5.dp) { Text(if (p.done) "✓" else p.emoji, fontSize = 18.sp, color = tone.Mint) }
-            Spacer(Modifier.width(14.dp))
+            HorizontalGap(14.dp)
             Column(Modifier.weight(1f)) {
                 Text(p.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                Text(if (p.done) "Finished" else "Next: ${p.part(p.pos, p.end())}, ${sessions(p.sessions)} left", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText(if (p.done) "Finished" else "Next: ${p.part(p.pos, p.end())}, ${sessions(p.sessions)} left")
             }
         }
     }
@@ -164,14 +138,14 @@ private fun PlanDialog(p: Plans.Plan, onClose: () -> Unit) {
         text = {
             Column {
                 Bar(p.fraction, color = tone.Mint)
-                Spacer(Modifier.height(14.dp))
+                VerticalGap(14.dp)
                 PlanPlace(p)
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 IntSlider(if (p.kind == Plans.BIBLE) "Chapters each session" else "Pages each session", p.per, 1..(if (p.kind == Plans.BIBLE) 10 else 50), format = { "$it" }) { Plans.setPer(p.id, it) }
-                if (!p.done) Text("${sessions(p.sessions)} left", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                if (!p.done) SupportingText("${sessions(p.sessions)} left")
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text("Done") } },
+        confirmButton = { TextAction("Done", onClick = onClose) },
         dismissButton = { TextButton(onClick = { if (sure) { Plans.remove(p.id); onClose() } else sure = true }) { Text(if (sure) "Tap again to delete" else "Delete plan", color = tone.Rose) } },
     )
 }
@@ -183,7 +157,7 @@ fun PlanPlace(plan: Plans.Plan) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         GhostButton("−", Modifier.width(52.dp)) { Plans.setPlace(p.id, p.pos - 1) }
         Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("You read up to", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText("You read up to")
             Text(p.place()?.replaceFirstChar { it.uppercase() } ?: "Not started", style = MaterialTheme.typography.titleMedium, maxLines = 1)
         }
         GhostButton("+", Modifier.width(52.dp)) { Plans.setPlace(p.id, p.pos + 1) }

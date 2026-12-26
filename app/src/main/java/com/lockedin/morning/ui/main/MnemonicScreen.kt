@@ -1,57 +1,30 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.Mnemonic
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.onColor
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.launch
 
 /** A list on the left turns into letter blocks on the right. */
@@ -113,7 +86,7 @@ fun MnemonicScreen(onBack: () -> Unit) = GrowPage("Mnemonic maker", onBack) { pa
             OutlinedTextField(text, { text = it.take(Mnemonic.MAX_ITEMS * (Mnemonic.MAX_ITEM + 1)); note = "" }, Modifier.fillMaxWidth(), minLines = 3, maxLines = 12,
                 label = { Text("Your list, one item on each line") }, placeholder = { Text("Mercury\nVenus\nEarth") })
             val written = text.lines().count { it.isNotBlank() }
-            if (written > lines.size) Text("Uses the first ${Mnemonic.MAX_ITEMS} lines that have a letter from A to Z.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            if (written > lines.size) SupportingText("Uses the first ${Mnemonic.MAX_ITEMS} lines that have a letter from A to Z.")
             if (lines.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     letters.forEachIndexed { i, c -> Letter(c, colors[i % colors.size]) }
@@ -122,9 +95,9 @@ fun MnemonicScreen(onBack: () -> Unit) = GrowPage("Mnemonic maker", onBack) { pa
                     SelectChip("Give me one", !own, Modifier.weight(1f)) { own = false; note = "" }
                     SelectChip("Write my own", own, Modifier.weight(1f)) { own = true; note = "" }
                 }
-                if (!own) AppCard(Modifier.fillMaxWidth()) {
+                if (!own) FullCard {
                     Text(offered, style = MaterialTheme.typography.headlineSmall)
-                    TextButton(onClick = { seed = Mnemonic.another(letters, seed); note = "" }) { Text("Another one") }
+                    TextAction("Another one") { seed = Mnemonic.another(letters, seed); note = "" }
                 } else {
                     OutlinedTextField(mine, { mine = it.take(Mnemonic.MAX_SENTENCE); note = "" }, Modifier.fillMaxWidth(), label = { Text("Your sentence") })
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,24 +116,24 @@ fun MnemonicScreen(onBack: () -> Unit) = GrowPage("Mnemonic maker", onBack) { pa
             if (saved.isNotEmpty()) {
                 SectionTitle("Saved")
                 saved.asReversed().forEach { x ->
-                    AppCard(Modifier.fillMaxWidth()) {
-                        Text(x.sentence, style = MaterialTheme.typography.titleMedium)
-                        Text(x.items.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    FullCard {
+                        MediumTitle(x.sentence)
+                        SupportingText(x.items.joinToString(", "))
                         Row {
-                            TextButton(onClick = { card(x.items, x.sentence) }) { Text("Make a card") }
+                            TextAction("Make a card") { card(x.items, x.sentence) }
                             Spacer(Modifier.weight(1f))
                             TextButton(onClick = { Mnemonic.remove(x.id) }) { Text("Delete", color = tone.Rose) }
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            VerticalGap(4.dp)
         }
         if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall, color = tone.Mint, modifier = Modifier.padding(top = 6.dp))
         if (lines.isNotEmpty()) Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             val kept = saved.any { it.sentence == sentence && it.items == items }
             BigButton(if (kept) "Saved" else "Save", Modifier.weight(1f), enabled = good && !kept) { Mnemonic.save(items, sentence); note = "Saved." }
-            Spacer(Modifier.width(0.dp))
+            HorizontalGap(0.dp)
             GhostButton("Make a card", Modifier.weight(1f)) { if (good) card(items, sentence) else note = "Make the first letters match first." }
         }
     }

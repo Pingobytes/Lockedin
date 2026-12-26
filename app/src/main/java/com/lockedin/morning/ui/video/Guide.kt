@@ -9,32 +9,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.*
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,30 +27,16 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.learn.Books
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Script
-import com.lockedin.morning.learn.Texts
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.Stage
-import com.lockedin.morning.ui.theme.StageLayers
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import kotlin.math.abs
 
 /**
@@ -244,7 +213,7 @@ private fun Card(run: Guide.Run, m: Script.Move?, lost: Boolean, modifier: Modif
             }
             AnimatedContent(m, Modifier.padding(end = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(90)) }, label = "move") { x ->
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(x?.say?.ifEmpty { null } ?: if (x == null) "Done. You did it on your own page." else "Now you.", style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(x?.say?.ifEmpty { null } ?: if (x == null) "Done. You did it on your own page." else "Now you.")
                     val task = x?.act?.let(Script::task).orEmpty()
                     if (task.isNotEmpty()) Text(if (x === m && lost) "\u201C${x?.act?.what.orEmpty()}\u201D is not on your page now. Use your own, or tap Next." else task,
                         color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
@@ -257,7 +226,7 @@ private fun Card(run: Guide.Run, m: Script.Move?, lost: Boolean, modifier: Modif
                     if (n <= 14) repeat(n) { i -> Spacer(Modifier.weight(1f, false).widthIn(max = 18.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(if (i < run.at) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)) }
                     else Text("${minOf(run.at + 1, n)} of $n", color = extra.muted, style = MaterialTheme.typography.labelMedium)
                 }
-                if (run.at > 0 && m != null) TextButton({ run.at-- }) { Text("Back") }
+                if (run.at > 0 && m != null) TextAction("Back") { run.at-- }
                 TextButton({ if (m == null) Guide.stop() else run.at++ }) { Text(if (m == null) "Close" else if (a == null || lost || a.verb == "type" || a.verb == "point") "Next" else "Skip") }
             }
         }

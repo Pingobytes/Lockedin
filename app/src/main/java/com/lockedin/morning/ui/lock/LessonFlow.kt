@@ -1,42 +1,29 @@
 package com.lockedin.morning.ui.lock
 
-import androidx.compose.foundation.layout.heightIn
-import com.lockedin.morning.ui.theme.tone
+import androidx.compose.foundation.layout.*
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import com.lockedin.morning.ui.film.FilmLayer
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.foundation.layout.Arrangement
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -44,15 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,27 +42,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Guard
-import com.lockedin.morning.learn.Ai
-import com.lockedin.morning.learn.Lessons
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.Progress
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Pill
-import com.lockedin.morning.ui.theme.Thumb
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.DisposableEffect
-import com.lockedin.morning.learn.Workflows
+import kotlinx.coroutines.*
 import com.lockedin.morning.learn.quiz.MixUps
 import com.lockedin.morning.learn.quiz.Outside
-import kotlinx.coroutines.withContext
 
 /** The daily lesson: find a video → intro → watch → quiz → explain it back → done. */
 @Composable
@@ -195,12 +161,12 @@ private fun Picking(onExit: () -> Unit, release: () -> Unit, leaveForDeadline: (
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 72.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             if (error == null) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(20.dp))
+                VerticalGap(20.dp)
                 Text("Finding today's lesson…", style = MaterialTheme.typography.titleLarge)
-                Text(if (offline || l.lessonUntil > 0L) "Choosing a lesson that fits." else "Picking a fresh video from your channels.", color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+                MutedText(if (offline || l.lessonUntil > 0L) "Choosing a lesson that fits." else "Picking a fresh video from your channels.", modifier = Modifier.padding(top = 6.dp))
                 if (slow) BigButton("Unlock now", onClick = release)
                 if (offerOffline) {
-                    Spacer(Modifier.height(12.dp))
+                    VerticalGap(12.dp)
                     GhostButton("Use offline lessons now") { offline = true; attempt++ }
                 }
             } else {
@@ -212,15 +178,15 @@ private fun Picking(onExit: () -> Unit, release: () -> Unit, leaveForDeadline: (
                     return@Column
                 }
                 com.lockedin.morning.ui.theme.Medal("📡")
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 Text("Couldn't find a video", style = MaterialTheme.typography.titleLarge)
                 Text(error!!, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
                 if (!noMatch) Text("Check your internet. Wi-Fi settings are unlocked while this screen shows.",
                     color = extra.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
-                Spacer(Modifier.height(24.dp))
+                VerticalGap(24.dp)
                 BigButton("Unlock now", onClick = release)
                 GhostButton("Try again") { offline = false; attempt++ }
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 GhostButton("Watch short lessons with no internet") {
                     offline = true; attempt++
                 }
@@ -354,13 +320,13 @@ private fun VideoPhase(onExit: () -> Unit, release: () -> Unit) {
                         .lockSafeTop().padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if(App.settings.exitLeft) Spacer(Modifier.width(226.dp))
+                    if(App.settings.exitLeft) HorizontalGap(226.dp)
                     Column(Modifier.weight(1f)) {
                         Text(l.videoTitle, color = Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(l.videoChannel, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
-                    Spacer(Modifier.width(10.dp))
-                    if(!App.settings.exitLeft) Spacer(Modifier.width(216.dp))
+                    HorizontalGap(10.dp)
+                    if(!App.settings.exitLeft) HorizontalGap(216.dp)
                 }
                 // Center play/pause
                 Box(
@@ -382,7 +348,7 @@ private fun VideoPhase(onExit: () -> Unit, release: () -> Unit) {
                         Box(Modifier.fillMaxWidth((state.current / d).toFloat().coerceIn(0f, 1f)).height(6.dp).background(MaterialTheme.colorScheme.primary))
                     }
                     com.lockedin.morning.ui.film.ChapterMarks(film, state, d)
-                    Spacer(Modifier.height(8.dp))
+                    VerticalGap(8.dp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val behind = state.furthest - state.current > 5
                         Text(
@@ -433,7 +399,7 @@ private fun VideoPhase(onExit: () -> Unit, release: () -> Unit) {
                     }
                 }
             },
-            dismissButton = { TextButton(onClick = { breakDialog = false }) { Text("Cancel") } },
+            dismissButton = { TextAction("Cancel") { breakDialog = false } },
         )
     }
 }
@@ -458,7 +424,7 @@ private fun ControlButton(icon: androidx.compose.ui.graphics.vector.ImageVector,
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = Color.White.copy(alpha = if (enabled) 1f else 0.4f), modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
+        HorizontalGap(6.dp)
         Text(label, color = Color.White.copy(alpha = if (enabled) 1f else 0.4f), style = MaterialTheme.typography.labelMedium, maxLines = 1)
     }
 }
@@ -475,7 +441,7 @@ private fun Intro(onExit: () -> Unit, onStart: () -> Unit) {
         !com.lockedin.morning.learn.Toons.isToon(id)
     LockScaffold(onExit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-            Spacer(Modifier.height(72.dp))
+            VerticalGap(72.dp)
             // A video from your learning path shows its unit.
             val genre by androidx.compose.runtime.produceState("", l.videoId) { value = App.db.videos().get(l.videoId)?.genre ?: "" }
             val unit = remember(genre) {
@@ -492,18 +458,18 @@ private fun Intro(onExit: () -> Unit, onStart: () -> Unit) {
             }
             Text(if (l.videosDone > 0) "$source · ${l.videosDone + 1} of ${s.videosPerSession}" else source,
                 style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.height(14.dp))
+            VerticalGap(14.dp)
             Thumb(l.videoId, Modifier.fillMaxWidth(), corner = 22.dp)
-            Spacer(Modifier.height(18.dp))
+            VerticalGap(18.dp)
             Text(l.videoTitle, style = MaterialTheme.typography.headlineSmall)
-            Text(l.videoChannel, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
+            MutedText(l.videoChannel, modifier = Modifier.padding(top = 4.dp))
             if (l.lessonUntil > 0L) {
                 val end = java.time.Instant.ofEpochMilli(l.lessonUntil).atZone(Time.zone())
                 val holding = watch(l) { l.locking }
                 Text(if (holding) "Lesson lock ends by ${Time.hhmm(end.hour * 60 + end.minute)}" else "Unlocked · Back to leave",
                     color = MaterialTheme.colorScheme.primary)
             }
-            Spacer(Modifier.height(14.dp))
+            VerticalGap(14.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (l.videoDuration > 0) Pill(Time.clock(l.videoDuration))
                 val count = remember(l.videoId) {
@@ -513,14 +479,14 @@ private fun Intro(onExit: () -> Unit, onStart: () -> Unit) {
                 Pill("${count ?: Lessons.quizCount(l.videoDuration)} questions", color = tone.Mint)
                 Pill("+${(l.videoDuration / 60).coerceAtLeast(1) + 10} XP", color = tone.Gold)
             }
-            Spacer(Modifier.height(18.dp))
+            VerticalGap(18.dp)
             if (!l.fromQueue && l.requestedVideo.isBlank() && !com.lockedin.morning.learn.Toons.isToon(id)) {
                 Workflows.genre(Time.todayDate())?.let { g ->
-                    Text("Today’s rotation · ${g.name} · ${Workflows.range().label}",color=extra.muted)
+                    MutedText("Today’s rotation · ${g.name} · ${Workflows.range().label}")
                 }
             }
-            Text("Watch to the end, then score ${s.passPercent}% on the quiz.", color = extra.muted)
-            Spacer(Modifier.height(28.dp))
+            MutedText("Watch to the end, then score ${s.passPercent}% on the quiz.")
+            VerticalGap(28.dp)
             com.lockedin.morning.ui.film.FilmIntro(id)
             if (!l.locking) Text("Unlocked · Use Back to save your place", color = extra.muted,
                 modifier = Modifier.padding(bottom = 12.dp))
@@ -546,7 +512,7 @@ private fun Intro(onExit: () -> Unit, onStart: () -> Unit) {
                     }
                 }) { Text(if (l.fromQueue) "Keep in queue and pick another" else "Pick another video") }
             }
-            Spacer(Modifier.height(24.dp))
+            VerticalGap(24.dp)
         }
     }
 }
@@ -603,13 +569,13 @@ private fun QuizPhase(onExit: () -> Unit, release: () -> Unit) {
         is Lessons.PackState.Failed -> LockScaffold(onExit) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 72.dp), verticalArrangement = Arrangement.Center) {
                 Text("Couldn't write the quiz", style = MaterialTheme.typography.titleLarge)
-                Text(st.error, color = extra.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
-                Spacer(Modifier.height(16.dp))
-                Text("Write what you learned instead. 40 words or more passes.", color = extra.muted)
-                Spacer(Modifier.height(20.dp))
+                SupportingText(st.error, modifier = Modifier.padding(top = 8.dp))
+                VerticalGap(16.dp)
+                MutedText("Write what you learned instead. 40 words or more passes.")
+                VerticalGap(20.dp)
                 BigButton("Unlock now", onClick = release)
                 GhostButton("Try the quiz again") { attempt++ }
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 GhostButton("Write a summary instead") {
                     record(0,0,true)
                 }
@@ -618,9 +584,9 @@ private fun QuizPhase(onExit: () -> Unit, release: () -> Unit) {
         else -> LockScaffold(onExit) {
             Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 CircularProgressIndicator()
-                Spacer(Modifier.height(18.dp))
+                VerticalGap(18.dp)
                 Text("Writing your quiz…", style = MaterialTheme.typography.titleLarge)
-                Text("Usually under a minute.", color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+                MutedText("Usually under a minute.", modifier = Modifier.padding(top = 6.dp))
                 if (slow) BigButton("Unlock now", onClick = release)
             }
         }
@@ -679,24 +645,24 @@ private fun QuizRunner(pack: Ai.Pack, onExit: () -> Unit, onPassed: (Int, Int) -
         if (finished) {
             val passed = correct >= need
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-                Spacer(Modifier.height(80.dp))
+                VerticalGap(80.dp)
                 com.lockedin.morning.ui.theme.Medal(if (passed) "🎉" else "🔁", tint = if (passed) tone.Mint else tone.Gold)
-                Spacer(Modifier.height(14.dp))
+                VerticalGap(14.dp)
                 if(challenged.isNotEmpty()) Text("${challenged.size} set aside · Study desk → Question review")
                 Text(if (passed) "$correct of $eligible right" else "$correct of $eligible, not yet", style = MaterialTheme.typography.headlineLarge)
                 Text(if (passed) "You passed the quiz." else "You need $need right. Read what you missed, then try again.",
                     color = extra.muted, modifier = Modifier.padding(top = 6.dp))
-                Spacer(Modifier.height(18.dp))
+                VerticalGap(18.dp)
                 missed.forEach { q ->
                     Column(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(16.dp)).background(extra.card).padding(14.dp)) {
                         Text(q.q, style = MaterialTheme.typography.titleSmall)
                         Text("Answer: ${q.options[q.answer]}", color = tone.Mint, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
-                        if (q.explain.isNotBlank()) Text(q.explain, color = extra.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                        if (q.explain.isNotBlank()) SupportingText(q.explain, modifier = Modifier.padding(top = 4.dp))
                         if (q.at.isNotBlank() && q.at !in q.explain) Text("At ${q.at} in the video", color = extra.muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
                         com.lockedin.morning.ui.film.Replay(l.videoId, q.at)
                     }
                 }
-                Spacer(Modifier.height(16.dp))
+                VerticalGap(16.dp)
                 val ask=why
                 if (passed && ask!=null && !whyDone) ReasonCheck(ask,lines) { reason,guessed ->
                     if(guessed) keep(ask,reason.ifBlank{"No reason"},GUESSED)
@@ -704,28 +670,28 @@ private fun QuizRunner(pack: Ai.Pack, onExit: () -> Unit, onPassed: (Int, Int) -
                 }
                 else if (passed) BigButton("Continue", color = tone.Mint) { Workflows.observeQuiz(((Time.elapsed()-started)/1000L).toInt()); onPassed(correct, eligible) }
                 else BigButton("Try again") { l.quizRound = round + 1; round++ }
-                Spacer(Modifier.height(24.dp))
+                VerticalGap(24.dp)
             }
             return@LockScaffold
         }
         val q = qs[index]
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
-            Spacer(Modifier.height(64.dp))
+            VerticalGap(64.dp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LinearProgressIndicator(progress = { index.toFloat() / qs.size }, modifier = Modifier.weight(1f).height(8.dp).clip(CircleShape),
                     color = tone.Mint, trackColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                 Text("  ${index + 1}/${qs.size}", style = MaterialTheme.typography.labelLarge, color = extra.muted)
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                Spacer(Modifier.height(22.dp))
+                VerticalGap(22.dp)
                 com.lockedin.morning.ui.ease.QuestionText(q.q, MaterialTheme.typography.headlineSmall)
                 QuizLabels(q,lines)
-                Spacer(Modifier.height(20.dp))
+                VerticalGap(20.dp)
                 var free by remember(index,round){mutableStateOf("")}
                 var reveal by remember(index,round){mutableStateOf(false)}
                 if(!reveal && Workflows.local.getBoolean("recallFirst",false)) {
                     androidx.compose.material3.OutlinedTextField(free,{free=it.take(600)},label={Text("Try from memory")})
-                    TextButton(onClick={reveal=true}){Text("Show choices")}
+                    TextAction("Show choices") {reveal=true}
                 } else q.options.forEachIndexed { i, opt ->
                     OptionRow(opt, when {
                         picked < 0 -> OptionState.Idle
@@ -767,9 +733,9 @@ private fun QuizRunner(pack: Ai.Pack, onExit: () -> Unit, onPassed: (Int, Int) -
                             challenged.add(q.q)
                             if(index==qs.lastIndex) finish() else index++
                         }
-                        TextButton(onClick={challenge("Disputed answer")}){Text("Dispute answer")}
-                        TextButton(onClick={challenge("Wording gives it away")}){Text("Wording clue")}
-                        TextButton(onClick={challenge(OUTSIDE)}){Text("Not in my syllabus")}
+                        TextAction("Dispute answer") {challenge("Disputed answer")}
+                        TextAction("Wording clue") {challenge("Wording gives it away")}
+                        TextAction("Not in my syllabus") {challenge(OUTSIDE)}
                     }
                     }
                     BigButton(if (index == qs.lastIndex) "See result" else "Next", color = if (right) tone.Mint else tone.Rose,
@@ -839,20 +805,20 @@ private fun ExplainPhase(onExit: () -> Unit, onDone: (DoneInfo) -> Unit) {
 
     LockScaffold(onExit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-            Spacer(Modifier.height(72.dp))
+            VerticalGap(72.dp)
             Text(if (isSummary) "Write what you learned" else "Bonus: explain it back", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             Text(if (isSummary) "Summarise the video in your own words." else (pack?.explainPrompt ?: "Explain the main idea in your own words."),
                 style = MaterialTheme.typography.headlineSmall)
             Text(if (isSummary) "At least $minWords words." else if (Ai.configured()) "Teaching it is the fastest way to remember it. The AI grades it and gives you feedback." else "Teaching it is the fastest way to remember it. Add an AI key in Settings to get feedback.",
                 color = extra.muted, modifier = Modifier.padding(top = 6.dp))
-            Spacer(Modifier.height(16.dp))
+            VerticalGap(16.dp)
             androidx.compose.material3.OutlinedTextField(
                 value = text, onValueChange = { if (grade == null) text = it }, minLines = 6, modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("Type like you're explaining it to a friend…") }, shape = RoundedCornerShape(18.dp),
             )
             Text("$words words", color = if (words >= minWords) tone.Mint else extra.muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 6.dp))
-            Spacer(Modifier.height(16.dp))
+            VerticalGap(16.dp)
             val g = grade
             when {
                 g != null -> {
@@ -860,11 +826,11 @@ private fun ExplainPhase(onExit: () -> Unit, onDone: (DoneInfo) -> Unit) {
                         Text("${g.score}/100", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                         Text(g.feedback, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
                     }
-                    Spacer(Modifier.height(16.dp))
+                    VerticalGap(16.dp)
                     BigButton("Finish") { finish(5 + g.score / 10) }
                 }
                 grading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(22.dp)); Spacer(Modifier.width(12.dp)); Text("Grading…")
+                    CircularProgressIndicator(Modifier.size(22.dp)); HorizontalGap(12.dp); Text("Grading…")
                 }
                 else -> {
                     gradeError?.let { Text(it, color = tone.Gold, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 10.dp)) }
@@ -890,12 +856,12 @@ private fun ExplainPhase(onExit: () -> Unit, onDone: (DoneInfo) -> Unit) {
                         }
                     }
                     if (!isSummary) {
-                        Spacer(Modifier.height(10.dp))
+                        VerticalGap(10.dp)
                         GhostButton("Skip") { finish(0) }
                     }
                 }
             }
-            Spacer(Modifier.height(32.dp))
+            VerticalGap(32.dp)
         }
     }
 }

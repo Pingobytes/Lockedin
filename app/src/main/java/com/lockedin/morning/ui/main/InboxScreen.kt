@@ -6,36 +6,19 @@ import android.provider.ContactsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Contacts
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -56,20 +39,8 @@ import com.lockedin.morning.guard.Dnd
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.guard.Inbox
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 
 internal fun clockOf(t: Long): String = java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault()).let { Time.hhmm(it.hour * 60 + it.minute) }
 
@@ -132,7 +103,7 @@ fun InboxScreen(onBack: () -> Unit) = LifePage("Quiet inbox", onBack) {
     } else Text(if (!on) "It is off." else if (Inbox.holding()) "Nothing has come in yet." else "Nothing waits now.", color = extra.muted, textAlign = TextAlign.Center)
 
     val focus = watch { s.inboxFocus }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         SwitchRow("Hold notifications while I study", on, "They come back when the session ends") { s.inboxOn = it; if (it) notices() }
         SwitchRow("In a focus session too", focus && on) { s.inboxFocus = it; if (it) s.inboxOn = true }
     }
@@ -141,7 +112,7 @@ fun InboxScreen(onBack: () -> Unit) = LifePage("Quiet inbox", onBack) {
     }
 
     SectionTitle("Who comes through")
-    Text("Calls, alarms, your reminders and navigation always come through.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.fillMaxWidth())
+    SupportingText("Calls, alarms, your reminders and navigation always come through.", modifier = Modifier.fillMaxWidth())
     val people = watch { Inbox.people(s.inboxPeople) }
     fun add(n: String) { val x = n.trim().replace('\n', ' ').take(60); if (x.isNotEmpty() && people.none { it.equals(x, true) }) s.inboxPeople = (people + x).joinToString("\n") }
     var name by rememberSaveable { mutableStateOf("") }
@@ -173,12 +144,12 @@ fun InboxScreen(onBack: () -> Unit) = LifePage("Quiet inbox", onBack) {
         }
         LineRow(null, "Choose apps", "For example the app of your school", onClick = { choose = true }, end = { Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary) })
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         SwitchRow("Codes to sign in", watch { s.inboxCodes }, "A message with a code from a bank or a website") { s.inboxCodes = it }
     }
     if (choose) AppPicker("These apps come through", apps, { s.inboxApps = it }) { choose = false }
     val n = watch { s.inboxCount }
-    if (n > 0) Text(if (n == 1) "1 notification waited so far." else "$n notifications waited so far.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    if (n > 0) SupportingText(if (n == 1) "1 notification waited so far." else "$n notifications waited so far.")
     Text("The words of your notifications stay on this phone. The app does not save them or send them.", style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center)
 }
 

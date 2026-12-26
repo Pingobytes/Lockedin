@@ -1,18 +1,12 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.sin
+import androidx.compose.ui.graphics.drawscope.*
+import kotlin.math.*
 
 /** The six pictures of the sleep stories. [t] = seconds: each picture moves very slowly. All sizes come from the height, so a small picture looks the same. */
 internal fun DrawScope.storyScene(id: String, t: Float) = when (id) {

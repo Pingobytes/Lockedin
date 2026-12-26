@@ -1,11 +1,6 @@
 package com.lockedin.morning.learn
 
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.exp
-import kotlin.math.pow
-import kotlin.math.sin
-import kotlin.math.tanh
+import kotlin.math.*
 import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableStateFlow
 

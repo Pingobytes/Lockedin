@@ -4,10 +4,8 @@ import com.lockedin.morning.core.toast
 import android.accessibilityservice.AccessibilityService
 import android.app.AlarmManager
 import android.app.KeyguardManager
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent

@@ -1,58 +1,28 @@
 package com.lockedin.morning.ui.main
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.HelpOutline
-import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.Explain
 import com.lockedin.morning.learn.Teach
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.launch
 
 /**
@@ -103,7 +73,7 @@ fun TeachScreen(first: String, onBack: () -> Unit, onReview: () -> Unit) {
             }
             item {
                 SectionTitle("Any topic", Modifier.padding(top = 6.dp))
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     OutlinedTextField(
                         customTitle,
                         { customTitle = it.replace("\n", "").take(60) },
@@ -112,7 +82,7 @@ fun TeachScreen(first: String, onBack: () -> Unit, onReview: () -> Unit) {
                         label = { Text("What do you want to teach?") },
                         placeholder = { Text("For example Photosynthesis") },
                     )
-                    Spacer(Modifier.height(12.dp))
+                    VerticalGap(12.dp)
                     BigButton("Start teaching", enabled = customTitle.trim().length >= 2) {
                         customActive = true
                     }
@@ -200,7 +170,7 @@ private fun Studio(topic: Explain.Topic, modifier: Modifier, onDone: () -> Unit,
                         style = MaterialTheme.typography.bodySmall, color = tone.Gold,
                     )
                 }
-                Spacer(Modifier.height(4.dp))
+                VerticalGap(4.dp)
                 BigButton("Teach it again, simpler") {
                     if (draft2.isBlank()) draft2 = draft1
                     step = 2
@@ -216,7 +186,7 @@ private fun Studio(topic: Explain.Topic, modifier: Modifier, onDone: () -> Unit,
 
             2 -> {
                 val r1 = report1 ?: return@Column
-                Text("Step 3: answer the questions below in simpler words. Cut jargon and keep sentences short.", color = extra.muted)
+                MutedText("Step 3: answer the questions below in simpler words. Cut jargon and keep sentences short.")
                 Group {
                     r1.questions.forEachIndexed { i, q ->
                         if (i > 0) GroupLine()
@@ -269,7 +239,7 @@ private fun Studio(topic: Explain.Topic, modifier: Modifier, onDone: () -> Unit,
                             LineRow(Icons.Rounded.Close, c.front, Explain.answer(c), tint = tone.Rose)
                         }
                     }
-                    Text("These cards are due now in Review.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText("These cards are due now in Review.")
                     BigButton("Review my cards", onClick = onReview)
                 } else {
                     BigButton("Done", onClick = onDone)
@@ -298,7 +268,7 @@ private fun StepDots(step: Int) {
         labels.forEachIndexed { i, name ->
             val c = if (i == active) MaterialTheme.colorScheme.primary else if (i < active) tone.Mint else extra.muted
             Text(name, style = MaterialTheme.typography.labelLarge, color = c)
-            if (i < labels.lastIndex) Text("·", color = extra.muted)
+            if (i < labels.lastIndex) MutedText("·")
         }
     }
 }
@@ -306,22 +276,22 @@ private fun StepDots(step: Int) {
 @Composable
 private fun BusyRow(label: String) = Row(verticalAlignment = Alignment.CenterVertically) {
     CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-    Spacer(Modifier.width(12.dp))
+    HorizontalGap(12.dp)
     Text(label)
 }
 
 @Composable
 private fun ClarityHero(r: Teach.Report, subtitle: String, xp: Int = 0) {
     val color = if (r.clarity >= 80) tone.Mint else if (r.clarity >= 55) tone.Gold else tone.Rose
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ring(r.clarity / 100f, Modifier.size(88.dp), color = color, stroke = 9.dp) {
                 Text("${r.clarity}", style = MaterialTheme.typography.headlineMedium, color = color)
             }
-            Spacer(Modifier.width(18.dp))
+            HorizontalGap(18.dp)
             Column(Modifier.weight(1f)) {
                 Text("Clarity score", style = MaterialTheme.typography.titleLarge)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText(subtitle)
                 if (xp > 0) Text("+$xp XP", style = MaterialTheme.typography.titleSmall, color = tone.Gold, modifier = Modifier.padding(top = 4.dp))
             }
         }

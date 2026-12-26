@@ -3,14 +3,7 @@ package com.lockedin.morning.learn
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.IsoFields
-import kotlin.math.PI
-import kotlin.math.atan2
-import kotlin.math.floor
-import kotlin.math.hypot
-import kotlin.math.ln
-import kotlin.math.pow
-import kotlin.math.roundToInt
-import kotlin.math.sin
+import kotlin.math.*
 
 /** The tone generator: a sine wave and the note that is nearest to a pitch. */
 object ToneMath {

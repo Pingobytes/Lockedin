@@ -4,28 +4,13 @@ import android.provider.Settings.Global
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -42,16 +27,9 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Stopwatch
 import com.lockedin.morning.learn.Tallies
 import com.lockedin.morning.ui.main.Confirm
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.*
 
 private const val MARKS = 100
 
@@ -84,24 +62,24 @@ internal fun ColumnScope.TallyTool() {
     var removing by rememberSaveable { mutableLongStateOf(0L) }
     if (all.isEmpty()) {
         TallyMarks(13)
-        Text("Name the thing that you count.", color = extra.muted)
+        MutedText("Name the thing that you count.")
     }
     all.forEach { c ->
         key(c.id) {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Text(c.name, style = MaterialTheme.typography.titleLarge)
                 Text("${c.count}", Modifier.fillMaxWidth(), style = MaterialTheme.typography.displayMedium.copy(fontSize = fixedSp(76.dp), lineHeight = fixedSp(80.dp)),
                     color = tone.Gold, textAlign = TextAlign.Center)
                 TallyMarks(c.count)
-                if (c.count > MARKS) Text("The drawing stops at $MARKS.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Spacer(Modifier.height(10.dp))
+                if (c.count > MARKS) SupportingText("The drawing stops at $MARKS.")
+                VerticalGap(10.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GhostButton("−1", Modifier.weight(1f)) { Tallies.change { Tallies.bump(it, c.id, -1) } }
                     BigButton("+1", Modifier.weight(2f)) { Tallies.change { Tallies.bump(it, c.id, 1) } }
                 }
                 Row {
-                    TextButton({ resetting = c.id }, enabled = c.count > 0) { Text("Reset") }
-                    TextButton({ removing = c.id }) { Text("Remove") }
+                    TextAction("Reset", enabled = c.count > 0) { resetting = c.id }
+                    TextAction("Remove") { removing = c.id }
                 }
             }
         }
@@ -160,7 +138,7 @@ internal fun ColumnScope.StopwatchTool() {
 
     Dial(ms)
     Text(Stopwatch.text(ms), style = MaterialTheme.typography.displayMedium.copy(fontSize = fixedSp(68.dp), lineHeight = fixedSp(72.dp), fontFeatureSettings = "tnum"), maxLines = 1)
-    if (restarted) Text("The phone restarted. The time came from the clock.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    if (restarted) SupportingText("The phone restarted. The time came from the clock.")
     BigButton(if (state.running) "Stop" else if (ms > 0) "Go on" else "Start", color = if (state.running) tone.Rose else tone.Mint) {
         val now = Time.elapsed()
         val wall = Time.now()
@@ -176,14 +154,14 @@ internal fun ColumnScope.StopwatchTool() {
         val fast = marks?.first == i
         val slow = marks?.second == i && !fast
         val color = if (fast) tone.Mint else if (slow) tone.Rose else tone.Sky
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Lap ${i + 1}" + if (fast) " · fastest" else if (slow) " · slowest" else "", Modifier.weight(1f), color = if (fast || slow) color else extra.muted)
                 Text(Stopwatch.text(lengths[i]), style = MaterialTheme.typography.titleLarge)
             }
             val part by animateFloatAsState(lengths[i].toFloat() / longest, tween(400), label = "lap")
             Canvas(Modifier.fillMaxWidth().height(6.dp)) { drawLine(color, Offset(0f, size.height / 2), Offset(size.width * part, size.height / 2), size.height, StrokeCap.Round) }
-            Text("Total ${Stopwatch.text(state.laps[i])}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText("Total ${Stopwatch.text(state.laps[i])}")
         }
     }
 }

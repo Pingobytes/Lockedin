@@ -1,21 +1,8 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.material.icons.rounded.Science
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Hub
-import androidx.compose.material.icons.rounded.Piano
-import androidx.compose.material.icons.rounded.Gesture
-import androidx.compose.material.icons.rounded.Hearing
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.SportsMartialArts
-import androidx.compose.material.icons.rounded.Videocam
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.EventNote
-import androidx.compose.material.icons.rounded.Grading
-import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.*
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clip
@@ -23,67 +10,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.background
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.Draw
-import androidx.compose.material.icons.rounded.TableChart
-import androidx.compose.material.icons.rounded.JoinInner
-import androidx.compose.material.icons.rounded.FormatListNumbered
-import androidx.compose.material.icons.rounded.HourglassTop
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.EventNote
-import androidx.compose.material.icons.rounded.FormatQuote
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Healing
-import androidx.compose.material.icons.rounded.PhotoCamera
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.RecordVoiceOver
-import androidx.compose.material.icons.rounded.Smartphone
-import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.Wallpaper
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.WbTwilight
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -92,32 +29,7 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.guard.Study
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Homework
-import androidx.compose.material.icons.rounded.QuestionAnswer
-import androidx.compose.material.icons.rounded.AccessibilityNew
-import com.lockedin.morning.learn.Plans
-import com.lockedin.morning.learn.Practice
-import com.lockedin.morning.learn.Texts
-import com.lockedin.morning.learn.Yours
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.Functions
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material.icons.rounded.Podcasts
-import androidx.compose.material.icons.rounded.Dialpad
-import androidx.compose.material.icons.rounded.CoPresent
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.Stat
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
 
 /** The Study tab: your cards and the timer, what is coming up, the plan, and the ways to learn. */
 @Composable
@@ -410,7 +322,7 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
         }
         "memory" -> if (total > 0) item("memory") {
             SectionTitle("Memory")
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Row {
                     Stat("$total", "cards", Modifier.weight(1f))
                     Stat("$mature", "known well", Modifier.weight(1f), color = tone.Mint)
@@ -440,7 +352,7 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
                 GhostButton("An exam") { add = false; onOpen("exam") }
             }
         },
-        confirmButton = { TextButton(onClick = { add = false }) { Text("Cancel") } },
+        confirmButton = { TextAction("Cancel") { add = false } },
     )
 }
 
@@ -460,8 +372,8 @@ private fun Rows(part: String, hidden: Set<String>, all: List<Entry>) = Group {
 private fun RowScope.Half(number: String, label: String, button: String, enabled: Boolean, strong: Boolean, onClick: () -> Unit) =
     AppCard(Modifier.weight(1f).fillMaxHeight(), padding = PaddingValues(16.dp)) {
         Text(number, style = MaterialTheme.typography.displaySmall, maxLines = 1)
-        Text(label, style = MaterialTheme.typography.bodySmall, color = extra.muted)
-        Spacer(Modifier.height(14.dp))
+        SupportingText(label)
+        VerticalGap(14.dp)
         Spacer(Modifier.weight(1f))
         if (strong) BigButton(button, enabled = enabled, height = 48.dp, onClick = onClick)
         else BigButton(button, enabled = enabled, height = 48.dp, color = extra.cardHigh, textColor = MaterialTheme.colorScheme.onSurface, onClick = onClick)
@@ -495,10 +407,10 @@ private fun Forecast() {
     val most = days.max().coerceAtLeast(1)
     val bar = MaterialTheme.colorScheme.primary; val rest = extra.muted.copy(alpha = 0.35f)
     val week = days.take(7).sum()
-    Spacer(Modifier.height(18.dp))
+    VerticalGap(18.dp)
     Text("Coming back", style = MaterialTheme.typography.titleSmall)
-    Text(if (week == 1) "1 card in the next 7 days" else "$week cards in the next 7 days", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-    Spacer(Modifier.height(10.dp))
+    SupportingText(if (week == 1) "1 card in the next 7 days" else "$week cards in the next 7 days")
+    VerticalGap(10.dp)
     Row(
         Modifier.fillMaxWidth().height(86.dp).semantics { contentDescription = "Cards due: " + days.take(7).mapIndexed { i, n -> "${date.plusDays(i.toLong()).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())} $n" }.joinToString(", ") },
         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom,

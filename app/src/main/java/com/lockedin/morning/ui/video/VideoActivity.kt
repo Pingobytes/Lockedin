@@ -22,22 +22,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,18 +49,10 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Script
 import com.lockedin.morning.ui.main.MainActivity
 import com.lockedin.morning.ui.main.MainScaffold
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
-import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.LocalStage
-import com.lockedin.morning.ui.theme.LockTheme
-import com.lockedin.morning.ui.theme.LockedInTheme
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SkyBar
-import com.lockedin.morning.ui.theme.Stage
-import com.lockedin.morning.ui.theme.StageLayers
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -248,7 +229,7 @@ internal fun Clock(color: Color) = Row(Modifier.fillMaxWidth().height(28.dp).pad
 
 /** The question of Android for a permission. */
 @Composable
-private fun AskPhone(a: Ask, onDone: (Boolean) -> Unit) = AlertDialog({}, title = { Text(a.text) }, dismissButton = { TextButton({ onDone(false) }) { Text("Don't allow") } },
+private fun AskPhone(a: Ask, onDone: (Boolean) -> Unit) = AlertDialog({}, title = { Text(a.text) }, dismissButton = { TextAction("Don't allow") { onDone(false) } },
     confirmButton = { TextButton({ onDone(true) }) { Text(a.yes) } })
 
 /** A notification that comes from the top. */

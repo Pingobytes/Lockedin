@@ -2,9 +2,7 @@ package com.lockedin.morning.learn
 
 import java.math.BigDecimal
 import java.math.RoundingMode
-import kotlin.math.abs
-import kotlin.math.floor
-import kotlin.math.pow
+import kotlin.math.*
 
 /** A small Python that runs inside the app. It knows what beginners use, and it keeps every step, so that the page can show what each line does. */
 object Py {

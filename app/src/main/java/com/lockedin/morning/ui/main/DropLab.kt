@@ -11,9 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -181,7 +179,7 @@ private fun DropPrediction(open: (String) -> Unit) {
     if (active) Travel(frame, target) { frame = it }
     Flight(run, frame, track = ink, pencil = if (drawing) ({ points -> ink = points }) else null)
     if (active) {
-        TextButton(onClick = { target = frame }) { Text("Pause") }
+        TextAction("Pause") { target = frame }
         return
     }
     when {
@@ -190,7 +188,7 @@ private fun DropPrediction(open: (String) -> Unit) {
                 "Moving at 4 m/s, the cart releases the ball at 5 m. Will it fall straight down or travel with the cart? Sketch the path or choose below."
             )
             if (ink.isNotEmpty())
-                TextButton(onClick = { ink = emptyList() }) { Text("Clear sketch") }
+                TextAction("Clear sketch") { ink = emptyList() }
             Choices(listOf("Straight down", "Keeps moving"), guess) { guess = it }
             DField("What makes you think so?", reason) { reason = it }
             BigButton("Release ball", enabled = guess.isNotBlank() || ink.size > 1) { target = 60 }
@@ -227,8 +225,7 @@ private fun DropPrediction(open: (String) -> Unit) {
             ) {
                 Text(if (brake) "Watch it keep rolling" else "Watch it brake")
             }
-            TextButton(
-                onClick = {
+            TextAction("New prediction") {
                     frame = 0
                     target = 0
                     ink = emptyList()
@@ -236,9 +233,6 @@ private fun DropPrediction(open: (String) -> Unit) {
                     reason = ""
                     brake = false
                 }
-            ) {
-                Text("New prediction")
-            }
             if (guess == "Keeps moving")
                 DLink("Try a harder recording", "Find the first frame that breaks this rule.") {
                     open("Find error")
@@ -351,15 +345,10 @@ private fun FaultyFlight() {
         steps = 119,
     )
     Row {
-        TextButton(
-            enabled = !playing && frame > 0,
-            onClick = {
+        TextAction("−1 frame", enabled = !playing && frame > 0) {
                 frame--
                 result = ""
-            },
-        ) {
-            Text("−1 frame")
-        }
+            }
         TextButton(
             onClick = {
                 if (frame == 120) frame = 0
@@ -369,15 +358,10 @@ private fun FaultyFlight() {
         ) {
             Text(if (playing) "Pause" else "Play")
         }
-        TextButton(
-            enabled = !playing && frame < 120,
-            onClick = {
+        TextAction("+1 frame", enabled = !playing && frame < 120) {
                 frame++
                 result = ""
-            },
-        ) {
-            Text("+1 frame")
-        }
+            }
     }
     if (frame > 0)
         DText(
@@ -392,16 +376,12 @@ private fun FaultyFlight() {
             }
     }
     if (result.isNotBlank()) DText(result)
-    TextButton(
-        onClick = {
+    TextAction("New recording") {
             fault = (24..95).random()
             frame = 0
             playing = false
             result = ""
         }
-    ) {
-        Text("New recording")
-    }
 }
 
 @Composable

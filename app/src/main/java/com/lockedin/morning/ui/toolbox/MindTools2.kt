@@ -1,39 +1,23 @@
 package com.lockedin.morning.ui.toolbox
 
 import android.media.AudioTrack
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -41,21 +25,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Cooldown
-import com.lockedin.morning.learn.Journal
-import com.lockedin.morning.learn.LetGo
-import com.lockedin.morning.learn.Regret
-import com.lockedin.morning.learn.TwoMin
-import com.lockedin.morning.learn.mmss
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.main.shortDay
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -79,10 +50,10 @@ internal fun ColumnScope.CooldownTool() {
     fun go(to: Int) { step = to; left = Cooldown.STEPS[to].seconds; paused = false }
     Text("For strong anger or stress. Follow the steps one by one. Take your time.", style = MaterialTheme.typography.bodyLarge)
     if (!started) {
-        Text("${Cooldown.STEPS.size} steps, about ${Cooldown.totalSeconds() / 60 + 1} minutes.", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("${Cooldown.STEPS.size} steps, about ${Cooldown.totalSeconds() / 60 + 1} minutes.")
         BigButton("Start") { started = true; finished = false; go(0) }
     } else if (finished) {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("You did it.", style = MaterialTheme.typography.titleLarge, color = tone.Mint)
             Text("Check how you feel now. If you still feel strong, do the steps again, or talk to someone you trust.", style = MaterialTheme.typography.bodyLarge)
         }
@@ -90,7 +61,7 @@ internal fun ColumnScope.CooldownTool() {
     } else {
         val s = Cooldown.STEPS[step]
         Text(Cooldown.label(step), style = MaterialTheme.typography.labelLarge, color = extra.muted)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text(s.title, style = MaterialTheme.typography.headlineSmall, color = tone.Sky)
             Text(s.text, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyLarge)
         }
@@ -158,7 +129,7 @@ internal fun ColumnScope.TwoMinTool() {
             GhostButton("Stop") { quiet(); stage = 5 }
         }
         2 -> {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Text("2 minutes are done.", style = MaterialTheme.typography.titleLarge, color = tone.Mint)
                 Text("Keep going or stop?", style = MaterialTheme.typography.headlineSmall)
             }
@@ -166,11 +137,11 @@ internal fun ColumnScope.TwoMinTool() {
             GhostButton("Stop") { quiet(); stage = 5 }
         }
         4 -> {
-            AppCard(Modifier.fillMaxWidth()) { Text(TwoMin.DONE, style = MaterialTheme.typography.bodyLarge) }
+            FullCard { Text(TwoMin.DONE, style = MaterialTheme.typography.bodyLarge) }
             GhostButton("Start another task") { task = ""; stage = 0 }
         }
         else -> {
-            AppCard(Modifier.fillMaxWidth()) { Text(TwoMin.KIND, style = MaterialTheme.typography.bodyLarge) }
+            FullCard { Text(TwoMin.KIND, style = MaterialTheme.typography.bodyLarge) }
             GhostButton("Start again") { stage = 0 }
         }
     }
@@ -184,8 +155,8 @@ internal fun ColumnScope.RegretTool() {
     var answers by rememberSaveable { mutableStateOf(List(Regret.QUESTIONS.size) { -1 }) }
     Text("Think of a choice you face. Answer 8 quick questions. There is no score.", style = MaterialTheme.typography.bodyLarge)
     Regret.QUESTIONS.forEachIndexed { i, q ->
-        AppCard(Modifier.fillMaxWidth()) {
-            Text(q.text, style = MaterialTheme.typography.titleMedium)
+        FullCard {
+            MediumTitle(q.text)
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SelectChip("Yes", answers[i] == 1) { answers = answers.mapIndexed { k, a -> if (k == i) (if (a == 1) -1 else 1) else a } }
                 SelectChip("No", answers[i] == 0) { answers = answers.mapIndexed { k, a -> if (k == i) (if (a == 0) -1 else 0) else a } }
@@ -195,12 +166,12 @@ internal fun ColumnScope.RegretTool() {
     val sum = Regret.summary(answers.map { if (it < 0) null else it == 1 })
     if (sum.toGo.size + sum.toWait.size > 0) {
         SectionTitle("What your answers show")
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("Leaning toward going ahead: ${sum.toGo.size}", style = MaterialTheme.typography.titleMedium, color = tone.Mint)
             sum.toGo.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
             Text("Leaning toward waiting or looking again: ${sum.toWait.size}", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium, color = tone.Gold)
             sum.toWait.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
-            if (sum.unanswered > 0) Text("Not answered: ${sum.unanswered}", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            if (sum.unanswered > 0) SupportingText("Not answered: ${sum.unanswered}", Modifier.padding(top = 10.dp))
         }
         Text("This is only a mirror. It does not decide for you. What do you notice?", style = MaterialTheme.typography.bodyLarge)
         GhostButton("Start again") { answers = List(Regret.QUESTIONS.size) { -1 } }
@@ -249,15 +220,15 @@ internal fun ColumnScope.JournalTool() {
                 Text(open.text, style = MaterialTheme.typography.bodyLarge)
             }
         },
-        confirmButton = { TextButton({ reading = -1 }) { Text("Close") } },
-        dismissButton = { TextButton({ confirm = true }) { Text("Delete") } },
+        confirmButton = { TextAction("Close") { reading = -1 } },
+        dismissButton = { TextAction("Delete") { confirm = true } },
     )
     if (open != null && confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text("Delete this entry?") },
         text = { Text("You cannot get it back.") },
-        confirmButton = { TextButton({ App.settings.toolJournal = Journal.format(Journal.remove(entries, reading)); confirm = false; reading = -1 }) { Text("Delete") } },
-        dismissButton = { TextButton({ confirm = false }) { Text("Keep") } },
+        confirmButton = { TextAction("Delete") { App.settings.toolJournal = Journal.format(Journal.remove(entries, reading)); confirm = false; reading = -1 } },
+        dismissButton = { TextAction("Keep") { confirm = false } },
     )
     MindNote("Your journal stays on this phone. The app does not share it. It keeps your newest ${Journal.MAX} entries.")
     MindCrisis()
@@ -297,7 +268,7 @@ internal fun ColumnScope.LetGoTool() {
             }
         }
     }
-    if (kind.isNotEmpty() && f == null) AppCard(Modifier.fillMaxWidth()) { Text(kind, style = MaterialTheme.typography.bodyLarge, color = tone.Mint) }
+    if (kind.isNotEmpty() && f == null) FullCard { Text(kind, style = MaterialTheme.typography.bodyLarge, color = tone.Mint) }
     MindNote("The app does not save what you type. It clears when you let it go.")
     MindCrisis()
 }

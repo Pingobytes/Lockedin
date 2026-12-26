@@ -19,13 +19,8 @@ import com.lockedin.morning.R
 import com.lockedin.morning.guard.StudyService
 import com.lockedin.morning.learn.Recordings
 import com.lockedin.morning.ui.main.MainActivity
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.sqrt
 

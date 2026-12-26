@@ -1,12 +1,7 @@
 package com.lockedin.morning.guard
 
 import com.lockedin.morning.learn.Music
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.exp
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 import kotlin.random.Random
 
 /** Makes the study sounds. Each one is a loop with no click: its end goes softly into its start. */

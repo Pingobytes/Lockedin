@@ -2,45 +2,17 @@ package com.lockedin.morning.ui.main
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -48,15 +20,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.InterceptPlatformTextInput
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.*
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
@@ -76,24 +41,12 @@ import com.lockedin.morning.core.Practice
 import com.lockedin.morning.learn.Code
 import com.lockedin.morning.learn.Py
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import kotlin.random.Random
 
 // ---------------------------------------------------------------------- the code window. It is dark in both themes, so that the colours of the words stay the same.
@@ -120,7 +73,7 @@ private fun CodePane(lines: List<String>, modifier: Modifier = Modifier, at: Int
                 Row(Modifier.fillMaxWidth().background(c).then(if (onLine != null && i < lines.size && l.isNotEmpty()) Modifier.clickable(role = Role.Button) { onLine(i + 1) }.heightIn(min = 44.dp) else Modifier.heightIn(min = 27.dp)).semantics(true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Spacer(Modifier.width(4.dp).height(24.dp).background(marks[i + 1] ?: if (at == i + 1) AMBER else Color.Transparent))
                     Text("${i + 1}", Modifier.width(26.dp).semantics { contentDescription = "Line ${i + 1}" }, NOTE, textAlign = androidx.compose.ui.text.style.TextAlign.End, style = mono(12f))
-                    Spacer(Modifier.width(12.dp))
+                    HorizontalGap(12.dp)
                     if (i < lines.size) Text(remember(l) { painted(l) }, Modifier.weight(1f).padding(end = 10.dp), style = mono(size))
                     else Spacer(Modifier.padding(end = 40.dp).weight(1f).height(2.dp).background(Color(0xFF2A3B5E)))
                 }
@@ -168,11 +121,11 @@ private fun Walk(lines: List<String>, run: Py.Run, modifier: Modifier, end: Stri
             CodePane(lines, at = s?.line ?: 0, marks = if (last && run.error != null) mapOf(run.error.line to tone.Rose) else emptyMap())
             Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics(true) { liveRegion = LiveRegionMode.Polite }) {
                 Text("Step ${i + 1} of ${run.steps.size}" + if (s != null && s.where.isNotEmpty()) ", in ${s.where}()" else "", color = extra.muted, style = MaterialTheme.typography.labelMedium)
-                Text(s?.note ?: "This program does nothing", style = MaterialTheme.typography.titleMedium)
+                MediumTitle(s?.note ?: "This program does nothing")
             }
             if (s != null && s.vars.isNotEmpty()) Boxes(s, run.steps.getOrNull(i - 1))
             if (s != null && (s.out > 0 || last)) Output(run.out.take(s.out), error = if (last) run.error else null)
-            Spacer(Modifier.height(8.dp))
+            VerticalGap(8.dp)
         }
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GhostButton(if (i == 0) "Close" else "Back", Modifier.weight(0.7f)) { if (i == 0) onEnd() else i-- }
@@ -275,7 +228,7 @@ private fun Puzzle(p: Code.Puzzle, last: Boolean, onAnswer: (Boolean) -> Unit, o
             Head(if (told == null) p.sort.ask else if (told) "Right" else if (p.sort == Code.Sort.ORDER) "This is one way to do it" else "Not this one", if (told == null) p.goal else p.why, told?.let { if (it) tone.Mint else tone.Gold })
             when (p.sort) {
                 Code.Sort.PRINT -> {
-                    CodePane(p.code); Spacer(Modifier.height(14.dp))
+                    CodePane(p.code); VerticalGap(14.dp)
                     options.chunked(2).forEach { row ->
                         Row(Modifier.padding(bottom = 10.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             row.forEach { o ->
@@ -287,17 +240,17 @@ private fun Puzzle(p: Code.Puzzle, last: Boolean, onAnswer: (Boolean) -> Unit, o
                     }
                 }
                 Code.Sort.BUG -> {
-                    if (tapped == 0) { CodePane(p.code, onLine = { tapped = it; open = false; answer(it == p.bug) }); Spacer(Modifier.height(14.dp)); val r = remember { Py.run(p.text) }; Output(r.out.lines().let { if (r.error != null && it.size > 4) it.take(4).joinToString("\n") + "\n…" else r.out }, "Now it prints", r.error) }
+                    if (tapped == 0) { CodePane(p.code, onLine = { tapped = it; open = false; answer(it == p.bug) }); VerticalGap(14.dp); val r = remember { Py.run(p.text) }; Output(r.out.lines().let { if (r.error != null && it.size > 4) it.take(4).joinToString("\n") + "\n…" else r.out }, "Now it prints", r.error) }
                     else {
                         CodePane(p.fixed.split("\n"), marks = if (tapped == p.bug) mapOf(p.bug to tone.Mint) else mapOf(p.bug to tone.Mint, tapped to tone.Rose))
-                        Spacer(Modifier.height(14.dp)); Output(Py.run(p.fixed).out, "With line ${p.bug} repaired, it prints")
+                        VerticalGap(14.dp); Output(Py.run(p.fixed).out, "With line ${p.bug} repaired, it prints")
                     }
                 }
                 Code.Sort.ORDER -> {
                     CodePane(if (open || used.isNotEmpty() && run?.error == null && run?.out == Py.run(p.text).out) used.map { lines[it] } else p.code, slots = if (open) (p.code.size - used.size).coerceAtLeast(0) else 0, onLine = if (open) { n -> used = used.filterIndexed { i, _ -> i != n - 1 }; run = null } else null)
-                    run?.let { r -> Spacer(Modifier.height(12.dp)); Output(r.out, "Your program prints", r.error) }
+                    run?.let { r -> VerticalGap(12.dp); Output(r.out, "Your program prints", r.error) }
                     if (open) {
-                        Spacer(Modifier.height(14.dp))
+                        VerticalGap(14.dp)
                         lines.indices.filter { it !in used }.forEach { i ->
                             Box(Modifier.padding(bottom = 8.dp).fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(12.dp)).background(ground()).border(1.dp, Color(0xFF2A3B5E), RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClickLabel = "Put it in the program") { used = used + i; run = null }.padding(horizontal = 14.dp, vertical = 9.dp), contentAlignment = Alignment.CenterStart) {
                                 Text(remember(i) { painted(lines[i]) }, style = mono(14f))
@@ -313,7 +266,7 @@ private fun Puzzle(p: Code.Puzzle, last: Boolean, onAnswer: (Boolean) -> Unit, o
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
         }
         if (!open) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GhostButton("Watch it run", Modifier.weight(1f)) { walk = true }

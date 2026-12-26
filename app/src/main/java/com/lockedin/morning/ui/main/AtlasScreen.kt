@@ -1,99 +1,49 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.*
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Practice
 import com.lockedin.morning.learn.Atlas
 import com.lockedin.morning.ui.lock.OptionRow
 import com.lockedin.morning.ui.lock.OptionState
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlin.random.Random
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 // ---------------------------------------------------------------------- the map
 
@@ -237,8 +187,8 @@ fun AtlasScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Map pr
                             StillMap(r, Modifier.fillMaxWidth().aspectRatio(1.15f), green)
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(r.name, style = MaterialTheme.typography.titleSmall)
-                                Text(say(r), color = extra.muted, style = MaterialTheme.typography.bodySmall)
-                                Spacer(Modifier.height(5.dp))
+                                SupportingText(say(r))
+                                VerticalGap(5.dp)
                                 Bar(if (w == null) 0f else Atlas.count(w, r.id, known) / w.of(r.id).size.toFloat(), color = tone.Mint, height = 5.dp)
                             }
                         }
@@ -274,14 +224,14 @@ fun RegionScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                         row.forEach { way ->
                             val pool = remember(way) { Atlas.pool(w, r.id, way) }; val n = pool.count { (known[it.code] ?: 0) and way.bit != 0 }
                             Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(extra.card).clickable(role = Role.Button) { onOpen("atlas/${r.id}/${way.id}") }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(way.title, style = MaterialTheme.typography.titleMedium)
-                                Text("$n of ${pool.size}", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+                                MediumTitle(way.title)
+                                SupportingText("$n of ${pool.size}")
                                 Bar(n / pool.size.coerceAtLeast(1).toFloat(), color = tone.Mint, height = 5.dp)
                             }
                         }
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
             }
         }
     }
@@ -339,7 +289,7 @@ fun RoundScreen(id: String, wayId: String, onBack: () -> Unit) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp).navigationBarsPadding()) {
                     ask.options.forEach { o -> OptionRow(o.name, when { !over -> OptionState.Idle; o === ask.land -> OptionState.Right; o in picks -> OptionState.Wrong; else -> OptionState.Faded }) { pick(o) } }
                     if (over && !good) BigButton(if (at == asks.lastIndex) "See your result" else "Next") { next() }
-                    Spacer(Modifier.height(12.dp))
+                    VerticalGap(12.dp)
                 }
             } else {
                 val right = marks.values.count { it }; val missed = marks.filterValues { !it }.keys.toList()
@@ -351,7 +301,7 @@ fun RoundScreen(id: String, wayId: String, onBack: () -> Unit) {
                         SectionTitle("Look at these again")
                         missed.forEach { l -> Row { Text(l.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall); Text(l.capital, color = extra.muted, style = MaterialTheme.typography.bodyMedium) } }
                     }
-                    Spacer(Modifier.height(4.dp))
+                    VerticalGap(4.dp)
                     if (missed.isNotEmpty()) BigButton("Practise the ${if (missed.size == 1) "one" else "${missed.size}"} you missed") { again(missed.map { it.code }) }
                     if (missed.isEmpty()) BigButton("10 more") { again(emptyList()) } else GhostButton("10 more") { again(emptyList()) }
                     Spacer(Modifier.navigationBarsPadding().height(16.dp))

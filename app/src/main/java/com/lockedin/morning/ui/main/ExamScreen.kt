@@ -1,52 +1,17 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.PhotoCamera
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.Verified
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Print
-import androidx.compose.material.icons.rounded.Backpack
-import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material.icons.rounded.Traffic
-import androidx.compose.material.icons.rounded.QuestionAnswer
+import com.lockedin.morning.ui.theme.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material.icons.Icons
 import kotlinx.coroutines.launch
-import com.lockedin.morning.ui.theme.tone
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
-import com.lockedin.morning.ui.theme.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -55,12 +20,8 @@ import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
@@ -71,13 +32,6 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Practice
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -101,12 +55,12 @@ internal fun PickDay(start: LocalDate, onClose: () -> Unit, onPick: (LocalDate) 
     DatePickerDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            TextButton(enabled = state.selectedDateMillis != null, onClick = {
+            TextAction("OK", enabled = state.selectedDateMillis != null) {
                 state.selectedDateMillis?.let { onPick(java.time.Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                 onClose()
-            }) { Text("OK") }
+            }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        dismissButton = { TextAction("Cancel", onClick = onClose) },
     ) { DatePicker(state) }
 }
 
@@ -137,9 +91,9 @@ fun NewExamScreen(onBack: () -> Unit, onDone: (String) -> Unit) = GrowPage("New 
             AppCard(Modifier.fillMaxWidth(), onClick = { pick = true }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     com.lockedin.morning.ui.theme.Pic("📅", 24.dp)
-                    Spacer(Modifier.width(12.dp))
+                    HorizontalGap(12.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(if (day == null) "Choose the day of the exam" else nice(day), style = MaterialTheme.typography.titleMedium)
+                        MediumTitle(if (day == null) "Choose the day of the exam" else nice(day))
                         if (day != null) Text(Exams.inDays(java.time.temporal.ChronoUnit.DAYS.between(Time.todayDate(), day).toInt()).replaceFirstChar { it.uppercase() },
                             style = MaterialTheme.typography.bodySmall, color = extra.muted)
                     }
@@ -149,16 +103,16 @@ fun NewExamScreen(onBack: () -> Unit, onDone: (String) -> Unit) = GrowPage("New 
         item {
             OutlinedTextField(text, { text = it.take(6000) }, Modifier.fillMaxWidth(), minLines = 4, label = { Text("Chapters") },
                 placeholder = { Text("12\nor one name on each line:\nCells\nPhotosynthesis") })
-            Text("Type how many chapters there are, or write one name on each line.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+            SupportingText("Type how many chapters there are, or write one name on each line.", modifier = Modifier.padding(top = 6.dp))
         }
         item {
-            if (day != null && chapters.isNotEmpty()) AppCard(Modifier.fillMaxWidth()) {
+            if (day != null && chapters.isNotEmpty()) FullCard {
                 val e = Exams.Exam("", title, date, chapters.map { Exams.Chapter(it) }, Time.today())
-                Text("Your plan", style = MaterialTheme.typography.titleMedium)
+                MediumTitle("Your plan")
                 Text(Exams.summary(e, Time.todayDate()), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
-                Text("If you miss a day, the plan divides the rest again.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
+                SupportingText("If you miss a day, the plan divides the rest again.", modifier = Modifier.padding(top = 4.dp))
             }
-            Spacer(Modifier.height(16.dp))
+            VerticalGap(16.dp)
             BigButton("Start the plan", enabled = title.isNotBlank() && !taken && day != null && chapters.isNotEmpty()) {
                 val e = Exams.add(title, day!!, chapters)
                 App.settings.studySubject = e.key
@@ -184,25 +138,25 @@ fun ExamScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     val left = e.daysLeft(today)
                     Text(if (e.past(today)) "Over" else if (left == 0) "Today" else "$left", style = MaterialTheme.typography.displayMedium)
-                    Spacer(Modifier.width(10.dp))
+                    HorizontalGap(10.dp)
                     Column(Modifier.padding(bottom = 8.dp)) {
-                        if (!e.past(today) && left > 0) Text(if (left == 1) "day left" else "days left", style = MaterialTheme.typography.titleMedium)
-                        Text("${nice(e.day)}, ${e.chapters.size - e.open.size} of ${e.chapters.size} chapters done", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        if (!e.past(today) && left > 0) MediumTitle(if (left == 1) "day left" else "days left")
+                        SupportingText("${nice(e.day)}, ${e.chapters.size - e.open.size} of ${e.chapters.size} chapters done")
                     }
                 }
-                Spacer(Modifier.height(6.dp))
+                VerticalGap(6.dp)
                 ExamRoad(e, today)
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 ExamDays(e, today)
-                Spacer(Modifier.height(16.dp))
+                VerticalGap(16.dp)
                 if (!e.past(today)) {
-                    Text(e.say(today), style = MaterialTheme.typography.titleMedium)
-                    Text(Exams.summary(e, today), style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 2.dp, bottom = 12.dp))
+                    MediumTitle(e.say(today))
+                    SupportingText(Exams.summary(e, today), modifier = Modifier.padding(top = 2.dp, bottom = 12.dp))
                     BigButton(if (e.open.isEmpty()) "Study for this exam" else "Study ${e.open.first().name}") { Exams.unchoose(); App.settings.studySubject = e.key; onOpen("study") }
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                 }
                 BossCard(e, onOpen)
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 val last = watch { Practice.scores(e.id).lastOrNull() }
                 val ready by androidx.compose.runtime.produceState<com.lockedin.morning.learn.Ready.Report?>(
                     null, e, today, watch { App.settings.kits }, watch { App.settings.mornings }, watch { App.settings.rereads },
@@ -325,16 +279,16 @@ fun ExamScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
                 val done = c.done.isNotEmpty()
                 Row(Modifier.fillMaxWidth().clickable { Exams.setDone(e.id, c.name, !done) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Tick(done, "${c.name} is done") { Exams.setDone(e.id, c.name, !done) }
-                    Spacer(Modifier.width(14.dp))
+                    HorizontalGap(14.dp)
                     androidx.compose.material3.Text(c.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), color = if (done) extra.muted else MaterialTheme.colorScheme.onSurface,
                         textDecoration = if (done) TextDecoration.LineThrough else null)
                     if (c.name in todo) Text("Today", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
             item {
-                Spacer(Modifier.height(18.dp))
+                VerticalGap(18.dp)
                 TextButton(onClick = { if (sure) { Exams.remove(e.id); onBack() } else sure = true }) { Text(if (sure) "Tap again to delete" else "Delete this exam", color = tone.Rose) }
-                if (sure) Text("Your cards stay in Review.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
+                if (sure) SupportingText("Your cards stay in Review.", modifier = Modifier.padding(top = 6.dp))
             }
         }
         if (pick) PickDay(e.day, { pick = false }) { Exams.setDate(e.id, it) }
@@ -348,7 +302,7 @@ fun ExamCard(e: Exams.Exam, onOpen: () -> Unit) {
     AppCard(Modifier.fillMaxWidth(), onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ring(e.fraction, Modifier.size(48.dp), color = tone.Mint, stroke = 5.dp) { Text(if (e.past(today)) "✓" else Exams.EMOJI, fontSize = 18.sp) }
-            Spacer(Modifier.width(14.dp))
+            HorizontalGap(14.dp)
             Column(Modifier.weight(1f)) {
                 Text(if (e.past(today)) e.title else "${e.title} ${Exams.inDays(e.daysLeft(today))}", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(e.say(today), style = MaterialTheme.typography.bodySmall, color = extra.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -364,7 +318,7 @@ fun ExamDone(key: String) {
     val c = watch { Exams.byId(id)?.chapters?.firstOrNull { it.name == name } } ?: return
     val done = c.done.isNotEmpty()
     Text(if (done) "$name is done" else "Did you finish $name?", style = MaterialTheme.typography.titleMedium, color = if (done) tone.Mint else MaterialTheme.colorScheme.onSurface)
-    Spacer(Modifier.height(10.dp))
+    VerticalGap(10.dp)
     GhostButton(if (done) "Undo" else "✓ Yes, it is done", color = if (done) extra.muted else tone.Mint) { Exams.setDone(id, name, !done) }
-    Spacer(Modifier.height(24.dp))
+    VerticalGap(24.dp)
 }

@@ -45,10 +45,8 @@ import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
 import java.time.LocalDate
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** After a share from another app: why did you save this? Only this phone keeps the answer. */
 internal object Reason { val ask = MutableStateFlow<List<String>>(emptyList()) }
@@ -415,7 +413,7 @@ private fun Channels(lib: Library) {
         val here = k.filter { it.gone == 0L }; val with = here.count { i -> i.langs.any { it.startsWith(lang) } }
         val idle = s.recent.maxOf { it.day }.until(today, java.time.temporal.ChronoUnit.DAYS)
         CardBox {
-            Text(s.name, style = MaterialTheme.typography.titleMedium)
+            MediumTitle(s.name)
             Text(buildList {
                 add(if (k.isEmpty()) "Not checked yet" else if (with > 0) "Captions in ${name(lang)}: $with of ${here.size} checked videos" else "No captions in ${name(lang)} in ${here.size} checked videos")
                 if (k.any { it.gone > 0 }) add("${k.count { it.gone > 0 }} videos are gone")
@@ -443,7 +441,7 @@ private fun Playlists(lib: Library) {
         if (r == null || r.second.isEmpty()) said = "The app could not read this playlist." else { lib.change { s -> s.copy(lists = s.lists.filter { it.id != p } + Series.PlayList(p, r.first.ifBlank { "Playlist" }, Time.today(), r.second.map { Series.Item(it.id, it.title, it.channel, it.lengthSec) })) }; link = ""; said = "Saved ${r.second.size} videos." } } }
     if (said.isNotEmpty()) DText(said)
     lib.state.lists.forEach { l -> CardBox {
-        Text(l.title, style = MaterialTheme.typography.titleMedium); DText("${l.items.size} videos on ${l.day}" + if (l.checked.isNotEmpty()) " · checked ${l.checked}" else "")
+        MediumTitle(l.title); DText("${l.items.size} videos on ${l.day}" + if (l.checked.isNotEmpty()) " · checked ${l.checked}" else "")
         val c = Series.listChanges(l); if (l.checked.isNotEmpty()) (c.ifEmpty { listOf("The order is the same.") }).take(12).forEach { Text(it) }
         Row { Link("Compare now") { said = "Comparing…"; scope.launch { val n = withContext(Dispatchers.IO) { Series.check(l) }; said = if (n == null) "No answer from YouTube." else ""; lib.change { it } } }
             if (c.isNotEmpty()) Link("Use the new order") { lib.change { s -> s.copy(lists = s.lists.map { if (it.id == l.id) it.copy(items = it.now, now = emptyList(), day = Time.today(), checked = "") else it }) } } }
@@ -475,5 +473,5 @@ private fun Together(lib: Library) {
     DText("Each person sends topics. The app suggests lessons for them. Nobody sees what the others watched.")
     DField("Topics that I like, with commas", topics, 200) { topics = it }
     if (topics.isNotBlank() && name.isNotBlank()) Send("Send my topics", "Family topics") { "LockedIn topics of $name\n" + Packs.wrap("family", Series.Picks.serializer(), Series.Picks(name, topics.split(',').map { it.trim() }.filter { it.isNotEmpty() }, emptyList())) }
-    s.family.forEach { f -> CardBox { Text(f.name, style = MaterialTheme.typography.titleMedium); f.topics.forEach { t -> Search("Lessons about $t", t, lib.all.map { it.id }.toSet()) }; Delete(f.name, "Remove") { lib.change { it.copy(family = it.family - f) } } } }
+    s.family.forEach { f -> CardBox { MediumTitle(f.name); f.topics.forEach { t -> Search("Lessons about $t", t, lib.all.map { it.id }.toSet()) }; Delete(f.name, "Remove") { lib.change { it.copy(family = it.family - f) } } } }
 }

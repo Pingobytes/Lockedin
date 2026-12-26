@@ -1,45 +1,23 @@
 package com.lockedin.morning.ui.lock
 
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -47,7 +25,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Guard
@@ -59,12 +36,6 @@ import androidx.compose.ui.semantics.semantics
 import com.lockedin.morning.guard.StudyService
 import com.lockedin.morning.ui.main.chosenSubject
 import com.lockedin.morning.ui.main.studySubjects
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 
 /** Starts a session. For silent study it first asks for the microphone, if that is needed. */
@@ -149,12 +120,12 @@ private fun Running() {
     LaunchedEffect(moving) { while (moving) { dim(); delay(10_000) } }
     if (moving && resting) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(72.dp))
+            VerticalGap(72.dp)
             Text("${Time.clock(pause)} of your break left", style = MaterialTheme.typography.titleMedium, color = tone.Sky)
             com.lockedin.morning.ui.main.BreakMoves(Modifier.padding(top = 8.dp))
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             GhostButton("Back to the timer") { moving = false }
-            Spacer(Modifier.height(24.dp))
+            VerticalGap(24.dp)
             Lifeline(ctx)
         }
         return
@@ -168,7 +139,7 @@ private fun Running() {
             .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(72.dp))
+        VerticalGap(72.dp)
         val color = if (resting) tone.Sky else if (running) tone.Gold else tone.Rose
         com.lockedin.morning.ui.main.SunTimer(if (resting) 1f - pause / App.lock.studyRestSec.coerceAtLeast(60).toFloat() else 1f - left / goal.toFloat(), color, still = !running && !resting) {
             Text(if (resting) "break" else if (running) "left" else "stopped", style = MaterialTheme.typography.titleMedium, color = if (running || resting) extra.muted else color, modifier = Modifier.padding(top = 24.dp))
@@ -195,36 +166,36 @@ private fun Running() {
             com.lockedin.morning.ui.theme.Row(verticalAlignment = Alignment.CenterVertically) {
                 com.lockedin.morning.ui.main.MovingFigure(0, Modifier.size(72.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    Text("Stretch with me", style = MaterialTheme.typography.titleMedium)
-                    Text("Stretches and a 20-second eye rest", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    MediumTitle("Stretch with me")
+                    SupportingText("Stretches and a 20-second eye rest")
                 }
                 com.lockedin.morning.ui.theme.More()
             }
         }
         com.lockedin.morning.ui.main.FilmDot(Modifier.padding(top = 14.dp))
         com.lockedin.morning.ui.main.FriendTimer(Modifier.padding(top = 18.dp))
-        Spacer(Modifier.height(16.dp))
+        VerticalGap(16.dp)
         if (resting) WaitingNotes()
         GhostButton(if (parked == 0) "Park a thought" else "Park a thought ($parked parked)") { parking = true }
         if (resting) {
-            Spacer(Modifier.height(20.dp))
+            VerticalGap(20.dp)
             GhostButton("Skip the break") { Study.endBreak() }
         } else if (silent) {
             SoundBars(live.loud, color)
-            if (stops > 0) Text(if (stops == 1) "Voices stopped the timer once" else "Voices stopped the timer $stops times", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            if (stops > 0) SupportingText(if (stops == 1) "Voices stopped the timer once" else "Voices stopped the timer $stops times")
             if (stoppedFor >= 60 || !StudyService.allowed(ctx)) {
-                Spacer(Modifier.height(14.dp))
+                VerticalGap(14.dp)
                 GhostButton("Too loud here? Use the plain timer", color = MaterialTheme.colorScheme.primary) { Study.toPlain() }
             }
         } else {
-            Spacer(Modifier.height(20.dp))
+            VerticalGap(20.dp)
             BigButton(if (running) "Pause" else "Start", color = if (running) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.primary,
                 textColor = if (running) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimary) { if (Study.running()) Study.hold() else Study.resume() }
         }
-        if (!resting && Study.canBreak()) { Spacer(Modifier.height(10.dp)); GhostButton("Take a break", color = tone.Sky) { Study.breakNow() } }
+        if (!resting && Study.canBreak()) { VerticalGap(10.dp); GhostButton("Take a break", color = tone.Sky) { Study.breakNow() } }
         if (!resting) SoundChips(silent)
         AllowedApps()
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
         Lifeline(ctx)
     }
 }
@@ -239,14 +210,14 @@ private fun WaitingNotes() {
         com.lockedin.morning.ui.theme.Row(verticalAlignment = Alignment.CenterVertically) {
             com.lockedin.morning.ui.theme.Pic("📥", 28.dp)
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(if (held.size == 1) "1 notification waited" else "${held.size} notifications waited", style = MaterialTheme.typography.titleMedium)
-                Text(com.lockedin.morning.guard.Inbox.count(held.map { it.app }), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                MediumTitle(if (held.size == 1) "1 notification waited" else "${held.size} notifications waited")
+                SupportingText(com.lockedin.morning.guard.Inbox.count(held.map { it.app }))
             }
             Text(if (open) "Hide" else "Read", style = MaterialTheme.typography.labelLarge, color = tone.Sky)
         }
     }
-    if (open) { Spacer(Modifier.height(10.dp)); com.lockedin.morning.ui.main.HeldRows(held, 8) }
-    Spacer(Modifier.height(12.dp))
+    if (open) { VerticalGap(10.dp); com.lockedin.morning.ui.main.HeldRows(held, 8) }
+    VerticalGap(12.dp)
 }
 
 /** Rain, waves or noise. In silent study only with headphones, or the phone would hear it. */
@@ -258,13 +229,13 @@ private fun SoundChips(silent: Boolean) {
     LaunchedEffect(Unit) { while (true) { val h = Sounds.headphones(); if (h != head) { head = h; if (h) Sounds.sync(fresh = true) }; delay(2000) } }
     if (silent && !head) return
     val playing by Sounds.playing.collectAsState()
-    Spacer(Modifier.height(18.dp))
+    VerticalGap(18.dp)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         (listOf(Triple("", "🔇", "No sound")) + Noise.STUDY).forEach { (k, e, name) ->
             SelectChip(e, sound == k, Modifier.semantics { contentDescription = name }) { App.settings.studySound = k; Sounds.sync(fresh = true) }
         }
     }
-    Noise.STUDY.firstOrNull { it.first == playing }?.let { Text("${it.third} plays while the timer runs", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp)) }
+    Noise.STUDY.firstOrNull { it.first == playing }?.let { SupportingText("${it.third} plays while the timer runs", modifier = Modifier.padding(top = 8.dp)) }
 }
 
 /** The apps you allowed for study, for example a Bible app. */
@@ -275,7 +246,7 @@ private fun AllowedApps() {
         App.settings.studyAllowed.mapNotNull { p -> ctx.packageManager.getLaunchIntentForPackage(p)?.let { Guard.appName(ctx, p) to it } }.take(4)
     }
     if (apps.isEmpty()) return
-    Spacer(Modifier.height(14.dp))
+    VerticalGap(14.dp)
     apps.forEach { (name, intent) ->
         GhostButton("Open $name", Modifier.padding(bottom = 8.dp)) { try { ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
     }
@@ -320,24 +291,24 @@ private fun Due() {
     val left = remember { Study.remainingSec() }
     val snoozes = Study.snoozesLeft()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(90.dp))
+        VerticalGap(90.dp)
         com.lockedin.morning.ui.theme.Medal("📖")
         Text("Time to study", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 10.dp))
         Text("${(left + 59) / 60} min, without your phone. It opens when the time is done.", color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
-        Spacer(Modifier.height(20.dp))
+        VerticalGap(20.dp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             studySubjects().forEach { SelectChip(Study.label(it), it == subject) { s.studySubject = it } }
         }
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
         val kinds = listOf(Study.SILENT to "Start silent study", Study.TIMER to "Start the plain timer").sortedBy { it.first != s.studyKind }
         BigButton(kinds[0].second) { start(kinds[0].first, subject, left) }
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         GhostButton(kinds[1].second) { start(kinds[1].first, subject, left) }
         if (snoozes > 0) {
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             GhostButton("In ${Study.SNOOZE_MIN} minutes ($snoozes left today)", color = extra.muted) { Study.snooze(); LockActivity.current?.finishAndRemoveTask() }
         }
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
         Lifeline(ctx)
     }
 }

@@ -48,7 +48,7 @@ object Crash {
 
     suspend fun send(ctx: Context, trace: String) = withContext(Dispatchers.IO) {
         Social.call("li_crash", buildJsonObject {
-            put("p_build", Updater.currentBuild(ctx)); put("p_android", Build.VERSION.SDK_INT)
+            put("p_build", Updater.currentBuild); put("p_android", Build.VERSION.SDK_INT)
             put("p_device", "${Build.MANUFACTURER} ${Build.MODEL}"); put("p_trace", trace)
         })
         clear(ctx)

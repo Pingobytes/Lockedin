@@ -1,45 +1,19 @@
 package com.lockedin.morning.ui.main
 
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,20 +21,8 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.Card
-import com.lockedin.morning.learn.Confidence
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Practice
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import com.lockedin.morning.learn.*
+import kotlinx.coroutines.*
 
 /** A practice test: choose the length, answer, and then see the score. [exam] is empty for a test from all cards. */
 @Composable
@@ -107,7 +69,7 @@ fun TestScreen(exam: String, onBack: () -> Unit, onReview: () -> Unit) {
                 scope.launch { ended = App.scope.async { Practice.finish(exam, qs, ps) }.await() }
             }
             else -> Column(m) {
-                if (guess >= 0 && exam.isNotEmpty()) Text("You guessed $guess%.", color = extra.muted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+                if (guess >= 0 && exam.isNotEmpty()) MutedText("You guessed $guess%.", modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
                 Result(q, picks, before, xp, Modifier, onAgain = { test = null; ended = null }, onReview = onReview)
             }
         }
@@ -116,8 +78,8 @@ fun TestScreen(exam: String, onBack: () -> Unit, onReview: () -> Unit) {
         onDismissRequest = { sure = false },
         title = { Text("Stop the test?") },
         text = { Text("Your answers are not saved.") },
-        confirmButton = { TextButton(onClick = { sure = false; onBack() }) { Text("Stop") } },
-        dismissButton = { TextButton(onClick = { sure = false }) { Text("Go on") } },
+        confirmButton = { TextAction("Stop") { sure = false; onBack() } },
+        dismissButton = { TextAction("Go on") { sure = false } },
     )
 }
 
@@ -131,15 +93,15 @@ private fun Setup(exam: String, pool: List<Card>, modifier: Modifier, onStart: (
     val scores = remember { Practice.scores(exam) }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         if (pool.size < Practice.MIN_CARDS || most < Practice.MIN_CARDS) {
-            AppCard(Modifier.fillMaxWidth()) {
-                Text("You need ${Practice.MIN_CARDS} cards or more", style = MaterialTheme.typography.titleMedium)
+            FullCard {
+                MediumTitle("You need ${Practice.MIN_CARDS} cards or more")
                 Text(if (exam.isEmpty()) "Finish a lesson, or make cards from a book page or from your study notes. Then come back."
                     else "This exam has ${pool.size} now. Make cards from a book page, or write what you learned after a study session for this exam.",
                     style = MaterialTheme.typography.bodyMedium, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
             }
             return@Column
         }
-        Text("Questions from your own cards. You see the score at the end, as in a real exam.", color = extra.muted)
+        MutedText("Questions from your own cards. You see the score at the end, as in a real exam.")
         Sheet(n, if (timed) n * Practice.SEC_EACH else 0, scores.lastOrNull()?.percent)
         SectionTitle("How many questions", Modifier.padding(top = 10.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -150,21 +112,21 @@ private fun Setup(exam: String, pool: List<Card>, modifier: Modifier, onStart: (
             SelectChip("⏱️ ${Time.clock(n * Practice.SEC_EACH)} min", timed) { timed = true }
             SelectChip("No limit", !timed) { timed = false }
         }
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
         BigButton("Start the test") { onStart(n, timed) }
         if (scores.isNotEmpty()) {
             SectionTitle("Your scores", Modifier.padding(top = 18.dp))
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 scores.takeLast(6).asReversed().forEach { r ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(Time.dayOf(r.t).let { if (it == Time.today()) "Today" else it }, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.width(92.dp))
+                        SupportingText(Time.dayOf(r.t).let { if (it == Time.today()) "Today" else it }, modifier = Modifier.width(92.dp))
                         Bar(r.percent / 100f, Modifier.weight(1f), color = colorOf(r.percent))
                         Text("${r.percent}%", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
     }
 }
 
@@ -176,18 +138,18 @@ private fun Sheet(n: Int, sec: Int, last: Int?) {
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Text("$n", style = MaterialTheme.typography.displaySmall)
-                Text("questions", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("questions")
             }
             Column(Modifier.weight(1f)) {
                 Text(if (sec > 0) Time.clock(sec) else "–", style = MaterialTheme.typography.displaySmall)
-                Text(if (sec > 0) "minutes" else "no time limit", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText(if (sec > 0) "minutes" else "no time limit")
             }
             if (last != null) Column(Modifier.weight(1f)) {
                 Text("$last%", style = MaterialTheme.typography.displaySmall, color = colorOf(last))
-                Text("last time", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("last time")
             }
         }
-        Spacer(Modifier.height(14.dp))
+        VerticalGap(14.dp)
         // Ten dots in a row, as the lines on a test paper.
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height((((n + 9) / 10) * 16).dp)) {
             val step = size.width / 10; val r = 4.dp.toPx()
@@ -217,9 +179,9 @@ private fun Run(q: List<Practice.Q>, picks: List<Int>, limit: Int, modifier: Mod
         }
         key(i) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 Text(c.card.front, style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(20.dp))
+                VerticalGap(20.dp)
                 c.options.forEachIndexed { k, o ->
                     val on = picks[i] == k
                     val col = MaterialTheme.colorScheme.primary
@@ -246,10 +208,10 @@ private fun Result(q: List<Practice.Q>, picks: List<Int>, before: Practice.Score
     val wrong = q.indices.filter { picks[it] != q[it].answer }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
         item {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Ring(percent / 100f, Modifier.size(104.dp), color = colorOf(percent)) { Text("$percent%", style = MaterialTheme.typography.headlineSmall) }
-                    Spacer(Modifier.width(18.dp))
+                    HorizontalGap(18.dp)
                     Column(Modifier.weight(1f)) {
                         Text("$right of ${q.size} right", style = MaterialTheme.typography.titleLarge)
                         Text(when {
@@ -261,14 +223,14 @@ private fun Result(q: List<Practice.Q>, picks: List<Int>, before: Practice.Score
                     }
                 }
             }
-            Spacer(Modifier.height(14.dp))
+            VerticalGap(14.dp)
             if (wrong.isNotEmpty()) BigButton("Review my mistakes", onClick = onReview)
             else Text("Everything was right. Well done!", style = MaterialTheme.typography.titleMedium, color = tone.Mint)
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             GhostButton("New test", onClick = onAgain)
             if (sets.size > 1) {
                 SectionTitle("By chapter or lesson", Modifier.padding(top = 14.dp))
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     sets.take(8).forEach { (name, r, n) ->
                         Column(Modifier.padding(vertical = 6.dp)) {
                             Row {
@@ -282,7 +244,7 @@ private fun Result(q: List<Practice.Q>, picks: List<Int>, before: Practice.Score
             }
             if (wrong.isNotEmpty()) {
                 SectionTitle("What you missed", Modifier.padding(top = 14.dp))
-                Text("These cards are in Review now.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(bottom = 8.dp))
+                SupportingText("These cards are in Review now.", modifier = Modifier.padding(bottom = 8.dp))
             }
         }
         items(wrong) { i ->
@@ -291,7 +253,7 @@ private fun Result(q: List<Practice.Q>, picks: List<Int>, before: Practice.Score
                 Text(c.card.front, style = MaterialTheme.typography.titleSmall)
                 Text("✓ ${c.options[c.answer]}", color = tone.Mint, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
                 Text(if (picks[i] < 0) "No answer" else "✗ ${c.options[picks[i]]}", color = if (picks[i] < 0) extra.muted else tone.Rose, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
-                if (c.card.explain.isNotBlank()) Text(c.card.explain, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
+                if (c.card.explain.isNotBlank()) SupportingText(c.card.explain, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }

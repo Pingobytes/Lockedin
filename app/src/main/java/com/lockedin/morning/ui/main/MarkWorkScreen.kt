@@ -5,36 +5,17 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,9 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
@@ -59,28 +38,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
-import com.lockedin.morning.core.Time
-import com.lockedin.morning.learn.Ai
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.MarkWork
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.MarkWork.Mark
-import com.lockedin.morning.learn.Mine
-import com.lockedin.morning.learn.Mistakes
-import com.lockedin.morning.learn.Photo
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 private val PAPER = Color(0xFFFBFAF4)
 private val GRID = Color(0xFFD3E2F0)
@@ -190,7 +155,7 @@ fun MarkWorkScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Mar
         when {
             b != null -> {
                 Sheet { (MarkWork.typed(steps).take(5).ifEmpty { listOf("3(x − 2) = 9", "3x − 6 = 9", "3x = 15") }).forEach { WorkLine(it, null) } }
-                Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text(b) }
+                Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); HorizontalGap(12.dp); Text(b) }
             }
             r != null -> Marked(r, onEdit = { typing = true; result = null }, onNew = { result = null; steps = ""; question = ""; typing = false; note = null }, onOpen = onOpen)
             typing -> {
@@ -198,17 +163,17 @@ fun MarkWorkScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Mar
                 note?.let { Text(it, color = tone.Gold, style = MaterialTheme.typography.bodyMedium) }
                 OutlinedTextField(question, { question = it.take(400) }, Modifier.fillMaxWidth(), label = { Text("The question, if you want") }, shape = RoundedCornerShape(18.dp), maxLines = 4)
                 OutlinedTextField(steps, { steps = it.take(3000) }, Modifier.fillMaxWidth(), minLines = 6, label = { Text("Your steps") }, shape = RoundedCornerShape(18.dp),
-                    placeholder = { Text("2x + 3 = 11\n2x = 8\nx = 4", color = extra.muted) }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
-                Text("Write x^2 for x², 3/4 for a fraction and sqrt(5) for a root.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    placeholder = { MutedText("2x + 3 = 11\n2x = 8\nx = 4") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
+                SupportingText("Write x^2 for x², 3/4 for a fraction and sqrt(5) for a root.")
                 error?.let { Text(it, color = tone.Gold, style = MaterialTheme.typography.bodyMedium) }
                 BigButton("Check my steps", enabled = MarkWork.typed(steps).isNotEmpty()) { check() }
                 GhostButton("Back to the photo") { typing = false; note = null; error = null }
-                if (Ai.configured()) Text("${Ai.where("your steps")}.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                if (Ai.configured()) SupportingText("${Ai.where("your steps")}.")
             }
             else -> {
                 Sheet { WorkLine("2x + 3 = 11", Mark.Ok); WorkLine("2x = 14", Mark.Wrong); WorkLine("x = 7", Mark.After) }
                 Text("Find the step that went wrong", style = MaterialTheme.typography.headlineSmall)
-                Text("Photograph a maths or science answer on paper. You see the first wrong step, why it is wrong, and then a similar question to try.", color = extra.muted)
+                MutedText("Photograph a maths or science answer on paper. You see the first wrong step, why it is wrong, and then a similar question to try.")
                 OutlinedTextField(question, { question = it.take(400) }, Modifier.fillMaxWidth(), label = { Text("The question, if it is not on the paper") }, shape = RoundedCornerShape(18.dp), maxLines = 4)
                 error?.let { Text(it, color = tone.Gold, style = MaterialTheme.typography.bodyMedium) }
                 BigButton("📷 Photograph my work") { error = null; camera() }
@@ -234,7 +199,7 @@ private fun Marked(r: MarkWork.Result, onEdit: () -> Unit, onNew: () -> Unit, on
     Sheet { r.steps.forEach { WorkLine(it.text, it.mark) } }
     val sure = if (r.sure == 1) "The phone checked 1 step itself." else "The phone checked ${r.sure} steps itself."
     if (r.wrong >= 0) {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text("Step ${r.wrong + 1} went wrong", style = MaterialTheme.typography.titleLarge, color = tone.Rose)
             if (r.why.isNotEmpty()) Text(raised(MarkWork.pretty(r.why)), modifier = Modifier.padding(top = 6.dp))
             if (r.proof.isNotEmpty()) Text(raised(MarkWork.pretty(r.proof)), color = if (r.why.isEmpty()) MaterialTheme.colorScheme.onSurface else extra.muted, modifier = Modifier.padding(top = 6.dp))
@@ -259,24 +224,24 @@ private fun Marked(r: MarkWork.Result, onEdit: () -> Unit, onNew: () -> Unit, on
                         noted = true; pick = false
                     } }
                 }
-            }, confirmButton = {}, dismissButton = { TextButton(onClick = { pick = false }) { Text("Cancel") } })
+            }, confirmButton = {}, dismissButton = { TextAction("Cancel") { pick = false } })
         }
-    } else AppCard(Modifier.fillMaxWidth()) {
+    } else FullCard {
         val open = r.steps.count { it.mark == Mark.Unsure }
         Text(if (r.good && open <= 1) "Each step is right" else if (r.good) "I found no mistake" else "The phone cannot check this", style = MaterialTheme.typography.titleLarge, color = if (r.good) tone.Mint else tone.Gold)
-        Text(when {
+        MutedText(when {
             r.good && open <= 1 -> if (r.sure > 0) "$sure Check that you copied the question correctly: the first line is where the work starts." else "${r.by} found no mistake."
             r.good -> "The steps with a question mark are not checked."
             else -> "It can check equations with one letter, and sums. For other work, add an AI in Settings, Daily lesson."
-        }, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
-        if (!r.good && r.by.isEmpty()) TextButton(onClick = { onOpen("settings/DAILY") }) { Text("Open Settings") }
+        }, modifier = Modifier.padding(top = 6.dp))
+        if (!r.good && r.by.isEmpty()) TextAction("Open Settings") { onOpen("settings/DAILY") }
     }
     if (r.next.isNotEmpty()) Similar(r)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         GhostButton("Correct the text", Modifier.weight(1f), onClick = onEdit)
         GhostButton("Mark other work", Modifier.weight(1f), color = MaterialTheme.colorScheme.primary, onClick = onNew)
     }
-    if (r.by.isNotEmpty()) Text("${r.by} read this work. It can make mistakes. If a line is not what you wrote, correct the text.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    if (r.by.isNotEmpty()) SupportingText("${r.by} read this work. It can make mistakes. If a line is not what you wrote, correct the text.")
 }
 
 /** A new question of the same kind. Its answer comes from the phone when it is an equation or a sum. */
@@ -289,8 +254,8 @@ private fun Similar(r: MarkWork.Result) {
     var said by remember(q) { mutableStateOf(0) }
     val focus = LocalFocusManager.current
     fun check() { focus.clearFocus(); said = when (MarkWork.right(yours, q.second)) { true -> 1; false -> 2; null -> 3 } }
-    AppCard(Modifier.fillMaxWidth()) {
-        Text("Try a similar one", style = MaterialTheme.typography.titleMedium)
+    FullCard {
+        MediumTitle("Try a similar one")
         Text(raised(MarkWork.pretty(q.first)), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(vertical = 8.dp))
         if (said == 0 || said == 2) {
             OutlinedTextField(yours, { yours = it.take(120); said = 0 }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Your answer") }, shape = RoundedCornerShape(18.dp), isError = said == 2,
@@ -302,7 +267,7 @@ private fun Similar(r: MarkWork.Result) {
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (said == 1) { val c = tone.Mint; Canvas(Modifier.size(28.dp)) { tick(c, 4.dp.toPx()) }; Spacer(Modifier.width(12.dp)) }
+                if (said == 1) { val c = tone.Mint; Canvas(Modifier.size(28.dp)) { tick(c, 4.dp.toPx()) }; HorizontalGap(12.dp) }
                 Text(raised(if (said == 1) "Right: ${MarkWork.pretty(q.second)}" else "The answer: ${MarkWork.pretty(q.second)}"), style = MaterialTheme.typography.titleMedium, color = if (said == 1) tone.Mint else MaterialTheme.colorScheme.onSurface)
             }
             if (own) GhostButton("Another one", Modifier.padding(top = 10.dp)) { MarkWork.similar(r.steps.map { it.text })?.let { q = it } }

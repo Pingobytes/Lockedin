@@ -1,0 +1,146 @@
+/** False for an extra lesson you chose to do: it never holds the phone. */
+locking Boolean true
+// Lesson
+active Boolean
+day String
+// PICKING, VIDEO, QUIZ, EXPLAIN, DONE
+phase String
+startedAt Long
+completedDay String
+videoId String
+videoTitle String
+videoChannel String
+videoDuration Int
+positionSec Int
+watchedSec Int
+videosDone Int
+offlineRequested Boolean
+requestedVideo String
+fromQueue Boolean
+deferredQueueIds Strings
+lessonBookmarks String
+pickError String
+// The first Smart mornings deadline is fixed for the whole session, even on retry.
+releaseAt Long
+bootId Int -1
+recoveryReason String
+lessonUntil Long
+lockedSec Int
+breakUsedMin Int
+breakUntil Long
+breakFrom Long
+msgUsedSec Int
+quizJson String
+quizRound Int
+
+/** Places (core/PlaceWatch.kt): the place that started the focus session, and "id|time" of the place where you are. */
+placeFocus String
+placeIn String
+
+// Morning lock. *Day values are dates ("yyyy-MM-dd").
+mornStart Long
+mornUntil Long
+/** A lock started and its end was not handled yet. */
+mornLive Boolean
+mornDay String
+mornWaitDay String
+mornExitDay String
+mornCountDay String
+mornCount Int
+/** The next alarm, and the last one that rang, with the clock app that set them. */
+mornNext Long
+mornNextPkg String
+mornRang Long
+mornAlarmPkg String
+/** Phone use since the last lock ended. */
+mornUsedSec Int
+mornLastUse Long
+
+/** The [mornStart] of the lock that already got the routine bonus. */
+mornBonusFor Long
+/** The last days with a finished morning lock, newest last, for challenges with friends. */
+mornDoneDays String
+
+// Night lock
+nightLive Boolean
+nightSkipUntil Long
+nightLooks Int
+
+// Study mode: the session, and what is done today
+studyOn Boolean
+studyKind String
+studySubject String
+studyGoalSec Int
+/** The reading plan of this session (empty = none), and its place when the session began. */
+studyPlan String
+studyPlanFrom Int
+/** The exam and the chapter of this session: "id\nchapter" (empty = none). */
+studyExam String
+/** Exam hall: the reading time of this session, the announcements so far, its exam id, and "id|minutes" of a paper that waits for a score. */
+studyReadSec Int
+hallSaid Int
+hallExam String
+hallLog String
+/** The homework of this session (its id, or empty). */
+studyTask String
+/** Time that already counts, and since when the clock runs (elapsedRealtime; 0 = it is stopped). */
+studyAccMs Long
+studySince Long
+studyBoot Int
+studyStartedAt Long
+/** How often voices stopped the timer. */
+studyStops Int
+/** Minutes between breaks (0 = none), breaks so far, and when this break ends (elapsedRealtime; 0 = no break now). */
+studyEvery Int
+studyBreaks Int
+studyBreakEnd Long
+/** The camera makes pictures of this session (core/StudyFilm.kt). */
+filmOn Boolean
+/** How long this break is, and the study time (ms) at which the last one came. */
+studyRestSec Int 300
+studyBreakAt Long
+/** Quiet inbox (guard/Inbox.kt): keys of the notifications that wait, as JSON, and until when the phone keeps them. No words of them. */
+inboxKeys String "[]"
+inboxDrop String "[]"
+inboxUntil Long
+studyDay String
+studyDaySec Int
+studySkipDay String
+studySnoozeUntil Long
+studySnoozeDay String
+studySnoozes Int
+
+// Study with a friend (see guard/Together.kt)
+/** The session with a friend (JSON of Social.Room; empty = none), and how mine ended: "", "done" or "left". */
+studyWith String
+studyWithEnd String
+studyWithSec Int
+studyWithEndAt Long
+/** The newest session that I started, and the news that I got a notice for. */
+roomLast Long
+roomNews String
+/** Fixed times with friends (JSON, see guard/Dates.kt), and days that I did but did not send yet: "id:day,...". */
+studyDates String "[]"
+dateMarks String
+
+// Focus
+focusUntil Long
+focusStartedAt Long
+focusMinutes Int
+
+/** Strict "wait" exit: when the wait ends (0 = not started). */
+exitWaitUntil Long
+/** You used the emergency exit during a focus schedule: it stays off until this time. */
+scheduleSkipUntil Long
+/** After an emergency exit on the daily-limit screen: that app is allowed until this time. */
+/** Optional "what are you working on" for the current focus session. */
+focusTask String
+limitPass String
+limitPassUntil Long
+
+// Gate: an app you let through, and until when.
+passPurpose String
+checkAt Long
+passApp String
+passUntil Long
+passStartedAt Long

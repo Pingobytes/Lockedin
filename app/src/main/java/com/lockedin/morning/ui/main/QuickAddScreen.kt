@@ -1,34 +1,16 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.*
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,21 +23,10 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.toast
 import com.lockedin.morning.learn.QuickAdd
 import com.lockedin.morning.learn.WaitBuy
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
-import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.DropdownMenu
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.Pic
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -68,7 +39,7 @@ internal fun AddBar(onClick: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary)
-    Spacer(Modifier.width(10.dp))
+    HorizontalGap(10.dp)
     Text("Quick add: bio exam 14 Jan", color = extra.muted, style = MaterialTheme.typography.bodyLarge)
 }
 
@@ -163,7 +134,7 @@ fun QuickAddScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage("Qui
         SectionTitle("Added now")
         Group { added.take(20).forEachIndexed { i, a -> if (i > 0) GroupLine(); LineRow(null, a.title, a.kind.label, onClick = { onOpen(a.route) }, lead = { Pic(a.kind.pic, 24.dp, color(a.kind)) }, end = { More() }) } }
     }
-    Spacer(Modifier.height(4.dp))
-    Text("Your phone reads the line itself, with no AI and no internet. If the list is wrong, tap its name and choose another one.", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+    VerticalGap(4.dp)
+    SupportingText("Your phone reads the line itself, with no AI and no internet. If the list is wrong, tap its name and choose another one.")
     pick?.let { l -> PlanDay(days[l] ?: things.getOrNull(lines.indexOf(l))?.day ?: today.plusDays(1), today.minusYears(1), today.plusYears(3), { pick = null }) { days[l] = it } }
 }

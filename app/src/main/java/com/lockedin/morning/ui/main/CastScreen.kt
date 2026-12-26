@@ -3,76 +3,38 @@ package com.lockedin.morning.ui.main
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
@@ -83,36 +45,16 @@ import com.lockedin.morning.core.Listen
 import com.lockedin.morning.core.Practice
 import com.lockedin.morning.core.toast
 import com.lockedin.morning.data.Video
-import com.lockedin.morning.learn.Ai
-import com.lockedin.morning.learn.Cast
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.TalkCoach
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AlertDialog
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.Ring
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Tabs
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import java.io.File
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.sin
+import kotlin.math.*
 
 // ---------------------------------------------------------------------- the studio
 
@@ -256,38 +198,38 @@ fun CastScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = GrowPage("Study p
                 Text(if (w.error.isNotEmpty()) "It did not work" else if (w.story.isEmpty()) w.title else "A sleep story is first in line", style = MaterialTheme.typography.titleLarge)
                 Text(w.error.ifEmpty { left(w) + " You can leave this page: a notification tells you when it is ready." }, Modifier.padding(top = 4.dp, bottom = 12.dp), extra.muted, MaterialTheme.typography.bodyMedium)
                 if (w.making) com.lockedin.morning.ui.theme.Bar(w.part, color = if (w.host == 0) Studio.one else Studio.two)
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 GhostButton(if (w.making) "Cancel" else "Close") { CastMaker.stop() }
             }
         } else item(key = "make") {
             Column {
                 VoiceHint(Modifier.padding(bottom = 12.dp))
                 Tabs(listOf("Cards", "A lesson", "Your text"), from) { from = it; problem = "" }
-                Spacer(Modifier.height(14.dp))
+                VerticalGap(14.dp)
                 when (from) {
                     0 -> {
                         Text("${names.first} asks. You think. ${names.second} answers.", color = extra.muted, style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.height(12.dp))
+                        VerticalGap(12.dp)
                         Chips { SelectChip("Review", source == "") { source = "" }; exams.forEach { e -> SelectChip(e.title, source == e.id) { source = e.id } } }
                         Text("How many cards", Modifier.padding(top = 14.dp, bottom = 8.dp), style = MaterialTheme.typography.titleSmall)
                         Chips { listOf(10, 20, 40).forEach { n -> SelectChip("$n", max == n) { max = n } } }
                         Text("Time to think", Modifier.padding(top = 14.dp, bottom = 8.dp), style = MaterialTheme.typography.titleSmall)
                         Chips { listOf(0, 4, 8).forEach { n -> SelectChip(if (n == 0) "None" else "$n seconds", think == n) { s.castThink = n } } }
                     }
-                    1 -> if (list.isEmpty()) Text("Finish a lesson with a summary or notes first. Or use your own text.", color = extra.muted) else Group {
+                    1 -> if (list.isEmpty()) MutedText("Finish a lesson with a summary or notes first. Or use your own text.") else Group {
                         list.take(6).forEachIndexed { i, v -> if (i > 0) GroupLine(16.dp); val on = v.id == chosen?.id
                             LineRow(null, v.title, "${TalkCoach.words(body(v))} words of notes", onClick = { lesson = v.id }, end = { Dot(on) }) }
                     }
                     else -> {
                         OutlinedTextField(title, { title = it.take(80) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Title") }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
-                        Spacer(Modifier.height(10.dp))
-                        OutlinedTextField(text, { text = it.take(Cast.MAX_TEXT) }, Modifier.fillMaxWidth(), minLines = 5, maxLines = 10, label = { Text("Your notes") }, placeholder = { Text("Paste a page of your notes here", color = extra.muted) })
+                        VerticalGap(10.dp)
+                        OutlinedTextField(text, { text = it.take(Cast.MAX_TEXT) }, Modifier.fillMaxWidth(), minLines = 5, maxLines = 10, label = { Text("Your notes") }, placeholder = { MutedText("Paste a page of your notes here") })
                         if (text.isNotEmpty() && text.length < Cast.MIN_TEXT) Text("${Cast.MIN_TEXT - text.length} more letters, then it is long enough.", Modifier.padding(top = 6.dp), extra.muted, MaterialTheme.typography.bodySmall)
                     }
                 }
-                if (from != 0 && Ai.configured()) { Spacer(Modifier.height(10.dp)); SwitchRow("Your AI writes the talk", ai, "It sounds more like two friends. " + Ai.where("your notes") + ".") { ai = it } }
+                if (from != 0 && Ai.configured()) { VerticalGap(10.dp); SwitchRow("Your AI writes the talk", ai, "It sounds more like two friends. " + Ai.where("your notes") + ".") { ai = it } }
                 if (problem.isNotEmpty()) Text(problem, Modifier.padding(top = 10.dp), com.lockedin.morning.ui.theme.tone.Gold)
-                Spacer(Modifier.height(16.dp))
+                VerticalGap(16.dp)
                 BigButton(when { busy -> "Your AI writes the talk…"; talk.isEmpty() -> "Make the podcast"; else -> "Make the podcast, about ${Cast.minutes(Cast.guess(talk))} min" }, enabled = talk.isNotEmpty() && !busy) { make() }
                 if (from == 0 && cards.isEmpty()) Text("You have no cards here yet. Finish a lesson, or make cards in Study.", Modifier.padding(top = 8.dp), extra.muted, MaterialTheme.typography.bodySmall)
             }
@@ -341,7 +283,7 @@ fun CastPlayerScreen(id: Long, onBack: () -> Unit) {
             Slider(if (drag >= 0) drag else ms / e.ms.coerceAtLeast(1).toFloat(), { drag = it }, Modifier.fillMaxWidth().height(36.dp).semantics { contentDescription = "Place in the podcast" }, onValueChangeFinished = { go((drag * e.ms).toInt()); drag = -1f })
             Row { Text(TalkCoach.clock((if (drag >= 0) (drag * e.ms).toInt() else ms) / 1000), color = extra.muted, style = MaterialTheme.typography.labelMedium); Spacer(Modifier.weight(1f)); Text(TalkCoach.clock(e.ms / 1000), color = extra.muted, style = MaterialTheme.typography.labelMedium) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                TextButton({ App.settings.castSpeed = CastService.SPEEDS.let { it[(it.indexOf(speed) + 1) % it.size] }; CastService.speed() }, Modifier.semantics { contentDescription = "Speed, now ${speed / 100f} times" }) { Text("${if (speed % 100 == 0) "${speed / 100}" else "${speed / 100f}"}×", style = MaterialTheme.typography.titleMedium) }
+                TextButton({ App.settings.castSpeed = CastService.SPEEDS.let { it[(it.indexOf(speed) + 1) % it.size] }; CastService.speed() }, Modifier.semantics { contentDescription = "Speed, now ${speed / 100f} times" }) { MediumTitle("${if (speed % 100 == 0) "${speed / 100}" else "${speed / 100f}"}×") }
                 Skip("15", false) { if (now != null) CastService.by(-15_000) }
                 Box(Modifier.size(76.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable(role = Role.Button) { follow = true; if (now == null) CastService.play(ctx, e) else CastService.toggle() }, contentAlignment = Alignment.Center) {
                     Icon(if (on) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (on) "Pause" else "Play", Modifier.size(42.dp), tint = MaterialTheme.colorScheme.onPrimary) }
@@ -355,7 +297,7 @@ fun CastPlayerScreen(id: Long, onBack: () -> Unit) {
             Spacer(Modifier.navigationBarsPadding().height(14.dp))
         }
         if (ask) AlertDialog({ ask = false }, title = { Text("Delete this podcast?") }, text = { Text("You can make it again from the same cards or notes.") },
-            confirmButton = { TextButton({ ask = false; CastMaker.remove(ctx, id); onBack() }) { Text("Delete") } }, dismissButton = { TextButton({ ask = false }) { Text("Keep it") } })
+            confirmButton = { TextAction("Delete") { ask = false; CastMaker.remove(ctx, id); onBack() } }, dismissButton = { TextAction("Keep it") { ask = false } })
     }
 }
 

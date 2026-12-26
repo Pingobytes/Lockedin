@@ -1,20 +1,15 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
-import com.lockedin.morning.ui.theme.AlertDialog
+import androidx.compose.material.icons.rounded.*
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -22,14 +17,8 @@ import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -42,11 +31,6 @@ import com.lockedin.morning.learn.Keep
 import com.lockedin.morning.ui.main.Confirm
 import com.lockedin.morning.ui.main.PlanDay
 import com.lockedin.morning.ui.main.shortDay
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import java.time.LocalDate
 import kotlin.reflect.KMutableProperty0
 
@@ -124,7 +108,7 @@ private fun Editor(title: String, fields: List<Field>, rec: Keep.Rec, onChange: 
                         }
                         is Field.Day -> Row(verticalAlignment = Alignment.CenterVertically) {
                             TextButton({ dayFor = x.key }, Modifier.weight(1f)) { Text("${x.label}: " + (Keep.day(rec[x.key])?.let(::shortDay) ?: "not set")) }
-                            if (rec[x.key].isNotEmpty()) TextButton({ set(x.key, "") }) { Text("Clear") }
+                            if (rec[x.key].isNotEmpty()) TextAction("Clear") { set(x.key, "") }
                         }
                         is Field.Stars -> {
                             Text(x.label, style = MaterialTheme.typography.labelLarge)
@@ -134,7 +118,7 @@ private fun Editor(title: String, fields: List<Field>, rec: Keep.Rec, onChange: 
                 }
             }
         },
-        confirmButton = { TextButton({ onSave(rec) }, enabled = rec.name.isNotBlank()) { Text("Save") } },
+        confirmButton = { TextAction("Save", enabled = rec.name.isNotBlank()) { onSave(rec) } },
         dismissButton = { TextButton(onClose) { Text("Cancel") } },
     )
     if (dayFor.isNotEmpty()) {
@@ -166,7 +150,7 @@ internal fun searched(all: List<Keep.Rec>, keys: List<String>, hint: String, fro
     OutlinedTextField(q, { q = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(hint) },
         leadingIcon = { Icon(Icons.Rounded.Search, null) })
     val hits = Keep.find(all, q, keys)
-    if (hits.isEmpty()) Text("Nothing has these words.", color = extra.muted)
+    if (hits.isEmpty()) MutedText("Nothing has these words.")
     return hits
 }
 
@@ -177,18 +161,18 @@ internal fun RecCard(
     pad: Pad, rec: Keep.Rec, title: String = rec.name, lines: List<String> = emptyList(), stars: Int = 0,
     onClick: (() -> Unit)? = null, actions: @Composable () -> Unit = {},
 ) = AppCard(Modifier.fillMaxWidth(), onClick = onClick) {
-    Text(title, style = MaterialTheme.typography.titleMedium)
+    MediumTitle(title)
     lines.filter { it.isNotBlank() }.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = extra.muted) }
     if (stars > 0) Stars(stars, null)
     FlowRow {
         actions()
-        TextButton({ pad.edit(rec) }) { Text("Edit") }
-        TextButton({ pad.askRemove(rec) }) { Text("Remove") }
+        TextAction("Edit") { pad.edit(rec) }
+        TextAction("Remove") { pad.askRemove(rec) }
     }
 }
 
 /** What a tool says before you add the first thing. */
 @Composable
-internal fun Nothing(text: String) = Text(text, color = extra.muted)
+internal fun Nothing(text: String) = MutedText(text)
 
 internal fun join(vararg parts: String) = parts.filter { it.isNotBlank() }.joinToString(" · ")

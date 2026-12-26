@@ -9,7 +9,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -22,7 +21,6 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.SoundPrint
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.VoiceClip
-import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.learn.Toon
 import com.lockedin.morning.learn.Workflows
 import com.lockedin.morning.learn.ease.Parts
@@ -34,13 +32,9 @@ import com.lockedin.morning.ui.lock.YouTubePlayer
 import com.lockedin.morning.ui.main.*
 import com.lockedin.morning.ui.puzzle.Fine
 import com.lockedin.morning.ui.theme.*
-import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 /** Keeps how the video looked today. The next visit compares it. */
 internal fun leaveFilm(f: FilmState, sec: Int, title: String, channel: String) {
@@ -107,7 +101,7 @@ private fun Questions() {
     (open + h.v.filter { it.done }).forEach { q -> key(q.video, q.sec, q.voice) {
         fun change(n: Film.Ask) = h.set(h.v.map { if (it == q) n else it })
         CardBox {
-            Text("${q.title} · ${Time.clock(q.sec)}", style = MaterialTheme.typography.titleMedium)
+            MediumTitle("${q.title} · ${Time.clock(q.sec)}")
             Row { Link("▶ Hear the question") { v.play(q.voice) }; Link(if (q.done) "Open again" else "Answered") { change(q.copy(done = !q.done)) } }
             DField("The question or its answer in words", q.text, 600) { change(q.copy(text = it)) }
             Replay(q.video, Time.clock(q.sec))
@@ -158,7 +152,7 @@ private fun Videos() {
     l.take(60).forEach { i ->
         DLink(i.title.ifBlank { i.id }, listOf(i.channel, if (i.gone > 0) "gone" else "", "${i.parts.size} chapters", when (i.auto) { true -> "machine captions"; false -> "captions by a person"; null -> "no captions known" }).filter { it.isNotBlank() }.joinToString(" · ")) { open = if (open == i.id) "" else i.id }
         if (open == i.id) CardBox {
-            i.parts.forEachIndexed { k, c -> val lines = remember(i.id) { Film.captions(i.id) }; Text("${Time.clock(c.sec)} ${c.title}"); Film.goal(i.parts, k, lines, i.sec).takeIf { it.isNotBlank() }?.let { Text(it, color = extra.muted) } }
+            i.parts.forEachIndexed { k, c -> val lines = remember(i.id) { Film.captions(i.id) }; Text("${Time.clock(c.sec)} ${c.title}"); Film.goal(i.parts, k, lines, i.sec).takeIf { it.isNotBlank() }?.let { MutedText(it) } }
             if (i.langs.isNotEmpty()) Text("Captions: " + i.langs.joinToString { java.util.Locale(it).displayLanguage })
             Link("Look for changes now") { said = "Looking…"; scope.launch { val old = i.sight; val n = withContext(Dispatchers.IO) { Film.refresh(i.id, 0) }; val c = if (old == null) emptyList() else withContext(Dispatchers.IO) { Film.changes(old, Film.sight(Time.today(), n.sec, n.chapters, Film.captions(i.id))) }
                 said = when { n.checked == i.checked -> "The app could not reach YouTube."; n.gone > 0 -> "This video is gone."; old == null -> "Watch it one time first. Then the app can compare."; c.isEmpty() -> "No change since ${old.day}."; else -> c.joinToString(" ") }; v++ } }

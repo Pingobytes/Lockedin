@@ -17,9 +17,7 @@ import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.CreatorFeed.Source
 import com.lockedin.morning.learn.CreatorFeed.Upload
 import com.lockedin.morning.ui.theme.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 @Composable
 internal fun Creators() {
@@ -102,8 +100,7 @@ internal fun Creators() {
             DText("${s.name} · ${u.day}")
             if (exists) DText("Already in your library")
             else
-                TextButton(
-                    onClick = {
+                TextAction("Add to lesson queue") {
                         scope.launch {
                             val result =
                                 library.insertIgnore(
@@ -121,9 +118,6 @@ internal fun Creators() {
                             )
                         }
                     }
-                ) {
-                    Text("Add to lesson queue")
-                }
         }
     }
     Choices(listOf("Following", "Discover", "Week", "Notices", "Connections"), page) {
@@ -143,9 +137,7 @@ internal fun Creators() {
             }
             val id = CreatorFeed.identifier(query)
             if (id != null)
-                TextButton(enabled = !busy, onClick = { refresh(listOf(id), true) }) {
-                    Text("Preview this channel")
-                }
+                TextAction("Preview this channel", enabled = !busy) { refresh(listOf(id), true) }
             else if (query.isNotBlank())
                 Genres.all()
                     .flatMap { it.channels }
@@ -194,7 +186,7 @@ internal fun Creators() {
             if (all.isEmpty()) DText("No matches yet. Refresh in Following or broaden your goals.")
             var amount by rememberSaveable { mutableIntStateOf(12) }
             all.take(amount).forEach { (s, u) -> entry(s, u) }
-            if (all.size > amount) TextButton(onClick = { amount += 12 }) { Text("Show more") }
+            if (all.size > amount) TextAction("Show more") { amount += 12 }
         }
         "Notices" -> {
             DText(
@@ -233,12 +225,7 @@ internal fun Creators() {
             else {
                 val eligible = sources.filterNot { it.held || it.due(day) }
                 val failed = eligible.filter { it.fails > 0 }
-                TextButton(
-                    enabled = !busy && eligible.isNotEmpty(),
-                    onClick = { refresh(eligible.map { it.id }) },
-                ) {
-                    Text("Refresh active feeds")
-                }
+                TextAction("Refresh active feeds", enabled = !busy && eligible.isNotEmpty()) { refresh(eligible.map { it.id }) }
                 if (failed.isNotEmpty())
                     TextButton(enabled = !busy, onClick = { refresh(failed.map { it.id }) }) {
                         Text("Retry only failures · ${failed.size}")
@@ -272,30 +259,22 @@ internal fun Creators() {
                         DText(
                             "No current topic words match your original snapshot. Original · ${s.baseline.joinToString()}"
                         )
-                        TextButton(onClick = { save(s.copy(baseline = s.topics())) }) {
-                            Text("Accept these as the new topics")
-                        }
+                        TextAction("Accept these as the new topics") { save(s.copy(baseline = s.topics())) }
                     }
                     if (s.trial != null)
-                        TextButton(onClick = { save(s.copy(trial = null)) }) {
-                            Text("Keep permanently")
-                        }
+                        TextAction("Keep permanently") { save(s.copy(trial = null)) }
                     TextButton(onClick = { refresh(listOf(s.id)) }) {
                         Text(if (s.held) "Test this held feed again" else "Check this feed")
                     }
                     if (s.edition.isEmpty())
-                        TextButton(onClick = { save(s.copy(edition = s.recent)) }) {
-                            Text("Save current episode order")
-                        }
+                        TextAction("Save current episode order") { save(s.copy(edition = s.recent)) }
                     else {
                         DText(s.changes().joinToString("\n").ifBlank { "Episode order unchanged" })
                         SelectChip("Stay on saved edition", s.locked) {
                             save(s.copy(locked = !s.locked))
                         }
                         if (!s.locked)
-                            TextButton(onClick = { save(s.copy(edition = s.recent)) }) {
-                                Text("Adopt current edition")
-                            }
+                            TextAction("Adopt current edition") { save(s.copy(edition = s.recent)) }
                     }
                     SelectChip("Include older uploads", s.older) { save(s.copy(older = !s.older)) }
                     var remove by remember { mutableStateOf(false) }

@@ -2,43 +2,23 @@ package com.lockedin.morning.ui.main
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -53,11 +33,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.Hard
 import com.lockedin.morning.learn.Match
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 
 private const val READY = 0
@@ -181,13 +157,13 @@ fun MatchScreen(onBack: () -> Unit) = GrowPage("Match", onBack) { pad ->
             else -> Column(Modifier.fillMaxSize()) {
                 val enough = remember(all) { Match.enough(all) }
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(Modifier.height(32.dp))
+                    VerticalGap(32.dp)
                     PairArt()
-                    Spacer(Modifier.height(22.dp))
+                    VerticalGap(22.dp)
                     if (phase == END) {
                         Text(Match.clock(time), style = MaterialTheme.typography.displayMedium)
                         Text(if (newBest) "New best time!" else "All 6 pairs matched", style = MaterialTheme.typography.headlineSmall)
-                        Text(if (wrongs == 0) "No wrong pairs." else "$wrongs wrong, ${wrongs * 3} seconds added.", color = extra.muted, modifier = Modifier.padding(top = 4.dp))
+                        MutedText(if (wrongs == 0) "No wrong pairs." else "$wrongs wrong, ${wrongs * 3} seconds added.", modifier = Modifier.padding(top = 4.dp))
                     } else {
                         Text(if (enough) "Pair 6 questions with their answers" else "You need ${Match.PAIRS} short cards",
                             style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)

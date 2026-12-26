@@ -1,24 +1,11 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
@@ -27,53 +14,32 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Spa
-import androidx.compose.material.icons.rounded.Style
-import com.lockedin.morning.ui.theme.AlertDialog
+import androidx.compose.material.icons.rounded.*
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.*
 import com.lockedin.morning.data.AppDb
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.withContext
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Sleep
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Pickups
 import com.lockedin.morning.core.Time
@@ -81,29 +47,7 @@ import com.lockedin.morning.data.DayStat
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.guard.GuardService
 import com.lockedin.morning.guard.Study
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Grow
-import com.lockedin.morning.learn.Homework
 import com.lockedin.morning.learn.Progress
-import com.lockedin.morning.learn.Recall
-import com.lockedin.morning.learn.Timetable
-import com.lockedin.morning.learn.Year
-import com.lockedin.morning.learn.Yours
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Brand
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SkyBar
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import androidx.lifecycle.compose.currentStateAsState
 
@@ -169,16 +113,16 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
             item { Top(min, streak, plan, onSettings) { onGrow("timetable") } }
             fun part(top: Int = 14, content: @Composable () -> Unit) = item { Box(Modifier.padding(start = 20.dp, end = 20.dp, top = top.dp)) { content() } }
             part(2) {
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     val goal = watch { App.settings.dailyXpGoal }.coerceAtLeast(1)
                     val xp = today?.xp ?: 0
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("UP NEXT", Modifier.weight(1f), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                         Text("$xp / $goal XP", color = extra.muted, style = MaterialTheme.typography.labelMedium)
-                        Spacer(Modifier.width(8.dp))
+                        HorizontalGap(8.dp)
                         Bar(xp.toFloat() / goal, Modifier.width(56.dp), height = 6.dp)
                     }
-                    Spacer(Modifier.height(8.dp))
+                    VerticalGap(8.dp)
                     NowStep(plan, min, today, onReview, onGrow)
                 }
             }
@@ -284,18 +228,18 @@ private fun TellExam(e: com.lockedin.morning.learn.Exams.Exam, onClose: () -> Un
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Hard", "So-so", "Good").forEachIndexed { i, n -> com.lockedin.morning.ui.theme.SelectChip(n, mood == i + 1) { mood = i + 1 } }
                 }
-                Spacer(Modifier.height(14.dp))
+                VerticalGap(14.dp)
                 androidx.compose.material3.OutlinedTextField(lesson, { lesson = it.take(300) }, Modifier.fillMaxWidth(), minLines = 2,
                     label = { Text("Next time I will …") }, placeholder = { Text("start 2 weeks before") })
-                Text("Optional. You see it when you add your next exam.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
-                Spacer(Modifier.height(12.dp))
+                SupportingText("Optional. You see it when you add your next exam.", modifier = Modifier.padding(top = 6.dp))
+                VerticalGap(12.dp)
                 androidx.compose.material3.OutlinedTextField(mark, { mark = it.filter { c -> c.isDigit() }.take(3) }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text("Your mark, if you know it") }, suffix = { Text("%") },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
             }
         },
-        confirmButton = { TextButton(enabled = mood > 0, onClick = { com.lockedin.morning.learn.Exams.tell(e.id, mood, lesson, mark.toIntOrNull() ?: -1); onClose() }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onClose) { Text("Not now") } },
+        confirmButton = { TextAction("Save", enabled = mood > 0) { com.lockedin.morning.learn.Exams.tell(e.id, mood, lesson, mark.toIntOrNull() ?: -1); onClose() } },
+        dismissButton = { TextAction("Not now", onClick = onClose) },
     )
 }
 
@@ -316,7 +260,7 @@ private fun Top(min: Int, streak: Progress.Streak?, plan: Timetable.Plan, onSett
                 val n = streak?.days ?: 0
                 Row(Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.2f)).padding(start = 8.dp, end = 12.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.LocalFireDepartment, "Days in a row", Modifier.size(19.dp), tint = if (streak?.doneToday == true) Brand.Flame else Color.White.copy(alpha = 0.75f))
-                    Spacer(Modifier.width(3.dp))
+                    HorizontalGap(3.dp)
                     Text("$n", style = MaterialTheme.typography.titleMedium, color = Color.White)
                 }
                 IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, "Settings", tint = Color.White) }
@@ -380,9 +324,9 @@ private fun NowStep(plan: Timetable.Plan, min: Int, today: DayStat?, onReview: (
             TextButton(onClick = { Guard.startLesson(ctx, locking = false) }, contentPadding = PaddingValues(0.dp)) { Text("Do another lesson") }
         } else {
             Text(x.title, style = MaterialTheme.typography.headlineMedium, maxLines = 2)
-            Spacer(Modifier.height(3.dp))
+            VerticalGap(3.dp)
             Text(x.text, style = MaterialTheme.typography.bodyMedium, color = extra.muted, maxLines = 3)
-            Spacer(Modifier.height(14.dp))
+            VerticalGap(14.dp)
             BigButton(x.button, onClick = x.go)
             if (steps.size > 1) TextButton(onClick = { skip++ }, Modifier.align(Alignment.CenterHorizontally)) { Text("Something else") }
         }
@@ -391,8 +335,8 @@ private fun NowStep(plan: Timetable.Plan, min: Int, today: DayStat?, onReview: (
         onDismissRequest = { confirm = false },
         title = { Text("Start the lesson?") },
         text = { Text("This locks your phone to the lesson until you pass. Tap exit three times to leave, or hold for options.") },
-        confirmButton = { TextButton(onClick = { confirm = false; Guard.startLesson(ctx) }) { Text("Start") } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Not now") } },
+        confirmButton = { TextAction("Start") { confirm = false; Guard.startLesson(ctx) } },
+        dismissButton = { TextAction("Not now") { confirm = false } },
     )
 }
 
@@ -482,7 +426,7 @@ private fun Score(today: DayStat?) {
     }
     Column {
         SectionTitle("This week")
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 for (n in 6 downTo 0) {
                     val d = Time.todayDate().minusDays(n.toLong())
@@ -494,13 +438,13 @@ private fun Score(today: DayStat?) {
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            VerticalGap(16.dp)
             Row {
                 Number("$xp", "of $goal XP", Modifier.weight(1f))
                 if (bankOn) Number("${Progress.bankLeft(today) / 60}", "min of apps left", Modifier.weight(1f))
                 Number("$pickups", "pickups", Modifier.weight(1f))
             }
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             Bar(xp.toFloat() / goal.coerceAtLeast(1), color = if (xp >= goal) tone.Mint else MaterialTheme.colorScheme.primary, height = 6.dp)
         }
     }
@@ -552,7 +496,7 @@ private fun IdeaCard() {
     if (used == day) return
     Column {
         SectionTitle("Use it today")
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text(i.text, style = MaterialTheme.typography.bodyLarge, maxLines = 5)
             TextButton(onClick = { Grow.ideaDone(i.text) }, Modifier.align(Alignment.End)) { Text("I did it") }
         }
@@ -582,13 +526,13 @@ private fun FocusCard(focusUntil: Long, now: Long) {
     val sched = remember(now / 30000) { Guard.scheduleActive() }
     Column {
         SectionTitle("Block distracting apps")
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             if (active) Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(Time.clock(((focusUntil - now) / 1000).toInt()), style = MaterialTheme.typography.displaySmall)
                     Text(task.ifBlank { "Focus" }, style = MaterialTheme.typography.titleSmall, color = tone.Mint, maxLines = 1)
                 }
-                TextButton(onClick = { Guard.endFocus(false) }) { Text("End") }
+                TextAction("End") { Guard.endFocus(false) }
             } else if (sched != null) {
                 Text(Time.clock(((Guard.blockEndsAt() - now) / 1000).toInt().coerceAtLeast(0)), style = MaterialTheme.typography.displaySmall)
                 Text(sched.name, style = MaterialTheme.typography.titleSmall, color = tone.Mint)
@@ -599,9 +543,9 @@ private fun FocusCard(focusUntil: Long, now: Long) {
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(extra.cardHigh).padding(14.dp),
-                    decorationBox = { inner -> if (t.isEmpty()) Text("What do you work on?", color = extra.muted); inner() },
+                    decorationBox = { inner -> if (t.isEmpty()) MutedText("What do you work on?"); inner() },
                 )
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(25, 50, 90).forEach { m ->
                         BigButton("$m min", Modifier.weight(1f), color = extra.cardHigh, textColor = MaterialTheme.colorScheme.onSurface, height = 48.dp) { App.lock.focusTask = t.trim(); Guard.startFocus(m) }

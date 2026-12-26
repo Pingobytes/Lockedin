@@ -8,10 +8,8 @@ import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.ExamDays
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

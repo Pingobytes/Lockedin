@@ -1,34 +1,15 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.PhotoCamera
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,22 +18,13 @@ import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lockedin.morning.App
@@ -60,19 +32,6 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.Genres
 import com.lockedin.morning.data.Video
 import com.lockedin.morning.learn.Lessons
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.Pic
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Pill
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Thumb
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 @Composable
@@ -85,7 +44,7 @@ fun LearnScreen(pad: PaddingValues, onOpen: (String) -> Unit, onNote: () -> Unit
                 HeaderButton(androidx.compose.material.icons.Icons.Rounded.Search, "Find anything") { onOpen("find") }
                 HeaderButton(androidx.compose.material.icons.Icons.Rounded.Tune, "Lesson settings") { onOpen("settings/DAILY") }
             }
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             com.lockedin.morning.ui.theme.Tabs(tabs, tab) { tab = it }
         }
         val content = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = pad.calculateBottomPadding() + 24.dp)
@@ -152,16 +111,16 @@ private fun UpNext(content: PaddingValues, onOpen: (String) -> Unit, onNote: () 
         // Anchor by position so asynchronously loaded unfinished lessons appear at the top.
         item { OfflineMix() }
         item {
-            AppCard(Modifier.fillMaxWidth()) {
-                Text("Add a video", style = MaterialTheme.typography.titleMedium)
+            FullCard {
+                MediumTitle("Add a video")
                 Text("Search a topic, paste a YouTube link, or share a video to Locked In from the YouTube app. Queued videos come before your genres.",
                     style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 OutlinedTextField(link, { link = it }, Modifier.fillMaxWidth(), placeholder = { Text("Search a topic or paste a link") }, singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { go() }, onDone = { go() }))
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 BigButton(when { busy -> if (isLink) "Adding…" else "Searching…"; isLink || link.isBlank() -> "Add to queue"; else -> "Search" },
                     enabled = link.isNotBlank() && !busy, height = 50.dp) { go() }
             }
@@ -169,7 +128,7 @@ private fun UpNext(content: PaddingValues, onOpen: (String) -> Unit, onNote: () 
         item { Sources(onOpen, onNote, onPhoto) }
         results?.let { list ->
             item { SectionTitle(if (list.size == 1) "1 video found" else "${list.size} videos found", action = "Close") { results = null } }
-            if (list.isEmpty()) item { Text("No videos found. Try other words.", color = extra.muted) }
+            if (list.isEmpty()) item { MutedText("No videos found. Try other words.") }
             items(list, key = { "r" + it.id }) { c ->
                 val queued = queue.any { it.id == c.id }
                 val unfinished = saved.any { it.video.id == c.id }
@@ -178,13 +137,13 @@ private fun UpNext(content: PaddingValues, onOpen: (String) -> Unit, onNote: () 
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Thumb(c.id, Modifier.width(112.dp), corner = 12.dp)
-                    Spacer(Modifier.width(12.dp))
+                    HorizontalGap(12.dp)
                     Column(Modifier.weight(1f)) {
                         Text(c.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text(c.channel + if (c.lengthSec > 0) ", " + Time.clock(c.lengthSec) else "", style = MaterialTheme.typography.bodySmall,
                             color = extra.muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
-                    Spacer(Modifier.width(8.dp))
+                    HorizontalGap(8.dp)
                     Pill(if (queued) "Added" else if (unfinished) "Started" else "+ Add", filled = !queued && !unfinished, modifier = Modifier.clip(RoundedCornerShape(50)).clickable(enabled = !queued && !unfinished) {
                         scope.launch { Lessons.enqueueFound(c) }
                     })
@@ -283,10 +242,10 @@ fun VideoRow(v: Video, sub: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Thumb(v.id, Modifier.width(128.dp), corner = 12.dp)
-        Spacer(Modifier.width(12.dp))
+        HorizontalGap(12.dp)
         Column(Modifier.weight(1f)) {
             Text(v.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Spacer(Modifier.height(4.dp))
+            VerticalGap(4.dp)
             Text(sub, style = MaterialTheme.typography.bodySmall, color = extra.muted, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (v.durationSec > 0) Text(Time.clock(v.durationSec), style = MaterialTheme.typography.labelSmall, color = extra.muted)
         }
@@ -312,10 +271,10 @@ private fun GenresPane(content: PaddingValues) {
     editing?.let { ChannelEditor("Your channels", it) { editing = null } }
     LazyColumn(contentPadding = content, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 LessonLengths()
-                Text(if (channels.isEmpty()) "Choose a genre or add a channel below for automatic picks."
-                    else "${selected.size} genres · ${channels.size} active channels", color = extra.muted)
+                MutedText(if (channels.isEmpty()) "Choose a genre or add a channel below for automatic picks."
+                    else "${selected.size} genres · ${channels.size} active channels")
                 if (changed.isNotEmpty()) TextButton(onClick = { editing = changed.sorted() }) {
                     Text("${rules.preferred.size} preferred · ${rules.muted.size} muted")
                 }
@@ -325,7 +284,7 @@ private fun GenresPane(content: PaddingValues) {
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
                 placeholder = { Text("Find a genre or channel") }, shape = RoundedCornerShape(14.dp),
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                trailingIcon = if (query.isBlank()) null else { { TextButton(onClick = { query = "" }) { Text("Clear") } } })
+                trailingIcon = if (query.isBlank()) null else { { TextAction("Clear") { query = "" } } })
         }
         if (matches.isEmpty()) item { DText("No matching genres. You can add your own channel below.") }
         items(matches, key = { it.id }) { g ->
@@ -336,16 +295,16 @@ private fun GenresPane(content: PaddingValues) {
         }
         item {
             SectionTitle("Your own YouTubers")
-            AppCard(Modifier.fillMaxWidth()) {
-                Text("Channel names, separated by commas. Added on top of your genres.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Spacer(Modifier.height(10.dp))
+            FullCard {
+                SupportingText("Channel names, separated by commas. Added on top of your genres.")
+                VerticalGap(10.dp)
                 OutlinedTextField(custom, { custom = it }, Modifier.fillMaxWidth(), placeholder = { Text("Alex Hormozi, Veritasium") },
                     shape = RoundedCornerShape(14.dp))
-                if (custom != s.customChannels) TextButton(onClick = {
+                if (custom != s.customChannels) TextAction("Save") {
                     s.customChannels = custom
                     s.sp.edit().putLong("poolAt", 0L).apply()
-                }) { Text("Save") }
-                else if (custom.isNotBlank()) TextButton(onClick = { editing = Genres.customChannels() }) { Text("Manage channels") }
+                }
+                else if (custom.isNotBlank()) TextAction("Manage channels") { editing = Genres.customChannels() }
             }
         }
         item { Box(Modifier.height(8.dp)) }
@@ -378,10 +337,10 @@ private fun PathPane(content: PaddingValues) {
     LazyColumn(contentPadding = content, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(path.title, style = MaterialTheme.typography.headlineMedium)
-            Text(if (done) "You finished all ${path.units.size} units. Choose a new path to continue." else "Unit ${unit + 1} of ${path.units.size}: ${path.units[unit].title}", color = extra.muted, modifier = Modifier.padding(top = 2.dp, bottom = 14.dp))
+            MutedText(if (done) "You finished all ${path.units.size} units. Choose a new path to continue." else "Unit ${unit + 1} of ${path.units.size}: ${path.units[unit].title}", modifier = Modifier.padding(top = 2.dp, bottom = 14.dp))
             if (!done) BigButton("Learn this unit now") { com.lockedin.morning.guard.Guard.startLesson(ctx, locking = false) }
             Row {
-                TextButton(onClick = { choosing = true }) { Text("Change path") }
+                TextAction("Change path") { choosing = true }
                 TextButton(onClick = { com.lockedin.morning.learn.Paths.stop() }) { Text("Stop path", color = tone.Rose) }
             }
         }
@@ -392,8 +351,8 @@ private fun PathPane(content: PaddingValues) {
             onDismissRequest = { jumpTo = null },
             title = { Text("Go to unit ${i + 1}?") },
             text = { Text("\"${path.units[i].title}\" becomes your next lesson.") },
-            confirmButton = { TextButton(onClick = { com.lockedin.morning.learn.Paths.goTo(i); jumpTo = null }) { Text("Go") } },
-            dismissButton = { TextButton(onClick = { jumpTo = null }) { Text("Cancel") } },
+            confirmButton = { TextAction("Go") { com.lockedin.morning.learn.Paths.goTo(i); jumpTo = null } },
+            dismissButton = { TextAction("Cancel") { jumpTo = null } },
         )
     }
 }
@@ -448,7 +407,7 @@ private fun PathPicker(content: PaddingValues, hasPath: Boolean, onDone: () -> U
             Text("Pick a learning path", style = MaterialTheme.typography.titleLarge)
             Text("Your daily lessons follow the path in order, one unit a day. You can stop or change it at any time.",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
-            if (hasPath) TextButton(onClick = onDone) { Text("Keep my current path") }
+            if (hasPath) TextAction("Keep my current path", onClick = onDone)
         }
         item {
             val saved = remember { com.lockedin.morning.learn.Paths.library() }
@@ -474,12 +433,12 @@ private fun PathPicker(content: PaddingValues, hasPath: Boolean, onDone: () -> U
         }
         item {
             SectionTitle("Make your own")
-            AppCard(Modifier.fillMaxWidth()) {
-                Text("Any topic: Spanish, chess, photography, Roman history…", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Spacer(Modifier.height(10.dp))
+            FullCard {
+                SupportingText("Any topic: Spanish, chess, photography, Roman history…")
+                VerticalGap(10.dp)
                 OutlinedTextField(topic, { topic = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp),
                     placeholder = { Text("What do you want to learn?") })
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 BigButton(if (busy) "Writing your path…" else "Create with AI", enabled = hasAi && topic.isNotBlank() && !busy, height = 50.dp) {
                     busy = true; error = null
                     scope.launch {

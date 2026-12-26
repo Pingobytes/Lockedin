@@ -4,12 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
@@ -18,21 +14,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -40,13 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Decisions
 import com.lockedin.morning.ui.main.Confirm
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 /** Cons grow to the left of the middle, pros to the right. */
 @Composable
@@ -85,7 +65,7 @@ internal fun ColumnScope.DecisionTool() {
         all.forEach { x ->
             AppCard(Modifier.fillMaxWidth(), onClick = { open = x.id }) {
                 Text(x.title, style = MaterialTheme.typography.titleLarge)
-                Text(Decisions.best(x)?.let { "Leans to ${x.options[it].name.ifBlank { "Option ${it + 1}" }}" } ?: "No clear choice yet", color = extra.muted)
+                MutedText(Decisions.best(x)?.let { "Leans to ${x.options[it].name.ifBlank { "Option ${it + 1}" }}" } ?: "No clear choice yet")
             }
         }
         return
@@ -103,11 +83,11 @@ internal fun ColumnScope.DecisionTool() {
             var weight by rememberSaveable { mutableIntStateOf(2) }
             var name by remember { mutableStateOf(o.name) }
             fun put(pro: Boolean) { change { x -> Decisions.option(x, at) { Decisions.reason(it, text, weight, pro) } }; text = "" }
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 OutlinedTextField(name, { v -> name = v.replace("\n", "").take(30); change { x -> Decisions.option(x, at) { it.copy(name = name) } } },
                     Modifier.fillMaxWidth(), singleLine = true, label = { Text("Option ${at + 1}") })
                 Balance(o, top)
-                Text("Pros ${o.pros} · Cons ${o.cons} · Score ${o.score}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("Pros ${o.pros} · Cons ${o.cons} · Score ${o.score}")
                 o.reasons.forEachIndexed { i, r ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text((if (r.pro) "+" else "−") + r.weight, color = if (r.pro) tone.Mint else tone.Rose, style = MaterialTheme.typography.titleMedium)
@@ -119,20 +99,20 @@ internal fun ColumnScope.DecisionTool() {
                 }
                 if (o.reasons.size < Decisions.MAX_REASONS) {
                     OutlinedTextField(text, { text = it.replace("\n", "").take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("A reason") })
-                    Spacer(Modifier.height(8.dp))
+                    VerticalGap(8.dp)
                     Chips(listOf("Small", "Medium", "Big"), weight - 1) { weight = it + 1 }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton({ put(true) }, enabled = text.isNotBlank()) { Text("Add as a pro") }
-                        TextButton({ put(false) }, enabled = text.isNotBlank()) { Text("Add as a con") }
+                        TextAction("Add as a pro", enabled = text.isNotBlank()) { put(true) }
+                        TextAction("Add as a con", enabled = text.isNotBlank()) { put(false) }
                     }
                 }
-                if (d.options.size > 2) TextButton({ change { x -> x.copy(options = x.options.filterIndexed { j, _ -> j != at }) } }) { Text("Remove this option") }
+                if (d.options.size > 2) TextAction("Remove this option") { change { x -> x.copy(options = x.options.filterIndexed { j, _ -> j != at }) } }
             }
         }
     }
     if (d.options.size < Decisions.MAX_OPTIONS) GhostButton("Add an option") { change { it.copy(options = it.options + Decisions.Option("Option ${it.options.size + 1}")) } }
     BigButton("Done") { open = 0 }
     SectionTitle("")
-    TextButton({ removing = true }) { Text("Delete this decision") }
+    TextAction("Delete this decision") { removing = true }
     if (removing) Confirm("Delete this decision?", d.title, "Delete", { removing = false }) { Decisions.change { l -> l.filter { it.id != d.id } }; open = 0 }
 }

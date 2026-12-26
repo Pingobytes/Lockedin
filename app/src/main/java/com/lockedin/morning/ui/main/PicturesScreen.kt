@@ -4,35 +4,20 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,30 +26,17 @@ import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -74,25 +46,10 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
-import com.lockedin.morning.App
+import androidx.compose.ui.unit.*
 import com.lockedin.morning.core.PictureFiles
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Photo
-import com.lockedin.morning.learn.Pictures
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.lockedin.morning.learn.*
+import kotlinx.coroutines.*
 
 private const val MISSING = "Picture missing"
 private const val MISSING_WHY = "The file of this picture is not on this phone. A backup file holds pictures; the Pro cloud backup does not."
@@ -204,7 +161,7 @@ fun PicturesScreen(exam: String, onBack: () -> Unit, onOpen: (String) -> Unit) =
             if (sets.isEmpty()) item {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     SampleDiagram(Modifier.fillMaxWidth().height(210.dp))
-                    Spacer(Modifier.height(16.dp))
+                    VerticalGap(16.dp)
                     Text("Hide the labels, then name them", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                     Text("Photograph a diagram in your book, or choose a picture. Draw a box over each label.", color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
                 }
@@ -217,7 +174,7 @@ fun PicturesScreen(exam: String, onBack: () -> Unit, onOpen: (String) -> Unit) =
                         val thumb = Modifier.size(72.dp).clip(RoundedCornerShape(10.dp))
                         if (bmp != null) Image(bmp, null, thumb, contentScale = ContentScale.Crop) else if (img != null) Missing(thumb) else Box(thumb.background(extra.stroke))
                         Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                            Text(d.name.ifBlank { "Picture" }, style = MaterialTheme.typography.titleMedium)
+                            MediumTitle(d.name.ifBlank { "Picture" })
                             Text(if (img != null && bmp == null) MISSING else if (d.boxes.size == 1) "1 box" else "${d.boxes.size} boxes",
                                 style = MaterialTheme.typography.bodySmall, color = if (img != null && bmp == null) tone.Gold else extra.muted)
                         }
@@ -231,11 +188,11 @@ fun PicturesScreen(exam: String, onBack: () -> Unit, onOpen: (String) -> Unit) =
         Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp)) {
             error?.let { Text(it, color = tone.Gold, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp)) }
             if (busy) Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text("Saving the picture…")
-            } else if (all.size >= Pictures.MAX_SETS) Text("You have ${Pictures.MAX_SETS} pictures. Delete one to add more.", color = extra.muted)
+                CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); HorizontalGap(12.dp); Text("Saving the picture…")
+            } else if (all.size >= Pictures.MAX_SETS) MutedText("You have ${Pictures.MAX_SETS} pictures. Delete one to add more.")
             else {
                 BigButton("📷 Take a photo") { error = null; camera() }
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 GhostButton("🖼️ Choose a picture") { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
             }
         }
@@ -244,7 +201,7 @@ fun PicturesScreen(exam: String, onBack: () -> Unit, onOpen: (String) -> Unit) =
         AlertDialog(onDismissRequest = { ask = null }, title = { Text("Delete this picture?") },
             text = { Text("The picture and its ${if (d.boxes.size == 1) "1 box" else "${d.boxes.size} boxes"} go away. You cannot undo this.") },
             confirmButton = { TextButton(onClick = { Pictures.delete(d.id); PictureFiles.delete(ctx, d.file); ask = null }) { Text("Delete", color = tone.Rose) } },
-            dismissButton = { TextButton(onClick = { ask = null }) { Text("Keep") } })
+            dismissButton = { TextAction("Keep") { ask = null } })
     }
 }
 
@@ -327,7 +284,7 @@ fun PictureEditScreen(id: Long, onBack: () -> Unit, onOpen: (String) -> Unit) = 
         var word by remember(i) { mutableStateOf(b.word) }
         AlertDialog(onDismissRequest = { open = null }, title = { Text("Box ${i + 1}") },
             text = { OutlinedTextField(word, { word = it.replace("\n", "").take(Pictures.MAX_WORD) }, singleLine = true, label = { Text("Hidden word (you can leave it empty)") }) },
-            confirmButton = { TextButton(onClick = { if (word.trim() != b.word) change(deck.boxes.toMutableList().also { it[i] = b.copy(word = word.trim()) }); open = null }) { Text("Save") } },
+            confirmButton = { TextAction("Save") { if (word.trim() != b.word) change(deck.boxes.toMutableList().also { it[i] = b.copy(word = word.trim()) }); open = null } },
             dismissButton = { TextButton(onClick = { change(deck.boxes.filterIndexed { k, _ -> k != i }); open = null }) { Text("Delete box", color = tone.Rose) } })
     }
 }
@@ -344,7 +301,7 @@ fun PictureQuizScreen(id: Long, onBack: () -> Unit) = GrowPage("Name the labels"
     var shown by rememberSaveable(id) { mutableStateOf(false) }
     Column(Modifier.padding(pad).fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (deck == null || (img != null && bmp == null) || deck.boxes.isEmpty()) {
-            Spacer(Modifier.height(24.dp))
+            VerticalGap(24.dp)
             Missing(Modifier.size(120.dp))
             Text(if (deck != null && deck.boxes.isEmpty()) "This picture has no boxes" else MISSING, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
             Text(if (deck != null && deck.boxes.isEmpty()) "Draw a box over a label first." else MISSING_WHY, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
@@ -353,15 +310,15 @@ fun PictureQuizScreen(id: Long, onBack: () -> Unit) = GrowPage("Name the labels"
             androidx.compose.runtime.LaunchedEffect(round) { com.lockedin.morning.learn.coach.Order.edit { it.copy(rounds = it.rounds + (id to (it.rounds[id].orEmpty() + round.score * 100 / round.total.coerceAtLeast(1)).takeLast(9))) } }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 ScoreRing(round.score, round.total)
-                Spacer(Modifier.height(18.dp))
+                VerticalGap(18.dp)
                 Text(if (round.score == round.total) "You knew them all" else "You knew ${round.score} of ${round.total} the first time", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 val hard = round.missed.sorted().mapNotNull { deck.boxes.getOrNull(it)?.word?.ifBlank { null } }
                 if (hard.isNotEmpty()) Text("Look at these again: ${hard.joinToString(", ")}", color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             }
             BigButton("Practice again") { round = Pictures.round(deck.boxes.size); shown = false }
-            Spacer(Modifier.height(8.dp))
+            VerticalGap(8.dp)
             GhostButton("Done", onClick = onBack)
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
         } else {
             val now = round.now ?: 0
             Bar(1f - round.left / round.total.toFloat(), Modifier.fillMaxWidth().padding(top = 4.dp))

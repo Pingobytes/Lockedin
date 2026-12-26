@@ -2,50 +2,27 @@ package com.lockedin.morning.ui.main
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextMeasurer
@@ -69,19 +46,10 @@ import com.lockedin.morning.learn.Maths
 import com.lockedin.morning.learn.Maths.Verdict
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Ring
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Tabs
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 
 /** Shows "x^2" and "2^(x + 1)" with a raised power, and a real minus sign. */
 internal fun raised(text: String): AnnotatedString = buildAnnotatedString {
@@ -242,7 +210,7 @@ private fun Practice() {
                 Text("${t.title}, level $level", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
                 Text(if (state.day == Time.today()) "${state.today} today" else "0 today", style = MaterialTheme.typography.labelLarge, color = extra.muted)
             }
-            Text(task.ask, style = MaterialTheme.typography.titleMedium)
+            MediumTitle(task.ask)
             Text(raised(task.show), style = MaterialTheme.typography.displaySmall, lineHeight = 1.25.em)
             task.figure?.let { Picture(it) }
             if (!over) {
@@ -268,7 +236,7 @@ private fun Practice() {
             }
             if (line.isNotEmpty()) Text(raised(line), style = MaterialTheme.typography.titleLarge, color = tint)
             val steps = if (over) task.steps.size else shown
-            if (steps > 0) AppCard(Modifier.fillMaxWidth()) {
+            if (steps > 0) FullCard {
                 task.steps.take(steps).forEachIndexed { i, st ->
                     Row(Modifier.padding(vertical = 6.dp)) {
                         Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(26.dp))
@@ -276,7 +244,7 @@ private fun Practice() {
                     }
                 }
             }
-            Spacer(Modifier.height(6.dp))
+            VerticalGap(6.dp)
         }
         Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (over) BigButton("Next question") { task = Maths.next(Maths.read(s.maths), chosen, task.topic) }
@@ -312,7 +280,7 @@ private fun Topics(onStart: () -> Unit) {
                                 Ring(k.strength, Modifier.size(56.dp), color = colours[area.ordinal], stroke = 5.dp) {
                                     if (on) Icon(Icons.Rounded.Check, null, Modifier.size(24.dp), tint = colours[area.ordinal]) else Text(if (k.last.isEmpty()) "–" else "${k.level}", style = MaterialTheme.typography.titleMedium, color = extra.muted)
                                 }
-                                Spacer(Modifier.height(6.dp))
+                                VerticalGap(6.dp)
                                 Text(t.title, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, color = if (on) MaterialTheme.colorScheme.onSurface else extra.muted)
                             }
                         }

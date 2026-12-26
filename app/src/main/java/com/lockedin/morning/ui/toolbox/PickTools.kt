@@ -7,32 +7,18 @@ import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.*
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Keep
-import com.lockedin.morning.learn.WaitBuy
-import com.lockedin.morning.learn.wishTotal
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.main.shortDay
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import java.time.LocalDate
 import java.util.Locale
 
@@ -46,7 +32,7 @@ private fun PickOne(from: List<Keep.Rec>, what: String, line: (Keep.Rec) -> Stri
         AppCard {
             Text(what, style = MaterialTheme.typography.labelLarge, color = tone.Gold)
             Text(r.name, style = MaterialTheme.typography.headlineSmall)
-            line(r).takeIf { it.isNotEmpty() }?.let { Text(it, color = extra.muted) }
+            line(r).takeIf { it.isNotEmpty() }?.let { MutedText(it) }
         }
     }
 }
@@ -88,8 +74,8 @@ internal fun ColumnScope.WatchListTool() {
     if (mine.isEmpty() && pad.all.isNotEmpty()) Nothing("This list is empty.")
     searched(mine, listOf("name", "note"), "Find a title").forEach { r ->
         RecCard(pad, r, lines = listOf(join(if (r["kind"] == "film") "Film" else "Show", r["note"])), stars = r["stars"].toIntOrNull() ?: 0) {
-            if (tab == 0) TextButton({ pad.put(r.with("state" to "now")) }) { Text("Start") }
-            if (tab < 2) TextButton({ pad.put(r.with("state" to "seen")) }) { Text("Seen it") }
+            if (tab == 0) TextAction("Start") { pad.put(r.with("state" to "now")) }
+            if (tab < 2) TextAction("Seen it") { pad.put(r.with("state" to "seen")) }
         }
     }
     pad.Dialogs("show or film", listOf(
@@ -129,7 +115,7 @@ internal fun ColumnScope.PlacesTool() {
     PickOne(pad.all.filter { it["been"] != "yes" }, "Go here") { join(it["type"], it["note"]) }
     val shown = searched(pad.all, listOf("name", "type", "note"), "Find a place or a type")
     @Composable fun card(r: Keep.Rec) = RecCard(pad, r, lines = listOf(join(r["type"], r["note"])), stars = if (r["been"] == "yes") r["stars"].toIntOrNull() ?: 0 else 0) {
-        if (r["been"] != "yes") TextButton({ pad.put(r.with("been" to "yes")); pad.edit(r.with("been" to "yes")) }) { Text("Visited") }
+        if (r["been"] != "yes") TextAction("Visited") { pad.put(r.with("been" to "yes")); pad.edit(r.with("been" to "yes")) }
     }
     shown.filter { it["been"] != "yes" }.forEach { card(it) }
     val done = shown.filter { it["been"] == "yes" }
@@ -171,7 +157,7 @@ internal fun ColumnScope.WishesTool() {
     if (pad.all.isEmpty()) Nothing("Write what you wish for. See what it all costs, and tick it when you have it.")
     else {
         Text("Still to get: ${WaitBuy.money(wishTotal(pad.all, false, digits), locale)}", style = MaterialTheme.typography.headlineSmall, color = tone.Gold)
-        if (got.isNotEmpty()) Text("Got: ${WaitBuy.money(wishTotal(pad.all, true, digits), locale)}", color = extra.muted)
+        if (got.isNotEmpty()) MutedText("Got: ${WaitBuy.money(wishTotal(pad.all, true, digits), locale)}")
     }
     BigButton("Add a wish", enabled = !pad.full) { pad.edit(Keep.Rec().with("priority" to "2")) }
     val shown = searched(open + got, listOf("name", "note"), "Find a wish")

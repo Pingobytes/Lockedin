@@ -1,32 +1,18 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
@@ -35,15 +21,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Lights
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.Lights.Light
-import com.lockedin.morning.learn.Reread
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 @Composable
 private fun colorOf(l: Light): Color = when (l) {
@@ -74,28 +54,28 @@ fun LightsScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = Gro
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { Overview(names.map { lights[it] ?: Light.None }) }
             if (next != null) item {
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Text("Study next", style = MaterialTheme.typography.labelLarge, color = extra.muted)
                     Text(next, style = MaterialTheme.typography.headlineSmall)
                     val days = last[next]?.let { java.time.temporal.ChronoUnit.DAYS.between(it, today).toInt() }
-                    Text("${(lights[next] ?: Light.None).label}. " + when {
+                    SupportingText("${(lights[next] ?: Light.None).label}. " + when {
                         days == null -> "Not studied yet."
                         days <= 0 -> "Studied today."
                         days == 1 -> "Studied yesterday."
                         else -> "Studied $days days ago."
-                    }, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    })
                 }
             }
-            item { Text("Tap a chapter to change its light.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp)) }
+            item { SupportingText("Tap a chapter to change its light.", modifier = Modifier.padding(top = 6.dp)) }
             items(names, key = { it }) { n ->
                 val l = lights[n] ?: Light.None
                 AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp, vertical = 12.dp), onClick = { Lights.cycle(id, n) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(n, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(l.label, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                            SupportingText(l.label)
                         }
-                        Spacer(Modifier.width(12.dp))
+                        HorizontalGap(12.dp)
                         Lamps(l)
                     }
                 }
@@ -163,7 +143,7 @@ private fun Overview(lights: List<Light>) {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("$green/${lights.size}", style = MaterialTheme.typography.headlineSmall)
-                Text("green", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("green")
             }
         }
     }

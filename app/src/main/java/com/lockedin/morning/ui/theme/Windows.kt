@@ -1,34 +1,12 @@
 package com.lockedin.morning.ui.theme
 
 import android.content.Context
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -142,9 +120,9 @@ fun askTime(ctx: Context, minute: Int, title: String = "", set: (Int) -> Unit) {
     l = Stage.Layer(true, { stage.close(l) }) {
         val state = rememberTimePickerState(m / 60, m % 60, false)
         Sheet {
-            if (title.isNotEmpty()) Text(title, Modifier.padding(start = 24.dp, bottom = 12.dp), style = MaterialTheme.typography.titleMedium)
+            if (title.isNotEmpty()) MediumTitle(title, Modifier.padding(start = 24.dp, bottom = 12.dp))
             Column(Modifier.weight(1f, false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) { TimePicker(state) }
-            Buttons({ TextButton({ stage.close(l) }) { Text("Cancel") } }) { TextButton({ stage.close(l); set(state.hour * 60 + state.minute) }) { Text("OK") } }
+            Buttons({ TextAction("Cancel") { stage.close(l) } }) { TextAction("OK") { stage.close(l); set(state.hour * 60 + state.minute) } }
         }
     }
     stage.open(l)

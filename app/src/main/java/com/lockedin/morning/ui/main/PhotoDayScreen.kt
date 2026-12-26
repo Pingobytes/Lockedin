@@ -8,47 +8,25 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -64,21 +42,11 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.DayPhotos
 import com.lockedin.morning.learn.Photo
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.Stat
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -156,7 +124,7 @@ fun PhotoDayScreen(onBack: () -> Unit) {
             if (has) "Loading the photo…" else if (viewed == null) "No photo yet today" else "No photo for this day",
         )
         if (error.isNotEmpty()) Text(error, color = tone.Rose)
-        if (busy) Text("Saving your photo…", color = extra.muted)
+        if (busy) MutedText("Saving your photo…")
 
         if (has) {
             var line by rememberSaveable(day.toString()) { mutableStateOf(DayPhotos.lines(App.settings.photoLines)[day.toString()].orEmpty()) }
@@ -194,7 +162,7 @@ fun PhotoDayScreen(onBack: () -> Unit) {
             if (!has) {
                 if (day == today) BigButton("📷 Take today's photo", enabled = !busy) { take(today) }
                 if (DayPhotos.canAdd(day, today)) GhostButton("🖼️ Choose a picture") { if (!busy) choose(day) }
-                else Text("You can add photos for the last 7 days only.", color = extra.muted)
+                else MutedText("You can add photos for the last 7 days only.")
             } else {
                 if (day == today) GhostButton("📷 Replace with a new photo") { if (!busy) take(today) }
                 GhostButton("🖼️ Replace from the gallery") { if (!busy) choose(day) }
@@ -212,14 +180,14 @@ fun PhotoDayScreen(onBack: () -> Unit) {
             title = { Text("Delete this photo?") },
             text = { Text("The photo and its line go away. You cannot get them back.") },
             confirmButton = {
-                TextButton({
+                TextAction("Delete") {
                     ask = false
                     DayPhotos.delete(ctx, day)
                     App.settings.photoLines = DayPhotos.withLine(App.settings.photoLines, day, "")
                     small.evictAll(); version++; open = ""
-                }) { Text("Delete") }
+                }
             },
-            dismissButton = { TextButton({ ask = false }) { Text("Cancel") } },
+            dismissButton = { TextAction("Cancel") { ask = false } },
         )
     }
 }
@@ -293,7 +261,7 @@ private fun EmptyFrame(words: String) {
             mound(hill, w * 0.08f, w * 0.34f, w * 0.66f, h * 0.42f)
             drawRoundRect(tape.copy(alpha = 0.6f), Offset(w * 0.38f, 2.dp.toPx()), Size(w * 0.24f, 24.dp.toPx()), CornerRadius(3.dp.toPx()))
         }
-        Text(words, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
+        MutedText(words, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

@@ -1,28 +1,18 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,22 +24,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Haptics
-import com.lockedin.morning.learn.Fit
-import com.lockedin.morning.learn.HeartZones
-import com.lockedin.morning.learn.OneRm
-import com.lockedin.morning.learn.Pace
-import com.lockedin.morning.learn.Reps
-import com.lockedin.morning.learn.Splits
-import com.lockedin.morning.learn.StepsMath
-import com.lockedin.morning.learn.shortNumber
-import com.lockedin.morning.learn.typedNumber
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -57,7 +33,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun FitGuide() =
-    Text(Fit.GUIDE, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText(Fit.GUIDE, Modifier.fillMaxWidth())
 
 @Composable
 internal fun FitLine(label: String, value: String, color: Color = Color.Unspecified, big: Boolean = false) =
@@ -104,7 +80,7 @@ internal fun ColumnScope.RepsTool() {
         BigButton("New set", Modifier.weight(1f), enabled = current > 0 && sets.size < Reps.MAX_SETS) { apply(Reps.newSet(c)); Haptics.tick(ctx) }
         GhostButton("Undo", Modifier.weight(1f)) { apply(Reps.undo(c)) }
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         FitLine("Total reps", "${c.total}", tone.Mint, big = true)
         FitLine("Sets", "${sets.size + if (current > 0) 1 else 0}")
         if (c.best > 0) FitLine("Most in one set", "${c.best}")
@@ -112,7 +88,7 @@ internal fun ColumnScope.RepsTool() {
     if (sets.isNotEmpty()) {
         SectionTitle("Your sets")
         sets.forEachIndexed { i, n ->
-            AppCard(Modifier.fillMaxWidth()) { FitLine("Set ${i + 1}", if (n == 1) "1 rep" else "$n reps") }
+            FullCard { FitLine("Set ${i + 1}", if (n == 1) "1 rep" else "$n reps") }
         }
     }
     if (sets.isNotEmpty() || current > 0) GhostButton("Clear all") { apply(Reps.Count()) }
@@ -132,22 +108,22 @@ internal fun ColumnScope.OneRmTool() {
 
     DecimalField(weight, "Weight lifted") { weight = it }
     DecimalField(reps, "Reps done (1 to ${OneRm.MAX_REPS})") { reps = it.filter { c -> c.isDigit() } }
-    Text("Use the same unit for every number, for example kg or lb.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Use the same unit for every number, for example kg or lb.")
     if (reps.isNotBlank() && (r == null || r !in 1..OneRm.MAX_REPS)) Text("Type a whole number from 1 to ${OneRm.MAX_REPS} reps.", color = tone.Rose)
     if (est != null && r != null) {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             FitLine("Estimated 1RM", fitNum(est.average), tone.Gold, big = true)
             FitLine("Epley formula", fitNum(est.epley))
             FitLine("Brzycki formula", fitNum(est.brzycki))
-            Text("The big number is the average of the two.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            SupportingText("The big number is the average of the two.")
         }
         if (OneRm.lessSure(r)) Text("With more than ${OneRm.SURE_UP_TO} reps, the guess is less exact. A set of ${OneRm.SURE_UP_TO} reps or fewer gives a better guess.", color = tone.Flame)
         SectionTitle("Training weights")
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             OneRm.PERCENTS.forEach { p -> FitLine("$p%", fitNum(OneRm.load(est.average, p))) }
         }
     } else if (weight.isBlank() || reps.isBlank()) {
-        Text("Type the weight and the reps of a hard set. You see your estimated one-rep max.", color = extra.muted)
+        MutedText("Type the weight and the reps of a hard set. You see your estimated one-rep max.")
     }
     FitGuide()
 }
@@ -173,7 +149,7 @@ internal fun ColumnScope.PaceTool() {
 
     if (mode != 2) {
         DecimalField(dist, "Distance in ${if (miles) "miles" else "km"}") { dist = it }
-        Text("Race distances:", color = extra.muted)
+        MutedText("Race distances:")
         Chips(Pace.RACES.map { it.name }, -1) { i -> miles = false; dist = shortNumber(Pace.RACES[i].km) }
     }
     if (mode != 1) ClockField(time, "Time (m:ss or h:mm:ss)") { time = it }
@@ -184,7 +160,7 @@ internal fun ColumnScope.PaceTool() {
         else -> paceSec?.let { Pace.fromPace(it) }
     }
     when (mode) {
-        0 -> if (result != null) AppCard(Modifier.fillMaxWidth()) {
+        0 -> if (result != null) FullCard {
             FitLine("Pace per km", Fit.clock(result.perKm), tone.Sky, big = true)
             FitLine("Pace per mile", Fit.clock(result.perMile))
             FitLine("Speed", "${fitNum(result.kmh)} km/h")
@@ -192,14 +168,14 @@ internal fun ColumnScope.PaceTool() {
         }
         1 -> {
             val t = if (km != null && paceSec != null) Pace.time(km, paceSec) else null
-            if (t != null) AppCard(Modifier.fillMaxWidth()) {
+            if (t != null) FullCard {
                 FitLine("Finish time", Fit.clock(t), tone.Sky, big = true)
                 FitLine("Speed", "${fitNum(result?.kmh ?: 0.0)} km/h")
             }
         }
         else -> {
             val d = if (sec != null && paceSec != null) Pace.distance(sec, paceSec) else null
-            if (d != null) AppCard(Modifier.fillMaxWidth()) {
+            if (d != null) FullCard {
                 FitLine("Distance", "${fitNum(d)} km", tone.Sky, big = true)
                 FitLine("Distance", "${fitNum(d / Fit.MILE_KM)} miles")
             }
@@ -213,7 +189,7 @@ internal fun ColumnScope.PaceTool() {
     }
     if (result != null) {
         SectionTitle("Race times at this pace")
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Pace.RACES.forEach { race -> FitLine(race.name, Fit.clock(race.km * result.perKm)) }
         }
     }
@@ -235,12 +211,12 @@ internal fun ColumnScope.SplitsTool() {
     Chips(Pace.RACES.map { it.name }, -1) { dist = shortNumber(Pace.RACES[it].km) }
     ClockField(time, "Target time (m:ss or h:mm:ss)") { time = it }
     Chips(listOf("Even pace", "Negative split"), if (negative) 1 else 0) { negative = it == 1 }
-    if (negative) Text("A negative split means the second half is 2% faster than the first half.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    if (negative) SupportingText("A negative split means the second half is 2% faster than the first half.")
     if (km != null && (km < 0.1 || km > 100)) Text("Type a distance from 0.1 to 100 km.", color = tone.Rose)
     if (time.isNotBlank() && sec == null) Text("Type the time as m:ss or h:mm:ss. One number means minutes.", color = tone.Rose)
 
     if (plan != null && km != null && sec != null) {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             FitLine("Average pace", "${Fit.clock(sec / km)} per km", tone.Sky, big = true)
             if (negative) {
                 FitLine("First half", Fit.clock(plan.first))
@@ -248,7 +224,7 @@ internal fun ColumnScope.SplitsTool() {
             }
         }
         SectionTitle("Split for each km")
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(Modifier.fillMaxWidth()) {
                 listOf("Km", "Split", "Total", "Pace").forEach { Text(it, Modifier.weight(1f), color = extra.muted, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center) }
             }
@@ -264,7 +240,7 @@ internal fun ColumnScope.SplitsTool() {
         Text("Split is the time for that part. Total is the time on the clock. Pace is per km. The last part can be shorter than 1 km.",
             style = MaterialTheme.typography.bodySmall, color = extra.muted)
     } else if (dist.isBlank() || time.isBlank()) {
-        Text("Pick a distance and type your target time. You get the time for each km.", color = extra.muted)
+        MutedText("Pick a distance and type your target time. You get the time for each km.")
     }
     FitGuide()
 }
@@ -288,26 +264,26 @@ internal fun ColumnScope.HeartZonesTool() {
     else if (a != null && rest.isNotBlank() && zones == null) Text("Type a resting rate from 30 to 120, and below your maximum.", color = tone.Rose)
 
     if (zones != null && a != null) {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             FitLine("Rough top rate", "${HeartZones.maxRate(a)} beats a minute", tone.Rose, big = true)
         }
         zones.forEachIndexed { i, z ->
             val c = tints[i]
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text("Zone ${z.number}: ${z.name}", style = MaterialTheme.typography.titleMedium)
-                        Text("${z.fromPct}% to ${z.toPct}%", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        MediumTitle("Zone ${z.number}: ${z.name}")
+                        SupportingText("${z.fromPct}% to ${z.toPct}%")
                     }
                     Text("${z.low}–${z.high}", color = c, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                 }
-                Text(HeartZones.MEANS[i], style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText(HeartZones.MEANS[i])
                 Bar(z.toPct / 100f, color = c)
             }
         }
-        Text("The numbers are beats a minute (bpm).", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("The numbers are beats a minute (bpm).")
     } else if (age.isBlank()) {
-        Text("Type your age to see five zones in beats a minute.", color = extra.muted)
+        MutedText("Type your age to see five zones in beats a minute.")
     }
     Text("This is a rough guide. Real heart rates differ from person to person.", color = tone.Flame)
     FitGuide()
@@ -332,9 +308,9 @@ internal fun ColumnScope.StepsTool() {
     Chips(listOf("Height in cm", "Height in inches"), if (inches) 1 else 0) { inches = it == 1 }
     DecimalField(height, if (inches) "Your height in inches" else "Your height in cm") { height = it }
     if (height.isNotBlank() && step == null) Text("Type a height from 100 to 230 cm (40 to 90 inches).", color = tone.Rose)
-    if (step != null) AppCard(Modifier.fillMaxWidth()) {
+    if (step != null) FullCard {
         FitLine("Walking step length", "${fitNum(step * 100)} cm", tone.Mint, big = true)
-        Text("Your height × 0.415. A step is a little longer when you walk fast.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("Your height × 0.415. A step is a little longer when you walk fast.")
     }
 
     SectionTitle("Steps and distance")
@@ -342,7 +318,7 @@ internal fun ColumnScope.StepsTool() {
     DecimalField(amount, if (mode == 0) "Number of steps" else if (miles) "Distance in miles" else "Distance in km") { amount = it }
     if (mode == 1) Chips(listOf("Kilometres", "Miles"), if (miles) 1 else 0) { miles = it == 1 }
     val n = typedNumber(amount)?.takeIf { it >= 0 }
-    if (n != null && step != null) AppCard(Modifier.fillMaxWidth()) {
+    if (n != null && step != null) FullCard {
         if (mode == 0) {
             val m = StepsMath.distanceM(n, step)
             FitLine("Distance", "${String.format(Locale.getDefault(), "%.2f", m / 1000)} km", tone.Sky, big = true)
@@ -350,7 +326,7 @@ internal fun ColumnScope.StepsTool() {
         } else {
             FitLine("Steps", "${StepsMath.steps(StepsMath.metres(n, miles), step).roundToInt()}", tone.Sky, big = true)
         }
-    } else if (step == null && amount.isNotBlank()) Text("Type your height first.", color = extra.muted)
+    } else if (step == null && amount.isNotBlank()) MutedText("Type your height first.")
 
     SectionTitle("Step goal helper")
     Chips(listOf("Goal for each day", "Goal for the week"), if (weekly) 1 else 0) { weekly = it == 1 }
@@ -359,12 +335,12 @@ internal fun ColumnScope.StepsTool() {
     val g = typedInt(goal)
     val perDay = if (g == null) null else if (weekly) StepsMath.perDay(g) else g
     val perHour = perDay?.let { StepsMath.perHour(it, awake) }
-    if (perDay != null && perHour != null) AppCard(Modifier.fillMaxWidth()) {
+    if (perDay != null && perHour != null) FullCard {
         FitLine("Steps each hour awake", "$perHour", tone.Gold, big = true)
         FitLine("Steps each day", "$perDay")
         FitLine("Steps each week", "${StepsMath.perWeek(perDay)}")
         if (step != null) FitLine("Distance each day", "${String.format(Locale.getDefault(), "%.1f", StepsMath.distanceM(perDay.toDouble(), step) / 1000)} km")
     } else if (goal.isNotBlank()) Text("Type a goal from 1 to 200,000 steps a day (or 1,400,000 a week).", color = tone.Rose)
-    Text("This tool shows steps and distance only. It does not show calories.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("This tool shows steps and distance only. It does not show calories.")
     FitGuide()
 }

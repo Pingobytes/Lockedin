@@ -3,35 +3,15 @@ package com.lockedin.morning.ui.main
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,18 +36,11 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.InOrder
 import com.lockedin.morning.learn.Match
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AlertDialog
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 
 private const val ORDER_LIST = 0
@@ -203,7 +176,7 @@ fun InOrderScreen(onBack: () -> Unit) {
             Column(Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!over) {
-                    Text("Tap step ${used.size + 1}.", color = extra.muted)
+                    MutedText("Tap step ${used.size + 1}.")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         order.filter { it !in used }.forEach { i ->
                             key(i) { StepTile(current.steps.getOrElse(i) { "" }, if (wrong == i) wrongs else 0) { tap(i) } }
@@ -212,8 +185,8 @@ fun InOrderScreen(onBack: () -> Unit) {
                 } else {
                     Text(if (newBest) "New best time!" else if (mistakes == 0) "All in order, no mistakes." else "All in order. Mistakes: $mistakes.",
                         style = MaterialTheme.typography.titleLarge, color = tone.Mint)
-                    Text("Time: ${Match.clock(time)}. " + if (current.best > 0) "Best without a mistake: ${Match.clock(current.best)}."
-                        else "Get all steps right to set a best time.", color = extra.muted)
+                    MutedText("Time: ${Match.clock(time)}. " + if (current.best > 0) "Best without a mistake: ${Match.clock(current.best)}."
+                        else "Get all steps right to set a best time.")
                     BigButton("Play again") { play(current.id) }
                     GhostButton("Back to my lists") { mode = ORDER_LIST }
                 }
@@ -223,7 +196,7 @@ fun InOrderScreen(onBack: () -> Unit) {
         OutlinedTextField(name, { name = it.take(InOrder.MAX_NAME); error = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name") })
         OutlinedTextField(text, { text = it.take(InOrder.MAX_STEPS * (InOrder.MAX_STEP + 2)); error = "" }, Modifier.fillMaxWidth(), minLines = 5,
             label = { Text("Steps, one on each line") })
-        Text("Type ${InOrder.MIN_STEPS} to ${InOrder.MAX_STEPS} steps in the right order.", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+        SupportingText("Type ${InOrder.MIN_STEPS} to ${InOrder.MAX_STEPS} steps in the right order.")
         if (error.isNotEmpty()) Text(error, color = tone.Rose)
         BigButton("Save and practise") { save(id, name, text) }
     } else LifePage("Put in order", ::back) {
@@ -234,12 +207,12 @@ fun InOrderScreen(onBack: () -> Unit) {
         else SectionTitle("My lists")
         lists.asReversed().forEach { l ->
             AppCard(Modifier.fillMaxWidth(), onClick = { play(l.id) }) {
-                Text(l.name, style = MaterialTheme.typography.titleMedium)
+                MediumTitle(l.name)
                 Text("${l.steps.size} steps" + if (l.best > 0) ", best ${Match.clock(l.best)}" else "",
                     style = MaterialTheme.typography.bodySmall, color = extra.muted)
                 Row {
-                    TextButton(onClick = { play(l.id) }) { Text("Practise") }
-                    TextButton(onClick = { edit(l.id) }) { Text("Edit") }
+                    TextAction("Practise") { play(l.id) }
+                    TextAction("Edit") { edit(l.id) }
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = { ask = l.id }) { Text("Delete", color = tone.Rose) }
                 }
@@ -251,8 +224,8 @@ fun InOrderScreen(onBack: () -> Unit) {
         onDismissRequest = { ask = 0L },
         title = { Text("Delete this list?") },
         text = { Text(lists.firstOrNull { it.id == ask }?.name ?: "") },
-        confirmButton = { TextButton(onClick = { App.settings.orderLists = InOrder.delete(App.settings.orderLists, ask); ask = 0L }) { Text("Delete") } },
-        dismissButton = { TextButton(onClick = { ask = 0L }) { Text("Keep it") } },
+        confirmButton = { TextAction("Delete") { App.settings.orderLists = InOrder.delete(App.settings.orderLists, ask); ask = 0L } },
+        dismissButton = { TextAction("Keep it") { ask = 0L } },
     )
 }
 
@@ -264,8 +237,8 @@ private fun Stone(n: Int, step: String?) {
         val shape = RoundedCornerShape(50)
         Box(Modifier.size(width = 48.dp, height = 34.dp).clip(shape).background(color.copy(alpha = if (step != null) 0.25f else 0.1f)).border(2.dp, color, shape),
             contentAlignment = Alignment.Center) { Text("${n + 1}", style = MaterialTheme.typography.labelLarge) }
-        Spacer(Modifier.width(12.dp))
-        if (step != null) Text(step, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        HorizontalGap(12.dp)
+        if (step != null) MediumTitle(step, modifier = Modifier.weight(1f))
     }
 }
 
@@ -283,5 +256,5 @@ private fun StepTile(text: String, shakes: Int, onClick: () -> Unit) {
         Modifier.graphicsLayer { translationX = shake.value.dp.toPx() }.clip(shape).background(extra.card).border(1.5.dp, color.copy(alpha = 0.7f), shape)
             .clickable(onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.titleMedium) }
+    ) { MediumTitle(text) }
 }

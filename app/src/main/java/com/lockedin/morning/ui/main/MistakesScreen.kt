@@ -1,21 +1,10 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
@@ -24,19 +13,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -46,20 +28,10 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Mistakes
 import com.lockedin.morning.learn.Mistakes.Why
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.core.Time
-import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 /** Log the questions you got wrong and why. See the main reasons in a chart. Turn a mistake into a card. */
@@ -86,15 +58,15 @@ fun MistakesScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = G
     ) {
         Text(e.title, style = MaterialTheme.typography.headlineSmall)
 
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             if (top == null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Notebook(Modifier.size(width = 72.dp, height = 56.dp))
-                    Text("No mistakes logged yet. Do a past paper, then log what went wrong.", color = extra.muted, modifier = Modifier.padding(start = 16.dp))
+                    MutedText("No mistakes logged yet. Do a past paper, then log what went wrong.", modifier = Modifier.padding(start = 16.dp))
                 }
             } else {
-                Text("Why you lose marks", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(10.dp))
+                MediumTitle("Why you lose marks")
+                VerticalGap(10.dp)
                 ReasonBars(counts)
                 Text(Mistakes.advice(top), style = MaterialTheme.typography.titleSmall, color = tone.Gold, modifier = Modifier.padding(top = 10.dp))
             }
@@ -104,17 +76,17 @@ fun MistakesScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = G
         if (due.isNotEmpty()) {
             Text("Redo today", style = MaterialTheme.typography.titleLarge)
             due.forEach { m ->
-                AppCard(Modifier.fillMaxWidth()) {
-                    Text(m.topic, style = MaterialTheme.typography.titleMedium)
+                FullCard {
+                    MediumTitle(m.topic)
                     if (m.note.isNotEmpty()) {
                         var show by rememberSaveable(m.id) { mutableStateOf(false) }
                         Text(if (show) m.note else "Try it first. Then tap to see your note.", style = MaterialTheme.typography.bodySmall, color = extra.muted,
                             modifier = Modifier.fillMaxWidth().clickable { show = !show }.padding(vertical = 4.dp))
                     }
                     RedoPath(m.step)
-                    Spacer(Modifier.height(10.dp))
+                    VerticalGap(10.dp)
                     BigButton("I can do it now", color = tone.Mint) { Mistakes.passed(id, m.id) }
-                    Spacer(Modifier.height(8.dp))
+                    VerticalGap(8.dp)
                     GhostButton("Still wrong", color = tone.Rose) { Mistakes.stillWrong(id, m.id) }
                 }
             }
@@ -130,8 +102,8 @@ fun MistakesScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = G
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).alpha(if (m.fixed) 0.55f else 1f)) {
                         Row(verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
-                                Text(m.topic, style = MaterialTheme.typography.titleMedium)
-                                if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                                MediumTitle(m.topic)
+                                if (sub.isNotEmpty()) SupportingText(sub)
                             }
                             IconButton({ Mistakes.remove(id, m.id) }, Modifier.size(32.dp)) {
                                 Icon(Icons.Rounded.Close, "Remove ${m.topic}", Modifier.size(16.dp), tint = extra.muted.copy(alpha = 0.55f))
@@ -151,24 +123,24 @@ fun MistakesScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = G
             }
         }
 
-        AppCard(Modifier.fillMaxWidth()) {
-            Text("Add a mistake", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(10.dp))
+        FullCard {
+            MediumTitle("Add a mistake")
+            VerticalGap(10.dp)
             OutlinedTextField(
                 topic, { topic = it.replace("\n", "").take(Mistakes.MAX_TOPIC) }, Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text("Topic") }, placeholder = { Text("For example Quadratic equations") },
             )
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Why.values().forEach { w -> SelectChip(w.label, why == w.name) { why = w.name } }
             }
-            Text(Why.valueOf(why).hint, style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 6.dp))
-            Spacer(Modifier.height(8.dp))
+            SupportingText(Why.valueOf(why).hint, modifier = Modifier.padding(top = 6.dp))
+            VerticalGap(8.dp)
             OutlinedTextField(
                 note, { note = it.take(Mistakes.MAX_NOTE) }, Modifier.fillMaxWidth(), minLines = 2,
                 label = { Text("Note (optional)") }, placeholder = { Text("What was the right answer?") },
             )
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             BigButton("Add to notebook", enabled = topic.isNotBlank()) {
                 Mistakes.add(id, topic, note, Why.valueOf(why))
                 topic = ""

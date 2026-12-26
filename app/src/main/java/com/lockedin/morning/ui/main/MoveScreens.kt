@@ -6,37 +6,21 @@ import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.WaterDrop
-import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -52,23 +36,8 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Haptics
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.GuardService
-import com.lockedin.morning.learn.Intervals
-import com.lockedin.morning.learn.Moves
-import com.lockedin.morning.learn.Outside
-import com.lockedin.morning.learn.Sitting
-import com.lockedin.morning.learn.Water
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
@@ -150,9 +119,9 @@ private fun Days(days: List<Float>, goal: Float, color: Color, label: String) {
 /** A row with a minus and a plus around a number. */
 @Composable
 private fun Stepper(label: String, value: String, less: () -> Unit, more: () -> Unit) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+    MediumTitle(label, Modifier.weight(1f))
     TextButton(onClick = less, Modifier.semantics { contentDescription = "Less $label" }) { Text("−", style = MaterialTheme.typography.titleLarge) }
-    Text(value, style = MaterialTheme.typography.titleMedium)
+    MediumTitle(value)
     TextButton(onClick = more, Modifier.semantics { contentDescription = "More $label" }) { Text("+", style = MaterialTheme.typography.titleLarge) }
 }
 
@@ -170,7 +139,7 @@ fun WaterScreen(onBack: () -> Unit) = LifePage("Water", onBack) {
     GlassArt(n.toFloat() / water.goal, n, water.goal)
     Text("$n of ${water.goal} glasses today", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
     BigButton("Add a glass") { Water.save(Water.add(Water.state(), Time.today(), 1)) }
-    if (n > 0) TextButton(onClick = { Water.save(Water.add(Water.state(), Time.today(), -1)) }) { Text("Take one away") }
+    if (n > 0) TextAction("Take one away") { Water.save(Water.add(Water.state(), Time.today(), -1)) }
     Stepper("Glasses a day", "${water.goal}", { Water.save(Water.goal(water, water.goal - 1)) }, { Water.save(Water.goal(water, water.goal + 1)) })
     SectionTitle("Last 14 days")
     val days = Water.last(water, Time.todayDate())
@@ -233,7 +202,7 @@ fun IntervalScreen(onBack: () -> Unit) = LifePage("Interval timer", onBack) {
             Text(word, style = MaterialTheme.typography.titleLarge, color = color)
             Text(Time.clock(sec), style = MaterialTheme.typography.displayLarge)
             val rounds = r?.plan?.rounds ?: plan.rounds
-            Text(if (at == null) "$rounds rounds" else "Round ${at.round} of $rounds", color = extra.muted)
+            MutedText(if (at == null) "$rounds rounds" else "Round ${at.round} of $rounds")
         }
     }
     if (r == null) {

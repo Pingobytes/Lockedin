@@ -11,7 +11,6 @@ import android.os.PowerManager
 import android.os.SystemClock
 import com.lockedin.morning.App
 import com.lockedin.morning.data.Card
-import com.lockedin.morning.data.Video
 import com.lockedin.morning.learn.kit.Shelf
 import java.io.File
 import java.util.concurrent.CompletableFuture

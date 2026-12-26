@@ -3,36 +3,22 @@ package com.lockedin.morning.ui.main
 import com.lockedin.morning.core.toast
 import android.content.Intent
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -40,13 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.Ask
 import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.launch
 
 /** Questions for the next class: the general list, or the list of one exam. */
@@ -89,20 +68,20 @@ fun AskScreen(start: String, onBack: () -> Unit) = GrowPage("Ask the teacher", o
                 }
             }
             items(list, key = { it.id }) { q ->
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Text(q.text, style = MaterialTheme.typography.titleMedium, color = if (q.answered) extra.muted else MaterialTheme.colorScheme.onSurface)
                     if (q.answered) Text(if (q.answer.isEmpty()) "✓ Answered" else "✓ ${q.answer}", style = MaterialTheme.typography.bodyMedium, color = tone.Mint,
                         modifier = Modifier.padding(top = 4.dp))
                     FlowRow {
-                        if (!q.answered) TextButton(onClick = { show("answer", q.id, q.answer) }) { Text("Answered") }
+                        if (!q.answered) TextAction("Answered") { show("answer", q.id, q.answer) }
                         else {
-                            TextButton(onClick = { show("answer", q.id, q.answer) }) { Text("Edit answer") }
-                            if (q.answer.isNotEmpty()) TextButton(onClick = {
+                            TextAction("Edit answer") { show("answer", q.id, q.answer) }
+                            if (q.answer.isNotEmpty()) TextAction("Make a card") {
                                 scope.launch { val made = Ask.makeCard(q); toast(ctx, if (made) "Card made" else "You have this card already") }
-                            }) { Text("Make a card") }
-                            TextButton(onClick = { Ask.answer(q.id, false) }) { Text("Open again") }
+                            }
+                            TextAction("Open again") { Ask.answer(q.id, false) }
                         }
-                        TextButton(onClick = { show("edit", q.id, q.text) }) { Text("Edit") }
+                        TextAction("Edit") { show("edit", q.id, q.text) }
                         TextButton(onClick = { Ask.remove(q.id) }) { Text("Delete", color = tone.Rose) }
                     }
                 }
@@ -127,16 +106,16 @@ fun AskScreen(start: String, onBack: () -> Unit) = GrowPage("Ask the teacher", o
                     label = { Text(if (answering) "Answer (optional)" else "Question") })
             },
             confirmButton = {
-                TextButton(enabled = answering || draft.isNotBlank(), onClick = {
+                TextAction("Save", enabled = answering || draft.isNotBlank()) {
                     when (mode) {
                         "add" -> Ask.add(exam, draft)
                         "edit" -> Ask.edit(target, draft)
                         else -> Ask.answer(target, true, draft)
                     }
                     mode = ""
-                }) { Text("Save") }
+                }
             },
-            dismissButton = { TextButton(onClick = { mode = "" }) { Text("Cancel") } },
+            dismissButton = { TextAction("Cancel") { mode = "" } },
         )
     }
 }

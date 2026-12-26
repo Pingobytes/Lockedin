@@ -1,16 +1,9 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -20,12 +13,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -42,17 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.WaitBuy
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import java.util.Locale
 
 /** An hourglass: the sand falls from the top to the bottom while you wait. */
@@ -116,17 +95,17 @@ fun WaitBuyScreen(onBack: () -> Unit) = LifePage("Wait to buy", onBack) {
     val minor = WaitBuy.parse(price, WaitBuy.digits(locale))
     val count = state.skipped.size
 
-    AppCard(Modifier.fillMaxWidth()) {
-        Text("Money not spent", color = extra.muted)
+    FullCard {
+        MutedText("Money not spent")
         Text(WaitBuy.money(state.saved, locale), style = MaterialTheme.typography.displaySmall)
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         Coins(count, Modifier.fillMaxWidth().height(96.dp))
     }
     if (adding || state.items.isEmpty()) {
         OutlinedTextField(name, { name = it.replace("\n", "").take(WaitBuy.MAX_NAME) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("What do you want?") })
         OutlinedTextField(price, { price = it.take(14) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Price (optional)") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-        Text("Wait", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
+        MediumTitle("Wait", modifier = Modifier.fillMaxWidth())
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             WaitBuy.WAITS.forEach { (h, label) -> SelectChip(label, hours == h) { hours = h } }
         }
@@ -137,21 +116,21 @@ fun WaitBuyScreen(onBack: () -> Unit) = LifePage("Wait to buy", onBack) {
     } else BigButton("Add a thing", enabled = state.items.size < WaitBuy.MAX) { adding = true }
 
     state.items.sortedBy { it.ends }.forEach { x ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Hourglass(x.progress(now), Modifier.size(52.dp, 68.dp))
-                Spacer(Modifier.width(14.dp))
+                HorizontalGap(14.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(x.name, style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(x.name)
                     if (x.price > 0) Text(WaitBuy.money(x.price, locale), style = MaterialTheme.typography.bodyMedium)
                     Text(WaitBuy.left(x, now), style = MaterialTheme.typography.bodySmall, color = if (x.ready(now)) tone.Mint else extra.muted)
                 }
                 IconButton(onClick = { WaitBuy.remove(x.id) }) { Icon(Icons.Rounded.Close, "Remove ${x.name}", tint = extra.muted) }
             }
             if (x.ready(now)) {
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 BigButton("Skip it", color = tone.Mint) { WaitBuy.skip(x.id) }
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 GhostButton("Buy it") { WaitBuy.remove(x.id) }
             }
         }

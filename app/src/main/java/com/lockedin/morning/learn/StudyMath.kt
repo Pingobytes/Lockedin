@@ -4,10 +4,7 @@ import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.RoundingMode
 import java.util.Locale
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.ceil
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /** The sums behind the Study helpers of the Toolbox. No Android here, so that tests can check them. */
 

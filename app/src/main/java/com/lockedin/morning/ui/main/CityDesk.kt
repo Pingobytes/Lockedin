@@ -25,9 +25,7 @@ import com.lockedin.morning.core.toast
 import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.SkillBook.Entry
 import com.lockedin.morning.ui.theme.*
-import java.time.LocalDate
 import java.util.UUID
-import org.json.JSONObject
 
 @Composable
 internal fun CityDesk() {
@@ -188,9 +186,7 @@ internal fun CityDesk() {
                 drawRect(Color(0xff121636), Offset(0f, .92f * h), Size(w, .08f * h))
             }
             if (stats.size > 5)
-                TextButton(onClick = { start = if (start + 5 < stats.size) start + 5 else 0 }) {
-                    Text("Travel to next district")
-                }
+                TextAction("Travel to next district") { start = if (start + 5 < stats.size) start + 5 else 0 }
             Choices(shown.map { it.topic }, topic) { topic = it }
             DText(
                 "One building per skill. Attempts add windows. Two different unaided solutions raise a flag. Colours show solo, partner and practical work."
@@ -210,14 +206,10 @@ internal fun CityDesk() {
                         var draft by remember(topic) { mutableStateOf("") }
                         DField("Prediction for my future self", draft) { draft = it }
                         if (draft.isNotBlank())
-                            TextButton(
-                                onClick = {
+                            TextAction("Seal until flag day") {
                                     p.edit().putString("future.$topic", draft).apply()
                                     revision++
                                 }
-                            ) {
-                                Text("Seal until flag day")
-                            }
                     } else DText("Prediction sealed until the flag goes up.")
                 }
                 records.lastOrNull()?.let { DText("Last attempt · ${it.problem}\n${it.work}") }
@@ -260,7 +252,7 @@ internal fun CityDesk() {
                 }
                 if (stats.isEmpty()) DText("Record an attempt to start your report.")
                 stats.forEach { s ->
-                    AppCard(Modifier.fillMaxWidth()) {
+                    FullCard {
                         Text(s.topic, style = MaterialTheme.typography.titleLarge)
                         DText(
                             when {
@@ -307,7 +299,7 @@ internal fun CityDesk() {
             entries.reversed().forEach { (id, e) ->
                 key(id) {
                     if (!only || p.getBoolean("display.$id", false)) {
-                        AppCard(Modifier.fillMaxWidth()) {
+                        FullCard {
                             Text(e.topic + " · " + e.date)
                             DText(e.problem + "\n" + e.work)
                             if (e.source.isNotBlank()) DText("Helped by · ${e.source}")

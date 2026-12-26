@@ -2,34 +2,17 @@ package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -44,15 +27,7 @@ import com.lockedin.morning.learn.Blurt
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.review.ReviewSession
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.Medal
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -87,11 +62,11 @@ fun BlurtScreen(id: String, onBack: () -> Unit) = GrowPage("Blurt", onBack) { pa
             }
             else -> Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Medal("🧠", tint = tone.Mint)
-                Spacer(Modifier.height(14.dp))
+                VerticalGap(14.dp)
                 Text("Gaps filled", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 Text("You went through the ${c.miss.size} cards that were not in your text. Blurt again tomorrow, and see the ring grow.",
                     color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
-                Spacer(Modifier.height(24.dp))
+                VerticalGap(24.dp)
                 BigButton("Done", Modifier.fillMaxWidth(), onClick = onBack)
             }
         }
@@ -109,7 +84,7 @@ private fun Write(title: String, text: String, checking: Boolean, onText: (Strin
                 Text(if (left > 0) "No notes, no help. Single words are fine." else "Time is up. Finish your sentence, then check.",
                     color = if (left > 0) extra.muted else tone.Gold, modifier = Modifier.padding(top = 4.dp))
             }
-            Spacer(Modifier.width(12.dp))
+            HorizontalGap(12.dp)
             Timer(left, Blurt.SECONDS)
         }
         OutlinedTextField(

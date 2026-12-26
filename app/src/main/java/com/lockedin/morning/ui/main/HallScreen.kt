@@ -1,18 +1,9 @@
 package com.lockedin.morning.ui.main
 
 import android.content.Intent
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -22,12 +13,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -40,23 +27,11 @@ import com.lockedin.morning.guard.Dnd
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.guard.GuardService
 import com.lockedin.morning.guard.Study
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Hall
-import com.lockedin.morning.learn.Paper
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.ui.lock.WallClock
 import com.lockedin.morning.ui.lock.rememberStudyStart
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 /** A row that opens the exam hall. */
 @Composable
@@ -84,12 +59,12 @@ fun HallScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = GrowP
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             val now = java.time.LocalTime.now(Time.zone())
             WallClock(now.toSecondOfDay(), if (ok) (now.hour * 60 + now.minute + length + read) % 1440 else null, Modifier.size(180.dp))
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             Text("The phone locks and stays quiet for the whole paper. There is no pause and no break.", color = extra.muted, textAlign = TextAlign.Center)
         }
-        if (log.isNotEmpty()) { Spacer(Modifier.height(16.dp)); HallLog(onMistakes = { onOpen("mistakes/$it") }) }
+        if (log.isNotEmpty()) { VerticalGap(16.dp); HallLog(onMistakes = { onOpen("mistakes/$it") }) }
         if (on) {
-            Spacer(Modifier.height(20.dp))
+            VerticalGap(20.dp)
             BigButton("Back to your session") { Guard.open(ctx, Guard.SCREEN_STUDY) }
             return@Column
         }
@@ -110,13 +85,13 @@ fun HallScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) = GrowP
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Hall.READING.forEach { m -> SelectChip(if (m == 0) "None" else "$m min", read == m) { read = m } }
         }
-        Spacer(Modifier.height(20.dp))
+        VerticalGap(20.dp)
         var dnd by remember { mutableStateOf(Dnd.allowed()) }
         androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { dnd = Dnd.allowed(); kotlinx.coroutines.delay(1000) } }
         Text(if (dnd) "Do Not Disturb turns on for the session." else "Do Not Disturb is not allowed yet, so notifications can still make a sound.",
             style = MaterialTheme.typography.bodySmall, color = extra.muted)
         if (!dnd) GhostButton("Allow Do Not Disturb", Modifier.padding(top = 8.dp)) { Dnd.ask(ctx) }
-        Spacer(Modifier.height(16.dp))
+        VerticalGap(16.dp)
         BigButton("Enter the exam hall", enabled = ok) {
             s.hallMin = length; s.hallReadMin = read
             start(Study.HALL, subject, length * 60, readSec = read * 60)
@@ -139,23 +114,23 @@ fun HallLog(onMistakes: (String) -> Unit) {
     var outOf by rememberSaveable(pending) { mutableStateOf("") }
     val n = score.toIntOrNull(); val of = outOf.toIntOrNull()
     val ok = n != null && of != null && of in Paper.MIN_MARKS..Paper.MAX_MARKS && n in 0..of
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         if (saved == null) {
-            Text("Mark your ${e.title} paper", style = MaterialTheme.typography.titleMedium)
+            MediumTitle("Mark your ${e.title} paper")
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(score, { score = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f), singleLine = true, label = { Text("Score") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = n != null && of != null && n > of)
                 OutlinedTextField(outOf, { outOf = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f), singleLine = true, label = { Text("Out of") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = of != null && of !in Paper.MIN_MARKS..Paper.MAX_MARKS)
             }
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             BigButton("Save the score", enabled = ok, height = 50.dp) {
                 Paper.save(e.id, Paper.Attempt(Time.today(), mins, n!!, of!!))
                 Progress.log("study", "Past paper: $n of $of in $mins min", e.title)
                 App.lock.hallLog = "$pending|${Paper.percent(n, of)}"
             }
         } else Text("Saved: $saved%", style = MaterialTheme.typography.titleMedium, color = tone.Mint)
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         GhostButton("Log mistakes") { if (saved != null) App.lock.hallLog = ""; onMistakes(e.id) }
         GhostButton(if (saved == null) "Not now" else "Close", Modifier.padding(top = 8.dp), color = extra.muted) { App.lock.hallLog = "" }
     }

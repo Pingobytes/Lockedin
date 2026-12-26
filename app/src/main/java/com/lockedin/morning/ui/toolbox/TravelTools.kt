@@ -1,28 +1,15 @@
 package com.lockedin.morning.ui.toolbox
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.DatePicker
-import com.lockedin.morning.ui.theme.DatePickerDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -31,23 +18,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -58,30 +34,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.CallTime
-import com.lockedin.morning.learn.DaysAway
-import com.lockedin.morning.learn.Emergency
-import com.lockedin.morning.learn.JetLag
-import com.lockedin.morning.learn.Luggage
-import com.lockedin.morning.learn.Phrases
-import com.lockedin.morning.learn.PinShape
-import com.lockedin.morning.learn.Plugs
-import com.lockedin.morning.learn.RoadTrip
-import com.lockedin.morning.learn.TipCalc
-import com.lockedin.morning.learn.TipGuide
-import com.lockedin.morning.learn.TravelCities
-import com.lockedin.morning.learn.TravelLog
-import com.lockedin.morning.learn.offsetLabel
-import com.lockedin.morning.learn.typedNumber
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -94,7 +47,7 @@ private val DATE = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 private val WEEKDAY = DateTimeFormatter.ofPattern("EEE d MMM")
 
 @Composable
-private fun Note(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Note(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 /** A date that opens a date picker. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,17 +55,17 @@ private fun Note(text: String) = Text(text, Modifier.fillMaxWidth(), style = Mat
 private fun DatePickRow(label: String, date: LocalDate, set: (LocalDate) -> Unit) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
     AppCard(Modifier.fillMaxWidth(), onClick = { open = true }) {
-        Text(label, color = extra.muted)
-        Text(DATE.format(date), style = MaterialTheme.typography.titleMedium)
+        MutedText(label)
+        MediumTitle(DATE.format(date))
     }
     if (open) {
         val state = rememberDatePickerState(initialSelectedDateMillis = date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
         DatePickerDialog({ open = false }, confirmButton = {
-            TextButton({
+            TextAction("OK") {
                 state.selectedDateMillis?.let { set(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                 open = false
-            }) { Text("OK") }
-        }, dismissButton = { TextButton({ open = false }) { Text("Cancel") } }) { DatePicker(state) }
+            }
+        }, dismissButton = { TextAction("Cancel") { open = false } }) { DatePicker(state) }
     }
 }
 
@@ -132,11 +85,11 @@ internal fun ColumnScope.PhrasesTool() {
     SearchBox(q, "Search the phrases") { q = it }
     if (l.note.isNotEmpty()) Note(l.note)
     val hits = Phrases.search(l, q)
-    if (hits.isEmpty()) Text("No phrase found.", color = extra.muted)
+    if (hits.isEmpty()) MutedText("No phrase found.")
     hits.forEach { (phrase, word) ->
         key(phrase) {
             AppCard(Modifier.fillMaxWidth(), onClick = { big = phrase }) {
-                Text(phrase, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText(phrase)
                 Text(word, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             }
         }
@@ -166,15 +119,15 @@ private fun CityPicker(label: String, at: Int, set: (Int) -> Unit) {
     var q by rememberSaveable(label) { mutableStateOf("") }
     val c = TravelCities.ALL[at]
     AppCard(Modifier.fillMaxWidth(), onClick = { open = !open }) {
-        Text(label, color = extra.muted)
+        MutedText(label)
         Text(c.name, style = MaterialTheme.typography.titleLarge)
-        Text("${c.offsetText}. ${c.note}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("${c.offsetText}. ${c.note}")
         Text(if (open) "Tap to close the list" else "Tap to change the city", style = MaterialTheme.typography.bodySmall, color = tone.Sky)
     }
     if (open) {
         SearchBox(q, "Search a city") { q = it }
         val hits = TravelCities.search(q)
-        if (hits.isEmpty()) Text("No city found.", color = extra.muted)
+        if (hits.isEmpty()) MutedText("No city found.")
         hits.take(8).forEach { h -> GhostButton("${h.name} (${h.offsetText})") { set(TravelCities.ALL.indexOf(h)); open = false; q = "" } }
         if (hits.size > 8) Note("${hits.size - 8} more. Type more letters to find a city.")
     }
@@ -199,13 +152,13 @@ internal fun ColumnScope.TimeDiffTool() {
     SwapButton { val t = home; home = away; away = t }
 
     GameFacts("Home now" to CallTime.clock(homeNow), "Away now" to CallTime.clock(CallTime.minuteOfDay(now, az)))
-    Text("${TravelCities.ALL[away].name} is ${CallTime.diffText(diff).lowercase()} ${TravelCities.ALL[home].name}.", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("${TravelCities.ALL[away].name} is ${CallTime.diffText(diff).lowercase()} ${TravelCities.ALL[home].name}.")
 
     SectionTitle("When to call")
     val summary = if (windows.isEmpty()) "No hours when both are awake today."
     else "Both awake: " + windows.joinToString(", ") { (a, b) -> "${CallTime.clock(a)}-${CallTime.clock(b)} in ${TravelCities.ALL[home].name}" }
     OverlapBar(slots, homeNow, summary, tone.Mint, MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface)
-    if (windows.isEmpty()) Text("No shared hours between 8:00 and 22:00. Try an early or a late call.", color = extra.muted)
+    if (windows.isEmpty()) MutedText("No shared hours between 8:00 and 22:00. Try an early or a late call.")
     windows.forEach { (a, b) ->
         val from = CallTime.awayClock(day, hz, az, a)
         val to = CallTime.awayClock(day, hz, az, b)
@@ -259,7 +212,7 @@ internal fun ColumnScope.JetLagTool() {
 
     val diff = JetLag.diff(from, to)
     val dir = JetLag.direction(diff)
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         if (diff == 0) {
             Text("No time difference", style = MaterialTheme.typography.headlineMedium, color = tone.Mint)
             Text("Both places have the same time. You need no plan.")
@@ -271,9 +224,9 @@ internal fun ColumnScope.JetLagTool() {
     if (diff != 0) {
         SectionTitle("Shift your sleep, 1 hour a day")
         JetLag.plan(diff, flight).forEach { d ->
-            AppCard(Modifier.fillMaxWidth()) {
+            FullCard {
                 val when_ = if (d.offset == 0) "Flight day" else "${-d.offset} ${if (d.offset == -1) "day" else "days"} before"
-                Text("$when_ · ${WEEKDAY.format(d.date)}", style = MaterialTheme.typography.titleMedium)
+                MediumTitle("$when_ · ${WEEKDAY.format(d.date)}")
                 Text(JetLag.advice(diff, d.shiftHours))
             }
         }
@@ -306,7 +259,7 @@ internal fun ColumnScope.PlugsTool() {
     var q by rememberSaveable { mutableStateOf("") }
     val type = Plugs.TYPES[at]
     Chips(Plugs.TYPES.map { it.letter.toString() }, at) { at = it }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             val pins = type.pins
             if (pins != null) PlugDrawing(pins, MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.surfaceContainerHighest)
@@ -316,17 +269,17 @@ internal fun ColumnScope.PlugsTool() {
             }
         }
         val where = Plugs.COUNTRIES.filter { type.letter in it.letterList }.joinToString(", ") { it.name }
-        Text(if (where.isEmpty()) "Not in the list below." else "In the list below: $where", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText(if (where.isEmpty()) "Not in the list below." else "In the list below: $where")
     }
     SectionTitle("Countries")
     SearchBox(q, "Search a country or a letter") { q = it }
     val hits = Plugs.search(q)
-    if (hits.isEmpty()) Text("No country found.", color = extra.muted)
+    if (hits.isEmpty()) MutedText("No country found.")
     hits.forEach { c ->
         key(c.name) {
-            AppCard(Modifier.fillMaxWidth()) {
-                Text(c.name, style = MaterialTheme.typography.titleMedium)
-                Text("Plug ${c.letters.replace("/", " / ")} · ${c.power}", color = extra.muted)
+            FullCard {
+                MediumTitle(c.name)
+                MutedText("Plug ${c.letters.replace("/", " / ")} · ${c.power}")
             }
         }
     }
@@ -348,15 +301,15 @@ internal fun ColumnScope.LuggageTool() {
     val total = Luggage.total(list)
     val left = Luggage.left(limit, total)
 
-    Text("Weight limit", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Weight limit")
     Chips(Luggage.LIMITS.map { "$it kg" } + "Custom", if (custom) Luggage.LIMITS.size else Luggage.LIMITS.indexOf(limit.toInt())) {
         if (it == Luggage.LIMITS.size) custom = true else { custom = false; App.settings.toolLuggageLimit = Luggage.LIMITS[it].toString() }
     }
     if (custom) DecimalField(saved, "Limit in kg") { App.settings.toolLuggageLimit = it }
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(Luggage.kgText(total) + " of " + Luggage.kgText(limit), style = MaterialTheme.typography.headlineSmall)
-        Text(Luggage.lbText(total) + " of " + Luggage.lbText(limit), color = extra.muted)
+        MutedText(Luggage.lbText(total) + " of " + Luggage.lbText(limit))
         Bar(Luggage.fraction(limit, total), color = if (left < 0) tone.Rose else if (left < limit * 0.1) tone.Gold else tone.Mint, height = 12.dp)
         Text(if (left >= 0) "${Luggage.kgText(left)} left (${Luggage.lbText(left)})" else "Over by ${Luggage.kgText(-left)} (${Luggage.lbText(-left)})",
             style = MaterialTheme.typography.titleMedium, color = if (left < 0) tone.Rose else tone.Mint)
@@ -379,7 +332,7 @@ internal fun ColumnScope.LuggageTool() {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(it.name, fontWeight = FontWeight.Bold)
-                    Text("${Luggage.kgText(it.kg)} · ${Luggage.lbText(it.kg)}", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText("${Luggage.kgText(it.kg)} · ${Luggage.lbText(it.kg)}")
                 }
                 IconButton({ items = Luggage.encode(list.filterIndexed { k, _ -> k != i }) }) { Icon(Icons.Rounded.Close, "Remove ${it.name}") }
             }
@@ -400,23 +353,23 @@ internal fun ColumnScope.TipGuideTool() {
     DecimalField(bill, "Bill") { bill = it }
     Chips(TipCalc.PERCENTS.map { "$it%" }, TipCalc.PERCENTS.indexOf(pct)) { pct = TipCalc.PERCENTS[it] }
     Stepper("Tip percent", pct, 0..50) { pct = it }
-    AppCard(Modifier.fillMaxWidth()) {
-        if (b == null) Text("Type the bill to see the tip.", color = extra.muted)
+    FullCard {
+        if (b == null) MutedText("Type the bill to see the tip.")
         else {
             Text("Tip ${TipCalc.money(TipCalc.tip(b, pct.toDouble()))}", style = MaterialTheme.typography.headlineSmall, color = tone.Gold)
-            Text("Total ${TipCalc.money(TipCalc.total(b, pct.toDouble()))}", style = MaterialTheme.typography.titleMedium)
+            MediumTitle("Total ${TipCalc.money(TipCalc.total(b, pct.toDouble()))}")
         }
     }
 
     SectionTitle("Tipping by country")
     SearchBox(q, "Search a country") { q = it }
     val hits = TipGuide.search(q)
-    if (hits.isEmpty()) Text("No country found.", color = extra.muted)
+    if (hits.isEmpty()) MutedText("No country found.")
     hits.forEach { c ->
         key(c.name) {
-            AppCard(Modifier.fillMaxWidth()) {
-                Text(c.name, style = MaterialTheme.typography.titleMedium)
-                Text(c.line, color = extra.muted)
+            FullCard {
+                MediumTitle(c.name)
+                MutedText(c.line)
             }
         }
     }
@@ -477,16 +430,16 @@ internal fun ColumnScope.RoadTripTool() {
     Stepper("Start hour", hour, 0..23) { hour = it }
     val mins = listOf(0, 15, 30, 45)
     Chips(mins.map { ":" + it.toString().padStart(2, '0') }, mins.indexOf(minute)) { minute = mins[it] }
-    Text("Start at ${RoadTrip.clock(hour * 60 + minute)}", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Start at ${RoadTrip.clock(hour * 60 + minute)}")
 
     val rows = RoadTrip.schedule(total, every, stop, hour * 60 + minute)
-    if (rows.isEmpty()) Text("Add a leg to see the stops.", color = extra.muted)
+    if (rows.isEmpty()) MutedText("Add a leg to see the stops.")
     rows.forEach { r ->
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(r.label, style = MaterialTheme.typography.titleMedium, color = if (r.label == "Arrive") tone.Mint else MaterialTheme.colorScheme.onSurface)
-                    Text("After ${RoadTrip.duration(r.driveMinutes)} of driving", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText("After ${RoadTrip.duration(r.driveMinutes)} of driving")
                 }
                 Text(RoadTrip.clock(r.clockMinutes) + if (r.dayShift > 0) " (+${r.dayShift} day${if (r.dayShift > 1) "s" else ""})" else "", style = MaterialTheme.typography.titleLarge)
             }
@@ -514,15 +467,15 @@ internal fun ColumnScope.TripLogTool() {
         save(TravelLog.add(list, LocalDate.ofEpochDay(date), place, text))
         text = ""
     }
-    if (list.isEmpty()) Text("Your entries show here, newest first.", color = extra.muted)
-    else Text("${list.size} of ${TravelLog.MAX} entries", style = MaterialTheme.typography.titleMedium)
+    if (list.isEmpty()) MutedText("Your entries show here, newest first.")
+    else MediumTitle("${list.size} of ${TravelLog.MAX} entries")
     list.forEachIndexed { i, e ->
         key(i) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(if (e.place.isEmpty()) e.text else e.place, fontWeight = FontWeight.Bold)
                     if (e.place.isNotEmpty()) Text(e.text)
-                    Text(runCatching { DATE.format(LocalDate.parse(e.date)) }.getOrDefault(e.date), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                    SupportingText(runCatching { DATE.format(LocalDate.parse(e.date)) }.getOrDefault(e.date))
                 }
                 IconButton({ save(list.filterIndexed { k, _ -> k != i }) }) { Icon(Icons.Rounded.Close, "Delete the entry of ${e.date}") }
             }
@@ -545,11 +498,11 @@ internal fun ColumnScope.DaysAwayTool() {
     if (trip == null) {
         Text("The return date is before the departure date. Change one of them.", color = tone.Rose)
     } else {
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Text(DaysAway.countdown(trip), style = MaterialTheme.typography.headlineSmall, color = tone.Sky)
         }
         GameFacts("Nights" to "${trip.nights}", "Days" to "${trip.days}")
-        Text("Your trip in numbers: ${DaysAway.inNumbers(trip)}.", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("Your trip in numbers: ${DaysAway.inNumbers(trip)}.")
         Note("Days count the day you leave and the day you return. Nothing is saved.")
     }
 }
@@ -559,17 +512,17 @@ internal fun ColumnScope.DaysAwayTool() {
 @Composable
 internal fun ColumnScope.EmergencyTool() {
     var q by rememberSaveable { mutableStateOf("") }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("112", style = MaterialTheme.typography.displaySmall, color = tone.Rose)
         Text(Emergency.NOTE)
     }
     SearchBox(q, "Search a country") { q = it }
     val hits = Emergency.search(q)
-    if (hits.isEmpty()) Text("No country found.", color = extra.muted)
+    if (hits.isEmpty()) MutedText("No country found.")
     hits.forEach { c ->
         key(c.name) {
-            AppCard(Modifier.fillMaxWidth()) {
-                Text(c.name, style = MaterialTheme.typography.titleMedium)
+            FullCard {
+                MediumTitle(c.name)
                 Text(c.numbers, style = MaterialTheme.typography.titleLarge, color = tone.Rose)
             }
         }

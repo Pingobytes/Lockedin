@@ -15,23 +15,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -45,14 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,9 +40,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,12 +54,9 @@ import com.lockedin.morning.learn.Launcher
 import com.lockedin.morning.ui.text.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.LockedInTheme
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SkyBar
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import com.lockedin.morning.ui.widget.SkyData
 import com.lockedin.morning.ui.widget.SkyWidgetData
 import kotlinx.coroutines.Dispatchers
@@ -201,8 +176,8 @@ internal fun HomePage(min: Int, day: SkyData, used: Int, apps: List<InstalledApp
             }
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(CircleShape).background(extra.card).clickable(enabled = live, role = Role.Button, onClick = onFind).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Search, null, tint = extra.muted)
-                Spacer(Modifier.width(12.dp))
-                Text("Find an app", color = extra.muted)
+                HorizontalGap(12.dp)
+                MutedText("Find an app")
             }
         }
     }
@@ -222,11 +197,11 @@ private fun AppList(apps: List<InstalledApp>, onClose: () -> Unit) {
             placeholder = { Text("Find an app") }, leadingIcon = { Icon(Icons.Rounded.Search, null) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { fits.firstOrNull()?.let { open(it) } }))
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
-            if (fits.isEmpty() && apps.isNotEmpty()) item { Text("No app has this name.", color = extra.muted, modifier = Modifier.padding(vertical = 20.dp)) }
+            if (fits.isEmpty() && apps.isNotEmpty()) item { MutedText("No app has this name.", modifier = Modifier.padding(vertical = 20.dp)) }
             items(fits, key = { it.pkg }) { a ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { open(a) }.heightIn(min = 56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (a.icon != null) Image(a.icon, null, Modifier.size(34.dp)) else Spacer(Modifier.size(34.dp))
-                    Spacer(Modifier.width(16.dp))
+                    HorizontalGap(16.dp)
                     Text(a.label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

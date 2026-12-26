@@ -23,17 +23,8 @@ import com.lockedin.morning.R
 import com.lockedin.morning.learn.Music
 import com.lockedin.morning.learn.WindDown
 import com.lockedin.morning.ui.main.MainActivity
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * A sleep sound with a timer, also with the screen off. It plays as media, so alarms have their own stream and are never

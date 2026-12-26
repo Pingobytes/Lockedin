@@ -43,9 +43,9 @@ internal fun MorningNote() {
                 .copy(handled = day.toString(), lunch = if (later) day.toString() else "")
         MorningRoster.save(plan)
     }
-    TextButton(onClick = { finish(false) }) { Text("Mark done") }
+    TextAction("Mark done") { finish(false) }
     if (!lunch && minute < 720)
-        TextButton(onClick = { finish(true) }) { Text("Move to lunch · noon") }
+        TextAction("Move to lunch · noon") { finish(true) }
 }
 
 @Composable
@@ -124,9 +124,7 @@ internal fun RosterDesk(tab: String) {
                 save(draft)
             }
             if (plan.cycle.isNotBlank())
-                TextButton(onClick = { save(plan.copy(anchor = "", cycle = "")) }) {
-                    Text("Remove roster · restore usual lesson window")
-                }
+                TextAction("Remove roster · restore usual lesson window") { save(plan.copy(anchor = "", cycle = "")) }
         }
         "Tomorrow" -> {
             DText(
@@ -149,7 +147,7 @@ internal fun RosterDesk(tab: String) {
             val selected = films.find { Toons.PREFIX + it.id == plan.pinned(day) }
             if (selected != null) {
                 DText("First lesson · " + selected.title)
-                TextButton(onClick = { save(plan.pin(day, "")) }) { Text("Use usual selection") }
+                TextAction("Use usual selection") { save(plan.pin(day, "")) }
             }
             DText(
                 "Choose one offline lesson ahead of the queue. If it disappears, fails a recovery check or no longer fits, the usual picker takes over. This adds no lock."
@@ -169,10 +167,8 @@ internal fun RosterDesk(tab: String) {
                 }
             }
             Row {
-                TextButton(enabled = page > 0, onClick = { page-- }) { Text("Previous") }
-                TextButton(enabled = (page + 1) * 6 < results.size, onClick = { page++ }) {
-                    Text("More lessons")
-                }
+                TextAction("Previous", enabled = page > 0) { page-- }
+                TextAction("More lessons", enabled = (page + 1) * 6 < results.size) { page++ }
             }
         }
         else -> {

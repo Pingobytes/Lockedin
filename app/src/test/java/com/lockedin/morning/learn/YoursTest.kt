@@ -4,11 +4,23 @@ import com.lockedin.morning.learn.Yours.Page
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class YoursTest {
     private fun keys(p: List<Yours.Part>) = p.map { it.key }
+
+    @Test fun defaultLayoutReusesOnlyTheRequestedPagesParts() {
+        for (page in Page.entries) {
+            val defaults = Yours.shown(page, "", emptySet())
+            assertSame(defaults, Yours.shown(page, "", emptySet()))
+            assertTrue(defaults.all { it.page == page })
+            assertEquals(Yours.PARTS.filter { it.page == page }, defaults)
+        }
+        // The landing page is excluded from library visit tracking.
+        assertFalse(Yours.PARTS.any { part -> part.items.any { it.key == "today" } })
+    }
 
     @Test fun orderKeepsYoursAndAddsWhatIsNew() {
         assertEquals(listOf("add", "day", "life", "score", "idea", "focus", "quests", "video"), keys(Yours.order(Page.Today, "")))

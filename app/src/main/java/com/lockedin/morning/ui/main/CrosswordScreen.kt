@@ -1,44 +1,23 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -52,19 +31,12 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.learn.Crossword
 import com.lockedin.morning.learn.Hard
-import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import com.lockedin.morning.ui.text.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 /** A small crossword drawn for the start page. */
 @Composable
@@ -128,9 +100,9 @@ fun CrosswordScreen(onBack: () -> Unit) = GrowPage("Crossword", onBack) { pad ->
             if (e == null || busy) { CircularProgressIndicator(Modifier.padding(top = 80.dp)); return@Column }
             val enough = e.size >= Crossword.MIN_WORDS
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(28.dp))
+                VerticalGap(28.dp)
                 CrossArt()
-                Spacer(Modifier.height(20.dp))
+                VerticalGap(20.dp)
                 Text(if (enough) "A crossword from your flashcards" else "${e.size} of your cards fit. You need ${Crossword.MIN_WORDS}.",
                     style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                 Text(if (enough) "The question is the clue. The answer goes in the grid."
@@ -228,7 +200,7 @@ fun CrosswordScreen(onBack: () -> Unit) = GrowPage("Crossword", onBack) { pad ->
         if (game.solved) {
             Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Solved!", style = MaterialTheme.typography.displaySmall, color = tone.Mint)
-                Text(if (game.helps == 0) "You used no help." else "You used help ${game.helps} ${if (game.helps == 1) "time" else "times"}.", color = extra.muted)
+                MutedText(if (game.helps == 0) "You used no help." else "You used help ${game.helps} ${if (game.helps == 1) "time" else "times"}.")
                 BigButton("New puzzle", enabled = !busy) { fresh() }
                 GhostButton("Done", onClick = onBack)
             }
@@ -262,8 +234,8 @@ fun CrosswordScreen(onBack: () -> Unit) = GrowPage("Crossword", onBack) { pad ->
         onDismissRequest = { ask = false },
         title = { Text("Start a new puzzle?") },
         text = { Text("The letters that you typed go away.") },
-        confirmButton = { TextButton(onClick = { ask = false; fresh() }) { Text("New puzzle") } },
-        dismissButton = { TextButton(onClick = { ask = false }) { Text("Keep this one") } },
+        confirmButton = { TextAction("New puzzle") { ask = false; fresh() } },
+        dismissButton = { TextAction("Keep this one") { ask = false } },
     )
 }
 

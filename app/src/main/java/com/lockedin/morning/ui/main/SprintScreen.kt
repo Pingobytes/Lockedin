@@ -1,32 +1,17 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -43,12 +28,7 @@ import com.lockedin.morning.App
 import com.lockedin.morning.data.Card
 import com.lockedin.morning.learn.Hard
 import com.lockedin.morning.learn.Sprint
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 
 private const val READY = 0
@@ -130,9 +110,9 @@ fun SprintScreen(onBack: () -> Unit) = GrowPage("Sprint", onBack) { pad ->
         if (all == null) { CircularProgressIndicator(Modifier.padding(top = 80.dp)); return@Column }
         when (phase) {
             READY -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(32.dp))
+                VerticalGap(32.dp)
                 CountRing(Sprint.SECONDS * 1000L, 180) { Text("${Sprint.SECONDS}", style = MaterialTheme.typography.displayMedium) }
-                Spacer(Modifier.height(22.dp))
+                VerticalGap(22.dp)
                 val enough = Sprint.enough(all.size)
                 Text(if (enough) "How many can you get in ${Sprint.SECONDS} seconds?" else "You need ${Sprint.MIN_CARDS} cards to sprint",
                     style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
@@ -140,7 +120,7 @@ fun SprintScreen(onBack: () -> Unit) = GrowPage("Sprint", onBack) { pad ->
                     else "You have ${all.size}. Finish a lesson or write your own cards, then come back.",
                     color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
                 if (enough && best > 0) Text("Your best: $best", style = MaterialTheme.typography.titleMedium, color = tone.Gold, modifier = Modifier.padding(top = 12.dp))
-                Spacer(Modifier.height(24.dp))
+                VerticalGap(24.dp)
                 if (enough) BigButton("Start") { start(all) } else BigButton("Back", onClick = onBack)
             }
             RUN -> {
@@ -158,13 +138,13 @@ fun SprintScreen(onBack: () -> Unit) = GrowPage("Sprint", onBack) { pad ->
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CountRing(leftMs, 112) { Text("${Sprint.seconds(leftMs)}", style = MaterialTheme.typography.headlineLarge) }
-                    Spacer(Modifier.width(28.dp))
+                    HorizontalGap(28.dp)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("$score", style = MaterialTheme.typography.displaySmall, color = tone.Mint)
                         Text("got", style = MaterialTheme.typography.labelLarge, color = extra.muted)
                     }
                 }
-                Spacer(Modifier.height(16.dp))
+                VerticalGap(16.dp)
                 AppCard(Modifier.fillMaxWidth().weight(1f)) {
                     Column(Modifier.fillMaxSize().clickable(enabled = !shown) { shown = true }.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(card.front, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -172,9 +152,9 @@ fun SprintScreen(onBack: () -> Unit) = GrowPage("Sprint", onBack) { pad ->
                         if (card.options.isNotBlank()) card.options.split("\n").forEachIndexed { i, o ->
                             Text("${'A' + i}. $o", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
                         }
-                        Spacer(Modifier.height(20.dp))
+                        VerticalGap(20.dp)
                         if (shown) Text(Hard.answer(card), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
-                        else Text("Tap to see the answer", color = extra.muted)
+                        else MutedText("Tap to see the answer")
                     }
                 }
                 Box(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
@@ -186,14 +166,14 @@ fun SprintScreen(onBack: () -> Unit) = GrowPage("Sprint", onBack) { pad ->
                 }
             }
             else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(24.dp))
+                VerticalGap(24.dp)
                 CountRing(leftMs, 180) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("$score", style = MaterialTheme.typography.displayMedium)
                         Text("got", style = MaterialTheme.typography.labelLarge, color = extra.muted)
                     }
                 }
-                Spacer(Modifier.height(18.dp))
+                VerticalGap(18.dp)
                 Text(if (newBest) "New best!" else if (leftMs > 0) "All cards done" else "Time is up", style = MaterialTheme.typography.headlineMedium)
                 Text("Your best: $best", color = tone.Gold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
                 val wrong = missed.toList().mapNotNull { all[it] }
@@ -206,11 +186,11 @@ fun SprintScreen(onBack: () -> Unit) = GrowPage("Sprint", onBack) { pad ->
                         }
                     }
                 }
-                Spacer(Modifier.height(20.dp))
+                VerticalGap(20.dp)
                 BigButton("Sprint again") { start(all) }
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 GhostButton("Done", onClick = onBack)
-                Spacer(Modifier.height(24.dp))
+                VerticalGap(24.dp)
             }
         }
     }

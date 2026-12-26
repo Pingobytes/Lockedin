@@ -2,58 +2,30 @@ package com.lockedin.morning.ui.toolbox
 
 import android.media.AudioTrack
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -69,26 +41,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
-import com.lockedin.morning.learn.Bingo
-import com.lockedin.morning.learn.Bottle
-import com.lockedin.morning.learn.Charades
-import com.lockedin.morning.learn.HotPotato
-import com.lockedin.morning.learn.IceBreakers
-import com.lockedin.morning.learn.KeepList
-import com.lockedin.morning.learn.NeverPrompts
-import com.lockedin.morning.learn.NoRepeat
-import com.lockedin.morning.learn.Ranker
-import com.lockedin.morning.learn.TeamNames
-import com.lockedin.morning.learn.TruthDare
-import com.lockedin.morning.learn.Twenty
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.cos
@@ -96,13 +50,13 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 @Composable
-private fun Note(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Note(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 /** A big card with a line of text in the middle. */
 @Composable
 private fun Big(label: String?, text: String, color: Color) = AppCard(Modifier.fillMaxWidth().heightIn(min = 150.dp)) {
     if (label != null) Text(label, Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, color = color, textAlign = TextAlign.Center)
-    Spacer(Modifier.height(8.dp))
+    VerticalGap(8.dp)
     Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
 }
 
@@ -171,7 +125,7 @@ internal fun ColumnScope.CharadesTool() {
     Chips(Charades.CATEGORIES.map { it.first }, cat) { cat = it; used = ""; endAt = 0; pick() }
     AppCard(Modifier.fillMaxWidth().heightIn(min = 150.dp)) {
         Text(Charades.CATEGORIES[cat].first, Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, color = tone.Iris, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         Text(if (shown) word else if (seen) "The word is hidden. Pass the phone." else "Only the actor looks.",
             Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
     }
@@ -201,7 +155,7 @@ internal fun ColumnScope.TwentyTool() {
     val left = Twenty.left(log)
     val done = end.isNotEmpty()
 
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("Questions left", Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, color = extra.muted, textAlign = TextAlign.Center)
         Text("$left", Modifier.fillMaxWidth(), style = MaterialTheme.typography.displayLarge.copy(fontSize = fixedSp(72.dp), lineHeight = fixedSp(80.dp)),
             color = if (left <= 3) tone.Rose else tone.Sky, textAlign = TextAlign.Center)
@@ -414,18 +368,18 @@ internal fun ColumnScope.TeamNameTool() {
     if (kept.isEmpty()) Note("Tap a star to keep a name here.")
     for (k in kept) AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(start = 18.dp, top = 4.dp, bottom = 4.dp, end = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(k, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            MediumTitle(k, Modifier.weight(1f))
             IconButton({ save(kept.toSet() - k) }) { Icon(Icons.Rounded.Close, "Remove from kept names: $k") }
         }
     }
-    Spacer(Modifier.height(4.dp))
+    VerticalGap(4.dp)
 }
 
 @Composable
 private fun NameRow(name: String, kept: Boolean, keepLabel: String, removeLabel: String, toggle: () -> Unit) =
     AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(start = 18.dp, top = 4.dp, bottom = 4.dp, end = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            MediumTitle(name, Modifier.weight(1f))
             IconButton(toggle, Modifier.size(48.dp)) {
                 Icon(if (kept) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (kept) removeLabel else keepLabel, tint = tone.Gold)
             }
@@ -512,7 +466,7 @@ internal fun ColumnScope.RankerTool() {
                 AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("${rank + 1}", style = MaterialTheme.typography.headlineSmall, color = if (rank == 0) tone.Gold else extra.muted)
-                        Text(list[i], Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        MediumTitle(list[i], Modifier.weight(1f))
                     }
                 }
             }

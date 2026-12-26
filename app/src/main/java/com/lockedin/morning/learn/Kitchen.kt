@@ -1,11 +1,7 @@
 package com.lockedin.morning.learn
 
 import java.util.Locale
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.ceil
-import kotlin.math.floor
-import kotlin.math.roundToInt
+import kotlin.math.*
 import kotlin.random.Random
 
 /** The logic of the "Kitchen and home" tools in the Toolbox. No Android here. */

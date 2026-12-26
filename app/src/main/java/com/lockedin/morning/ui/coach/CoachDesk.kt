@@ -1,9 +1,9 @@
 package com.lockedin.morning.ui.coach
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -32,17 +32,13 @@ import com.lockedin.morning.ui.main.DLink
 import com.lockedin.morning.ui.main.DText
 import com.lockedin.morning.ui.puzzle.Fine
 import com.lockedin.morning.ui.puzzle.Verdict
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.extra
+import com.lockedin.morning.ui.theme.*
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 internal val tutorShelf = Shelf("coach.tutor", Tutor.serializer()) { Tutor() }
 internal val learnerShelf = Shelf("coach.learner", Learner.serializer()) { Learner() }

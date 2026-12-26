@@ -14,13 +14,10 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.toast
 import com.lockedin.morning.data.Video
 import com.lockedin.morning.guard.Guard
-import com.lockedin.morning.learn.Discovery
-import com.lockedin.morning.learn.LessonBookmark
-import com.lockedin.morning.learn.Toons
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.text.*
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.Column
 import kotlinx.coroutines.launch
 
 internal data class SavedLesson(val video: Video, val mark: LessonBookmark?,val returnOn:java.time.LocalDate?=null) {
@@ -54,18 +51,18 @@ internal fun ContinueLesson(saved: SavedLesson) {
     val mark = saved.mark
     var dismiss by remember(video.id) { mutableStateOf(false) }
     val active = watch(App.lock) { App.lock.active }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(video.title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
         if (video.channel.isNotBlank()) Text(video.channel, color = extra.muted, maxLines = 2)
         if (video.durationSec > 0) {
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             val watched = mark?.watched ?: 0
             Bar(if (mark?.quiz == true) 1f else watched.toFloat() / video.durationSec)
             Text(if (mark?.quiz == true) "Video complete" else
                 "${Time.clock(watched)} of ${Time.clock(video.durationSec)} watched",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted)
         }
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         if(!active){
             var scheduling by rememberSaveable(video.id){mutableStateOf(false)}
             TextButton(onClick={scheduling=!scheduling}){Text(saved.returnOn?.let{"Return on $it · change"}?:"Move to a future day")}
@@ -133,7 +130,7 @@ internal fun QueueControls(video: Video) {
             }) { Text("Move to end") }
         }
     }
-    Spacer(Modifier.height(10.dp))
+    VerticalGap(10.dp)
 }
 
 @Composable
@@ -160,11 +157,11 @@ internal fun OfflineMix() {
     val list = remember(pool, seen, minutes, shuffle, day, previous) {
         Discovery.offlineMix(pool, seen, minutes, day + shuffle * 100003L, previous.split('+'))
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         SectionTitle("Offline mix", action = "Close") { expanded = false }
         IntSlider("Time available", minutes, 2..15, format = { "$it min" }) { minutes = it }
         Choices(topics, topic) { topic = it }
-        Spacer(Modifier.height(12.dp))
+        VerticalGap(12.dp)
         if (all.isEmpty()) DText("Loading offline lessons…")
         else if (list.isEmpty()) DText("Allow another minute or try a different topic.")
         else {

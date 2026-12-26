@@ -1,39 +1,24 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -41,14 +26,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Hobbies
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 
 /** Seven bars, Monday to Sunday. A day with no practice is a small dot: a rest day. */
 @Composable
@@ -102,7 +79,7 @@ fun HobbiesScreen(onBack: () -> Unit) = LifePage("Hobbies", onBack) {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Hobbies.Kind.values().forEach { k -> SelectChip(k.label, kind == k) { kind = k } }
         }
-        Text("Minutes a week", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
+        MediumTitle("Minutes a week", modifier = Modifier.fillMaxWidth())
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Hobbies.GOALS.forEach { g -> SelectChip("$g", goal == g) { goal = g } }
         }
@@ -114,12 +91,12 @@ fun HobbiesScreen(onBack: () -> Unit) = LifePage("Hobbies", onBack) {
         val week = Hobbies.week(state, h.id, today)
         val min = week.sum()
         val streak = Hobbies.streak(state, h.id, today)
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Ring(min.toFloat() / h.goal, Modifier.size(84.dp), color = if (min >= h.goal) tone.Mint else tone.Iris, stroke = 9.dp) {
                     Text("$min", style = MaterialTheme.typography.titleLarge)
                 }
-                Spacer(Modifier.width(14.dp))
+                HorizontalGap(14.dp)
                 Column(Modifier.weight(1f)) {
                     Text(h.name, style = MaterialTheme.typography.titleLarge)
                     Text(if (min >= h.goal) "Week goal reached" else "$min of ${h.goal} min this week", style = MaterialTheme.typography.bodyMedium)
@@ -128,10 +105,10 @@ fun HobbiesScreen(onBack: () -> Unit) = LifePage("Hobbies", onBack) {
                 }
                 IconButton({ removing = h.id }) { Icon(Icons.Rounded.Close, "Remove ${h.name}", tint = extra.muted) }
             }
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             WeekBars(week, Modifier.fillMaxWidth().height(64.dp))
             if (state.on?.hobby != h.id) {
-                Spacer(Modifier.height(10.dp))
+                VerticalGap(10.dp)
                 BigButton("Start practice", color = tone.Iris) { Hobbies.start(h.id) }
             }
         }
@@ -146,8 +123,8 @@ fun HobbiesScreen(onBack: () -> Unit) = LifePage("Hobbies", onBack) {
             onDismissRequest = { removing = 0 },
             title = { Text("Remove ${h.name}?") },
             text = { Text("Its practice times go too.") },
-            confirmButton = { TextButton(onClick = { Hobbies.change { Hobbies.remove(it, h.id) }; removing = 0 }) { Text("Remove") } },
-            dismissButton = { TextButton(onClick = { removing = 0 }) { Text("Cancel") } },
+            confirmButton = { TextAction("Remove") { Hobbies.change { Hobbies.remove(it, h.id) }; removing = 0 } },
+            dismissButton = { TextAction("Cancel") { removing = 0 } },
         )
     }
 }

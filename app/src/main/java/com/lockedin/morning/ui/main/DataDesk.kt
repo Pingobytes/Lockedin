@@ -23,9 +23,7 @@ import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
 import java.io.File
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 @Composable
 internal fun BackupInspector() {
@@ -65,9 +63,7 @@ internal fun BackupInspector() {
     DText(
         "The full ZIP includes private information and any saved API keys. File previews are read-only. Comparisons use file names, sizes and ZIP checksums."
     )
-    TextButton(
-        enabled = !busy,
-        onClick = {
+    TextAction("List files before saving", enabled = !busy) {
             scope.launch {
                 busy = true
                 runCatching {
@@ -98,10 +94,7 @@ internal fun BackupInspector() {
                     .onFailure { note = "Could not list local files." }
                 busy = false
             }
-        },
-    ) {
-        Text("List files before saving")
-    }
+        }
     Row {
         listOf("A", "B").forEachIndexed { i, t ->
             TextButton(
@@ -137,10 +130,8 @@ internal fun BackupInspector() {
     DText("${matches.size} results")
     matches.drop(index).take(8).forEach { DText(it) }
     Row {
-        TextButton(enabled = index > 0, onClick = { index = (index - 8).coerceAtLeast(0) }) {
-            Text("Previous")
-        }
-        TextButton(enabled = index + 8 < matches.size, onClick = { index += 8 }) { Text("Next") }
+        TextAction("Previous", enabled = index > 0) { index = (index - 8).coerceAtLeast(0) }
+        TextAction("Next", enabled = index + 8 < matches.size) { index += 8 }
     }
 }
 
@@ -170,8 +161,7 @@ internal fun DataDesk() {
                     )
                 }
             }
-            TextButton(
-                onClick = {
+            TextAction("Android permissions · manage microphone") {
                     runCatching {
                             ctx.startActivity(
                                 Intent(
@@ -182,12 +172,8 @@ internal fun DataDesk() {
                         }
                         .onFailure { toast(ctx, "Open app permissions in Android Settings") }
                 }
-            ) {
-                Text("Android permissions · manage microphone")
-            }
             var cleared by remember { mutableStateOf("") }
-            TextButton(
-                onClick = {
+            TextAction("Clear next lesson preview") {
                     scope.launch {
                         val result =
                             withContext(Dispatchers.IO) {
@@ -199,9 +185,6 @@ internal fun DataDesk() {
                         cleared = result
                     }
                 }
-            ) {
-                Text("Clear next lesson preview")
-            }
             if (cleared != "") DText(cleared)
             DText(
                 "Saved videos, quizzes and notes are kept. A new preview can be fetched when the app next prepares a lesson."
@@ -282,7 +265,7 @@ internal fun DataDesk() {
                             Column(Modifier.weight(1f)) {
                                 Text(v.title, style = MaterialTheme.typography.titleMedium)
                                 DText(v.notes)
-                                TextButton(onClick = { selected.remove(v.id) }) { Text("Close") }
+                                TextAction("Close") { selected.remove(v.id) }
                             }
                         }
                 }

@@ -1,11 +1,7 @@
 package com.lockedin.morning.learn
 
 import com.lockedin.morning.App
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.hypot
-import kotlin.math.ln
-import kotlin.math.tan
+import kotlin.math.*
 import kotlin.random.Random
 
 /** Map practice: the countries of the world as shapes, and rounds of 10 questions on them. tools/atlas.py makes the file assets/atlas.txt. */

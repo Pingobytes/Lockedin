@@ -2,21 +2,9 @@ package com.lockedin.morning.ui.main
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Close
@@ -27,13 +15,8 @@ import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -45,15 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.ui.theme.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.lockedin.morning.learn.Ritual
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 /** A round box that draws its tick. */
 @Composable
@@ -87,7 +62,7 @@ fun RitualSheet(items: List<String>, onStart: () -> Unit, onClose: () -> Unit) =
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.safeDrawing).padding(20.dp)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 Text("Before you start", style = MaterialTheme.typography.headlineLarge)
-                Text("${items.count { it in done }} of ${items.size} done. Tap each one.", color = extra.muted, modifier = Modifier.padding(bottom = 16.dp))
+                MutedText("${items.count { it in done }} of ${items.size} done. Tap each one.", modifier = Modifier.padding(bottom = 16.dp))
                 Group {
                     items.forEachIndexed { i, item ->
                         if (i > 0) GroupLine()
@@ -95,7 +70,7 @@ fun RitualSheet(items: List<String>, onStart: () -> Unit, onClose: () -> Unit) =
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             BigButton("Start studying", onClick = onStart)
             GhostButton("Skip", Modifier.padding(top = 10.dp), onClick = onStart)
         }
@@ -120,7 +95,7 @@ fun RitualScreen(onBack: () -> Unit, onStudy: () -> Unit) = GrowPage("Start ritu
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Desk(Modifier.fillMaxWidth().height(110.dp))
             SwitchRow("Show it before I study", r.on, "Only when you start a session on the study timer page.") { Ritual.save(r.copy(on = it)) }
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             Group {
                 r.items.forEachIndexed { i, item ->
                     if (i > 0) GroupLine()
@@ -133,12 +108,12 @@ fun RitualScreen(onBack: () -> Unit, onStudy: () -> Unit) = GrowPage("Start ritu
             if (r.items.size < Ritual.MAX_ITEMS) {
                 OutlinedTextField(text, { text = it.replace("\n", "").take(Ritual.MAX_TEXT) }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true,
                     label = { Text("New step") }, placeholder = { Text("Headphones on") })
-                TextButton(onClick = { Ritual.save(Ritual.add(r, text)); text = "" }, enabled = text.isNotBlank()) { Text("Add step") }
+                TextAction("Add step", enabled = text.isNotBlank()) { Ritual.save(Ritual.add(r, text)); text = "" }
                 val more = Ritual.SUGGESTED.filter { it !in r.items }
                 if (more.isNotEmpty()) more.forEach { m -> TextButton(onClick = { Ritual.save(Ritual.add(r, m)) }) { Text("+ $m") } }
             } else Text("${Ritual.MAX_ITEMS} steps is the most.", style = MaterialTheme.typography.bodySmall, color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
         }
-        Spacer(Modifier.height(10.dp))
+        VerticalGap(10.dp)
         BigButton("Go to the study timer", onClick = onStudy)
         if (r.items.isNotEmpty()) GhostButton("Try the list", Modifier.padding(top = 8.dp)) { preview = true }
     }

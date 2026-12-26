@@ -1,7 +1,7 @@
 package com.lockedin.morning.ui.lock
 
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -12,29 +12,15 @@ import android.hardware.SensorManager
 import android.net.Uri
 import android.provider.AlarmClock
 import android.telephony.TelephonyManager
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -51,10 +37,6 @@ import com.lockedin.morning.guard.Scan
 import com.lockedin.morning.guard.Steps
 import com.lockedin.morning.learn.Grow
 import com.lockedin.morning.ui.main.HabitRow
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.extra
 import kotlinx.coroutines.delay
 import kotlin.math.sqrt
 
@@ -76,9 +58,9 @@ fun MorningBlock(onClose: () -> Unit, onExit: () -> Unit) {
     }
     LockScaffold(onExit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(72.dp))
+            VerticalGap(72.dp)
             com.lockedin.morning.ui.main.SunTimer(1f - left / total, tone.Gold) {
-                Spacer(Modifier.height(44.dp))
+                VerticalGap(44.dp)
                 Text(Time.clock(left), style = MaterialTheme.typography.displayLarge)
             }
             Text("Good morning", style = MaterialTheme.typography.headlineMedium)
@@ -88,7 +70,7 @@ fun MorningBlock(onClose: () -> Unit, onExit: () -> Unit) {
                 "steps" -> WalkProof()
                 "code" -> ScanProof(ctx)
             }
-            Spacer(Modifier.height(24.dp))
+            VerticalGap(24.dp)
             Lifeline(ctx)
         }
     }
@@ -123,7 +105,7 @@ private fun WalkProof() {
     var on by remember { mutableStateOf(false) }
     var n by remember { mutableIntStateOf(0) }
     if (!on) {
-        Spacer(Modifier.height(18.dp))
+        VerticalGap(18.dp)
         GhostButton("I'm up: walk ${Steps.GOAL} steps to unlock", color = MaterialTheme.colorScheme.primary) { on = true }
         return
     }
@@ -144,9 +126,9 @@ private fun WalkProof() {
         onDispose { sm?.unregisterListener(l) }
     }
     Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
-        Text("${n.coerceAtMost(Steps.GOAL)} of ${Steps.GOAL} steps", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("${n.coerceAtMost(Steps.GOAL)} of ${Steps.GOAL} steps")
         Bar(n / Steps.GOAL.toFloat(), Modifier.fillMaxWidth().padding(vertical = 8.dp), color = tone.Mint)
-        Text("Hold the phone and walk. Keep the screen on.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("Hold the phone and walk. Keep the screen on.")
     }
 }
 
@@ -154,7 +136,7 @@ private fun WalkProof() {
 private fun ScanProof(ctx: Context) {
     val saved = App.settings.morningCode
     if (saved.isEmpty()) return
-    Spacer(Modifier.height(18.dp))
+    VerticalGap(18.dp)
     GhostButton("I'm up: scan my barcode to unlock", color = MaterialTheme.colorScheme.primary) {
         (ctx as? Activity)?.let { a ->
             Scan.start(a) { code, msg ->
@@ -200,7 +182,7 @@ fun NightBlock(onClose: () -> Unit, onExit: () -> Unit) {
     }
     LockScaffold(onExit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(110.dp))
+            VerticalGap(110.dp)
             com.lockedin.morning.ui.theme.Pic("🌙", 44.dp, androidx.compose.ui.graphics.Color(0xFFF3F0E2))
             Text(remember(tick) { Time.hhmm(Time.minuteOfDay()) }, style = MaterialTheme.typography.displayLarge, modifier = Modifier.padding(top = 10.dp))
             Text("Good night", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 14.dp))
@@ -209,7 +191,7 @@ fun NightBlock(onClose: () -> Unit, onExit: () -> Unit) {
                 else "The phone opens at $at. No alarm is set before that.",
                 color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
             Text("Put it face down, away from the bed.", color = extra.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-            Spacer(Modifier.height(40.dp))
+            VerticalGap(40.dp)
             val now = Time.now()
             if (due > 0 && Night.cardsNow(now, span, doneAt)) {
                 GhostButton("🧠 ${Night.CARDS} cards before sleep") { reviewing = true }
@@ -238,7 +220,7 @@ internal fun Lifeline(ctx: Context, note: String = "Calls and alarms come in as 
         GhostButton("📞 Phone", Modifier.weight(1f)) { dial("") }
         GhostButton("⏰ Alarms", Modifier.weight(1f)) { go(Intent(AlarmClock.ACTION_SHOW_ALARMS)) }
     }
-    Spacer(Modifier.height(10.dp))
+    VerticalGap(10.dp)
     GhostButton("🆘 Emergency $number", color = tone.Rose) { dial(number) }
-    Text(note, color = extra.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp, bottom = 24.dp))
+    SupportingText(note, modifier = Modifier.padding(top = 12.dp, bottom = 24.dp))
 }

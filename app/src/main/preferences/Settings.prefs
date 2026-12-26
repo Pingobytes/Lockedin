@@ -1,0 +1,611 @@
+// ---------- General
+onboarded Boolean
+smartMorning Boolean
+leaveBy Int 8 * 60
+adaptLibrary Boolean true
+lowMotion Boolean
+checkPurpose Boolean
+/** The build whose "What's new" popup was last closed. 0 = never. */
+seenBuild Int
+
+// Pro (see core/Pro.kt). proUntil: 0 = none, Long.MAX_VALUE = lifetime.
+proKey String
+proKind String
+proUntil Long
+proChecked Long
+/** Signed licence token from li-license (LIP1.payload.signature). Pro is on only with a valid one. */
+proToken String
+/** When the user last opened a Stripe checkout; the app looks for the purchase for 3 days. */
+proBuyAt Long
+cloudBackupAt Long
+/** Off after "Delete my server data", so that the daily backup does not upload it again. */
+cloudBackupOn Boolean true
+/** "solid" or "clear" (Pro). */
+widgetStyle String "solid"
+/** Saved learning paths (Pro): JSON list of {path, unit}. */
+pathLibrary String "[]"
+/** system | light | dark | black */
+themeMode String "system"
+/** dawn | iris | ocean | forest | sunset | rose | teal | gold | dynamic */
+accent String "dawn"
+name String
+/** Master switch. Off = no lesson lock, no gate, no focus blocking. */
+returnDates String
+ruleReview String
+previousRules String
+changedRules String
+observeUntil Long
+observedOpens Int
+holidayUntil Long
+confirmNight Boolean
+consentNight Long
+travel Boolean
+tempThrough Long
+tempEssentials Strings
+enabled Boolean true
+/** "Pause Locked In" until this time. */
+pausedUntil Long
+/** XP per day for the daily goal (Casual 20, Regular 50, Serious 100, Intense 150). */
+dailyXpGoal Int 50
+
+/** Daily time limits: "key=minutes;key=minutes". A key is an app package or "site:host". */
+appLimits String
+/** Length of a focus session from the Quick Settings tile or the app shortcut. */
+tileFocusMin Int 25
+
+// ---------- Friends (see core/Social.kt)
+socialOn Boolean
+socialSecret String
+socialCode String
+socialId String
+socialEmoji String "🙂"
+socialName String
+/** The ID of this app at Firebase, and what our server knows about it (see core/Push.kt). */
+pushId String
+pushSent String
+/** Card duel results that the server does not have yet, as JSON (see learn/Duel.kt). */
+duelPending String
+/** Tell friends with a notification when they cheer you. */
+cheerNotify Boolean true
+/** Once a day at most: you dropped places in your league. */
+leagueNotify Boolean true
+/** 9pm: a one-line recap of the day. */
+dailyRecap Boolean true
+scheduleHeadsUp Boolean true
+focusDnd Boolean
+
+// ---------- Build 122: new pages (each one is JSON or a plain value; see the file in learn/ with the same name)
+/** The crossword that you work on now, and how many you finished. */
+crossword String
+crosswordsDone Int
+mindMaps String
+/** Fast reader: the text, the word you are at, and the words a minute. */
+readerText String
+readerAt Int
+readerWpm Int 250
+/** Graph calculator: the functions and the last results. */
+graphs String
+calcHistory String
+/** Night sky: the name of your city. */
+skyCity String
+/** Class recorder: the list of recordings. The sound files are in files/recordings. */
+recordings String
+/** Desk clock: tall | round | words, and the seconds. */
+deskStyle String "tall"
+deskSeconds Boolean true
+/** Photo a day: the lines under the photos, and the evening notice. */
+photoLines String
+photoNotice Boolean
+/** Focus music: the mood, and the minutes. */
+musicMood String
+musicMinutes Int 25
+
+// ---------- Build 126: new pages (JSON; see the file in learn/ with the same name)
+orderLists String
+compares String
+fillTables String
+drawIts String
+/** The explainer videos that you watched, and if the voice of the phone reads them. */
+toonSeen String
+toonVoice Boolean true
+/** Exam bosses: the life that you saw last, and the day that you beat one. A line is "exam=value". */
+bossSeen String
+bossWon String
+labDone String
+/** Map practice: for each country, the ways that were right the last time. See Atlas.known. */
+atlas String
+/** Dictation: your own list, your mistakes (language, text, sentence), and how many you wrote. */
+dictOwn String
+dictMiss String
+dictDone Int
+/** Learn an alphabet: the letters that you know. See Abc.known. */
+abcKnown String
+/** Read music: the best round of each kind. See Staff.best. */
+musicBest String
+/** Code puzzles: the ones that you solved, and your own program. See Code.done. */
+codeDone String
+codeOwn String
+/** Chemistry: the equations and molecules that you did. See Chem.done. */
+chemDone String
+verbDrills String
+capsules String
+guessTimes String
+studyBingo String
+
+// ---------- Daily lesson (the lock)
+lessonLock Boolean true
+windowStartHour Int 5
+windowEndHour Int 13
+alarmBufferMin Int 120
+minMinutes Int 15
+maxMinutes Int 30
+weekendLength Boolean
+weekendMin Int 5
+weekendMax Int 15
+preferredChannels Strings
+mutedChannels Strings
+videosPerSession Int 1
+quizQuestions Int 6
+passPercent Int 70
+breakMinutes Int 15
+/** Safety: the lock lets go after this many minutes of screen-on lock time. */
+maxLockMin Int 150
+genres Strings "study,educational"
+customChannels String
+
+// ---------- Morning lock (see guard/Morning.kt): the whole phone, for the first minutes of the day
+morningLock Boolean
+morningMin Int 20
+morningFromMin Int 5 * 60
+morningUntilMin Int 12 * 60
+/** Apps that still open during the morning lock, for example a health app. */
+morningAllowed Strings
+
+/** How you can end the morning lock early: "" (you cannot) | steps | code */
+morningProof String
+/** The barcode you saved for [morningProof] = code, for example on your toothpaste. */
+morningCode String
+/** Habit ids on the morning lock screen. Empty = the first 3 habits of the day. */
+routineHabits Strings
+
+// ---------- Night lock (see guard/Night.kt): the whole phone, from bedtime to your alarm. Shares [morningAllowed].
+nightLock Boolean
+nightFromMin Int 22 * 60 + 30
+nightUntilMin Int 7 * 60
+
+/** What you asked for in the setup: sleep, scroll, learn, focus, habits. */
+helpWith Strings
+
+// ---------- Work / school hours (no lock, no gate)
+workEnabled Boolean
+workStartMin Int 9 * 60
+workEndMin Int 17 * 60
+workWeekdaysOnly Boolean true
+/** Days the quiet hours apply. Bit 0 = Monday … bit 6 = Sunday. -1 = not set yet (use workWeekdaysOnly). */
+workDays Int -1
+
+// ---------- Focus schedules (JSON list, see guard/Schedules.kt)
+focusSchedules String "[]"
+
+// ---------- Study mode (see guard/Study.kt)
+/** Ask for it every day, at [studyAtMin], on [studyDays] (bit 0 = Monday). */
+studyDaily Boolean
+studyMin Int 20
+studyDays Int 0b1111111
+studyAtMin Int 19 * 60
+/** At that time the phone locks until you start. Off = only a reminder. */
+studyLock Boolean true
+/** silent | timer */
+studyKind String "silent"
+studySubject String "📚 Textbook"
+/** Your own subjects, one per line. */
+studySubjects String
+/** Reading plans (JSON list, see learn/Plans.kt). [studySubject] can be the key of one. */
+studyPlans String "[]"
+/** Exams with their chapters (JSON list, see learn/Exams.kt). [studySubject] can be the key of one. */
+exams String "[]"
+/** How well it hears voices: 0 = only loud ones close by, 1 = normal, 2 = also quiet ones. */
+studySense Int 1
+/** Seconds of quiet before the timer runs again. */
+studyQuietSec Int 5
+studyBuzz Boolean true
+studyScreenOn Boolean true
+/** Apps that open during study, for example a Bible or a textbook app. */
+studyAllowed Strings
+/** Notices for study invites and group rooms. */
+studyInvites Boolean true
+/** A break after this many minutes of study. 0 = no breaks. */
+studyEvery Int
+/** The timer in the status bar, on the lock screen and in the notification list (guard/LiveTimer.kt). */
+liveTimer Boolean true
+/** Study film (core/StudyFilm.kt): film the next session, and with which camera. */
+filmNext Boolean
+filmFront Boolean true
+/** The apps on the calm home screen (ui/main/HomeActivity.kt). Empty = the usual ones of the phone. */
+homeApps String
+/** Quiet inbox (guard/Inbox.kt): hold notifications back while you study, and also in a focus session. */
+inboxOn Boolean
+inboxFocus Boolean
+inboxCodes Boolean true
+/** Names of people that come through (one on each line), and apps. */
+inboxPeople String
+inboxApps Strings
+/** How many it held back so far. */
+inboxCount Int
+/** The sound during study (see guard/Noise.kt), or empty. */
+studySound String
+/** Minutes a week for each subject (JSON, see learn/Subjects.kt). */
+subjectGoals String "{}"
+/** Texts to learn by heart, and scores of practice tests (JSON, see learn/Texts.kt and learn/Practice.kt). */
+texts String "[]"
+tests String "[]"
+/** The timetable (JSON, see learn/Timetable.kt), and between which times the study plan of a day may be. */
+classes String "[]"
+classBlock Boolean
+planFrom Int 16 * 60
+planTo Int 21 * 60
+/** Minutes of study a day, at most. */
+planMost Int 120
+/** The shared home: the last lists from the server, and the changes that it does not have yet. */
+homeSaved String
+homeOps String
+/** Your phone calendar: its events take time in the study plan. [calOff]: calendars that do not count. [calMine]: the events that this app made. */
+calOn Boolean
+calOff Strings
+calMine String
+/** Minutes for one chapter, for the plan until the exam. */
+calEach Int 45
+planTell Boolean true
+/** Homework (JSON, see learn/Homework.kt). */
+homework String "[]"
+/** The hour at which you study best, or -1 (see learn/Hours.kt). The plan puts hard work there, if [planPeak]. */
+bestHour Int -1
+planPeak Boolean true
+/** The topics that you explained today: the day, then the ids. */
+explained String
+/** Teach it back: lines of "score:id=best" and "day:yyyy-MM-dd=id1,id2". */
+taught String
+/** The exams that you warmed up for today: the day, then the ids. */
+warmedUp String
+/** The exams that you crammed for today: the day, then the ids. */
+crammed String
+/** The last blurt result of each exam: lines of "id=percent". */
+blurts String
+/** The exam-day kit of each exam, as JSON: {"examId": {"items": [...], "done": [...]}}. Empty = the default items, nothing ticked. */
+kits String
+/** The exam morning plan of each exam, as JSON: [{"id": examId, "s": start, "t": travel, "e": early, "r": review, "b": breakfast, "y": ready}], all in minutes. The oldest are first. */
+mornings String
+/** Spaced re-reads of exam chapters, as JSON: [{"id": examId, "c": {"Chapter 1": ["2026-12-10"]}}]. */
+rereads String
+/** Grade goal plans for exams, as JSON: [{"id": examId, "t": target, "i": [{"n": name, "w": weight, "m": mark}]}]. */
+grades String
+/** Per-exam cheat sheets, as JSON: [{"id": examId, "n": [{"t": title, "b": body, "k": kind, "p": pinned}]}]. */
+cheatSheets String
+/** The mistake notebook of each exam, as JSON: [{"id": examId, "e": [{"i": id, "t": topic, "n": note, "w": why, "d": day, "f": fixed}]}]. */
+mistakes String
+/** Traffic lights of the chapters of each exam, as JSON (see learn/Lights.kt). */
+lights String
+/** A chapter that you chose for the next study session (see Exams.picked). */
+studyChapter String
+/** Questions for the teacher, as JSON (see learn/Ask.kt). */
+questions String
+/** Thoughts that you parked during study, as JSON (see learn/Parking.kt). */
+parked String
+/** Your letter to yourself (see learn/Letter.kt). */
+letter String
+/** Exam hall: the last writing time and reading time, in minutes. */
+hallMin Int 60
+hallReadMin Int
+/** Guess and result of each exam, as JSON: {"examId": [{"d": date, "k": kind, "g": guess, "r": real}]}. */
+guesses String
+/** Sleep check: your wake time in minutes of the day (-1 = not set), and the hours of sleep you want. */
+wakeAt Int -1
+sleepHours Int 8
+/** The most cards that you got in one sprint. */
+sprintBest Int
+/** The best time of the match game in milliseconds. 0 = none. */
+matchBest Long
+/** Your memory palaces, as JSON (see learn/Palace.kt). */
+palaces String
+/** Your saved memory sentences, as JSON (see learn/Mnemonic.kt). */
+mnemonics String
+/** Reward jar: the reward, the size and the earned rewards, as JSON (see learn/Jar.kt). */
+jar String
+/** Countdown wallpaper: the look, where it goes (0 home, 1 lock, 2 both), the daily update and the day of the last one. */
+wallpaperLook Int
+wallpaperTarget Int 1
+wallpaperDaily Boolean
+wallpaperDay String
+/** Face down: your total and best time, as JSON (see learn/FaceDown.kt). */
+faceDown String
+/** Start ritual: on or off, and your list, as JSON (see learn/Ritual.kt). */
+ritual String
+/** Instead of that: your small things and when you did one, as JSON (see learn/Instead.kt). */
+instead String
+/** Life: the things that wait, the people, and the lists for the bag, as JSON (see learn/WaitBuy.kt, Touch.kt, Bag.kt). */
+waitBuy String
+keepTouch String
+bag String
+/** Their notices, all off until you turn them on, and the minute of the day for the bag. */
+waitNotify Boolean
+touchNotify Boolean
+bagNotify Boolean
+bagAt Int 20 * 60
+/** Wind down (see learn/WindDown.kt): three good things and the routine steps as JSON, the sleep sound, and the notice. */
+goodThings String
+routine String
+sleepSound String
+sleepMin Int 30
+
+/** Podcasts and sleep stories (see learn/Cast.kt): the finished files as JSON, where you stopped ("id:ms,..."), the speed in percent, and the two people. */
+casts String "[]"
+castAt String
+castSpeed Int 100
+castHosts String "0,6"
+castThink Int 4
+storyWho Int 9
+storySound String "rain"
+storyAfter Int 10
+/** Morning briefing: say it one time each morning when you open the app, and the last day it did. */
+briefAuto Boolean
+briefDay String
+/** Say it like them, numbers by ear, and the talk coach. */
+melodyLang String "es-ES"
+melodyBest Int
+melodyDone Int
+numbersLang String "es-ES"
+numbersBest String
+talks String "[]"
+routineNotify Boolean
+routineAt Int 21 * 60 + 30
+/** Move (see learn/Water.kt, Intervals.kt, Outside.kt, Sitting.kt). The notices are off until you turn them on. */
+water String
+waterNotify Boolean
+waterFrom Int 9 * 60
+waterUntil Int 20 * 60
+intervalWork Int 30
+intervalRest Int 15
+intervalRounds Int 8
+outside String
+sitNotify Boolean
+sitMin Int 45
+/** Meals, cook timers and chores, as JSON (see learn/Meals.kt, CookTimers.kt, Chores.kt). The chore notice is off until you turn it on. */
+meals String
+cookTimers String
+chores String
+/** Money, care and hobbies, as JSON (see learn/Money.kt, Care.kt, Hobbies.kt). Their notices are off until you turn them on. */
+money String
+care String
+hobbies String
+billNotify Boolean
+careNotify Boolean
+choreNotify Boolean
+/** Trips, dates to remember and upkeep, as JSON (see learn/Trips.kt, KeyDates.kt, Upkeep.kt). Their notices are off until you turn them on. */
+trips String
+keyDates String
+upkeep String
+tripNotify Boolean
+/** The Toolbox (see ui/toolbox): favourite tool ids, and what the tools save, as JSON (see learn/ToolData.kt). */
+toolFavs Strings
+/** Tools whose "How to use" steps were opened once, so the next visit starts closed. */
+toolSeen Strings
+wheelOptions String
+teamNames String
+decisions String
+tallies String
+stopwatch String
+/** The "Remember it" tools: lists of records, as JSON (see learn/Keep.kt). */
+toolStash String
+toolLent String
+toolParked String
+toolSizes String
+toolWatch String
+toolPlaces String
+toolRecipes String
+toolWishes String
+toolBucket String
+toolLines String
+/** The Family tools: star chart goals, reward jar, reading log and allowance, as text lines (see learn/FamilyKit.kt). */
+toolStars String
+toolRewardJar String
+toolReadLog String
+toolAllowance String
+
+/** The "A better day" tools. Sets of days are "2026-12-20,..." (see learn/DayTools.kt). */
+/** The "Calm and body" tools: "2026-12-20:4,..." (last 120 days) and a set of favourite sentence numbers. */
+toolMood String
+toolAffirmFav Strings
+/** The "Know it" tools: kept idioms, as numbers of places in the list (up to 30). */
+toolIdiomFav Strings
+/** The "Kitchen and home" tools: saved dinner idea numbers (up to 20), and fridge foods as "name;day" lines (up to 60). */
+toolDinnerFav Strings
+/** The Create tools: kept story starters ("L12" or "M3-5-7") and kept names ("Pet|Biscuit"), up to 30 each. */
+toolStoryFav Strings
+toolNameFav Strings
+toolTeamFav Strings
+/** The "Plan it" tools (see learn/PlanKit.kt): matrix tasks, today's lists, today's blocks, the last weekly review, decisions, the goal ladder and countdowns. */
+toolMatrix String
+toolTop3 String
+toolOneThreeFive String
+toolBlocks String
+toolWeekly String
+toolDecisions String
+toolLadder String
+toolCountdowns String
+toolFridge String
+
+/** The "Mind and habits" tools (see learn/MindKit.kt): habit ticks, top values, strengths, today's self-care ticks and journal entries. */
+toolHabits String
+toolValues String
+toolStrengths String
+toolSelfCare String
+toolJournal String
+
+toolWins String
+toolKindDrawn String
+toolKindDone String
+toolQuestions String
+toolWords String
+/** The Study helpers: the one writing goal (see learn/StudyMath.kt) and the starred study words (see learn/StudyWords.kt). */
+toolWordGoal String
+toolVocabFav String
+toolRiddleGot String
+toolRiddleMissed String
+toolNoSpend String
+toolDeclutter String
+toolDeclutterStart String
+/** Brain games: best scores and streaks, one "key=number" on each line (see learn/BrainGames.kt). */
+toolGames String
+/** Typing speed and reading speed: the best words a minute. 0 means none yet. */
+toolTypingBest Int
+toolReadingBest Int
+/** Gadgets: "bpm,signature", level zero "x,y", lamp "colour,brightness", "minutes,seconds", zone ids one a line. */
+toolMetro String
+toolLevelZero String
+toolLamp String
+toolHourglass Int 3
+toolScore String
+toolClockSetup String
+toolCities String
+/** The Travel tools: the travel journal (see learn/Travel.kt, one entry on each line) and the luggage limit in kg. */
+toolTravelLog String
+toolLuggageLimit String "23"
+/** Money and work tools (see learn/WorkMoney.kt): this week's hours, typed exchange rates, subscriptions and net worth lines. */
+toolTimesheet String
+toolFx String
+toolSubs String
+toolNetWorth String
+/** Fitness tools: the best plank time in seconds, and the workout log (see learn/Fitness.kt), one entry on each line. */
+toolPlankBest Int
+toolWorkout String
+/** Phone tools: the first day of the week in the Year calendar (0 Monday, 1 Sunday) and the best tap score in 10 seconds. */
+toolWeekStart Int
+toolTapBest Int
+/** Maths practice (see learn/Maths.kt): what you know, as JSON, and the topics you chose (empty = all). */
+maths String
+mathsTopics Strings
+/** Essays and their quotes, as JSON (see learn/Essay.kt). */
+essays String
+/** Speaking practice (see learn/Speak.kt): the language, your own sentences and the best scores, as JSON. */
+speakLang String "en-GB"
+speakOwn String
+speakBest String
+/** Where my day went (see learn/DayUse.kt): the totals of past days, as JSON. */
+dayUse String
+/** Stickers and places (see learn/Tags.kt, learn/Places.kt), as JSON. */
+tags String
+places String
+/** Sleep and steps from Health Connect (see core/Health.kt): day to [minutes asleep, steps], as JSON. Off until you turn it on. */
+healthOn Boolean
+health String
+/** The AI of the phone itself (see learn/Nano.kt). Off until you turn it on. */
+nanoOn Boolean true
+nanoHere Boolean
+/** Tokens that the phone AI reads and writes in one go. */
+nanoLimit Int 4000
+/** Make it yours (see learn/Yours.kt): the order of the parts, and what is hidden. */
+yoursOrder String
+yoursHidden Strings
+/** LockedIn on the PC (see core/PcLink.kt). The key belongs to this phone and your PC only. */
+pcKey String
+pcName String
+pcHost String
+/** 2 = the PC has the page, and reads encrypted lines. [pcGot] = the last thing from the page that this phone did. */
+pcV Int 1
+pcGot Long
+pcWords Strings "youtube,reddit,x,instagram,tiktok,facebook,netflix,twitch,steam,discord"
+pcFocus Boolean true
+dateNotify Boolean
+upkeepNotify Boolean
+/** Books and challenges, as JSON (see learn/Books.kt, Challenges.kt). The challenge notice is off until you turn it on. */
+books String
+challenges String
+challengeNotify Boolean
+/** The past paper attempts of each exam, as JSON: {"examId": [{"d": date, "m": minutes, "s": score, "o": out of}]}. */
+papers String
+/** Label the picture: the sets and their boxes, as JSON (see learn/Pictures.kt). */
+pictures String
+/** Read aloud: seconds to think, the speed in percent, and how many cards. */
+listenThink Int 6
+listenSpeed Int 100
+listenMax Int 20
+/** Walk and recall: you mark each answer, and missed cards come again. */
+listenRecall Boolean
+/** The last year whose review you opened. */
+yearSeen Int
+
+// ---------- Emergency exit strictness: hold | type | wait
+workspace String "Learner"
+deskPins Strings
+hiddenTabs Strings
+lastTab String "today"
+privateRecents Boolean
+tapExit Boolean
+essentialApps Strings
+exitLeft Boolean
+stallSeconds Int 45
+showRecovery Boolean true
+oneCard Boolean
+exitMode String "hold"
+exitWaitMin Int 10
+
+// ---------- Learning path (see learn/Paths.kt): JSON of the chosen path, and the next unit
+pathJson String
+pathUnit Int
+
+// ---------- Grow (see learn/Grow.kt): the current goal and the experiments, as JSON
+goalJson String
+experimentsJson String "[]"
+/** The day you last used an idea from a lesson, and the day you last did a breathing session. */
+ideaDay String
+calmDay String
+/** Calm (see learn/Calm.kt): JSON of the daily stress check-ins, day to 1..5. Stays on the phone. */
+stress String
+
+// ---------- Weekly report notification
+weeklyReport Boolean true
+eveningReminder Boolean true
+/** Pocket cards: one due card in a notification every few hours in the day. */
+pocketCards Boolean
+pocketHours Int 3
+/** Review: type the answer of a flashcard before you see it. */
+typeAnswers Boolean
+
+// ---------- Mindful gate (distracting apps)
+gateEnabled Boolean true
+gatedApps Strings Settings.DEFAULT_GATED
+/** Breathing pause length for the first open of the day. */
+gateBaseSec Int 8
+/** Each extra open today adds this many seconds (max 30 s). */
+gateGrowSec Int 3
+/** Screen-time bank: free minutes you start each day with. */
+bankFreeMin Int 20
+/** Use the bank (opening a gated app spends earned minutes). Off = gate only. */
+bankEnabled Boolean true
+earnPerLessonMin Int 30
+earnPerCardSec Int 60
+/** Gate and focus also apply to these websites in Chrome, Samsung Internet, Firefox, Edge and Brave. */
+siteBlocking Boolean true
+gatedSites Strings Settings.DEFAULT_SITES
+blockShorts Boolean
+blockReels Boolean
+grayscaleHint Boolean
+
+// ---------- Messaging during the lesson / focus
+messagingApps Strings Settings.DEFAULT_MESSAGING
+messagingBudgetSec Int 300
+
+// ---------- AI (your own keys; all optional)
+geminiKey String
+geminiModel String "gemini-flash-latest"
+groqKey String
+groqModel String "openai/gpt-oss-120b"
+openRouterKey String
+openRouterModel String "openrouter/free"
+claudeKey String
+claudeModel String "claude-haiku-5-5"
+youtubeKey String
+
+// ---------- Review
+desiredRetention Int 90
+newCardsPerDay Int 20

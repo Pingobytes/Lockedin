@@ -9,7 +9,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +23,7 @@ import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.theme.More
+import com.lockedin.morning.ui.theme.liveSettings
 import com.lockedin.morning.ui.theme.tone
 
 internal enum class RestrictionState(val title: String, val detail: String, val route: String) {
@@ -49,8 +49,7 @@ internal fun restrictionState(enabled: Boolean, observing: Boolean, paused: Bool
 internal fun currentRestrictions(): RestrictionState {
     // Recheck service connection and timed pauses on resume, even without a preference change.
     val now = rememberNow(5_000)
-    val s = App.settings
-    s.changes.collectAsState().value
+    val s = liveSettings()
     return restrictionState(s.enabled, s.observeUntil > now, s.isPaused(), Guard.inWorkHours(), GuardService.isRunning())
 }
 
@@ -80,8 +79,7 @@ internal fun RestrictionCard(state: RestrictionState, open: (String) -> Unit) {
 
 @Composable
 internal fun BlockerSummary(state: RestrictionState) {
-    val s = App.settings
-    s.changes.collectAsState().value
+    val s = liveSettings()
     rememberNow(5_000)
     val targets = buildList {
         if (s.blockShorts) Shorts.APPS.forEach { add(it to if (it == "com.google.android.youtube") "YouTube" else "YouTube Morphe") }

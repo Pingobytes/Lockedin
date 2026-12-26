@@ -17,10 +17,7 @@ import com.lockedin.morning.learn.WorkBlock.Task
 import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Row
 import java.util.Locale
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 private const val JOURNAL = "work.sessions"
 
@@ -67,7 +64,7 @@ internal fun WorkSession() {
         }
         Text("Reserved break · " + Time.clock(((current.restUntil - now + 999) / 1000).toInt()))
         DText("Your next work session can wait. This buffer leaves your phone unlocked.")
-        TextButton(onClick = { save(current.copy(restUntil = 0)) }) { Text("End break early") }
+        TextAction("End break early") { save(current.copy(restUntil = 0)) }
         return
     }
     DText(
@@ -185,14 +182,10 @@ private fun LiveWork(run: Run, save: (Run) -> Unit, finish: (Run, Int?, String) 
             finish(saved, score.toIntOrNull(), worked)
         }
         if (!end)
-            TextButton(
-                onClick = {
+            TextAction("Return to work") {
                     wrapping = false
                     if (resumeAfter) save(run.resume(Time.now()))
                 }
-            ) {
-                Text("Return to work")
-            }
         return
     }
     Row {
@@ -238,7 +231,7 @@ private fun LiveWork(run: Run, save: (Run) -> Unit, finish: (Run, Int?, String) 
     if (status.isNotBlank()) DText(status)
     if (run.check(now)) {
         DText("Halfway through. What’s the smallest step you can record?")
-        TextButton(onClick = { save(run.copy(checked = true)) }) { Text("I’m still working") }
+        TextAction("I’m still working") { save(run.copy(checked = true)) }
     }
     if (run.closing(now)) {
         Text("Save your work", style = MaterialTheme.typography.titleMedium)
@@ -257,16 +250,12 @@ private fun LiveWork(run: Run, save: (Run) -> Unit, finish: (Run, Int?, String) 
         DText("Recorded · ${run.steps.size}\n" + run.steps.takeLast(4).joinToString("\n"))
     DField("Unresolved decisions", decisions) { decisions = it }
     if (decisions != run.notes)
-        TextButton(onClick = { save(run.copy(notes = decisions)) }) { Text("Save decisions") }
+        TextAction("Save decisions") { save(run.copy(notes = decisions)) }
     if (run.task.timed && run.extra == 0 && !run.paused) ExtensionCheck(run, save)
-    TextButton(
-        onClick = {
+    TextAction("Restart this round · keep completed work") {
             save(run.restart(Time.now()).copy(notes = decisions))
             status = "Fresh start · recorded steps kept."
         }
-    ) {
-        Text("Restart this round · keep completed work")
-    }
     ParkAction()
 }
 
@@ -378,8 +367,8 @@ private fun SessionReport(journal: Journal, clear: () -> Unit) {
     var index by remember { mutableIntStateOf(0) }
     val row = entries.getOrNull(index) ?: entries.first()
     Row {
-        TextButton(enabled = index > 0, onClick = { index-- }) { Text("Newer") }
-        TextButton(enabled = index < entries.lastIndex, onClick = { index++ }) { Text("Older") }
+        TextAction("Newer", enabled = index > 0) { index-- }
+        TextAction("Older", enabled = index < entries.lastIndex) { index++ }
     }
     Text(row.task.goal, style = MaterialTheme.typography.titleLarge)
     DText("Stopping point · " + row.task.stop)

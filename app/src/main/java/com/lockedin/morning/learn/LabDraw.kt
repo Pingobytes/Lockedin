@@ -1,11 +1,6 @@
 package com.lockedin.morning.learn
 
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.pow
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /** The pictures of the science lab, on the stage of a [Toon]: 160 × 140. [t] is the time in seconds. */
 object LabDraw {

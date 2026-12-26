@@ -150,10 +150,10 @@ internal fun GateExperiment() {
                     }
             }
             if (follow != null || test.retained)
-                TextButton(onClick = { update { it.undo() } }) { Text("Return to the usual gate") }
+                TextAction("Return to the usual gate") { update { it.undo() } }
         }
     }
-    TextButton(onClick = { refresh() }) { Text("Refresh") }
+    TextAction("Refresh") { refresh() }
     var confirm by remember(test.id) { mutableStateOf(false) }
     if (confirm)
         DText(
@@ -162,7 +162,7 @@ internal fun GateExperiment() {
     TextButton(onClick = { if (confirm) update { null } else confirm = true }) {
         Text(if (confirm) "Confirm deletion" else "Stop and delete experiment")
     }
-    if (confirm) TextButton(onClick = { confirm = false }) { Text("Cancel") }
+    if (confirm) TextAction("Cancel") { confirm = false }
 }
 
 @Composable
@@ -193,19 +193,11 @@ private fun TrialDays(test: GateStudy, today: Long, save: (Long, String, Boolean
     DText("Exclude a planned event from this comparison. The entry stays here for review.")
     if (dirty) {
         BigButton("Save day") { save(chosen, note, omit) }
-        TextButton(
-            onClick = {
+        TextAction("Discard edits") {
                 note = row.note
                 omit = row.exclude
             }
-        ) {
-            Text("Discard edits")
-        }
     }
-    TextButton(enabled = !dirty && chosen > test.first, onClick = { chosen-- }) {
-        Text("Previous day")
-    }
-    TextButton(enabled = !dirty && chosen < test.after - 1, onClick = { chosen++ }) {
-        Text("Next day")
-    }
+    TextAction("Previous day", enabled = !dirty && chosen > test.first) { chosen-- }
+    TextAction("Next day", enabled = !dirty && chosen < test.after - 1) { chosen++ }
 }

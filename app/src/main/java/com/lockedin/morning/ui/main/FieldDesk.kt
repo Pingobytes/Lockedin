@@ -165,17 +165,14 @@ internal fun FieldDesk() {
                                     "Ask a second observer before revealing the first note",
                                 )
                                 var show by remember { mutableStateOf(false) }
-                                TextButton(onClick = { show = !show }) {
-                                    Text("Compare judgements")
-                                }
+                                TextAction("Compare judgements") { show = !show }
                                 if (show) DText(n.detail)
                             } else DText(n.detail)
                             if (n.weather != "") DText(n.weather)
                             if (n.kind == "Wind") field("wind.$id", "What actually moved first?")
                             if (n.kind == "Unknown")
                                 field("expert.$id", "Expert’s identification and reasoning")
-                            TextButton(
-                                onClick = {
+                            TextAction("Remove this observation") {
                                     p.edit()
                                         .remove(id)
                                         .remove("opinion.$id")
@@ -184,9 +181,6 @@ internal fun FieldDesk() {
                                         .apply()
                                     revision++
                                 }
-                            ) {
-                                Text("Remove this observation")
-                            }
                         }
                     }
                 }
@@ -221,15 +215,11 @@ internal fun FieldDesk() {
                 }
             }
             field("survey.$seed.$square", "Row ${square/5+1} · column ${square%5+1}")
-            TextButton(
-                onClick = {
+            TextAction("New sample") {
                     seed++
                     p.edit().putInt("survey", seed).apply()
                 }
-            ) {
-                Text("New sample")
-            }
-            if (seed > 1) TextButton(onClick = { seed-- }) { Text("Previous sample") }
+            if (seed > 1) TextAction("Previous sample") { seed-- }
             field("method.$seed", "Sampling method")
             field("finding.$seed", "What conclusion changed with this method?")
             Text("Compare habitats")
@@ -266,7 +256,7 @@ internal fun FieldDesk() {
                 DText(
                     "At ${p.getInt("period",seconds)} seconds each · ${counts[0]} versus ${counts[1]} observations."
                 )
-                TextButton(onClick = { site = 0 }) { Text("Repeat observation windows") }
+                TextAction("Repeat observation windows") { site = 0 }
             }
         }
         else -> {

@@ -2,80 +2,39 @@ package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Box
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import android.Manifest
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.lockedin.morning.core.PhoneCalendar
-import com.lockedin.morning.learn.ExamDays
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Timetable
+import com.lockedin.morning.learn.*
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -131,17 +90,17 @@ fun CalendarPlanScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage(
     val paint = listOf(tone.Gold, tone.Sky, tone.Mint, tone.Rose, tone.Iris)
     fun color(key: String) = paint[exams.indexOfFirst { it.key == key }.coerceAtLeast(0) % paint.size]
 
-    if (!on) AppCard(Modifier.fillMaxWidth()) {
+    if (!on) FullCard {
         Text("Your appointments count too", style = MaterialTheme.typography.titleLarge)
-        Text("Football at 5, dinner at 7: the app reads your phone calendar and puts study only in the free hours. The events stay on your phone.", color = extra.muted, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+        MutedText("Football at 5, dinner at 7: the app reads your phone calendar and puts study only in the free hours. The events stay on your phone.", modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
         DayBar(960, 1260, listOf(1020 to 1095, 1140 to 1185), emptyList(), listOf((965..1010) to tone.Gold, (1105..1135) to tone.Sky, (1195..1240) to tone.Gold))
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) { listOf("4pm", "Football", "Dinner", "9pm").forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = extra.muted) } }
         BigButton("Read my calendar", Modifier.padding(top = 12.dp)) { if (allowed) s.calOn = true else ask.launch(Manifest.permission.READ_CALENDAR) }
     }
 
-    if (exams.isEmpty()) AppCard(Modifier.fillMaxWidth()) {
-        Text("Add an exam first", style = MaterialTheme.typography.titleMedium)
-        Text("Then you see the free hours before it, and the app puts its chapters in them.", color = extra.muted, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+    if (exams.isEmpty()) FullCard {
+        MediumTitle("Add an exam first")
+        MutedText("Then you see the free hours before it, and the app puts its chapters in them.", modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
         BigButton("Add an exam", height = 48.dp) { onOpen("exam") }
     } else {
         SectionTitle("Until each exam")
@@ -152,10 +111,10 @@ fun CalendarPlanScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val c = color(e.key)
                     Canvas(Modifier.size(14.dp)) { drawRoundRect(c, cornerRadius = CornerRadius(4.dp.toPx())) }
-                    Spacer(Modifier.width(12.dp))
+                    HorizontalGap(12.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(e.title, style = MaterialTheme.typography.titleMedium)
-                        Text("${Exams.inDays(e.daysLeft(today)).replaceFirstChar { it.uppercase() }}. ${hours(room)} free before it, ${hours(mine.sumOf { it.min })} of study in ${mine.size} blocks.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                        MediumTitle(e.title)
+                        SupportingText("${Exams.inDays(e.daysLeft(today)).replaceFirstChar { it.uppercase() }}. ${hours(room)} free before it, ${hours(mine.sumOf { it.min })} of study in ${mine.size} blocks.")
                         out.short[e.key]?.let { Text("${hours(it)} do not fit. Raise the minutes for each day, or make the time for one chapter shorter.", style = MaterialTheme.typography.bodySmall, color = tone.Rose, modifier = Modifier.padding(top = 4.dp)) }
                     }
                 }
@@ -166,7 +125,7 @@ fun CalendarPlanScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage(
     SectionTitle("Day by day")
     var all by rememberSaveable { mutableStateOf(false) }
     val shown = (0 until span).map { today.plusDays(it.toLong()) }.let { if (all) it else it.take(8) }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         shown.forEachIndexed { i, d ->
             val l = out.blocks.filter { it.day == d }
             val f = out.free[d] ?: 0
@@ -199,10 +158,10 @@ fun CalendarPlanScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage(
     if (written > 0 && PhoneCalendar.mayWrite(ctx)) GhostButton("Remove the study blocks") { scope.launch { val n = PhoneCalendar.clear(ctx); toast(ctx, if (n == 1) "1 block removed." else "$n blocks removed.") } }
     if (pick) AlertDialog(onDismissRequest = { pick = false }, title = { Text("In which calendar?") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { cals.filter { it.write }.take(12).forEach { c -> SelectChip(c.name, false, Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)) { pick = false; put(c.id) } } }
-    }, confirmButton = {}, dismissButton = { TextButton(onClick = { pick = false }) { Text("Cancel") } })
+    }, confirmButton = {}, dismissButton = { TextAction("Cancel") { pick = false } })
 
     SectionTitle("How the plan works")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         IntSlider("Time for one chapter", each, 15..120, step = 15, format = { hours(it) }) { s.calEach = it }
         IntSlider("At most each day", most, 30..300, step = 15, format = { hours(it) }) { s.planMost = it }
     }
@@ -214,7 +173,7 @@ fun CalendarPlanScreen(onBack: () -> Unit, onOpen: (String) -> Unit) = LifePage(
                 fun flip() { val k = c.id.toString(); s.calOff = if (k in s.calOff) s.calOff - k else s.calOff + k }
                 LineRow(null, c.name, c.account.takeIf { it != c.name }, onClick = ::flip, lead = { Canvas(Modifier.size(14.dp)) { drawCircle(Color(c.color or 0xFF000000.toInt())) } }, end = { Switch(c.id.toString() !in off, { flip() }) })
             }
-        } else Text("There is no calendar on this phone yet.", color = extra.muted)
+        } else MutedText("There is no calendar on this phone yet.")
         GhostButton("Stop reading my calendar") { s.calOn = false }
     }
 }

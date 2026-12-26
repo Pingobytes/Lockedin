@@ -4,38 +4,18 @@ import android.content.ClipboardManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalContext
@@ -58,18 +38,11 @@ import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.FastRead
 import com.lockedin.morning.learn.Notes
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.Bar
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.Tall
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
 import com.lockedin.morning.ui.text.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -207,7 +180,7 @@ private fun Player(modifier: Modifier, onDone: () -> Unit) {
             ReadArt()
             Text("$words words", style = MaterialTheme.typography.displayMedium, color = tone.Mint)
             val min = (spent / 60_000.0).roundToInt()
-            Text(if (min < 1) "In less than 1 minute." else "In $min ${if (min == 1) "minute" else "minutes"}.", style = MaterialTheme.typography.titleMedium)
+            MediumTitle(if (min < 1) "In less than 1 minute." else "In $min ${if (min == 1) "minute" else "minutes"}.")
             Text("Fast reading helps you to go through easy text. For hard text, slow down.", color = extra.muted, textAlign = TextAlign.Center)
             BigButton("Read again") { at = 0; words = 0; spent = 0; ended = false }
             GhostButton("Done", onClick = onDone)
@@ -259,13 +232,13 @@ private fun Player(modifier: Modifier, onDone: () -> Unit) {
         }
         Bar((at + 1f) / tokens.size)
         val left = FastRead.minutesLeft(tokens.size, at, wpm)
-        Text("$left ${if (left == 1) "minute" else "minutes"} left", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        SupportingText("$left ${if (left == 1) "minute" else "minutes"} left")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             GhostButton("Back 10", Modifier.weight(1f)) { at = maxOf(0, at - 10) }
             BigButton(if (playing) "Pause" else "Play", Modifier.weight(1f)) { toggle() }
             GhostButton("Skip 10", Modifier.weight(1f)) { at = minOf(tokens.lastIndex, at + 10) }
         }
-        Text("$wpm words a minute", style = MaterialTheme.typography.titleMedium)
+        MediumTitle("$wpm words a minute")
         Slider(
             wpm.toFloat(), { wpm = (it / 25).roundToInt() * 25 },
             Modifier.fillMaxWidth().semantics { contentDescription = "Speed" },

@@ -23,7 +23,7 @@ internal fun PinSearch(query: String) {
     val shortcuts = remember { ctx.getSystemService(ShortcutManager::class.java) }
     var edit by remember(query) { mutableStateOf(false) }
     var label by remember { mutableStateOf("") }
-    if (!edit) TextButton(onClick = { edit = true }) { Text("Save this search") }
+    if (!edit) TextAction("Save this search") { edit = true }
     else {
         DField("Search name", label, 28) { label = it }
         fun save(pin: Boolean) {
@@ -58,13 +58,9 @@ internal fun PinSearch(query: String) {
             edit = false
         }
         Row {
-            TextButton(enabled = label.isNotBlank(), onClick = { save(false) }) {
-                Text("Save here")
-            }
+            TextAction("Save here", enabled = label.isNotBlank()) { save(false) }
             if (shortcuts?.isRequestPinShortcutSupported == true)
-                TextButton(enabled = label.isNotBlank(), onClick = { save(true) }) {
-                    Text("Pin to launcher")
-                }
+                TextAction("Pin to launcher", enabled = label.isNotBlank()) { save(true) }
         }
     }
 }
@@ -135,13 +131,9 @@ internal fun Workspace(open: (String) -> Unit) {
         DLink(p.getString("label.$id", "").orEmpty(), p.getString(k, "").orEmpty()) {
             open("saved-search/$id")
         }
-        TextButton(
-            onClick = {
+        TextAction("Forget this search") {
                 p.edit().remove(k).remove("label.$id").apply()
                 version++
             }
-        ) {
-            Text("Forget this search")
-        }
     }
 }

@@ -28,9 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.PictureFiles
 import com.lockedin.morning.core.Time
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Mistakes
-import com.lockedin.morning.learn.SkillBook
+import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.kit.Packs
 import com.lockedin.morning.learn.world.Journey
 import com.lockedin.morning.learn.world.Prizes
@@ -39,12 +37,9 @@ import com.lockedin.morning.ui.main.*
 import com.lockedin.morning.ui.puzzle.Fine
 import com.lockedin.morning.ui.puzzle.puzzles
 import com.lockedin.morning.ui.theme.BigButton
-import java.time.LocalDate
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 /** Background, main and accent colour of each style. */
 internal fun style(name: String): Triple<Color, Color, Color> =

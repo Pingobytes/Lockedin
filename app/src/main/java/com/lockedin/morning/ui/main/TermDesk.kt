@@ -77,14 +77,10 @@ internal fun TermDesk() {
         page = it
     }
     if (courses.isNotEmpty()) Choices(courses, course) { course = if (course == it) "" else it }
-    TextButton(
-        onClick = {
+    TextAction("Add class or assessment") {
             editing = ""
             page = "Edit"
         }
-    ) {
-        Text("Add class or assessment")
-    }
     if (notice.isNotBlank()) DText(notice)
     moved?.let { (a, b, l) -> MovedPlan(a, b, l) { yes ->
         if (yes) { p.edit().apply { l.forEach { m -> m.to?.let { putString(m.block.id, m.block.copy(date = it.toLocalDate(), start = it.toLocalTime()).json()) } } }.apply(); rev++ }
@@ -162,7 +158,7 @@ internal fun TermDesk() {
                     )
                     list.take(limit).forEach { line(it) }
                     if (list.size > limit)
-                        TextButton(onClick = { limit += 12 }) { Text("Show more") }
+                        TextAction("Show more") { limit += 12 }
                 }
             }
             if (pending.isEmpty())
@@ -286,7 +282,7 @@ private fun EditEvent(
     var order by rememberSaveable { mutableStateOf(old.order.toString()) }
     var opens by rememberSaveable { mutableStateOf(old.opens?.toString().orEmpty()) }
     var closes by rememberSaveable { mutableStateOf(old.closes?.toString().orEmpty()) }
-    TextButton(onClick = cancel) { Text("Cancel") }
+    TextAction("Cancel", onClick = cancel)
     DField("Course", course, 60) { course = it }
     DField("Topic or weekly objective", topic, 150) { topic = it }
     Choices(TermPlan.kinds, kind) { kind = it }

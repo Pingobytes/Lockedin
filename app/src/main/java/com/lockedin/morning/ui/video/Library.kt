@@ -1,56 +1,29 @@
 package com.lockedin.morning.ui.video
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.PlayCircleOutline
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,16 +35,12 @@ import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Find
 import com.lockedin.morning.learn.Script
 import com.lockedin.morning.ui.main.GrowPage
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.DropdownMenu
-import com.lockedin.morning.ui.theme.Pic
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
 import com.lockedin.morning.ui.main.Sky
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
 import com.lockedin.morning.ui.toolbox.Pen
 import com.lockedin.morning.ui.toolbox.Toolbox
 import kotlinx.coroutines.Dispatchers
@@ -133,7 +102,7 @@ internal fun WatchChip(v: Script.Video, modifier: Modifier = Modifier) {
     Row(modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)).clickable(role = Role.Button) { VideoActivity.open(ctx, listOf(v.id)) }.padding(start = 9.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.PlayArrow, null, Modifier.size(20.dp), MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(3.dp))
+        HorizontalGap(3.dp)
         Text("Watch", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
     }
 }
@@ -261,11 +230,11 @@ internal fun VideoOfDay(onAll: () -> Unit) {
         SectionTitle("Video of the day", action = "All ${all.size}", onAction = onAll)
         Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(extra.card).clickable(role = Role.Button) { VideoActivity.open(ctx, listOf(v.id)) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Poster(v, false, Modifier.size(92.dp, 104.dp), 32.dp)
-            Spacer(Modifier.width(14.dp))
+            HorizontalGap(14.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(v.title, style = MaterialTheme.typography.titleMedium)
+                MediumTitle(v.title)
                 androidx.compose.material3.Text(v.steps.firstOrNull()?.say.orEmpty(), color = extra.muted, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text("${Script.seconds(v)} seconds. ${v.place}", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+                SupportingText("${Script.seconds(v)} seconds. ${v.place}")
             }
             Box(Modifier.size(44.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.PlayArrow, null, Modifier.size(28.dp), MaterialTheme.colorScheme.onPrimary) }
         }

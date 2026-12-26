@@ -1,48 +1,27 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -53,13 +32,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import com.lockedin.morning.learn.Exams
 import com.lockedin.morning.learn.Kit
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 /** A packing list for the exam. The bag fills as you tick things. */
 @Composable
@@ -75,7 +48,7 @@ fun KitScreen(id: String, onBack: () -> Unit) = GrowPage("Exam-day kit", onBack)
         item {
             Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Bag(if (total == 0) 0f else ticked / total.toFloat(), Modifier.size(width = 96.dp, height = 84.dp))
-                Spacer(Modifier.width(18.dp))
+                HorizontalGap(18.dp)
                 Column {
                     Text("$ticked of $total packed", style = MaterialTheme.typography.headlineSmall)
                     Text(if (total > 0 && ticked == total) "All packed. Good luck." else e.title,
@@ -95,7 +68,7 @@ fun KitScreen(id: String, onBack: () -> Unit) = GrowPage("Exam-day kit", onBack)
                             }
                         })
                 }
-                if (list.isEmpty()) Text("The list is empty. Add what you need.", color = extra.muted, modifier = Modifier.padding(16.dp))
+                if (list.isEmpty()) MutedText("The list is empty. Add what you need.", modifier = Modifier.padding(16.dp))
             }
         }
         item {
@@ -111,7 +84,7 @@ fun KitScreen(id: String, onBack: () -> Unit) = GrowPage("Exam-day kit", onBack)
         }
         item {
             GhostButton("Untick all", Modifier.padding(top = 16.dp)) { Kit.reset(id) }
-            Text("Untick all when you pack for the next exam.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
+            SupportingText("Untick all when you pack for the next exam.", modifier = Modifier.padding(top = 8.dp))
         }
     }
 }

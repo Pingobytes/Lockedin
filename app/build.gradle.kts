@@ -70,7 +70,10 @@ android {
         }
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -90,7 +93,48 @@ android {
     }
 }
 
+// One declaration per preference, compiled into plain getters and setters. Each
+// application process used to construct a delegate and property reference per key.
+val generatePreferences by tasks.registering {
+    val schemas = layout.projectDirectory.dir("src/main/preferences")
+    val source = layout.buildDirectory.dir("generated/sources/preferences")
+    inputs.dir(schemas).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(source)
+    doLast {
+        val defaults = mapOf("String" to "\"\"", "Strings" to "\"\"", "Int" to "0", "Long" to "0L", "Boolean" to "false")
+        val file = source.get().file("com/lockedin/morning/data/Preferences.kt").asFile
+        file.parentFile.mkdirs()
+        file.bufferedWriter().use { out ->
+            out.appendLine("package com.lockedin.morning.data")
+            for (model in listOf("Settings", "LockState")) {
+                out.appendLine("abstract class ${model}Values(prefs: android.content.SharedPreferences) : KvStore(prefs) {")
+                schemas.file("$model.prefs").asFile.forEachLine { line ->
+                    // Each row is a key, a type and an optional Kotlin default expression.
+                    if (line.isBlank() || line.startsWith("/") || line.trimStart().startsWith("*")) {
+                        out.appendLine(line)
+                    } else {
+                        val fields = line.split(' ', limit = 3)
+                        val (key, kind) = fields
+                        val fallback = fields.getOrNull(2) ?: defaults.getValue(kind)
+                        val type = if (kind == "Strings") "Set<String>" else kind
+                        val read = when (kind) {
+                            "String" -> "string"
+                            "Strings" -> "strings"
+                            else -> "sp.get$kind"
+                        }
+                        out.appendLine("    var $key: $type")
+                        out.appendLine("        get() = $read(\"$key\", $fallback)")
+                        out.appendLine("        set(value) = put(\"$key\", value)")
+                    }
+                }
+                out.appendLine("}")
+            }
+        }
+    }
+}
+
 kotlin {
+    sourceSets.getByName("main").kotlin.srcDir(generatePreferences)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
         // Kotlin already checks null at compile time. These run-time checks only add code.

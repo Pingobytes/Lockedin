@@ -3,44 +3,21 @@ package com.lockedin.morning.ui.theme
 import com.lockedin.morning.guard.ExitGesture
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.toast
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.semantics.onLongClick
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -51,46 +28,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.State
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.progressSemantics
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.*
 import com.lockedin.morning.App
 import com.lockedin.morning.data.KvStore
-import com.lockedin.morning.learn.YouTube
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -98,6 +52,14 @@ import kotlinx.coroutines.launch
 // counter value, so only screens that read the corresponding store recompose.
 internal val LocalSettingsTick = staticCompositionLocalOf<State<Int>?> { null }
 internal val LocalLockTick = staticCompositionLocalOf<State<Int>?> { null }
+
+/** Subscribe the calling scope when it reads several settings directly. */
+@Composable
+internal fun liveSettings(): com.lockedin.morning.data.Settings {
+    val settings = App.settings
+    (LocalSettingsTick.current ?: settings.changes.collectAsState()).value
+    return settings
+}
 
 /** Re-reads [read] whenever the store changes. */
 @Composable
@@ -160,13 +122,13 @@ fun LineRow(
             .background(if (lead == null) tint.copy(alpha = .10f) else Color.Transparent), contentAlignment = Alignment.Center) {
             if (lead != null) lead() else if (icon != null) androidx.compose.material3.Icon(icon, null, Modifier.size(21.dp), tint = if (faded) extra.muted else tint)
         }
-        Spacer(Modifier.width(10.dp))
+        HorizontalGap(10.dp)
     }
     Column(Modifier.weight(1f)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = if (faded) extra.muted else MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (!sub.isNullOrBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = extra.muted, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 3 else 2, overflow = TextOverflow.Ellipsis)
     }
-    if (end != null) { Spacer(Modifier.width(10.dp)); end() }
+    if (end != null) { HorizontalGap(10.dp); end() }
 }
 
 /** A few views of one page next to each other. The marked one slides to the new place. */
@@ -291,7 +253,7 @@ fun Bar(fraction: Float, modifier: Modifier = Modifier, color: Color = MaterialT
 fun Stat(value: String, label: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface, emoji: String? = null) {
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (emoji != null) { Pic(emoji, 20.dp); Spacer(Modifier.width(6.dp)) }
+            if (emoji != null) { Pic(emoji, 20.dp); HorizontalGap(6.dp) }
             Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = color, maxLines = 1)
         }
         Text(label, style = MaterialTheme.typography.bodySmall, color = extra.muted, maxLines = 1)
@@ -361,7 +323,7 @@ fun BarChart(values: List<Float>, labels: List<String>, modifier: Modifier = Mod
                     .background(if (highlightLast && i == values.lastIndex) color else color.copy(alpha = 0.45f)).drawBehind { with(com.lockedin.morning.ui.ease.Hatch) { draw(if (highlightLast && i == values.lastIndex) 0 else 1, Offset.Zero, size) } })
             }
         }
-        Spacer(Modifier.height(6.dp))
+        VerticalGap(6.dp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             labels.forEach { Text(it, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = extra.muted, textAlign = TextAlign.Center, maxLines = 1) }
         }
@@ -500,12 +462,12 @@ fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, n
         text = {
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 if (!simulation) {
-                    TextButton(onClick = { onExit(ExitChoice(EMERGENCY, if (pause) 24 else 1, true)) }) { Text("Exit privately now") }
+                    TextAction("Exit privately now") { onExit(ExitChoice(EMERGENCY, if (pause) 24 else 1, true)) }
                     Text("Pause restrictions for ${if(pause) "24 hours" else "one hour"}. No partner alert or exit log. Shared sessions still show when you leave.", style=MaterialTheme.typography.bodySmall)
                 }
                 Text(if (simulation) "Practice only. This leaves every lock, timer and streak unchanged." else "Choosing a reason below saves an exit and alerts your linked partner." + note,
                     style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 REASONS.forEachIndexed { i, r ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { chosen = i }.padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically) {
@@ -518,17 +480,17 @@ fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, n
                     Text("Also pause Locked In for 24 hours", style = MaterialTheme.typography.bodyMedium)
                 }
                 if (strict && reason == EMERGENCY && setting != "hold") {
-                    Text("Real emergencies bypass the strict mode step.", color = extra.muted)
+                    MutedText("Real emergencies bypass the strict mode step.")
                 }
                 when (mode) {
                     "type" -> {
-                        Spacer(Modifier.height(10.dp))
+                        VerticalGap(10.dp)
                         Text("Strict mode: type \"$EXIT_PHRASE\"", style = MaterialTheme.typography.labelLarge)
                         androidx.compose.material3.OutlinedTextField(typed, { typed = it }, Modifier.fillMaxWidth().padding(top = 6.dp),
                             singleLine = true, placeholder = { Text(EXIT_PHRASE) })
                     }
                     "wait" -> {
-                        Spacer(Modifier.height(10.dp))
+                        VerticalGap(10.dp)
                         if (waitUntil == 0L) {
                             Text(if (simulation) "Practice uses a three-second wait." else "Strict mode: wait ${s.exitWaitMin} minutes before you can leave.", style = MaterialTheme.typography.labelLarge)
                             TextButton(onClick = { now = Time.now()
@@ -541,13 +503,13 @@ fun ExitDialog(what: String, strict: Boolean = false, lesson: Boolean = false, n
                         } else Text("The wait is over.", style = MaterialTheme.typography.labelLarge, color = tone.Mint)
                     }
                 }
-                Text("Emergency? Calls and alarms always work.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 10.dp))
+                SupportingText("Emergency? Calls and alarms always work.", modifier = Modifier.padding(top = 10.dp))
             }
         },
         confirmButton = {
             TextButton(enabled = chosen >= 0 && extraOk, onClick = { onExit(ExitChoice(REASONS[chosen], if (pause) 24 else 0)) }) { Text(if (simulation) "Finish practice" else "Unlock") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Stay") } },
+        dismissButton = { TextAction("Stay", onClick = onDismiss) },
     )
 }
 

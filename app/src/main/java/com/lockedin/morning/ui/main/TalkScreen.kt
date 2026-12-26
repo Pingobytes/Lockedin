@@ -1,42 +1,20 @@
 package com.lockedin.morning.ui.main
 
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -56,27 +34,12 @@ import com.lockedin.morning.learn.Progress
 import com.lockedin.morning.learn.TalkCoach
 import com.lockedin.morning.learn.TalkCoach.Mark
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AlertDialog
-import com.lockedin.morning.ui.theme.BigButton
+import com.lockedin.morning.ui.theme.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
-import com.lockedin.morning.ui.theme.More
-import com.lockedin.morning.ui.theme.Ring
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -119,9 +82,9 @@ private fun TalkEdit(old: TalkCoach.Talk?, onDone: (TalkCoach.Talk?) -> Unit) = 
     val s = App.settings
     var title by rememberSaveable { mutableStateOf(old?.title.orEmpty()) }; var text by rememberSaveable { mutableStateOf(old?.text.orEmpty()) }; var min by rememberSaveable { mutableIntStateOf(old?.min ?: 3) }
     OutlinedTextField(title, { title = it.take(80) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Title") }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
-    OutlinedTextField(text, { text = it.take(TalkCoach.MAX_TEXT) }, Modifier.fillMaxWidth(), minLines = 5, maxLines = 12, label = { Text("What you want to say") }, placeholder = { Text("An empty line starts a new card.", color = extra.muted) })
+    OutlinedTextField(text, { text = it.take(TalkCoach.MAX_TEXT) }, Modifier.fillMaxWidth(), minLines = 5, maxLines = 12, label = { Text("What you want to say") }, placeholder = { MutedText("An empty line starts a new card.") })
     val words = TalkCoach.words(text)
-    if (words > 0) Text("$words words. At a calm pace, that is ${TalkCoach.clock(TalkCoach.seconds(words))}.", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+    if (words > 0) SupportingText("$words words. At a calm pace, that is ${TalkCoach.clock(TalkCoach.seconds(words))}.")
     Text("How long must it be?", style = MaterialTheme.typography.titleSmall)
     Chips { listOf(1, 2, 3, 5, 10, 15).forEach { m -> SelectChip("$m min", min == m) { min = m } } }
     BigButton("Save", enabled = title.isNotBlank() && words > 0) { val t = TalkCoach.Talk(old?.id ?: "${Time.now()}", title.trim(), text.trim(), min, old?.runs.orEmpty()); s.talks = TalkCoach.write(TalkCoach.put(TalkCoach.read(s.talks), t)); onDone(t) }
@@ -171,9 +134,9 @@ fun TalkRunScreen(id: String, onBack: () -> Unit) {
                     Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         val late = sec > target
                         Ring(if (late) 1f else sec / target, Modifier.size(96.dp), color = if (late) tone.Rose else if (sec > target * 0.85f) tone.Gold else tone.Mint, stroke = 8.dp) { Text(TalkCoach.clock(sec.toInt()), style = MaterialTheme.typography.titleLarge) }
-                        Spacer(Modifier.width(18.dp))
+                        HorizontalGap(18.dp)
                         Column(Modifier.weight(1f)) {
-                            Text(if (!on) "${talk.min} min, ${talk.words} words" else if (late) "Time is over. Come to the end." else "${TalkCoach.clock((target - sec).toInt())} left", style = MaterialTheme.typography.titleMedium)
+                            MediumTitle(if (!on) "${talk.min} min, ${talk.words} words" else if (late) "Time is over. Come to the end." else "${TalkCoach.clock((target - sec).toInt())} left")
                             val c = MaterialTheme.colorScheme.primary; val off = MaterialTheme.colorScheme.surfaceContainerHighest
                             Canvas(Modifier.fillMaxWidth().height(48.dp).padding(top = 8.dp)) { val step = size.width / Voice.BARS; repeat(Voice.BARS) { i -> val v = levels.getOrNull(i - (Voice.BARS - levels.size)) ?: 0f; val hh = (size.height - step) * v.coerceAtLeast(0.06f); val x = step * (i + 0.5f); drawLine(if (v > 0.06f) c else off, Offset(x, (size.height - hh) / 2), Offset(x, (size.height + hh) / 2), step * 0.5f, StrokeCap.Round) } }
                         }
@@ -183,22 +146,22 @@ fun TalkRunScreen(id: String, onBack: () -> Unit) {
                         Text(cards.getOrElse(card) { "" }, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.headlineSmall)
                     }
                     if (problem.isNotEmpty()) Text(problem, Modifier.padding(top = 10.dp), tone.Gold)
-                    Spacer(Modifier.height(14.dp))
+                    VerticalGap(14.dp)
                     if (on) {
                         if (card < cards.lastIndex) BigButton("Next card") { card++ } else BigButton("I am done", color = tone.Mint) { finish() }
-                        if (card < cards.lastIndex) { Spacer(Modifier.height(10.dp)); GhostButton("Finish here") { finish() } }
+                        if (card < cards.lastIndex) { VerticalGap(10.dp); GhostButton("Finish here") { finish() } }
                     } else {
                         Text("Stand up. Put the phone at the height of your eyes. Speak to the back of the room.", Modifier.fillMaxWidth().padding(bottom = 14.dp), color = extra.muted, textAlign = TextAlign.Center)
                         BigButton("Start") { start() }
-                        if (cards.size > 1) { Spacer(Modifier.height(10.dp)); GhostButton(if (card < cards.lastIndex) "See the next card" else "Back to the first card") { card = (card + 1) % cards.size } }
-                        Row(Modifier.fillMaxWidth(), Arrangement.Center) { TextButton({ edit = true }) { Text("Change the talk") }; TextButton({ ask = true }) { Text("Delete it", color = extra.muted) } }
+                        if (cards.size > 1) { VerticalGap(10.dp); GhostButton(if (card < cards.lastIndex) "See the next card" else "Back to the first card") { card = (card + 1) % cards.size } }
+                        Row(Modifier.fillMaxWidth(), Arrangement.Center) { TextAction("Change the talk") { edit = true }; TextButton({ ask = true }) { MutedText("Delete it") } }
                     }
                 }
             }
             Spacer(Modifier.navigationBarsPadding().height(24.dp))
         }
         if (ask) AlertDialog({ ask = false }, title = { Text("Delete this talk?") }, text = { Text("Your text and the ${if (talk.runs.size == 1) "result" else "results"} go away.") },
-            confirmButton = { TextButton({ ask = false; s.talks = TalkCoach.write(TalkCoach.read(s.talks).filter { it.id != id }); onBack() }) { Text("Delete") } }, dismissButton = { TextButton({ ask = false }) { Text("Keep it") } })
+            confirmButton = { TextAction("Delete") { ask = false; s.talks = TalkCoach.write(TalkCoach.read(s.talks).filter { it.id != id }); onBack() } }, dismissButton = { TextAction("Keep it") { ask = false } })
         LaunchedEffect(cards.size) { if (card > cards.lastIndex) card = 0 }
     }
 }
@@ -220,7 +183,7 @@ private fun Report(h: TalkCoach.Heard, talk: TalkCoach.Talk, words: Int, again: 
         val c = when (n.mark) { Mark.GOOD -> tone.Mint; Mark.NEARLY -> tone.Gold; Mark.WORK -> tone.Rose }
         Row(Modifier.fillMaxWidth().padding(top = 14.dp)) {
             Box(Modifier.padding(top = 7.dp).size(12.dp).clip(CircleShape).background(c)) {}
-            Spacer(Modifier.width(14.dp))
+            HorizontalGap(14.dp)
             Column(Modifier.weight(1f)) { Row { Text(n.name, Modifier.weight(1f), extra.muted, MaterialTheme.typography.titleSmall); Text(n.value, color = c, style = MaterialTheme.typography.titleMedium) }; Text(n.text, style = MaterialTheme.typography.bodyLarge) }
         }
     }
@@ -230,7 +193,7 @@ private fun Report(h: TalkCoach.Heard, talk: TalkCoach.Talk, words: Int, again: 
             drawRect(band.copy(alpha = 0.5f), Offset(0f, y(target * 1.1f)), Size(size.width, y(target * 0.9f) - y(target * 1.1f)))
             var b = Offset.Unspecified; runs.forEachIndexed { i, r -> val a = Offset(size.width * (i + 0.5f) / runs.size, y(r.sec.toFloat())); if (b != Offset.Unspecified) drawLine(line, b, a, 3.dp.toPx(), StrokeCap.Round); drawCircle(line, 5.dp.toPx(), a); b = a }
         }
-        Text("The band is your time, ${talk.min} min.", color = extra.muted, style = MaterialTheme.typography.bodySmall)
+        SupportingText("The band is your time, ${talk.min} min.")
     }
-    Spacer(Modifier.height(18.dp)); BigButton("Try again") { again() }
+    VerticalGap(18.dp); BigButton("Try again") { again() }
 }

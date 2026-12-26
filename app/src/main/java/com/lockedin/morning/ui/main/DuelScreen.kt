@@ -3,45 +3,23 @@ package com.lockedin.morning.ui.main
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.core.toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -57,18 +35,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Social
-import com.lockedin.morning.learn.Duel
-import com.lockedin.morning.learn.DuelClock
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Mine
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -155,7 +122,7 @@ private fun Headline(text: String) = Text(text, style = MaterialTheme.typography
 
 @Composable
 private fun NotJoined(pad: PaddingValues, onBack: () -> Unit) = DuelPage(pad, { BigButton("Back", onClick = onBack) }) {
-    Spacer(Modifier.height(20.dp))
+    VerticalGap(20.dp)
     DuelArt(Side("🙂", "You", "?"), Side("🙂", "Friend", "?"))
     Headline("Turn on friends first")
     Note("Open the Friends tab and turn on friends. Then add a friend with their code.")
@@ -201,7 +168,7 @@ private fun ColumnScope.DuelPlay(clockKey: String, cards: List<Duel.Q>, onDone: 
         if (at >= cards.size) { clocks().edit().remove(clockKey).apply(); onDone(score, Duel.time(ms)) } else keepClock()
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("Card ${at + 1} of ${cards.size}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        MediumTitle("Card ${at + 1} of ${cards.size}", modifier = Modifier.weight(1f))
         Text(Duel.clock(ms), style = MaterialTheme.typography.headlineMedium, color = tone.Flame)
     }
     LinearProgressIndicator(progress = { at / cards.size.toFloat() }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
@@ -212,9 +179,9 @@ private fun ColumnScope.DuelPlay(clockKey: String, cards: List<Duel.Q>, onDone: 
                 card.o?.forEachIndexed { i, o ->
                     Text("${'A' + i}. $o", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
                 }
-                Spacer(Modifier.height(20.dp))
+                VerticalGap(20.dp)
                 if (shown) Text(card.a, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
-                else Text("Tap to see the answer", color = extra.muted)
+                else MutedText("Tap to see the answer")
             }
         }
     }
@@ -233,7 +200,7 @@ private fun StopDialog(onStop: () -> Unit, onStay: () -> Unit) = AlertDialog(
     title = { Text("Stop this duel?") },
     text = { Text("Your answers are not saved. Nothing goes to your friend. If you play these cards again, the clock goes on.") },
     confirmButton = { TextButton(onClick = onStop) { Text("Stop", color = tone.Rose) } },
-    dismissButton = { TextButton(onClick = onStay) { Text("Keep playing") } },
+    dismissButton = { TextAction("Keep playing", onClick = onStay) },
 )
 
 /** A result that the server does not have yet. It stays on the phone until it is sent or you discard it. */
@@ -258,7 +225,7 @@ private fun Unsent(pad: PaddingValues, p: Duel.Pending, onBack: () -> Unit) {
         // Only a new duel. A discarded answer would let you play the same cards again.
         if (p.id == 0L) TextButton(onClick = { discard = true }, enabled = !busy, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Discard this result", color = tone.Rose) }
     }) {
-        Spacer(Modifier.height(12.dp))
+        VerticalGap(12.dp)
         DuelArt(me("${p.score}", Duel.clock(p.ms)), Side(p.emoji, p.name, "?"))
         Headline("Your result is saved")
         Note("It is on this phone and not sent yet. The app sends it when you open Duels with internet.")
@@ -274,7 +241,7 @@ private fun Unsent(pad: PaddingValues, p: Duel.Pending, onBack: () -> Unit) {
             clocks().edit().putLong(DuelClock.key(p.cards), p.ms).apply()
             Social.dropDuel(p.key); onBack()
         }) { Text("Discard", color = tone.Rose) } },
-        dismissButton = { TextButton(onClick = { discard = false }) { Text("Keep it") } },
+        dismissButton = { TextAction("Keep it") { discard = false } },
     )
 }
 
@@ -303,7 +270,7 @@ fun DuelNewScreen(friendId: String, onBack: () -> Unit) {
         if (played) {
             if (pending != null) { Unsent(pad, pending, onBack); return@GrowPage }
             DuelPage(pad, { BigButton("Done", onClick = onBack) }) {
-                Spacer(Modifier.height(20.dp))
+                VerticalGap(20.dp)
                 DuelArt(me("✓", "played"), Side(friend?.emoji ?: "🙂", friend?.name ?: "Friend", "?"))
                 Headline("Sent")
                 Note("${friend?.name ?: "Your friend"} plays the same cards. Then both of you see who won.")
@@ -415,7 +382,7 @@ fun DuelScreen(id: Long, onBack: () -> Unit) {
                 GhostButton("Check again") { loaded = false; tries++ }
                 BigButton("Done", onClick = onBack)
             }) {
-                Spacer(Modifier.height(20.dp))
+                VerticalGap(20.dp)
                 DuelArt(me("${duel.myScore}", Duel.clock(duel.myMs ?: 0)), them("?", "not played"))
                 Headline("Waiting for ${duel.name}")
                 Note("You see the result after ${duel.name} plays. The duel ends after 30 days.")
@@ -441,7 +408,7 @@ fun DuelScreen(id: Long, onBack: () -> Unit) {
                     }
                     BigButton("Done", onClick = onBack)
                 }) {
-                    Spacer(Modifier.height(20.dp))
+                    VerticalGap(20.dp)
                     DuelArt(me("${duel.myScore}", Duel.clock(duel.myMs ?: 0)), them("${duel.theirScore}", Duel.clock(duel.theirMs ?: 0)),
                         winner = if (out == Duel.Outcome.WIN) 0 else if (out == Duel.Outcome.LOSS) 1 else -1)
                     Headline(when (out) { Duel.Outcome.WIN -> "You win"; Duel.Outcome.LOSS -> "${duel.name} wins"; else -> "A draw" })
@@ -525,7 +492,7 @@ fun DuelList(friends: List<Social.Person>, onOpen: (String) -> Unit) {
                 friends.forEach { f -> TextButton(onClick = { pick = false; onOpen("duelnew/${f.id}") }) { Text("${f.emoji} ${f.name}") } }
             }
         },
-        confirmButton = { TextButton(onClick = { pick = false }) { Text("Cancel") } },
+        confirmButton = { TextAction("Cancel") { pick = false } },
     )
 }
 
@@ -535,9 +502,9 @@ private fun Row2(title: String, sub: String, action: String, onClick: () -> Unit
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(sub, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText(sub)
             }
-            Spacer(Modifier.width(10.dp))
+            HorizontalGap(10.dp)
             Text(action, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
     }

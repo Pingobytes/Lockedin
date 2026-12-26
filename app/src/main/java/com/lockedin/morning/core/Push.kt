@@ -11,10 +11,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.lockedin.morning.App
 import com.lockedin.morning.guard.Together
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.*
 
 /**
  * Instant notices with Firebase Cloud Messaging. It is off until Friends is on.

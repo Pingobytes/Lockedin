@@ -9,8 +9,7 @@ object Workflows {
     /** Changes when a value on the desk changes. */
     fun stamp() = local.all.hashCode()
 
-    val local
-        get() = App.ctx.getSharedPreferences("workflows", 0)
+    val local by lazy { App.ctx.getSharedPreferences("workflows", 0) }
 
     data class Budget(
         val minutes: Int,

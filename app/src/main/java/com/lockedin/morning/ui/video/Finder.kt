@@ -4,11 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.ViewRootForTest
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.SemanticsPropertyKey
-import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.*
 import com.lockedin.morning.learn.Script
 
 /** The card of "Show me on my screen": its own words are not a part of the page. */

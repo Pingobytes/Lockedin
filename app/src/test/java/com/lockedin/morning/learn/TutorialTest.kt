@@ -1,6 +1,7 @@
 package com.lockedin.morning.learn
 
 import com.lockedin.morning.ui.main.WhatsNew
+import com.lockedin.morning.ui.main.deskPages
 import com.lockedin.morning.ui.main.pageFamily
 import com.lockedin.morning.ui.toolbox.ToolHelp
 import com.lockedin.morning.ui.toolbox.Toolbox
@@ -83,7 +84,10 @@ class TutorialTest {
             // "tool/coin" fits the one route "tool/{id}". The next test checks the id.
             if (r.startsWith("settings/")) assertTrue("Unknown settings page: $r", Regex("(?m)^    ${r.substringAfter('/')}\\(").containsMatchIn(source("SettingsScreen")))
             else if (r.startsWith("yours/")) assertTrue("Unknown page: $r", Yours.Page.entries.any { it.key == r.substringAfter('/') })
-            else if (r.startsWith("desk/")) assertTrue("Unknown desk page: $r", r in listOf("desk/home", "desk/games") || "\"${r.substringAfter('/')}\" to" in source("Desk"))
+            else if (r.startsWith("desk/")) assertTrue(
+                "Unknown desk page: $r",
+                r == "desk/home" || r == "desk/games" || r.substringAfter('/') in deskPages,
+            )
             else if (!r.startsWith("tool/")) assertTrue("Unknown route: $r", r in known)
         }
     }

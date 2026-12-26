@@ -1,53 +1,30 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
@@ -60,16 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.data.Card
-import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.learn.Fsrs
-import com.lockedin.morning.learn.Hard
-import com.lockedin.morning.learn.Mine
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.learn.*
 import kotlinx.coroutines.launch
 
 private enum class Show(val label: String) { ALL("All"), DUE("Due"), WEAK("Weak"), NEW("New"), HARD("Hard"), PAUSED("Paused") }
@@ -117,12 +85,12 @@ fun CardsScreen(onBack: () -> Unit, onOpen: (String) -> Unit, /** A card to open
                 Text(if (active.size == 1) "  card" else "  cards", style = MaterialTheme.typography.titleMedium, color = extra.muted, modifier = Modifier.padding(bottom = 10.dp))
             }
             Mix(active.map { band(strength[it.id]) })
-            Spacer(Modifier.height(14.dp))
+            VerticalGap(14.dp)
             BigButton("Write a new card") { onOpen("newcard") }
-            Spacer(Modifier.height(14.dp))
+            VerticalGap(14.dp)
             OutlinedTextField(q, { q = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(16.dp),
                 placeholder = { Text("Search the cards") }, leadingIcon = { Icon(Icons.Rounded.Search, null) })
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Show.entries.forEach { s -> SelectChip(s.label, show == s) { show = s } }
             }
@@ -143,7 +111,7 @@ fun CardsScreen(onBack: () -> Unit, onOpen: (String) -> Unit, /** A card to open
                 Text(if (shown.size == 1) "Share this card as a list" else "Share these ${shown.size} cards as a list")
             }
         }
-        if (shown.size > 400) item { Text("Only the first 400 are shown. Search to find the others.", style = MaterialTheme.typography.bodySmall, color = extra.muted) }
+        if (shown.size > 400) item { SupportingText("Only the first 400 are shown. Search to find the others.") }
     }
 
     open?.let { c ->
@@ -173,7 +141,7 @@ private fun Mix(bands: List<Int>) {
             x += w + gap
         }
     }
-    Spacer(Modifier.height(6.dp))
+    VerticalGap(6.dp)
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         (0..3).filter { n[it] > 0 }.forEach { i ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -203,7 +171,7 @@ private fun CardRow(c: Card, r: Double?, now: Long, onClick: () -> Unit) {
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            HorizontalGap(12.dp)
             Strength(r, c.state == Fsrs.NEW)
         }
     }
@@ -236,20 +204,20 @@ private fun CardSheet(c: Card, onClose: () -> Unit, onSave: (String, String) -> 
         title = { Text("Change the card") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("A fix to the text keeps what you remember. The card comes back on the same day.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
-                Spacer(Modifier.height(10.dp))
+                SupportingText("A fix to the text keeps what you remember. The card comes back on the same day.")
+                VerticalGap(10.dp)
                 OutlinedTextField(front, { front = it.take(Mine.MAX) }, Modifier.fillMaxWidth(), label = { Text("Question") })
-                Spacer(Modifier.height(8.dp))
+                VerticalGap(8.dp)
                 OutlinedTextField(back, { back = it.take(Mine.MAX) }, Modifier.fillMaxWidth(), label = { Text("Answer") })
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = onPause) { Text(if (c.suspended) "Bring back" else "Pause") }
                     TextButton(onClick = { if (sure) onDelete() else sure = true }) { Text(if (sure) "Tap again to delete" else "Delete", color = tone.Rose) }
                 }
             }
         },
-        confirmButton = { TextButton(enabled = front.isNotBlank() && back.isNotBlank(), onClick = { onSave(front, back) }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        confirmButton = { TextAction("Save", enabled = front.isNotBlank() && back.isNotBlank()) { onSave(front, back) } },
+        dismissButton = { TextAction("Cancel", onClick = onClose) },
     )
 }
 
@@ -307,7 +275,7 @@ fun NewCardScreen(onBack: () -> Unit) = GrowPage("New card", onBack) { pad ->
             SelectChip("Gaps in a sentence", mode == 1) { mode = 1 }
             SelectChip("A list", mode == 2) { mode = 2 }
         }
-        Spacer(Modifier.height(16.dp))
+        VerticalGap(16.dp)
         if (mode == 2) {
             OutlinedTextField(list, { list = it.take(20_000) }, Modifier.fillMaxWidth(), label = { Text("One card on each line") },
                 placeholder = { Text("der Hund - the dog\nH2O; water") }, minLines = 6, maxLines = 14, shape = RoundedCornerShape(16.dp))
@@ -327,7 +295,7 @@ fun NewCardScreen(onBack: () -> Unit) = GrowPage("New card", onBack) { pad ->
             }
         } else if (mode == 0) {
             OutlinedTextField(front, { front = it.take(Mine.MAX) }, Modifier.fillMaxWidth(), label = { Text("Question") }, minLines = 2, shape = RoundedCornerShape(16.dp))
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             OutlinedTextField(back, { back = it.take(Mine.MAX) }, Modifier.fillMaxWidth(), label = { Text("Answer") }, minLines = 2, shape = RoundedCornerShape(16.dp),
                 keyboardOptions = done, keyboardActions = hide)
             Text("Ask for one thing only. A short answer is easier to remember, and you can type it in a review.",
@@ -336,7 +304,7 @@ fun NewCardScreen(onBack: () -> Unit) = GrowPage("New card", onBack) { pad ->
             OutlinedTextField(sentence, { sentence = it.take(Mine.MAX); hidden = emptySet() }, Modifier.fillMaxWidth(), label = { Text("A sentence from your notes") },
                 minLines = 2, shape = RoundedCornerShape(16.dp), keyboardOptions = done, keyboardActions = hide)
             if (words.isNotEmpty()) {
-                Text("Tap the words to hide. Each hidden word makes one card.", style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
+                SupportingText("Tap the words to hide. Each hidden word makes one card.", modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     words.forEachIndexed { i, w ->
                         val on = i in hidden
@@ -353,10 +321,10 @@ fun NewCardScreen(onBack: () -> Unit) = GrowPage("New card", onBack) { pad ->
             } else Text("Paste or type one sentence. Then tap the words that you must remember.",
                 style = MaterialTheme.typography.bodySmall, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
             made.firstOrNull()?.let { m ->
-                Spacer(Modifier.height(16.dp))
+                VerticalGap(16.dp)
                 Text(if (made.size == 1) "The card" else "The first of ${made.size} cards", style = MaterialTheme.typography.labelLarge, color = extra.muted)
                 AppCard(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                    Text(m.front, style = MaterialTheme.typography.titleMedium)
+                    MediumTitle(m.front)
                     Text(m.back, style = MaterialTheme.typography.bodyMedium, color = tone.Gold, modifier = Modifier.padding(top = 6.dp))
                 }
             }
@@ -364,7 +332,7 @@ fun NewCardScreen(onBack: () -> Unit) = GrowPage("New card", onBack) { pad ->
         if (mode != 1) Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Ask both ways", style = MaterialTheme.typography.titleSmall)
-                Text("Also a card from the answer to the question. Good for words in another language.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("Also a card from the answer to the question. Good for words in another language.")
             }
             androidx.compose.material3.Switch(both, { both = it }, Modifier.semantics { contentDescription = "Ask both ways" })
         }
@@ -375,9 +343,9 @@ fun NewCardScreen(onBack: () -> Unit) = GrowPage("New card", onBack) { pad ->
                 SelectChip("No exam", examId == "") { examId = "" }
             }
         }
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
         BigButton(when { made.size > 1 -> "Save ${made.size} cards"; else -> "Save the card" }, enabled = made.isNotEmpty()) { save() }
-        Spacer(Modifier.height(8.dp))
+        VerticalGap(8.dp)
         GhostButton("Done", Modifier.fillMaxWidth()) { onBack() }
     }
 }

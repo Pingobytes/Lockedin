@@ -2,28 +2,15 @@ package com.lockedin.morning.ui.main
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -36,13 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.learn.Hours
-import com.lockedin.morning.ui.theme.Dot
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
+import com.lockedin.morning.ui.theme.*
+import kotlin.math.*
 
 /** A 24-hour clock: midday at the top, as the sun goes. A ray for each hour: long = much work, bright = good work. */
 @Composable
@@ -79,20 +61,20 @@ fun HoursScreen(onBack: () -> Unit) = GrowPage("Best hours", onBack) { pad ->
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(if (best != null) Time.hhmm(best * 60) else "?", style = MaterialTheme.typography.headlineLarge)
-                Text("best hour", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                SupportingText("best hour")
             }
         }
         Row(Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Dot(good); Text("good", style = MaterialTheme.typography.bodySmall, color = extra.muted); Spacer(Modifier.width(8.dp))
-            Dot(weak); Text("less good", style = MaterialTheme.typography.bodySmall, color = extra.muted); Spacer(Modifier.width(8.dp))
-            Dot(none); Text("too little to say", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+            Dot(good); SupportingText("good"); HorizontalGap(8.dp)
+            Dot(weak); SupportingText("less good"); HorizontalGap(8.dp)
+            Dot(none); SupportingText("too little to say")
         }
         val say = Hours.say(l) { Time.hhmm(it) }
-        Text(say ?: if (scores.size < 3) "Study and review at different hours. With three hours to compare, you see your best one." else "All your hours are about the same. Choose the time that you like.", style = MaterialTheme.typography.titleMedium)
+        MediumTitle(say ?: if (scores.size < 3) "Study and review at different hours. With three hours to compare, you see your best one." else "All your hours are about the same. Choose the time that you like.")
         Text("A long ray is an hour in which you work a lot. The colour shows how many cards you get right, and how often voices stop your silent study. It looks at the last ${Hours.DAYS} days.",
             style = MaterialTheme.typography.bodyMedium, color = extra.muted, modifier = Modifier.padding(top = 8.dp))
-        Spacer(Modifier.height(16.dp))
+        VerticalGap(16.dp)
         SwitchRow("Plan hard work at your best hour", watch { App.settings.planPeak }, "Exams and homework go there, if the hour is free in your timetable.") { App.settings.planPeak = it }
-        Spacer(Modifier.height(24.dp))
+        VerticalGap(24.dp)
     }
 }

@@ -7,13 +7,7 @@ import java.time.LocalDateTime
 import java.time.Period
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.exp
-import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /** The logic of the "Gadgets" tools of the Toolbox. No Android here, so that tests can check it. */
 

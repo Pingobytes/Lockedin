@@ -1,19 +1,9 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,25 +16,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.learn.CheatSheet
 import com.lockedin.morning.learn.Exams
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.ui.theme.*
 
 /** Pin formulas, dates and key facts for an exam, and export them as a compact A4 PDF. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -74,13 +54,13 @@ fun CheatSheetScreen(id: String, onBack: () -> Unit) = GrowPage("Cheat sheet", o
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(e.title, style = MaterialTheme.typography.headlineSmall)
-        Text("Pin formulas, definitions, dates and last-minute reminders.", color = extra.muted)
+        MutedText("Pin formulas, definitions, dates and last-minute reminders.")
 
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CheatSheet.KINDS.forEach { k -> SelectChip(k, kind == k) { kind = k } }
             }
-            Spacer(Modifier.height(10.dp))
+            VerticalGap(10.dp)
             OutlinedTextField(
                 title,
                 { title = it.replace("\n", "").take(CheatSheet.MAX_TITLE) },
@@ -89,7 +69,7 @@ fun CheatSheetScreen(id: String, onBack: () -> Unit) = GrowPage("Cheat sheet", o
                 label = { Text("Label (optional)") },
                 placeholder = { Text("For example Quadratic formula") },
             )
-            Spacer(Modifier.height(8.dp))
+            VerticalGap(8.dp)
             OutlinedTextField(
                 body,
                 { body = it.take(CheatSheet.MAX_BODY) },
@@ -98,7 +78,7 @@ fun CheatSheetScreen(id: String, onBack: () -> Unit) = GrowPage("Cheat sheet", o
                 label = { Text("Formula or note") },
                 placeholder = { Text("x = (-b ± √(b² - 4ac)) / 2a") },
             )
-            Spacer(Modifier.height(12.dp))
+            VerticalGap(12.dp)
             BigButton("Pin to sheet", enabled = canAdd) {
                 CheatSheet.add(id, title, body, kind)
                 title = ""
@@ -114,7 +94,7 @@ fun CheatSheetScreen(id: String, onBack: () -> Unit) = GrowPage("Cheat sheet", o
             }
 
             indexed.forEach { (origIdx, note) ->
-                AppCard(Modifier.fillMaxWidth()) {
+                FullCard {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             note.kind.uppercase(),
@@ -130,13 +110,13 @@ fun CheatSheetScreen(id: String, onBack: () -> Unit) = GrowPage("Cheat sheet", o
                                 tint = if (note.pinned) tone.Gold else extra.muted,
                             )
                         }
-                        Spacer(Modifier.width(4.dp))
+                        HorizontalGap(4.dp)
                         IconButton(onClick = { CheatSheet.remove(id, origIdx) }, modifier = Modifier.size(32.dp)) {
                             Icon(Icons.Rounded.Close, "Remove", Modifier.size(18.dp), tint = extra.muted)
                         }
                     }
                     if (note.title.isNotEmpty()) {
-                        Text(note.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 2.dp))
+                        MediumTitle(note.title, modifier = Modifier.padding(top = 2.dp))
                     }
                     if (note.body.isNotEmpty()) {
                         Text(note.body, style = MaterialTheme.typography.bodyMedium, color = extra.muted, modifier = Modifier.padding(top = 4.dp))
@@ -144,7 +124,7 @@ fun CheatSheetScreen(id: String, onBack: () -> Unit) = GrowPage("Cheat sheet", o
                 }
             }
 
-            Spacer(Modifier.height(4.dp))
+            VerticalGap(4.dp)
             GhostButton("Export PDF") {
                 try {
                     CheatSheet.sharePdf(ctx, e, all)

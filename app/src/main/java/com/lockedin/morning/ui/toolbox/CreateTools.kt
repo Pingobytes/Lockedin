@@ -2,26 +2,14 @@ package com.lockedin.morning.ui.toolbox
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.ui.theme.Box
-import androidx.compose.foundation.layout.ColumnScope
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,15 +17,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,24 +32,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lockedin.morning.App
 import com.lockedin.morning.core.Haptics
-import com.lockedin.morning.learn.ColourMath
-import com.lockedin.morning.learn.DrawKit
-import com.lockedin.morning.learn.KeepList
-import com.lockedin.morning.learn.Palettes
-import com.lockedin.morning.learn.StoryKit
-import com.lockedin.morning.learn.mmss
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.GhostButton
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
+import com.lockedin.morning.learn.*
+import com.lockedin.morning.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
 @Composable
-private fun Hint(text: String) = Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = extra.muted)
+private fun Hint(text: String) = SupportingText(text, Modifier.fillMaxWidth())
 
 /** An opaque Compose colour from a 0xRRGGBB number. */
 internal fun colourOf(c: Int) = Color(0xFF000000 or (c.toLong() and 0xFFFFFFL))
@@ -160,12 +130,12 @@ internal fun ColumnScope.ColourTool() {
         Box(Modifier.weight(1f).fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) { Text("Black text", color = Color.Black, style = MaterialTheme.typography.titleMedium) }
         Box(Modifier.weight(1f).fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) { Text("White text", color = Color.White, style = MaterialTheme.typography.titleMedium) }
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         androidx.compose.material3.Text(ColourMath.hex(rgb), style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
         Text(ColourMath.rgbText(rgb), style = MaterialTheme.typography.bodyLarge)
         Text(ColourMath.hslText(rgb), style = MaterialTheme.typography.bodyLarge)
     }
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text("Contrast (WCAG)", style = MaterialTheme.typography.labelLarge, color = extra.muted)
         ContrastLine("Black text", black)
         ContrastLine("White text", white)
@@ -232,7 +202,7 @@ internal fun ColumnScope.StoryTool() {
             }
         }
     }
-    Spacer(Modifier.height(4.dp))
+    VerticalGap(4.dp)
 }
 
 // ---------- Drawing prompts
@@ -258,7 +228,7 @@ internal fun ColumnScope.DrawTool() {
     BigCard("Prompt ${at + 1} of ${DrawKit.COUNT}", DrawKit.prompt(at))
     BigButton("Another one") { at = DrawKit.another(at, Random.Default); done = false }
     SectionTitle("5-minute timer")
-    AppCard(Modifier.fillMaxWidth()) {
+    FullCard {
         Text(mmss(left), Modifier.fillMaxWidth(), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
         if (done) Text("Time is up. Put your pencil down.", Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = tone.Mint)
     }

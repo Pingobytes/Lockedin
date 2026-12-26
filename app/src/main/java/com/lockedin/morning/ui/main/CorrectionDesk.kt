@@ -140,7 +140,7 @@ internal fun CorrectionDesk() {
         if (presenting) {
             Text("Questions for my mentor", style = MaterialTheme.typography.titleLarge)
             entries.filter { it.first in selected }.forEach { DText(it.second.mentor()) }
-            TextButton(onClick = { presenting = false }) { Text("Finish showing") }
+            TextAction("Finish showing") { presenting = false }
         } else {
             DText("Select which attempts and tentative fixes to show on this device.")
             entries.forEach { (k, r) ->
@@ -206,7 +206,7 @@ internal fun CorrectionDesk() {
                         }
                 } else DText("Check transfer on ${r.day.plusDays(7)}")
             } else DText("This stays open until you record a fix and explain the trap.")
-            TextButton(onClick = { open = "" }) { Text("Return to list") }
+            TextAction("Return to list") { open = "" }
             var confirm by remember { mutableStateOf(false) }
             TextButton(
                 onClick = {
@@ -287,16 +287,12 @@ private fun Repair() {
                         )
                         var retry by rememberSaveable(at) { mutableStateOf("") }
                         DField("Retry from this line onwards", retry, 1200) { retry = it }
-                        TextButton(
-                            onClick = {
+                        TextAction("Check new ending") {
                                 answer =
                                     (answer.lines().take(at) +
                                             if (retry.isEmpty()) emptyList() else retry.lines())
                                         .joinToString("\n")
                             }
-                        ) {
-                            Text("Check new ending")
-                        }
                     }
                 }
         }
@@ -338,9 +334,7 @@ private fun Repair() {
             DField("Repair the area in cm²", response, 8) { response = it }
             if (response.toIntOrNull() == length * 4) {
                 DText("Yes. There are 4 rows of $length squares.")
-                TextButton(onClick = { length = if (length >= 12) 3 else length + 1 }) {
-                    Text("Change only the length")
-                }
+                TextAction("Change only the length") { length = if (length >= 12) 3 else length + 1 }
             } else if (response.isNotEmpty()) DText("Check how many squares fit in each row.")
         }
         "Recognition" -> {
@@ -352,7 +346,7 @@ private fun Repair() {
                     listOf(word, definition, other).none { it.isBlank() }
             ) {
                 var quiz by rememberSaveable(word, definition, other) { mutableStateOf(false) }
-                if (!quiz) TextButton(onClick = { quiz = true }) { Text("Start recognition") }
+                if (!quiz) TextAction("Start recognition") { quiz = true }
                 else {
                     DText("$word · Choose its meaning.")
                     var choice by rememberSaveable { mutableStateOf("") }

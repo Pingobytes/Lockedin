@@ -5,19 +5,15 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -27,7 +23,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.lockedin.morning.App
 import com.lockedin.morning.core.*
-import com.lockedin.morning.data.Card
 import com.lockedin.morning.data.Video
 import com.lockedin.morning.learn.*
 import com.lockedin.morning.learn.film.Series
@@ -39,10 +34,7 @@ import com.lockedin.morning.ui.theme.Column
 import com.lockedin.morning.ui.theme.Row
 import com.lockedin.morning.ui.theme.Text
 import java.io.File
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 
 // ---------------------------------------------------------------------- small parts for other pages
 
@@ -167,7 +159,7 @@ private fun Rights(b: Box2) {
 @Composable
 private fun People(b: Box2) {
     val ctx = LocalContext.current; var book by remember { mutableStateOf(Profiles.book()) }; var ask by remember { mutableStateOf<String?>(null) }; var name by rememberSaveable { mutableStateOf("") }
-    Text("Open now: ${Profiles.name}", style = MaterialTheme.typography.titleMedium)
+    MediumTitle("Open now: ${Profiles.name}")
     DText("Each profile has its own lessons, cards, notes, pictures and settings. The locks belong to the main profile. For this reason another profile closes at the end of the day, and you cannot change the profile during a lock.")
     fun name(id: String) = when (id) { "" -> "the main profile"; Profiles.TEMP -> "a temporary session"; else -> book.people.first { it.id == id }.name }
     if (Profiles.id.isNotEmpty()) BigButton(if (Profiles.temp) "End and delete this session" else "Back to the main profile") { ask = "" }
@@ -284,7 +276,7 @@ private fun Repair(b: Box2) {
 @Composable
 private fun Speed(b: Box2) {
     val ctx = LocalContext.current; val small = remember { Vault.isSmall(ctx) }
-    CardBox { Head("The last start"); if (b.s.phases.isEmpty()) DText("The next start fills this list."); val m = b.s.phases.filter { !it.first.startsWith("Until") }; b.s.phases.lastOrNull()?.takeIf { it.first.startsWith("Until") }?.let { Text("${it.second / 1000f} seconds until the first screen", style = MaterialTheme.typography.titleMedium) }
+    CardBox { Head("The last start"); if (b.s.phases.isEmpty()) DText("The next start fills this list."); val m = b.s.phases.filter { !it.first.startsWith("Until") }; b.s.phases.lastOrNull()?.takeIf { it.first.startsWith("Until") }?.let { MediumTitle("${it.second / 1000f} seconds until the first screen") }
         if (m.isNotEmpty()) Bars(m.sortedByDescending { it.second }.map { Triple(it.first, it.second.toFloat() / m.maxOf { x -> x.second }.coerceAtLeast(1), "${it.second} ms") }); m.maxByOrNull { it.second }?.takeIf { it.second > 100 }?.let { Text("“${it.first}” took the most time.", color = tone.Gold) } }
     CardBox { Head("Moving pictures"); var run by remember { mutableStateOf(false) }; var found by remember { mutableStateOf("") }; var t by remember { mutableFloatStateOf(0f) }; val frames = remember { mutableListOf<Float>() }
         DText("The test draws many shapes for 4 seconds and measures each picture. It needs no large screen."); val a = tone.Sky; val c = tone.Rose

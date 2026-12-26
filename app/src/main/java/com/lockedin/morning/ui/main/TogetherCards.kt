@@ -1,38 +1,18 @@
 package com.lockedin.morning.ui.main
 
 import com.lockedin.morning.core.toast
-import com.lockedin.morning.ui.theme.tone
+import com.lockedin.morning.ui.theme.*
 import android.content.Intent
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import com.lockedin.morning.ui.theme.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.lockedin.morning.ui.theme.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.lockedin.morning.ui.theme.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.lockedin.morning.ui.theme.Text
 import com.lockedin.morning.ui.text.*
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -42,7 +22,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.lockedin.morning.App
 import com.lockedin.morning.core.Social
 import com.lockedin.morning.core.Time
 import com.lockedin.morning.guard.Guard
@@ -50,25 +29,19 @@ import com.lockedin.morning.guard.Study
 import com.lockedin.morning.guard.Dates
 import com.lockedin.morning.guard.Together
 import com.lockedin.morning.ui.lock.rememberStudyStart
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
-import com.lockedin.morning.ui.theme.Ring
-import com.lockedin.morning.ui.theme.SelectChip
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** While the app is open: looks for invites, and starts my timer when the friend says yes. */
 @Composable
 fun RoomWatch(onCards: Boolean) {
+    if (!watch { Social.on }) return
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val start = rememberUpdatedState(rememberStudyStart())
     val cards = rememberUpdatedState(onCards)
-    val on = watch { Social.on }
-    LaunchedEffect(on) {
-        if (on) owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+    LaunchedEffect(owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             try {
                 while (true) {
                     Together.onScreen = cards.value
@@ -139,46 +112,46 @@ private fun RoomCard(r: Social.Room) {
     AppCard(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(r.emoji, fontSize = 34.sp)
-            Spacer(Modifier.width(14.dp))
+            HorizontalGap(14.dp)
             Column(Modifier.weight(1f)) {
-                Text(when {
+                MediumTitle(when {
                     Together.asksMe(r) -> "${r.name} wants to study with you"
                     Together.ready(r) -> if (r.date) "${r.name} is ready" else "${r.name} said yes"
                     r.them == "no" -> "${r.name} cannot study now"
                     else -> "Waiting for ${r.name}"
-                }, style = MaterialTheme.typography.titleMedium)
-                Text(when {
+                })
+                SupportingText(when {
                     Together.asksMe(r) -> "Now: ${how(r)}. Both timers start, and you see each other's timer."
                     Together.ready(r) -> "Their timer is on. Start yours."
                     r.them == "no" -> "Ask again later, or start alone."
                     else -> "${how(r)}. They get a notice when they use their phone. Both timers start when they say yes. The invite ends in ${(15 - r.askedAgo / 60).coerceAtLeast(1)} min."
-                }, style = MaterialTheme.typography.bodySmall, color = extra.muted)
+                })
             }
         }
         when {
             Together.asksMe(r) -> {
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 BigButton("Study now", enabled = !busy, height = 50.dp) { yes(kindOf(r)) }
                 FlowRowButtons {
-                    if (r.silent) TextButton(onClick = { yes(Study.TIMER) }, enabled = !busy) { Text("Use the plain timer") }
-                    TextButton(onClick = { no() }, enabled = !busy) { Text("Not now", color = extra.muted) }
+                    if (r.silent) TextAction("Use the plain timer", enabled = !busy) { yes(Study.TIMER) }
+                    TextButton(onClick = { no() }, enabled = !busy) { MutedText("Not now") }
                 }
             }
             Together.ready(r) -> {
-                Spacer(Modifier.height(12.dp))
+                VerticalGap(12.dp)
                 BigButton("Start ${r.sec / 60} min", enabled = !busy, height = 50.dp) { start(kindOf(r), chosenSubject(), r.sec, r) }
-                TextButton(onClick = { no() }, enabled = !busy) { Text("Not now", color = extra.muted) }
+                TextButton(onClick = { no() }, enabled = !busy) { MutedText("Not now") }
             }
-            r.them == "no" -> TextButton(onClick = { no() }, enabled = !busy) { Text("OK") }
+            r.them == "no" -> TextAction("OK", enabled = !busy) { no() }
             else -> {
                 // The timer can start by itself only while this screen is on.
                 val view = LocalView.current
                 DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
                 FlowRowButtons {
-                    TextButton(onClick = {
+                    TextAction("Send them a message") {
                         ctx.startActivity(com.lockedin.morning.learn.kit.Trail.chooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Social.roomInviteText(r.sec / 60)), "Tell ${r.name}"))
-                    }) { Text("Send them a message") }
-                    TextButton(onClick = { no() }, enabled = !busy) { Text("Take it back", color = extra.muted) }
+                    }
+                    TextButton(onClick = { no() }, enabled = !busy) { MutedText("Take it back") }
                 }
             }
         }
@@ -217,12 +190,12 @@ fun AskDialog(minutes: Int, kind0: String, friend: String? = null, onFriends: ()
                 if (none) Text("Add a friend first. You both need Locked In with Friends turned on.")
                 else {
                     Text("When they say yes, both timers start. You see each other's timer, and when one of you stops early.", style = MaterialTheme.typography.bodyMedium, color = extra.muted)
-                    Spacer(Modifier.height(14.dp))
+                    VerticalGap(14.dp)
                     if (friends == null) Text(error ?: "Loading your friends…", style = MaterialTheme.typography.bodyMedium)
                     else Chips { friends.forEach { p -> SelectChip("${p.emoji} ${p.name}", p.id == who) { who = p.id } } }
-                    Spacer(Modifier.height(14.dp))
+                    VerticalGap(14.dp)
                     Chips { (listOf(10, 20, 30, 45, 60, 90) + minutes).distinct().sorted().forEach { m -> SelectChip("$m min", m == min) { min = m } } }
-                    Spacer(Modifier.height(14.dp))
+                    VerticalGap(14.dp)
                     Chips {
                         SelectChip("🤫 Silent study", kind == Study.SILENT) { kind = Study.SILENT }
                         SelectChip("⏱️ Plain timer", kind == Study.TIMER) { kind = Study.TIMER }
@@ -232,8 +205,8 @@ fun AskDialog(minutes: Int, kind0: String, friend: String? = null, onFriends: ()
             }
         },
         confirmButton = {
-            if (none) TextButton(onClick = onFriends) { Text("Open Friends") }
-            else TextButton(enabled = !busy && friends?.any { it.id == who } == true, onClick = {
+            if (none) TextAction("Open Friends", onClick = onFriends)
+            else TextAction("Ask", enabled = !busy && friends?.any { it.id == who } == true) {
                 if (Study.on()) error = "Finish your study first."
                 else start.mic(kind) {
                     busy = true; error = null
@@ -244,9 +217,9 @@ fun AskDialog(minutes: Int, kind0: String, friend: String? = null, onFriends: ()
                         busy = false
                     }
                 }
-            }) { Text("Ask") }
+            }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        dismissButton = { TextAction("Cancel", onClick = onClose) },
     )
 }
 
@@ -272,7 +245,7 @@ fun FriendTimer(modifier: Modifier = Modifier) {
     AppCard(modifier.fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ring(f.sec / r.sec.toFloat(), Modifier.size(52.dp), color = color, stroke = 5.dp) { Text(r.emoji, fontSize = 22.sp) }
-            Spacer(Modifier.width(14.dp))
+            HorizontalGap(14.dp)
             Column(Modifier.weight(1f)) {
                 Text(r.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(when (f.state) {

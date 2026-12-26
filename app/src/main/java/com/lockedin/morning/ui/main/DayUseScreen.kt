@@ -1,42 +1,25 @@
 package com.lockedin.morning.ui.main
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import com.lockedin.morning.ui.theme.AlertDialog
+import com.lockedin.morning.ui.theme.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,20 +39,10 @@ import com.lockedin.morning.core.Usage
 import com.lockedin.morning.guard.Guard
 import com.lockedin.morning.learn.DayUse
 import com.lockedin.morning.ui.text.*
-import com.lockedin.morning.ui.theme.AppCard
-import com.lockedin.morning.ui.theme.BigButton
 import com.lockedin.morning.ui.theme.Box
 import com.lockedin.morning.ui.theme.Column
-import com.lockedin.morning.ui.theme.Group
-import com.lockedin.morning.ui.theme.GroupLine
-import com.lockedin.morning.ui.theme.LineRow
 import com.lockedin.morning.ui.theme.Row
-import com.lockedin.morning.ui.theme.SectionTitle
-import com.lockedin.morning.ui.theme.SelectChip
 import com.lockedin.morning.ui.theme.Text
-import com.lockedin.morning.ui.theme.extra
-import com.lockedin.morning.ui.theme.tone
-import com.lockedin.morning.ui.theme.watch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
@@ -100,7 +73,7 @@ fun DayUseScreen(onBack: () -> Unit) = LifePage("Where my day went", onBack) {
     }
     val l = spans
     if (l == null) { CircularProgressIndicator(Modifier.padding(40.dp)); return@LifePage }
-    if (l.isEmpty()) { Text("The phone has no records for this day.", color = extra.muted, modifier = Modifier.padding(30.dp)); return@LifePage }
+    if (l.isEmpty()) { MutedText("The phone has no records for this day.", modifier = Modifier.padding(30.dp)); return@LifePage }
 
     val start = Usage.start(day)
     val apps = remember(l) { DayUse.byApp(l) }
@@ -118,12 +91,12 @@ fun DayUseScreen(onBack: () -> Unit) = LifePage("Where my day went", onBack) {
     val from = hours.indexOfFirst { it.isNotEmpty() }.coerceAtLeast(0)
     val until = if (back == 0) Time.hour() else hours.indexOfLast { it.isNotEmpty() }
     Tape(hours.map { h -> h.map { Triple(index[it.pkg] ?: -1, it.from, it.to) } }, from..maxOf(from, until), hour, colors, extra.muted, Modifier.padding(top = 6.dp)) { hour = if (hour == it) -1 else it }
-    if (hour >= 0) AppCard(Modifier.fillMaxWidth()) {
+    if (hour >= 0) FullCard {
         val h = hours[hour]
-        Text("${Time.hhmm(hour * 60)} to ${Time.hhmm((hour + 1) % 24 * 60)}: ${DayUse.minutes(h)} min", style = MaterialTheme.typography.titleMedium)
-        h.groupBy { it.pkg }.map { (p, x) -> p to DayUse.minutes(x) }.sortedByDescending { it.second }.take(5).forEach { (p, m) -> Text("${Guard.appName(ctx, p)}, ${if (m == 0) "less than 1" else "$m"} min", color = extra.muted, modifier = Modifier.padding(top = 4.dp)) }
-        if (h.isEmpty()) Text("No app was open.", color = extra.muted)
-    } else Text("Tap an hour to see its apps.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+        MediumTitle("${Time.hhmm(hour * 60)} to ${Time.hhmm((hour + 1) % 24 * 60)}: ${DayUse.minutes(h)} min")
+        h.groupBy { it.pkg }.map { (p, x) -> p to DayUse.minutes(x) }.sortedByDescending { it.second }.take(5).forEach { (p, m) -> MutedText("${Guard.appName(ctx, p)}, ${if (m == 0) "less than 1" else "$m"} min", modifier = Modifier.padding(top = 4.dp)) }
+        if (h.isEmpty()) MutedText("No app was open.")
+    } else SupportingText("Tap an hour to see its apps.")
 
     Group {
         LineRow(null, "Worst hour", "${Time.hhmm(facts.worstHour * 60)} to ${Time.hhmm((facts.worstHour + 1) % 24 * 60)}", end = { Text("${facts.worstMin} min", style = MaterialTheme.typography.titleMedium, color = tone.Rose) })
@@ -140,20 +113,20 @@ fun DayUseScreen(onBack: () -> Unit) = LifePage("Where my day went", onBack) {
             LineRow(null, Guard.appName(ctx, p), limits[p]?.let { "Limit: ${DayUse.time(it)} a day" }, onClick = if (p == ctx.packageName) null else ({ pick = p }), lead = { Face(p) }, end = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(DayUse.time((ms / 60_000).toInt()), style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.width(10.dp))
+                    HorizontalGap(10.dp)
                     Box(Modifier.size(12.dp).clip(CircleShape).background(index[p]?.let { colors[it] } ?: extra.muted))
                 }
             })
         }
     }
-    Text("Tap an app to give it a limit for each day.", style = MaterialTheme.typography.bodySmall, color = extra.muted)
+    SupportingText("Tap an app to give it a limit for each day.")
     pick?.let { p -> LimitDialog(p, limits[p] ?: 0) { pick = null } }
 
     val all = watch { DayUse.days(s.dayUse) }.takeLast(14)
     if (all.size >= 2) {
         val best = DayUse.best(all)
         SectionTitle("The last ${all.size} days")
-        AppCard(Modifier.fillMaxWidth()) {
+        FullCard {
             val max = all.maxOf { it.minutes }.coerceAtLeast(1)
             Row(Modifier.fillMaxWidth().height(130.dp).semantics { contentDescription = all.joinToString(". ") { "${it.day}: ${DayUse.time(it.minutes)}" } }, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
                 all.forEach { d -> Box(Modifier.weight(1f).fillMaxHeight((d.minutes / max.toFloat()).coerceAtLeast(0.03f)).clip(RoundedCornerShape(5.dp)).background(if (d == best) tone.Mint else MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))) }
