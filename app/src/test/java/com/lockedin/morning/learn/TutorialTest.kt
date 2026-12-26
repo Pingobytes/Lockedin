@@ -1,6 +1,7 @@
 package com.lockedin.morning.learn
 
 import com.lockedin.morning.ui.main.WhatsNew
+import com.lockedin.morning.ui.main.pageFamily
 import com.lockedin.morning.ui.toolbox.ToolHelp
 import com.lockedin.morning.ui.toolbox.Toolbox
 import org.junit.Assert.assertEquals
@@ -9,15 +10,29 @@ import org.junit.Test
 import java.io.File
 
 class TutorialTest {
-    /** Every route name in the navigation of the app: `composable("name")`. */
+    /** The five main tabs and the secondary pages. */
     private val known: Set<String> by lazy {
         val file = File("src/main/java/com/lockedin/morning/ui/main/MainScaffold.kt")
         assertTrue("Cannot find ${file.absolutePath}", file.exists())
-        Regex("""composable\("([^"]+)"""").findAll(file.readText()).map { it.groupValues[1] }.toSet()
+        Regex("""(?:composable|page)\("([^"]+)"""").findAll(file.readText()).map { it.groupValues[1] }.toSet()
     }
 
     private val routes: List<String> by lazy {
         (WhatsNew.NOTES.flatMap { it.items } + WhatsNew.TOUR.flatMap { it.items }).mapNotNull { it.route }
+    }
+
+    @Test fun everyDestinationCanBeLocatedBeforeOpeningIt() {
+        val families = known.groupBy(::pageFamily)
+        assertTrue(known.size >= 198)
+        for (pattern in known) {
+            val route = pattern.replace(Regex("""\{[^}]+}"""), "example%2Fvalue")
+            assertTrue(pattern in families[pageFamily(route)].orEmpty())
+        }
+        assertEquals(setOf("abc", "abc/{id}", "abc/{id}/{what}"), families["abc"]?.toSet())
+        assertEquals("settings", pageFamily("settings/BLOCK"))
+        assertEquals("desk", pageFamily("desk/home?x=1"))
+        assertEquals("find", pageFamily("find?text=one/two"))
+        assertEquals("study", pageFamily("study#timer"))
     }
 
     @Test fun bundledHelpRetainsHistoryAndTour() {
