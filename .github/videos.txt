@@ -1,10 +1,5 @@
 # The ids that the next emulator check plays. Empty or no file = all, in parts. The line "robot" = tap every button on every page.
 # robot@route = tap every button on that one page.
-f-shorts
-d-home
 d-safety
-robot@settings/BLOCK
-robot@settings/GATE
-robot@desk/home
 robot@desk/safety
-robot@desk/rules
+robot@settings/BLOCK

@@ -66,7 +66,7 @@ object Morning {
         if (!on) l.mornUntil = 0L
     }
 
-    /** Follow the next alarm. Called every second, also before the phone is unlocked. */
+    /** Follow the next alarm. Called at each look of the guard (see Pace), also before the phone is unlocked. */
     fun observe(ctx: Context) {
         val now = Time.now()
         val info = try { ctx.getSystemService(AlarmManager::class.java)?.nextAlarmClock } catch (_: Exception) { null }

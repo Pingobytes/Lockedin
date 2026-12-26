@@ -27,8 +27,14 @@ object Schedules {
         FocusSchedule("", "Morning", 6 * 60, 8 * 60, 0b0011111),
     )
 
-    fun all(): List<FocusSchedule> = try {
-        val a = JSONArray(App.settings.focusSchedules)
+    @Volatile private var last: Pair<String, List<FocusSchedule>>? = null
+    /** The guard asks often, and the list changes seldom: read the text again only when it is not the same. */
+    fun all(): List<FocusSchedule> {
+        val raw = App.settings.focusSchedules
+        return last?.takeIf { it.first == raw }?.second ?: read(raw).also { last = raw to it }
+    }
+    private fun read(raw: String): List<FocusSchedule> = try {
+        val a = JSONArray(raw)
         (0 until a.length()).map { i ->
             val o = a.getJSONObject(i)
             FocusSchedule(o.optString("id"), o.optString("name", "Focus"), o.optInt("start"), o.optInt("end"), o.optInt("days", 0x7F), o.optBoolean("on", true))

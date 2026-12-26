@@ -86,7 +86,7 @@ object Dates {
     // ------------------------------------------------------------------ the notice
 
     private var last = 0L
-    /** The guard service calls this every second. */
+    /** The guard service calls this at each look (see Pace). */
     fun tick(ctx: Context) {
         val t = android.os.SystemClock.elapsedRealtime()
         if (t - last < 10_000 || list.value.isEmpty()) return

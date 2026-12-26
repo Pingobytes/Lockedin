@@ -89,7 +89,7 @@ object Night {
 
     enum class Change { NONE, STARTED, ENDED }
 
-    /** Called every second by the service. */
+    /** The service calls this at each look (see Pace). */
     fun track(): Change {
         val on = holding()
         if (on && !l.nightLive) {

@@ -17,6 +17,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
 import android.telecom.TelecomManager
 import com.lockedin.morning.App
@@ -117,6 +118,7 @@ class GuardService : AccessibilityService() {
 
     private val unlockReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) {
+            wake()
             com.lockedin.morning.core.Pickups.add()
             ui.postDelayed({ onUnlock() }, 1200)
         }
@@ -129,12 +131,68 @@ class GuardService : AccessibilityService() {
     private var lastObserve = 0L
     private var useAcc = 0.0
 
-    private val ticker = object : Runnable {
-        override fun run() {
-            try { tick() } catch (_: Exception) {}
-            ui.postDelayed(this, 1000)
-        }
+    // ------------------------------------------------------------------ when to look (see Pace)
+
+    private var planned = Pace.LIVE
+    private var liveUntil = 0L
+    private var ticking = false
+    private var wasOn = false
+    /** Seconds of use before an event cut the wait short. The next look counts them. */
+    private var carry = 0.0
+
+    private val ticker: Runnable = Runnable { look() }
+
+    private fun look() {
+        ui.removeCallbacks(ticker)
+        ticking = true
+        try { tick() } catch (_: Exception) {} finally { ticking = false }
+        // When something goes wrong here, look each second, as before.
+        planned = try { nextLook() } catch (_: Exception) { Pace.LIVE }
+        ui.postDelayed(ticker, planned)
+        val am = getSystemService(AlarmManager::class.java)
+        // The handler stands still while the phone sleeps. This alarm does not wake the phone, but it comes when something else does.
+        try { if (wasOn || planned == Pace.LIVE) am?.cancel(nudge) else am?.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + planned, "guard", nudge, ui) } catch (_: Exception) {}
     }
+    private val nudge = AlarmManager.OnAlarmListener { if (instance === this) look() }
+
+    private fun nextLook(): Long {
+        val s = App.settings; val l = App.lock
+        val up = SystemClock.elapsedRealtime(); val now = Time.now()
+        val busy = if (wasOn) holds() || watched(currentPkg) else Study.on()
+        if (busy) liveUntil = up + Pace.SETTLE
+        return Pace.wait(now, up < liveUntil, wasOn, listOf(
+            s.pausedUntil, s.observeUntil, s.holidayUntil, s.tempThrough,
+            l.focusUntil, l.breakUntil, l.passUntil, l.checkAt, l.limitPassUntil, l.scheduleSkipUntil, l.nightSkipUntil, l.releaseAt,
+            l.lessonUntil, l.mornUntil, l.studySnoozeUntil, l.mornNext, l.mornNext + 60_000L, l.mornRang + 60_000L))
+    }
+
+    /** Something holds the phone, or a time runs that ends in the middle of a minute. */
+    private fun holds() = Guard.lessonHolding() || Study.on() || Study.holding() || Morning.holding() || Morning.waiting() || Night.holding() ||
+        Guard.blockingFocus() || Passes.active() != null || Extras.rules.open.let { it != null && it.until > Time.now() }
+
+    /** The time in this app counts, or its page or its Shorts must be read. */
+    private fun watched(pkg: String): Boolean {
+        val s = App.settings
+        return pkg in s.gatedApps || pkg in Guard.limits() || pkg in BROWSERS && s.siteBlocking ||
+            s.blockShorts && pkg in Shorts.APPS || s.blockReels && pkg == "com.instagram.android"
+    }
+
+    /** Something changed: look soon, and then each second for a moment. */
+    private fun wake() {
+        val up = SystemClock.elapsedRealtime()
+        liveUntil = up + Pace.SETTLE
+        if (planned == Pace.LIVE || ticking) return
+        if (wasOn && lastTick != 0L) carry += Pace.passed(up - lastTick, planned)
+        lastTick = up
+        planned = Pace.LIVE
+        ui.removeCallbacks(ticker)
+        ui.postDelayed(ticker, 300)
+    }
+
+    private val screenReceiver = object : BroadcastReceiver() { override fun onReceive(c: Context?, i: Intent?) = wake() }
+
+    /** Settings and locks change in the app, in a widget, in a tile and in notifications. Changes by [tick] itself do not count. */
+    private val prefWatch = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> if (!ticking) wake() }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -143,6 +201,9 @@ class GuardService : AccessibilityService() {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(unlockReceiver, f, Context.RECEIVER_EXPORTED) else registerReceiver(unlockReceiver, f)
         val a = IntentFilter(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(alarmReceiver, a, Context.RECEIVER_EXPORTED) else registerReceiver(alarmReceiver, a)
+        registerReceiver(screenReceiver, IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
+        App.settings.sp.registerOnSharedPreferenceChangeListener(prefWatch)
+        App.lock.sp.registerOnSharedPreferenceChangeListener(prefWatch)
         Morning.observe(this)
         // This service starts after the phone does: set the cook timers again.
         com.lockedin.morning.core.CookAlarms.rearm(applicationContext)
@@ -161,7 +222,11 @@ class GuardService : AccessibilityService() {
             runCatching { GateTrials.check() }
         }
         ui.removeCallbacksAndMessages(null)
+        try { getSystemService(AlarmManager::class.java)?.cancel(nudge) } catch (_: Exception) {}
+        App.settings.sp.unregisterOnSharedPreferenceChangeListener(prefWatch)
+        App.lock.sp.unregisterOnSharedPreferenceChangeListener(prefWatch)
         if (registered) {
+            try { unregisterReceiver(screenReceiver) } catch (_: Exception) {}
             try { unregisterReceiver(unlockReceiver) } catch (_: Exception) {}
             try { unregisterReceiver(alarmReceiver) } catch (_: Exception) {}
         }
@@ -174,6 +239,8 @@ class GuardService : AccessibilityService() {
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {
         if (e == null || e.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = e.packageName?.toString() ?: return
+        // The keyboard opens often and changes nothing. The shade and the list of recent apps can bring another app to the front.
+        if (pkg !in imePkgs) wake()
         if (ignorable(pkg)) return
         val changed = pkg != currentPkg
         currentPkg = pkg
@@ -208,13 +275,18 @@ class GuardService : AccessibilityService() {
 
     private fun tick() {
         val now = SystemClock.elapsedRealtime()
-        val dt = if (lastTick == 0L) 0.0 else ((now - lastTick) / 1000.0).coerceAtMost(3.0)
+        val whole = if (lastTick == 0L) 0.0 else Pace.passed(now - lastTick, planned)
+        // Only the time of the last seconds belongs to the app in front: during a long wait there was nothing to count.
+        val dt = whole.coerceAtMost(3.0)
         lastTick = now
+        val used = whole + carry
+        carry = 0.0
         val on = screenOn()
+        wasOn = on
         if(App.lock.active)Guard.checkInterruption()
         if (now - lastObserve > 5000) { lastObserve = now; Morning.observe(this) }
         if (App.settings.nightLock || App.lock.nightLive) night(on)
-        if (App.settings.morningLock) morning(on, dt)
+        if (App.settings.morningLock) morning(on, used)
         study(on)
         sit(on, now)
         Together.tick(this, on)
@@ -223,10 +295,10 @@ class GuardService : AccessibilityService() {
         if (on) {
             val root = try { rootInActiveWindow } catch (_: Exception) { null }
             root?.packageName?.toString()?.let { if (!ignorable(it)) currentPkg = it }
-            readSite()
+            readSite(root)
             countDistraction(dt)
             if (Guard.lessonHolding()) countLockTime(dt)
-            checkShorts()
+            checkShorts(root)
             enforce()
         } else {
             lockAcc = 0.0
@@ -345,10 +417,10 @@ class GuardService : AccessibilityService() {
     private var currentUrl = ""
     private val launcher by lazy { runCatching { packageManager.resolveActivity(android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName }.getOrNull().orEmpty() }
     /** Reads the browser's address bar. Skips it while you are typing in it. */
-    private fun readSite() {
+    private fun readSite(root: AccessibilityNodeInfo?) {
         val ids = BROWSERS[currentPkg]
         if (ids == null || !App.settings.siteBlocking && Extras.rules.open == null) { currentSite = null; currentUrl = ""; return }
-        val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return
+        if (root == null) return
         var url: String? = null
         for (id in ids) {
             val n = try { root.findAccessibilityNodeInfosByViewId(id).firstOrNull() } catch (_: Exception) { null } ?: continue
@@ -533,7 +605,7 @@ class GuardService : AccessibilityService() {
     }
 
     /** Optional: leave YouTube Shorts / Instagram Reels as soon as they open. */
-    private fun checkShorts() {
+    private fun checkShorts(root: AccessibilityNodeInfo?) {
         if(currentPkg in App.settings.essentialApps || RuleCheck.temporary(currentPkg)) return
         val s = App.settings
         val pkg = currentPkg
@@ -546,7 +618,7 @@ class GuardService : AccessibilityService() {
         val now = SystemClock.elapsedRealtime()
         if (now - lastShortsCheck < 900) return
         lastShortsCheck = now
-        val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return
+        if (root == null) return
         val hit = ids.any { id -> try { root.findAccessibilityNodeInfosByViewId(id).any { it.isVisibleToUser } } catch (_: Exception) { false } }
         if (hit) {
             performGlobalAction(GLOBAL_ACTION_BACK)

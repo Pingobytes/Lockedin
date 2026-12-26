@@ -114,7 +114,7 @@ object Together {
 
     @Volatile private var asking = false
     private var lastAsk = 0L
-    /** The guard service calls this every second. */
+    /** The guard service calls this at each look (see Pace). */
     fun tick(ctx: Context, screenOn: Boolean) {
         keep()
         if (!open() || asking) return

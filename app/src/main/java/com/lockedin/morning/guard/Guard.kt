@@ -247,7 +247,7 @@ object Guard {
     // ------------------------------------------------------------------ daily limits
 
     /** Minutes a day per app or site key. */
-    fun limits(): Map<String, Int> = s.appLimits.split(";").mapNotNull {
+    fun limits(): Map<String, Int> = s.appLimits.ifEmpty { return emptyMap() }.split(";").mapNotNull {
         val i = it.lastIndexOf('='); if (i <= 0) null else it.substring(0, i) to (it.substring(i + 1).toIntOrNull() ?: return@mapNotNull null)
     }.filter { it.second > 0 }.toMap()
 
