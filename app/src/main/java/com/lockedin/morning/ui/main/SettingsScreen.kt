@@ -141,6 +141,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal fun settingsSection(route: String): Sec? =
+    Sec.entries.firstOrNull { route == "settings/${it.name}" }
+
 /** Settings reads that recompose this scope when any setting changes. */
 @Composable
 private fun live(): Settings {
@@ -178,7 +181,16 @@ fun SettingsScreen(onBack: () -> Unit, start: String? = null, onLetter: () -> Un
     var openName by rememberSaveable(start) { mutableStateOf(start) }
     val still = com.lockedin.morning.ui.theme.LowMotion.current
     val open = openName?.let { n -> Sec.entries.firstOrNull { it.name == n } }
-    BackHandler(enabled = open != null && start == null) { openName = null }
+    // Moving from a blocker to another settings section should preserve the original page.
+    var returnTo by rememberSaveable(start) { mutableStateOf<String?>(null) }
+    val back: () -> Unit = {
+        if (returnTo != null) {
+            openName = returnTo
+            returnTo = null
+        } else if (open != null && start == null) openName = null
+        else onBack()
+    }
+    BackHandler(enabled = returnTo != null || (open != null && start == null), onBack = back)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -186,7 +198,7 @@ fun SettingsScreen(onBack: () -> Unit, start: String? = null, onLetter: () -> Un
             TopAppBar(
                 title = { Text(open?.title ?: "Settings", style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = { if (open != null && start == null) openName = null else onBack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                    IconButton(onClick = back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
                 },
                 actions = { com.lockedin.morning.ui.video.PageVideo(if (open == null) "settings" else "settings/${open.name}") },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -205,7 +217,15 @@ fun SettingsScreen(onBack: () -> Unit, start: String? = null, onLetter: () -> Un
             modifier = Modifier.fillMaxSize().padding(pad),
             label = "settings",
         ) { sec ->
-            if (sec == null) Home(onLetter) { openName = it.name } else Detail(sec)
+            if (sec == null) Home(onLetter) { openName = it.name }
+            else Detail(sec) { route ->
+                val section = settingsSection(route)
+                if (section == null) MainActivity.openRoute.value = route
+                else if (section != sec) {
+                    returnTo = sec.name
+                    openName = section.name
+                }
+            }
         }
     }
 }
@@ -350,7 +370,7 @@ private fun daysLabel(mask: Int): String = when (mask and 0x7F) {
 // ---------- Detail pages ----------
 
 @Composable
-private fun Detail(sec: Sec) {
+private fun Detail(sec: Sec, onStatus: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp)) {
         item {
             when (sec) {
@@ -369,7 +389,7 @@ private fun Detail(sec: Sec) {
                 Sec.PRIVACY -> PrivacyPage()
                 Sec.BANK -> BankPage()
                 Sec.INSTEAD -> InsteadPage()
-                Sec.BLOCK -> BlockPage()
+                Sec.BLOCK -> BlockPage(onStatus)
                 Sec.LOOK -> { Card(null) { ThemePicker() }; YoursFoot(com.lockedin.morning.learn.Yours.Page.Today) { MainActivity.openRoute.value = it }; WidgetCard() }
                 Sec.PAUSE -> PausePage()
                 Sec.PERMS -> Permissions()
@@ -793,10 +813,10 @@ private fun BankPage() {
 }
 
 @Composable
-private fun BlockPage() {
+private fun BlockPage(onStatus: (String) -> Unit) {
     val s = live()
     val state = currentRestrictions()
-    RestrictionCard(state) { MainActivity.openRoute.value = it }
+    RestrictionCard(state, onStatus)
     Card("Saved preferences") {
         SwitchRow("Block YouTube Shorts", s.blockShorts, "Applies to YouTube and YouTube Morphe. Regular videos stay available.") { s.blockShorts = it }
         SwitchRow("Block Instagram Reels", s.blockReels, "May stop working when Instagram updates.") { s.blockReels = it }

@@ -30,6 +30,13 @@ class NavigationTest {
         assertEquals(RestrictionState.OFF, restrictionState(false, true, true, true, false))
     }
 
+    @Test fun blockerLinksResolveToLocalSettingsOrRuleReview() {
+        assertEquals(Sec.PERMS, settingsSection(RestrictionState.DISCONNECTED.route))
+        assertEquals(Sec.PAUSE, settingsSection(RestrictionState.PAUSED.route))
+        assertEquals(Sec.SCHED, settingsSection(RestrictionState.QUIET.route))
+        assertNull(settingsSection(RestrictionState.OFF.route))
+    }
+
     @Test fun explainPausesAndMissingPermissions() {
         assertEquals(RestrictionState.OBSERVING, restrictionState(true, true, true, false, true))
         assertEquals(RestrictionState.PAUSED, restrictionState(true, false, true, false, true))

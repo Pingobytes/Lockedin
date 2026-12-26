@@ -68,7 +68,7 @@ object WhatsNew {
 
     /** Newest first. */
     val NOTES = listOf(
-        Note(161, listOf(
+        Note(162, listOf(
             Item("🧰", "Study desk", "Find tools by category, search with several words and use the bookmark to pin a favourite.", "desk/home"),
             Item("🚫", "Shorts & Reels", "Open Shorts from Today. See which apps are covered and what to check if blocking is off.", "settings/BLOCK"),
         )),
