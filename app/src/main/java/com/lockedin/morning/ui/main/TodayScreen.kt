@@ -133,8 +133,7 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
     val streak by produceState<Progress.Streak?>(null, today) { value = Progress.streak().also { Progress.noteStreak(it.days) } }
     val season = Year.season(Time.todayDate())
     val yearNew = watch { season != null && App.settings.yearSeen < season }
-    val paused = watch { App.settings.pausedUntil } > now
-    val quiet = remember(now / 30000, paused) { Guard.inWorkHours() }
+    val restrictions = currentRestrictions()
     val focusUntil = watch(App.lock) { App.lock.focusUntil }
     val guardOn = remember(now) { GuardService.isRunning() }
     val waitingFor = remember(now) { com.lockedin.morning.guard.Morning.run { if (guardOn && waiting()) nextAlarm() else 0L } }
@@ -181,11 +180,22 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
         LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = pad.calculateBottomPadding() + 28.dp)) {
             item { Top(min, streak, plan, onSettings) { onGrow("timetable") } }
             fun part(top: Int = 14, content: @Composable () -> Unit) = item { Box(Modifier.padding(start = 20.dp, end = 20.dp, top = top.dp)) { content() } }
-            part { AppCard(Modifier.fillMaxWidth()) { NowStep(plan, min, today, onReview, onGrow) } }
-            if (!guardOn) part { Banner("Locked In is off", "Turn on the accessibility service, so that the lesson, the pause and focus work.", tone.Rose, "Turn on") { openAccessibility(ctx) } }
-            if (paused) part {
-                Banner("Paused", "No lock, pause or blocking for another ${Time.hm(((App.settings.pausedUntil - now) / 1000).coerceAtLeast(60))}.", tone.Gold, "Resume") { Guard.resume() }
-            } else if (quiet) part { Banner("Quiet hours", "No lesson, pause or reminders until ${Time.hhmm(App.settings.workEndMin)}.", tone.Sky, null) {} }
+            part(2) {
+                AppCard(Modifier.fillMaxWidth()) {
+                    val goal = watch { App.settings.dailyXpGoal }.coerceAtLeast(1)
+                    val xp = today?.xp ?: 0
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("UP NEXT", Modifier.weight(1f), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                        Text("$xp / $goal XP", color = extra.muted, style = MaterialTheme.typography.labelMedium)
+                        Spacer(Modifier.width(8.dp))
+                        Bar(xp.toFloat() / goal, Modifier.width(56.dp), height = 6.dp)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    NowStep(plan, min, today, onReview, onGrow)
+                }
+            }
+            if (!simple) part(8) { TodayActions(onGrow) }
+            if (restrictions != RestrictionState.READY) part(8) { RestrictionCard(restrictions, onGrow) }
             if (waitingFor > 0) part {
                 val t = java.time.Instant.ofEpochMilli(waitingFor).atZone(Time.zone())
                 Banner("Morning lock is waiting", "You have another alarm at ${Time.hhmm(t.hour * 60 + t.minute)}. The lock starts after it.", tone.Gold, null) {}
@@ -273,10 +283,10 @@ private fun Top(min: Int, streak: Progress.Streak?, plan: Timetable.Plan, onSett
     val mine = classes.filter { it.on(dow) }.sortedBy { it.start }
     val spans = mine.map { Span(it.start, it.end, tint(it.name, classes), true) } + plan.blocks.map { Span(it.start, it.end, tint(it.need.name.substringAfter(' ').substringBefore(':'), classes), false) }
     val words = (mine.filter { it.start > min }.map { it.start to it.name } + plan.blocks.filter { it.start > min }.map { it.start to it.need.name.substringAfter(' ') }).minByOrNull { it.first }
-    SkyScene(min, spans, Modifier.fillMaxWidth().height(if (words == null) 252.dp else 284.dp).clickable(onClick = onPlan).semantics { contentDescription = "Your day. " + (words?.let { "Next: ${it.second} at ${Time.hhmm(it.first)}" } ?: "") }) {
+    SkyScene(min, spans, Modifier.fillMaxWidth().height(if (words == null) 214.dp else 244.dp).clickable(onClick = onPlan).semantics { contentDescription = "Your day. " + (words?.let { "Next: ${it.second} at ${Time.hhmm(it.first)}" } ?: "") }) {
         Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(Time.todayDate().format(DateTimeFormatter.ofPattern("EEEE d MMMM")), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.9f), modifier = Modifier.weight(1f))
+                Text(Time.todayDate().format(DateTimeFormatter.ofPattern("EEE, d MMMM")), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.9f), modifier = Modifier.weight(1f))
                 val n = streak?.days ?: 0
                 Row(Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.2f)).padding(start = 8.dp, end = 12.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.LocalFireDepartment, "Days in a row", Modifier.size(19.dp), tint = if (streak?.doneToday == true) Brand.Flame else Color.White.copy(alpha = 0.75f))
@@ -327,8 +337,8 @@ private fun NowStep(plan: Timetable.Plan, min: Int, today: DayStat?, onReview: (
             Guard.resumeVideo(ctx, saved.video)
         })
         if (b != null && b.start <= min + 5) add(block(b))
-        if (!passed && !active && !doneToday) add(Step("Today’s lesson", nextVideo?.let { "Next in your queue: ${it.title}" } ?: "A video of ${range.label}, then a short quiz.", "Start lesson") { if (lockOn) confirm = true else Guard.startLesson(ctx) })
-        if (due > 0) add(Step(if (due == 1) "1 card is due" else "$due cards are due", "You are about to forget them. ${maxOf(1, minOf(due, 30) / 5)} min keeps them.", "Review cards", onReview))
+        if (!passed && !active && !doneToday) add(Step("Today’s lesson", nextVideo?.let { "Next in your queue: ${it.title}" } ?: "${range.label} of video, then a short quiz.", "Start lesson") { if (lockOn) confirm = true else Guard.startLesson(ctx) })
+        if (due > 0) add(Step(if (due == 1) "1 card is due" else "$due cards are due", "Plan about ${maxOf(1, minOf(due, 30) / 5)} min for this review.", "Review cards", onReview))
         if (daily && leftSec > 0 && b == null) add(Step("Study ${(leftSec + 59) / 60} min", Study.label(chosenSubject()).substringAfter(' '), "Study now") { pick(chosenSubject(), 0); onGrow("study") })
         if (!passed && !active && doneToday && saved == null) add(Step("You skipped the lesson", "It still counts if you do it today.", "Do it now") { Guard.startLesson(ctx, locking = false) })
         if (b != null && b.start > min + 5) add(block(b).let { Step(it.title, "Planned at ${Time.hhmm(b.start)}. You can start early.", "Start early", it.go) })
@@ -342,6 +352,7 @@ private fun NowStep(plan: Timetable.Plan, min: Int, today: DayStat?, onReview: (
             TextButton(onClick = { Guard.startLesson(ctx, locking = false) }, contentPadding = PaddingValues(0.dp)) { Text("Do another lesson") }
         } else {
             Text(x.title, style = MaterialTheme.typography.headlineMedium, maxLines = 2)
+            Spacer(Modifier.height(3.dp))
             Text(x.text, style = MaterialTheme.typography.bodyMedium, color = extra.muted, maxLines = 3)
             Spacer(Modifier.height(14.dp))
             BigButton(x.button, onClick = x.go)
@@ -351,7 +362,7 @@ private fun NowStep(plan: Timetable.Plan, min: Int, today: DayStat?, onReview: (
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text("Start the lesson?") },
-        text = { Text("This locks your phone to the lesson until you pass. You can always hold to exit.") },
+        text = { Text("This locks your phone to the lesson until you pass. Tap exit three times to leave, or hold for options.") },
         confirmButton = { TextButton(onClick = { confirm = false; Guard.startLesson(ctx) }) { Text("Start") } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Not now") } },
     )

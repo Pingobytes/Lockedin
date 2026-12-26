@@ -84,11 +84,11 @@ internal fun Choices(names: List<String>, chosen: String, select: (String) -> Un
 
 @Composable
 internal fun DLink(title: String, detail: String, click: () -> Unit) =
-    AppCard(Modifier.fillMaxWidth(), onClick = click) {
+    AppCard(Modifier.fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(15.dp), onClick = click) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(detail, color = extra.muted)
+                Text(detail, style = MaterialTheme.typography.bodyMedium, color = extra.muted)
             }
             More()
         }

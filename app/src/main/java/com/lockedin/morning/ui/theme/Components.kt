@@ -119,6 +119,7 @@ fun AppCard(
     Column(
         surface.clip(MaterialTheme.shapes.large)
             .background(color)
+            .then(if (color == extra.card) Modifier.border(1.dp, extra.stroke, MaterialTheme.shapes.large) else Modifier)
             .then(if (onClick != null && source != null) Modifier.clickable(source, null, onClick = onClick) else Modifier)
             .padding(padding),
         content = content,
@@ -128,10 +129,10 @@ fun AppCard(
 /** Rows that belong together: one surface, with a line between the rows. Use it with [LineRow]. */
 @Composable
 fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
-    Column(modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(extra.card).padding(vertical = 4.dp), content = content)
+    Column(modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(extra.card).border(1.dp, extra.stroke, MaterialTheme.shapes.large).padding(vertical = 4.dp), content = content)
 
 @Composable
-fun GroupLine(start: Dp = 54.dp) = Box(Modifier.fillMaxWidth().padding(start = start, end = 16.dp).height(1.dp).background(extra.stroke.copy(alpha = 0.6f)))
+fun GroupLine(start: Dp = 62.dp) = Box(Modifier.fillMaxWidth().padding(start = start, end = 16.dp).height(1.dp).background(extra.stroke.copy(alpha = 0.6f)))
 
 /** A row in a [Group]: an icon, one or two lines of text, and something at the end. */
 @Composable
@@ -143,10 +144,11 @@ fun LineRow(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     if (lead != null || icon != null) {
-        Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
-            if (lead != null) lead() else if (icon != null) androidx.compose.material3.Icon(icon, null, Modifier.size(24.dp), tint = if (faded) extra.muted else tint)
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp))
+            .background(if (lead == null) tint.copy(alpha = .10f) else Color.Transparent), contentAlignment = Alignment.Center) {
+            if (lead != null) lead() else if (icon != null) androidx.compose.material3.Icon(icon, null, Modifier.size(21.dp), tint = if (faded) extra.muted else tint)
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(10.dp))
     }
     Column(Modifier.weight(1f)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = if (faded) extra.muted else MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -160,16 +162,17 @@ fun LineRow(
 fun Tabs(names: List<String>, at: Int, modifier: Modifier = Modifier, onPick: (Int) -> Unit) {
     val x = animateFloatAsState(at.toFloat(), spring(stiffness = 600f, dampingRatio = 0.85f), label = "tab")
     val mark = MaterialTheme.colorScheme.primary
+    val tabSurface = extra.card
     val still = LowMotion.current
     Row(
-        modifier.fillMaxWidth().clip(CircleShape).background(extra.card).padding(4.dp).drawBehind {
+        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(extra.cardHigh).padding(4.dp).drawBehind {
             val w = size.width / names.size
-            drawRoundRect(mark, Offset(w * (if (still) at.toFloat() else x.value), 0f), Size(w, size.height), CornerRadius(size.height / 2))
+            drawRoundRect(tabSurface, Offset(w * (if (still) at.toFloat() else x.value), 0f), Size(w, size.height), CornerRadius(12.dp.toPx()))
         }.selectableGroup(),
     ) {
         names.forEachIndexed { i, n ->
-            Box(Modifier.weight(1f).clip(CircleShape).selectable(i == at, role = Role.Tab) { onPick(i) }.heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
-                Text(n, style = if (names.size > 4) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge, color = if (i == at) MaterialTheme.colorScheme.onPrimary else extra.muted, maxLines = 1)
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).selectable(i == at, role = Role.Tab) { onPick(i) }.heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
+                Text(n, style = if (names.size > 4) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge, color = if (i == at) mark else extra.muted, maxLines = 1)
             }
         }
     }
@@ -186,11 +189,11 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, second: String? = 
         Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
         if (second != null && onSecond != null) {
             Text(second, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onSecond).padding(horizontal = 6.dp, vertical = 2.dp))
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onSecond).padding(horizontal = 8.dp, vertical = 10.dp))
         }
         if (action != null && onAction != null) {
             Text(action, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onAction).padding(horizontal = 6.dp, vertical = 2.dp))
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onAction).padding(horizontal = 8.dp, vertical = 10.dp))
         }
     }
 }
@@ -214,9 +217,9 @@ fun BigButton(
             .then(if (LowMotion.current) Modifier else Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value })
             .fillMaxWidth()
             .heightIn(min = height)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(15.dp))
             .background(if (enabled) color else color.copy(alpha = 0.35f))
-            .clickable(source, null, enabled = enabled, onClick = onClick)
+            .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -292,14 +295,14 @@ fun Pill(text: String, modifier: Modifier = Modifier, color: Color = MaterialThe
 
 @Composable
 fun SelectChip(text: String, selected: Boolean, modifier: Modifier = Modifier, side: Dp = 14.dp, onClick: () -> Unit) {
-    val bg = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else extra.card
+    val bg = if (selected) MaterialTheme.colorScheme.primary else extra.card
     val stroke = if (selected) MaterialTheme.colorScheme.primary else extra.stroke
     Box(
-        modifier.clip(RoundedCornerShape(14.dp)).background(bg).border(1.5.dp, stroke, RoundedCornerShape(14.dp))
+        modifier.clip(CircleShape).background(bg).border(1.dp, stroke, CircleShape).heightIn(min = 44.dp)
             .semantics { this.selected = selected }.clickable(onClick = onClick).padding(horizontal = side, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        PicText(text, style = MaterialTheme.typography.labelLarge, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+        PicText(text, style = MaterialTheme.typography.labelLarge, color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
     }
 }
 

@@ -25,9 +25,10 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun DeskBar(simple: Boolean, open: (String) -> Unit, learn: () -> Unit) {
     val ctx = LocalContext.current
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { open("desk/home") }) { Text("Study desk") }
+            if (simple) TextButton(onClick = { open("desk/home") }) { Text("Study desk") }
+            else TextButton(onClick = { open("desk/rules") }) { Text("Rules") }
             TextButton(onClick = { App.settings.oneCard = !simple }) {
                 Text(if (simple) "Full Today" else "One card")
             }
@@ -176,7 +177,10 @@ internal fun Desk(page: String, back: () -> Unit, open: (String) -> Unit) {
         com.lockedin.morning.ui.puzzle.PuzzleRoom(page.substringAfter('-', ""), back, open)
         return
     }
-    val prefs = Workflows.local
+    if (page !in deskPages) {
+        DeskDirectory(back, open)
+        return
+    }
     LifePage(deskPages[page]?.first ?: "Study desk", back) {
         // Text, links and headings all start at the left edge.
         androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
@@ -264,81 +268,6 @@ internal fun Desk(page: String, back: () -> Unit, open: (String) -> Unit) {
                 checklist("pauseAudioChange", "Pause on audio device changes", true)
                 checklist("clearPlayer", "Start with player controls hidden")
                 DText("Tap the picture for playback controls. Emergency access stays visible.")
-            }
-            else -> {
-                LaunchedEffect(Unit) { com.lockedin.morning.learn.way.Way.load() }
-                if (!prefs.getString("next", "").isNullOrBlank()) {
-                    DLink(
-                        "Resume · " +
-                            prefs.getString("assignment", "").orEmpty().ifBlank { "Assignment" },
-                        "Done · " +
-                            prefs.getString("done", "") +
-                            "\nNext · " +
-                            prefs.getString("next", ""),
-                    ) {
-                        open("desk/draft")
-                    }
-                }
-                var search by rememberSaveable { mutableStateOf("") }
-                DField("Find a tool", search) { search = it }
-                val workspace = watch { App.settings.workspace }
-                val pinned = watch { App.settings.deskPins }
-                val basic =
-                    listOf(
-                        "access",
-                        "plan",
-                        "genres",
-                        "queue",
-                        "offline",
-                        "term",
-                        "projects",
-                        "draft",
-                        "mock",
-                        "appeals",
-                        "questions",
-                        "explain",
-                        "subjects",
-                        "creators",
-                        "group",
-                        "coach",
-                        "share",
-                        "session",
-                        "quiet",
-                        "passes",
-                        "rules",
-                        "reviewlab",
-                        "reviews",
-                        "repair",
-                        "concept",
-                        "motion",
-                        "sport",
-                        "lab",
-                        "games",
-                        "city",
-                        "schedules",
-                        "habit",
-                        "pair",
-                        "language",
-                        "field",
-                        "design",
-                        "vault",
-                        "data",
-                    )
-                val preferred =
-                    when (workspace) {
-                        "Coach" -> listOf("pair", "motion", "lab", "mock", "appeals")
-                        "Creator" -> listOf("design", "draft", "lab", "field", "language")
-                        else -> emptyList()
-                    }
-                val ordered = (listOf("access", "layout") + pinned + preferred + basic + deskPages.keys).distinct()
-                ordered
-                    .mapNotNull { id -> deskPages[id]?.let { id to it } }
-                    .filter { (id, info) -> (info.first + " " + info.second).contains(search, true) && com.lockedin.morning.learn.way.Way.allowed("desk/$id") }
-                    .forEach { (key, info) -> DLink(info.first, info.second) { open("desk/$key") } }
-                if ("Running pace".contains(search, true))
-                    DLink("Running pace", "Adjust the speed inside a live race") {
-                        open("studio/solve-running-pace")
-                    }
             }
         }
         if (page.isNotEmpty()) com.lockedin.morning.ui.way.OftenNext("desk/$page", open)

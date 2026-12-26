@@ -161,7 +161,7 @@ internal enum class Sec(val title: String, val icon: ImageVector, val group: Str
     LIMITS("Daily limits", Icons.Rounded.HourglassBottom, "Focus", "minutes apps time"),
     INSTEAD("Instead of that", Icons.Rounded.SwapHoriz, "Focus", "scroll alternative block small things replace"),
     BANK("Screen-time bank", Icons.Rounded.Savings, "Focus", "earn minutes screen"),
-    BLOCK("Shorts & Reels", Icons.Rounded.Block, "Focus", "shorts reels youtube instagram"),
+    BLOCK("Shorts & Reels", Icons.Rounded.Block, "Focus", "shorts reels youtube morphe instagram blocker"),
     STRICT("Strict mode", Icons.Rounded.Lock, "Focus", "exit type wait"),
     LOOK("Appearance", Icons.Rounded.Palette, "Personal", "theme dark light colour color widget sky"),
     FRIENDS("Friends", Icons.Rounded.Group, "Personal", "social league cheer partner name emoji"),
@@ -175,7 +175,8 @@ internal enum class Sec(val title: String, val icon: ImageVector, val group: Str
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit, start: String? = null, onLetter: () -> Unit = {}) {
-    var openName by rememberSaveable { mutableStateOf(start) }
+    var openName by rememberSaveable(start) { mutableStateOf(start) }
+    val still = com.lockedin.morning.ui.theme.LowMotion.current
     val open = openName?.let { n -> Sec.entries.firstOrNull { it.name == n } }
     BackHandler(enabled = open != null && start == null) { openName = null }
 
@@ -196,7 +197,10 @@ fun SettingsScreen(onBack: () -> Unit, start: String? = null, onLetter: () -> Un
             targetState = open,
             transitionSpec = {
                 val dir = if (targetState != null) 1 else -1
-                (fadeIn() + slideInHorizontally { dir * it / 8 }) togetherWith fadeOut()
+                if (still) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+                else (fadeIn(androidx.compose.animation.core.tween(115)) +
+                    slideInHorizontally(androidx.compose.animation.core.tween(140)) { dir * it / 16 }) togetherWith
+                    fadeOut(androidx.compose.animation.core.tween(90))
             },
             modifier = Modifier.fillMaxSize().padding(pad),
             label = "settings",
@@ -219,6 +223,12 @@ private fun Home(onLetter: () -> Unit, onOpen: (Sec) -> Unit) {
         val hits = if (find.isBlank()) null else Sec.entries.filter { x -> (x.title + " " + x.words).split(" ").any { it.startsWith(find.trim(), true) } || x.title.contains(find.trim(), true) }
         if (hits == null) {
             item { StatusCard() }
+            item {
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SettingsTile(Sec.BLOCK, Modifier.weight(1f), onOpen)
+                    SettingsTile(Sec.STRICT, Modifier.weight(1f), onOpen)
+                }
+            }
             item { ProBanner() }
         }
         // The letter has its own page, so the search shows it here.
@@ -237,6 +247,15 @@ private fun Home(onLetter: () -> Unit, onOpen: (Sec) -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SettingsTile(sec: Sec, modifier: Modifier, onOpen: (Sec) -> Unit) {
+    AppCard(modifier, padding = PaddingValues(14.dp), onClick = { onOpen(sec) }) {
+        Icon(sec.icon, null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(8.dp))
+        Text(sec.title, style = MaterialTheme.typography.titleSmall)
     }
 }
 
@@ -263,24 +282,7 @@ private fun ProBanner() {
 /** Shows what Locked In is doing right now, at the top of Settings. */
 @Composable
 private fun StatusCard() {
-    val s = live()
-    val (title, text, color) = when {
-        !GuardService.isRunning() -> Triple("Not running", "Turn on the accessibility service in Permissions.", tone.Rose)
-        s.isPaused() -> Triple("Paused", "No lesson lock, gate or blocking until you resume.", tone.Gold)
-        Guard.inWorkHours() -> Triple("Quiet hours", "Nothing will bother you until ${Time.hhmm(s.workEndMin)}.", tone.Sky)
-        else -> Triple("Active", "The lesson, the gate and your blockers are on.", tone.Mint)
-    }
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(color.copy(alpha = 0.13f)).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = color)
-            Text(text, style = MaterialTheme.typography.bodySmall)
-        }
-    }
+    RestrictionCard(currentRestrictions()) { MainActivity.openRoute.value = it }
 }
 
 /** Short live summary for a tile, plus on/off (null when the tile has no on/off state). */
@@ -308,9 +310,17 @@ private fun summary(sec: Sec): Pair<String, Boolean?> {
         Sec.PRIVACY -> "Policy and your data" to null
         Sec.INSTEAD -> com.lockedin.morning.learn.Instead.list().size.let { n -> (if (n == 0) "None set" else if (n == 1) "1 idea" else "$n ideas") to (n > 0) }
         Sec.BANK -> (if (s.bankEnabled) "${s.bankFreeMin} free min a day" else "Off") to s.bankEnabled
-        Sec.BLOCK -> (listOfNotNull("Shorts".takeIf { s.blockShorts }, "Reels".takeIf { s.blockReels }).joinToString(" + ").ifEmpty { "Off" }) to (s.blockShorts || s.blockReels)
+        Sec.BLOCK -> {
+            val selected = listOfNotNull("Shorts".takeIf { s.blockShorts }, "Reels".takeIf { s.blockReels })
+            val state = currentRestrictions()
+            when {
+                selected.isEmpty() -> "Off" to false
+                state != RestrictionState.READY -> state.title to false
+                else -> (selected.joinToString(" + ") + " selected") to true
+            }
+        }
         Sec.LOOK -> "${Themes.MODES.firstOrNull { it.first == s.themeMode }?.second ?: "System"}, ${if (s.accent == "dynamic") "Wallpaper" else Themes.accent(s.accent).name}" to null
-        Sec.PAUSE -> (if (s.isPaused()) "Paused" else "Running") to !s.isPaused()
+        Sec.PAUSE -> (if (s.isPaused()) "Paused" else "No pause set") to !s.isPaused()
         Sec.PERMS -> {
             val list = permStates(ctx)
             val ok = list.count { it }
@@ -784,11 +794,17 @@ private fun BankPage() {
 
 @Composable
 private fun BlockPage() {
-    Card(null) {
-        val s = live()
-        SwitchRow("Block YouTube Shorts", s.blockShorts, "Leaves the Shorts player as soon as it opens. Works in YouTube and YouTube Morphe.") { s.blockShorts = it }
+    val s = live()
+    val state = currentRestrictions()
+    RestrictionCard(state) { MainActivity.openRoute.value = it }
+    Card("Saved preferences") {
+        SwitchRow("Block YouTube Shorts", s.blockShorts, "Applies to YouTube and YouTube Morphe. Regular videos stay available.") { s.blockShorts = it }
         SwitchRow("Block Instagram Reels", s.blockReels, "May stop working when Instagram updates.") { s.blockReels = it }
-        Hint("Experimental. These need the accessibility service.")
+        Hint("Your choices are saved even when restrictions are off.")
+    }
+    Card("Current status") {
+        BlockerSummary(state)
+        Hint("Experimental. An app update can change how Locked In detects a short video.")
     }
 }
 
@@ -848,7 +864,10 @@ private fun PausePage() {
     val ctx = LocalContext.current
     Card(null) {
         val s = live()
-        if (s.isPaused()) {
+        val now = rememberNow(5_000)
+        if (s.observeUntil > now) {
+            RestrictionCard(RestrictionState.OBSERVING) { MainActivity.openRoute.value = it }
+        } else if (s.pausedUntil > now) {
             Text("Paused until ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(s.pausedUntil)}.",
                 style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 6.dp))
             GhostButton("Resume now", color = tone.Mint) { Guard.resume() }

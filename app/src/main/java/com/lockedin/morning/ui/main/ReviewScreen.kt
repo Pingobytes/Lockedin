@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bolt
@@ -168,7 +169,12 @@ fun ReviewScreen(pad: PaddingValues, onOpen: (String) -> Unit) {
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = pad.calculateBottomPadding() + 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { Text("Study", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.statusBarsPadding().padding(top = 12.dp)) }
+        item {
+            TabHeading("Study", "$total cards · $done min today") {
+                HeaderButton(Icons.Rounded.GridView, "Study desk") { onOpen("desk/home") }
+                HeaderButton(Icons.Rounded.Add, "Quick add") { onOpen("add") }
+            }
+        }
         item { FindBar { onOpen("find") } }
         result?.let { (n, right) ->
             item { Banner(if (n == 0) "Nothing is due" else "$right of $n right", if (n == 0) "Your cards come back when it is time." else "+${right * 2 + (n - right)} XP. The others come back soon.", tone.Mint, null) {} }

@@ -132,7 +132,7 @@ fun MainScaffold() {
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
                     if (showBar) NavigationBar(
-                        modifier = Modifier.clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+                        modifier = Modifier.clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)),
                         containerColor = extra.card, tonalElevation = 0.dp
                     ) {
                         TABS.filter{it.route !in hidden || it.route=="today" || it.route==route}.forEach { t ->
@@ -147,9 +147,9 @@ fun MainScaffold() {
                                 }) },
                                 label = { Text(com.lockedin.morning.learn.Workflows.local.getString("tab."+t.route,"").orEmpty().ifBlank{t.label},maxLines=1) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                                     unselectedIconColor = extra.muted, unselectedTextColor = extra.muted,
                                 ),
                             )
@@ -160,10 +160,10 @@ fun MainScaffold() {
               com.lockedin.morning.ui.theme.Box(Modifier.fillMaxSize()) {
                 NavHost(
                     nav, startDestination = "today", modifier = Modifier.fillMaxSize(),
-                    enterTransition = { if (still) EnterTransition.None else fadeIn(tween(185)) + slideInHorizontally(tween(210)) { minOf(it / 16, far) } },
-                    exitTransition = { if (still) ExitTransition.None else fadeOut(tween(125)) + slideOutHorizontally(tween(170)) { -minOf(it / 26, far) } },
-                    popEnterTransition = { if (still) EnterTransition.None else fadeIn(tween(170)) + slideInHorizontally(tween(190)) { -minOf(it / 26, far) } },
-                    popExitTransition = { if (still) ExitTransition.None else fadeOut(tween(135)) + slideOutHorizontally(tween(180)) { minOf(it / 16, far) } },
+                    enterTransition = { if (still) EnterTransition.None else fadeIn(tween(115)) + slideInHorizontally(tween(140)) { minOf(it / 16, far) } },
+                    exitTransition = { if (still) ExitTransition.None else fadeOut(tween(90)) + slideOutHorizontally(tween(115)) { -minOf(it / 26, far) } },
+                    popEnterTransition = { if (still) EnterTransition.None else fadeIn(tween(115)) + slideInHorizontally(tween(140)) { -minOf(it / 26, far) } },
+                    popExitTransition = { if (still) ExitTransition.None else fadeOut(tween(85)) + slideOutHorizontally(tween(115)) { minOf(it / 16, far) } },
                 ) {
                     composable("today") { TodayScreen(pad, onGrow = { nav.navigate(it) }, onSettings = { nav.navigate("settings") }, onReview = { nav.goTab("review") }, onLearn = { nav.goTab("learn") }) }
                     composable("learn") { LearnScreen(pad, onOpen = { nav.navigate(it) { launchSingleTop = true } }, onNote = { nav.navigate("note") }, onPhoto = { nav.navigate("photo") }, onVideo = { nav.navigate("video/$it") }) }

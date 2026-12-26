@@ -24,14 +24,6 @@ import java.time.Instant
 internal fun RuleBanner(open: (String) -> Unit) {
     val s = App.settings
     val receipt = watch { s.changedRules }
-    val review = watch { s.ruleReview }
-    val observation = watch { s.observeUntil }
-    if (review.isNotBlank() && !watch { s.enabled })
-        DLink("Review restrictions · off", review) { open("desk/rules") }
-    if (observation > Time.now())
-        DLink("Observation only", "Gates paused · ${s.observedOpens} selected app opens") {
-            open("desk/rules")
-        }
     if (receipt.isNotBlank()) {
         DText(receipt)
         Row {

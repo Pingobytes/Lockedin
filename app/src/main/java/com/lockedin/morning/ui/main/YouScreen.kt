@@ -82,14 +82,14 @@ import java.util.Locale
 fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit = {}, onYear: () -> Unit = {}, onResults: () -> Unit = {}, onCalm: () -> Unit = {}, onLetter: () -> Unit = {}) {
     val ctx = LocalContext.current
     val days = App.db.days()
-    val totalXp by days.totalXp().collectAsState(0)
-    val watchSec by days.totalWatch().collectAsState(0L)
-    val backOuts by days.totalBackOuts().collectAsState(0)
-    val focus by days.totalFocus().collectAsState(0)
-    val reviews by days.totalReviews().collectAsState(0)
+    val totalXp by remember(days) { days.totalXp() }.collectAsState(0)
+    val watchSec by remember(days) { days.totalWatch() }.collectAsState(0L)
+    val backOuts by remember(days) { days.totalBackOuts() }.collectAsState(0)
+    val focus by remember(days) { days.totalFocus() }.collectAsState(0)
+    val reviews by remember(days) { days.totalReviews() }.collectAsState(0)
     val lessons by remember { App.db.videos().doneCount() }.collectAsState(0)
     val from112 = remember { Time.daysAgo(7L * 16 - 1) }
-    val history by days.since(from112).collectAsState(emptyList())
+    val history by remember(days) { days.since(from112) }.collectAsState(emptyList())
     val from7 = remember { Time.daysAgo(6) }
     val appTimes by remember { App.db.appTime().since(from7) }.collectAsState(emptyList())
     val events by remember { App.db.events().recent(30) }.collectAsState(emptyList())
@@ -115,13 +115,13 @@ fun YouScreen(pad: PaddingValues, onSettings: () -> Unit, onReport: () -> Unit =
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            Climb(lvl.fraction, Time.minuteOfDay(), Modifier.fillMaxWidth().height(340.dp)) {
+            Climb(lvl.fraction, Time.minuteOfDay(), Modifier.fillMaxWidth().height(264.dp)) {
                 Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(name.ifBlank { "You" }, style = MaterialTheme.typography.titleLarge, color = Color.White, modifier = Modifier.weight(1f))
                         IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, "Settings", tint = Color.White) }
                     }
-                    Text("Level ${lvl.level}", style = MaterialTheme.typography.displaySmall, color = Color.White)
+                    Text("Level ${lvl.level}  ·  $totalXp XP", style = MaterialTheme.typography.headlineLarge, color = Color.White)
                     Text("${lvl.xpForLevel - lvl.xpInLevel} XP to level ${lvl.level + 1}", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
                 }
             }

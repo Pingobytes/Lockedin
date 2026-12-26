@@ -4,6 +4,12 @@ Locked In turns your phone into a teacher. Each morning, your first unlock opens
 
 Try [Emergency exit](#emergency-exit) before enabling restrictions. The study tools also work with restrictions off.
 
+## Find your way
+
+The full **Today** view puts your next activity and XP goal above four shortcuts. **Study desk** opens your tools, **Timer** opens a study session, **Shorts** opens the video blockers, and **Find** searches across the app. In the compact view, tap **Full Today** to restore the shortcuts.
+
+In **Today → Shorts**, check **Current status** below your saved preferences. A saved switch can be on while blocking is inactive. Tap the status banner to review restrictions, check permissions or inspect a pause. Enabling saved rules can also activate scheduled locks and gates. Review them first.
+
 ## Actions
 
 Open **Today → Explore → Actions**, **Learn → Studio → Actions**, or use global search. The 500 actions are grouped into 25 sections. Bookmark any action for quick access under **Saved**.
@@ -42,7 +48,7 @@ Run `./gradlew -PsideBySide=true :app:assembleDev :app:testDevUnitTest` to build
 
 ### Study desk
 
-Open **Study desk** or search for a tool in **Find anything**. Start with **Emergency access** to check local playback without starting a lesson.
+Open **Today → Study desk**. Browse seven categories or search using words from a title and description, such as “exam photos”. Tap the bookmark beside a tool to add it to **Pinned**. Start with **Emergency access** to check local playback without starting a lesson.
 
 - **Habit experiment** lets you build one routine in short efforts. Choose **Plan → Routine, wake time and maintenance** for a different step order on limited-equipment days, a cue relative to waking or a later maintenance check. In **Today**, save each effort and pick one daily result. **Record** shows four weeks of progress and patterns you report in daily details. In **Grow → Habits**, you can also give two habits a shared cue when you often check them off on the same days.
 - **Work session** lets you set a timer or work until you deliver a result. Write what “done” means, then record steps, pause or finish whenever you like. A timed session can prompt you halfway through if you have no steps yet and remind you to save in the last minute. You can send a thought to a project for later. Open the session reviews to compare your planned goal, actual output and focus ratings. These sessions leave your phone unlocked and award no XP. A five-minute extension checks availability on an already connected phone calendar.
@@ -117,7 +123,7 @@ For a short offline session, choose **Build an offline mix**. Set a budget from 
 - When you open one, a breathing pause comes first. It grows a little each time you open the app that day. Studies of this kind of pause (the "one sec" study, PNAS 2023) show about 57% fewer opens.
 - Then you choose: **Back out** (+2 XP), **review 5 cards** to earn time, or open the app for 5, 10 or 15 minutes.
 - Time in those apps comes from your **screen-time bank**: 20 free minutes a day, +30 minutes per lesson, +1 minute per right review card.
-- Optional: block YouTube Shorts and Instagram Reels. This is experimental, because the apps can change their screens.
+- You can block Shorts in YouTube and YouTube Morphe, and Reels in Instagram. This is experimental, because the apps can change their screens.
 
 ## Focus mode
 

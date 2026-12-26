@@ -125,11 +125,11 @@ fun Onboarding() {
     DisposableEffect(Unit) { com.lockedin.morning.ui.theme.SkyBar.value = true; onDispose { com.lockedin.morning.ui.theme.SkyBar.value = false } }
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         // The sun goes up while you set up the app: it starts before sunrise, and it is high at the last step.
-        val height by androidx.compose.animation.core.animateDpAsState(if (step == 0) 300.dp else 190.dp, tween(400), label = "sky")
+        val height by androidx.compose.animation.core.animateDpAsState(if (step == 0) 240.dp else 152.dp, tween(if (com.lockedin.morning.ui.theme.LowMotion.current) 0 else 180), label = "sky")
         com.lockedin.morning.ui.main.SkyScene(390 + 440 * step / (steps.size - 1).coerceAtLeast(1), emptyList(), Modifier.fillMaxWidth().height(height)) {
             if (step == 0) Column(Modifier.statusBarsPadding().padding(start = 24.dp, top = 30.dp, end = 24.dp)) {
                 Text("Locked In", style = MaterialTheme.typography.displaySmall, color = androidx.compose.ui.graphics.Color.White)
-                Text("Turn your phone into your best teacher.", style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White)
+                Text("One lesson. A little practice. Your pace.", style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White)
             } else Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 12.dp, end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.material3.IconButton(onClick = { step-- }) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = androidx.compose.ui.graphics.Color.White) }
                 Text("Step $step of ${steps.size - 1}", style = MaterialTheme.typography.titleSmall, color = androidx.compose.ui.graphics.Color.White)
@@ -181,9 +181,9 @@ private fun Welcome(next: () -> Unit) {
     com.lockedin.morning.ui.theme.Group(Modifier.padding(top = 4.dp)) {
         listOf(
             Triple(androidx.compose.material.icons.Icons.Rounded.PlayCircle, "A daily lesson", "A video from channels that you choose, then a short quiz."),
-            Triple(androidx.compose.material.icons.Icons.Rounded.Psychology, "You remember it", "It becomes flashcards. They come back just before you forget."),
+            Triple(androidx.compose.material.icons.Icons.Rounded.Psychology, "Review with flashcards", "Practise questions from your lessons as they come due."),
             Triple(androidx.compose.material.icons.Icons.Rounded.Air, "Less scrolling", "A slow breath before the apps that take your time."),
-            Triple(androidx.compose.material.icons.Icons.Rounded.HealthAndSafety, "Always a way out", "Hold the exit button for 2 seconds, at any time."),
+            Triple(androidx.compose.material.icons.Icons.Rounded.HealthAndSafety, "Always a way out", "Tap exit three times to leave, or hold for two seconds for options."),
         ).forEachIndexed { i, (icon, title, body) ->
             if (i > 0) com.lockedin.morning.ui.theme.GroupLine()
             com.lockedin.morning.ui.theme.LineRow(icon, title, body)

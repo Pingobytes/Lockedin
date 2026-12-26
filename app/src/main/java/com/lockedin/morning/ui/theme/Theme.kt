@@ -36,7 +36,7 @@ object Brand {
     val Rose = Color(0xFFFF7C82)
     val Sky = Color(0xFF7FCBFA)
     /** The night: behind everything in dark mode. */
-    val Ink = Color(0xFF101629)
+    val Ink = Color(0xFF151424)
 }
 
 /** The same colours, as deep as the mode needs: text in them is easy to read on the page in light and in dark mode. */
@@ -58,27 +58,27 @@ val LocalExtra = staticCompositionLocalOf {
 
 // Dark: the blue of the hour before the sun. Light: a cold, clear morning.
 private val Dark = darkColorScheme(
-    primary = Brand.Gold, onPrimary = Color(0xFF14213A), primaryContainer = Color(0xFF3A3426), onPrimaryContainer = Color(0xFFFFEBC8),
+    primary = Brand.Gold, onPrimary = Color(0xFF201D35), primaryContainer = Color(0xFF3A3426), onPrimaryContainer = Color(0xFFFFEBC8),
     secondary = Brand.Sky, onSecondary = Color(0xFF06223A), secondaryContainer = Color(0xFF1D3B5C), onSecondaryContainer = Color(0xFFD5EAFB),
     tertiary = Brand.Mint, onTertiary = Color(0xFF00281A), tertiaryContainer = Color(0xFF17453A), onTertiaryContainer = Color(0xFFC3F3DD),
     background = Brand.Ink, onBackground = Color(0xFFEDF2FA),
     surface = Brand.Ink, onSurface = Color(0xFFEDF2FA),
     surfaceVariant = Color(0xFF22314C), onSurfaceVariant = Color(0xFFA3B1CA),
-    surfaceContainerLowest = Color(0xFF0B1322), surfaceContainerLow = Color(0xFF151E35), surfaceContainer = Color(0xFF1B2440),
+    surfaceContainerLowest = Color(0xFF0B1322), surfaceContainerLow = Color(0xFF151E35), surfaceContainer = Color(0xFF222137),
     surfaceContainerHigh = Color(0xFF1D2B45), surfaceContainerHighest = Color(0xFF2A3A57),
     outline = Color(0xFF4A5C7C), outlineVariant = Color(0xFF2C3C59), error = Brand.Rose, onError = Color(0xFF3A060B),
 )
 
 private val Light = lightColorScheme(
-    primary = Color(0xFF4146AB), onPrimary = Color.White, primaryContainer = Color(0xFFD9E6F8), onPrimaryContainer = Color(0xFF0C2850),
+    primary = Color(0xFF5B3CC4), onPrimary = Color.White, primaryContainer = Color(0xFFD9E6F8), onPrimaryContainer = Color(0xFF0C2850),
     secondary = Color(0xFFB8470E), onSecondary = Color.White, secondaryContainer = Color(0xFFFFE2CF), onSecondaryContainer = Color(0xFF3A1A00),
     tertiary = Color(0xFF0B7A4F), onTertiary = Color.White, tertiaryContainer = Color(0xFFCDEFDF), onTertiaryContainer = Color(0xFF00321F),
-    background = Color(0xFFF3F5FC), onBackground = Color(0xFF14213A),
-    surface = Color(0xFFF3F5FC), onSurface = Color(0xFF14213A),
-    surfaceVariant = Color(0xFFE0E8F3), onSurfaceVariant = Color(0xFF505D76),
+    background = Color(0xFFF6F5FA), onBackground = Color(0xFF201D35),
+    surface = Color(0xFFF6F5FA), onSurface = Color(0xFF201D35),
+    surfaceVariant = Color(0xFFE0E8F3), onSurfaceVariant = Color(0xFF605F75),
     surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF8FAFD), surfaceContainer = Color(0xFFE9EFF8),
     surfaceContainerHigh = Color(0xFFE3EBF6), surfaceContainerHighest = Color(0xFFD9E3F1),
-    outline = Color(0xFFAEBCD1), outlineVariant = Color(0xFFDAE0F0), error = Color(0xFFC02B3B), onError = Color.White,
+    outline = Color(0xFFAEBCD1), outlineVariant = Color(0xFFE3E0EE), error = Color(0xFFC02B3B), onError = Color.White,
 )
 
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
@@ -95,15 +95,15 @@ private fun sans(size: Int, line: Int, weight: Int = 400) = TextStyle(fontFamily
 
 val AppType = Typography(
     displayLarge = tall(104, 100), displayMedium = tall(76, 76), displaySmall = tall(54, 54),
-    headlineLarge = tall(40, 44), headlineMedium = tall(33, 37), headlineSmall = tall(29, 32),
-    titleLarge = sans(20, 26, 700), titleMedium = sans(16, 22, 600), titleSmall = sans(14, 20, 600),
+    headlineLarge = sans(31, 38, 800), headlineMedium = sans(24, 31, 800), headlineSmall = sans(21, 27, 700),
+    titleLarge = sans(19, 25, 800), titleMedium = sans(16, 22, 700), titleSmall = sans(14, 20, 600),
     bodyLarge = sans(16, 24), bodyMedium = sans(14, 21), bodySmall = sans(13, 18),
     labelLarge = sans(15, 20, 600), labelMedium = sans(12, 16, 600), labelSmall = sans(11, 14, 600),
 )
 
 val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(23.dp), extraLarge = RoundedCornerShape(30.dp),
+    large = RoundedCornerShape(20.dp), extraLarge = RoundedCornerShape(26.dp),
 )
 
 /** A colour theme: the accent used in dark mode, the deeper accent used in light mode, and a hero gradient. */
@@ -111,7 +111,7 @@ data class Accent(val id: String, val name: String, val dark: Color, val light: 
 
 object Themes {
     val ACCENTS = listOf(
-        Accent("dawn", "First light", Brand.Gold, Color(0xFF4146AB), Color(0xFFF3A65E), Color(0xFF2F66B3)),
+        Accent("dawn", "First light", Color(0xFFC5B5FF), Color(0xFF5B3CC4), Color(0xFF6C4DE3), Color(0xFF362679)),
         Accent("iris", "Iris", Color(0xFF8B6CFF), Color(0xFF5A3CE8), Color(0xFF7B5CFA), Color(0xFF3A23B8)),
         Accent("ocean", "Ocean", Color(0xFF5B9BFF), Color(0xFF1F5FD6), Color(0xFF3B82F6), Color(0xFF1E3A8A)),
         Accent("forest", "Forest", Color(0xFF3DD68C), Color(0xFF15803D), Color(0xFF22A060), Color(0xFF0B4D2E)),
@@ -148,7 +148,7 @@ class SkyBarState internal constructor() {
 val LocalHero = staticCompositionLocalOf { listOf(Color(0xFF2F66B3), Color(0xFF17315F)) }
 
 /** Text on a filled colour. */
-fun onColor(c: Color) = if (c.luminance() > 0.3f) Color(0xFF14213A) else Color.White
+fun onColor(c: Color) = if (c.luminance() > 0.3f) Color(0xFF201D35) else Color.White
 
 private fun buildScheme(ctx: android.content.Context, accentId: String, dark: Boolean, black: Boolean): androidx.compose.material3.ColorScheme {
     val base = if (accentId == Themes.DYNAMIC && android.os.Build.VERSION.SDK_INT >= 31) {
@@ -159,7 +159,7 @@ private fun buildScheme(ctx: android.content.Context, accentId: String, dark: Bo
         (if (dark) Dark else Light).copy(
             primary = p, onPrimary = onColor(p),
             primaryContainer = if (dark) p.copy(alpha = 0.22f).compositeOver(Brand.Ink) else p.copy(alpha = 0.14f).compositeOver(Color.White),
-            onPrimaryContainer = if (dark) Color(0xFFEDF2FA) else Color(0xFF14213A),
+            onPrimaryContainer = if (dark) Color(0xFFEDF2FA) else Color(0xFF201D35),
         )
     }
     if (!dark || !black) return base
@@ -190,10 +190,10 @@ fun LockedInTheme(forceDark: Boolean = false, content: @Composable () -> Unit) {
     val scheme = androidx.compose.runtime.remember(accentId, dark, black) { buildScheme(ctx, accentId, dark, black) }
     val hero = if (accentId == Themes.DYNAMIC) listOf(scheme.primary, scheme.primary.copy(alpha = 0.75f).compositeOver(Color.Black))
         else Themes.accent(accentId).let { listOf(it.heroA, it.heroB) }
-    val card = if (dark) (if (black) Color(0xFF101319) else Color(0xFF1B2440)) else Color.White
-    val cardHigh = if (dark) (if (black) Color(0xFF191D26) else Color(0xFF293555)) else Color(0xFFE8ECFA)
-    val extra = if (dark) Extra(Brand.Mint, Brand.Gold, Brand.Flame, Brand.Gold, Color(0xFF9DACC7), card, cardHigh, if (black) Color(0xFF262B36) else Color(0xFF2E3E5C))
-    else Extra(DayTone.Mint, DayTone.Gold, DayTone.Flame, DayTone.Gold, Color(0xFF505D76), card, cardHigh, Color(0xFFDAE0F0))
+    val card = if (dark) (if (black) Color(0xFF101319) else Color(0xFF222137)) else Color.White
+    val cardHigh = if (dark) (if (black) Color(0xFF191D26) else Color(0xFF322F4B)) else Color(0xFFEDE9FA)
+    val extra = if (dark) Extra(Brand.Mint, Brand.Gold, Brand.Flame, Brand.Gold, Color(0xFFB9B6D0), card, cardHigh, if (black) Color(0xFF262B36) else Color(0xFF393750))
+    else Extra(DayTone.Mint, DayTone.Gold, DayTone.Flame, DayTone.Gold, Color(0xFF605F75), card, cardHigh, Color(0xFFE3E0EE))
     val sky = SkyBar.value
     // Status and navigation bar icons follow the app's mode, not the phone's.
     val view = androidx.compose.ui.platform.LocalView.current

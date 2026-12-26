@@ -939,10 +939,10 @@ A blocked app then shows one of your ideas.
 
 # f-shorts | Shorts & Reels | settings/BLOCK | 🚫
 @in Settings → Shorts & Reels
-Keep the app, but lose the endless videos.
+Choose Shorts for YouTube and YouTube Morphe.
 > tap Block YouTube Shorts
 > wait 1
-Now the Shorts page closes as soon as it opens.
+Check Current status. If restrictions are off, tap the banner to review them.
 > wait 1.5
 You can do the same for Reels.
 > tap Block Instagram Reels

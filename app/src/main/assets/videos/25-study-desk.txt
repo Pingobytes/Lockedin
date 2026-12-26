@@ -1,9 +1,9 @@
 ## Study desk
 # d-home | Study desk | desk/home | 🧰
 @in Today → Study desk
-All the new tools are in one list.
+Choose a category or bookmark a tool to pin it.
 > wait 2
-Type a word to find a tool.
+Search for a tool with one or more words.
 > type Find a tool = exam
 > wait 2
 

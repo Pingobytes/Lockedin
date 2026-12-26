@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,8 +80,11 @@ fun LearnScreen(pad: PaddingValues, onOpen: (String) -> Unit, onNote: () -> Unit
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Path", "Queue", "Notes", "Genres", "Studio")
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp)) {
-            Text("Learn", style = MaterialTheme.typography.headlineLarge)
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            TabHeading("Learn", "Lessons, saved notes and creators") {
+                HeaderButton(androidx.compose.material.icons.Icons.Rounded.Search, "Find anything") { onOpen("find") }
+                HeaderButton(androidx.compose.material.icons.Icons.Rounded.Tune, "Lesson settings") { onOpen("settings/DAILY") }
+            }
             Spacer(Modifier.height(12.dp))
             com.lockedin.morning.ui.theme.Tabs(tabs, tab) { tab = it }
         }

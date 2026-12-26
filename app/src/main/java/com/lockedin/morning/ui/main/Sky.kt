@@ -29,8 +29,8 @@ import kotlin.random.Random
 object Sky {
     private class Key(val at: Int, top: Long, low: Long) { val top = Color(top); val low = Color(low) }
     private val KEYS = listOf(
-        Key(0, 0xFF0B1530, 0xFF1C2C55), Key(270, 0xFF0F1C3F, 0xFF34477A), Key(345, 0xFF27437C, 0xFFD98E7B), Key(400, 0xFF36669F, 0xFFFFC58C),
-        Key(480, 0xFF2F6BAF, 0xFFA9D2EE), Key(720, 0xFF2766B4, 0xFF8FC6EC), Key(960, 0xFF2E66A9, 0xFFC4D6DA), Key(1065, 0xFF38579A, 0xFFFFBF80),
+        Key(0, 0xFF0B1530, 0xFF1C2C55), Key(270, 0xFF0F1C3F, 0xFF34477A), Key(345, 0xFF27437C, 0xFFD98E7B), Key(400, 0xFF49307D, 0xFFFFC58C),
+        Key(480, 0xFF392978, 0xFFE5ACCC), Key(720, 0xFF352675, 0xFFB59EF5), Key(960, 0xFF3E2B78, 0xFFFFB794), Key(1065, 0xFF452465, 0xFFFFBF80),
         Key(1140, 0xFF2E3C75, 0xFFEE8468), Key(1215, 0xFF1A2753, 0xFF6A5580), Key(1290, 0xFF0F1A3A, 0xFF27365F), Key(1440, 0xFF0B1530, 0xFF1C2C55),
     )
     fun at(min: Int): Pair<Color, Color> {
@@ -70,8 +70,8 @@ private fun moon(c: Offset, r: Float) = Path().apply {
 @Composable
 fun SkyScene(min: Int, spans: List<Span>, modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
     val page = MaterialTheme.colorScheme.background
-    val turn = remember { Animatable(0f) }
-    // Once when the page opens, the sun comes up to where it is now.
+    val turn = remember { Animatable(Sky.turn(min)) }
+    // Start in place. Only animate changes while this page is visible.
     val still = com.lockedin.morning.ui.theme.LowMotion.current
     LaunchedEffect(min, still) {
         if (still) turn.snapTo(Sky.turn(min)) else turn.animateTo(Sky.turn(min), tween(850, easing = FastOutSlowInEasing))
@@ -80,12 +80,12 @@ fun SkyScene(min: Int, spans: List<Span>, modifier: Modifier, content: @Composab
         Canvas(Modifier.fillMaxSize()) {
             val (top, low) = Sky.at(min)
             val night = Sky.night(min)
-            val ground = size.height - 34.dp.toPx()
-            drawRect(Brush.verticalGradient(0f to top, 0.45f to lerp(top, low, 0.35f), 1f to low, endY = ground))
-            stars(night)
+            val ground = size.height - 23.dp.toPx()
+            drawRect(Brush.verticalGradient(0f to top, 0.56f to lerp(top, low, 0.19f), 1f to low, endY = ground))
+            stars(.4f + .6f * night)
 
             val left = 30.dp.toPx(); val wide = size.width - 2 * left
-            val high = minOf(104.dp.toPx(), size.height * .265f); val base = ground + 2.dp.toPx()
+            val high = minOf(104.dp.toPx(), size.height * .19f); val base = ground + 2.dp.toPx()
             fun on(t: Float) = Offset(left + wide * t, base - high * sin(PI * t).toFloat())
             fun way(a: Float, b: Float) = Path().apply {
                 val n = maxOf(2, ((b - a) * 60).toInt())
@@ -98,7 +98,7 @@ fun SkyScene(min: Int, spans: List<Span>, modifier: Modifier, content: @Composab
                 else { drawPath(p, s.color, style = Stroke(7.dp.toPx(), cap = StrokeCap.Round)); drawPath(p, lerp(top, low, 0.4f), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round)) }
             }
             val c = on(turn.value)
-            val r = 13.dp.toPx()
+            val r = 12.dp.toPx()
             if (night < 0.5f) {
                 val warm = lerp(Color(0xFFFFE9B8), Color(0xFFFFB56B), maxOf(0f, 1f - min.coerceIn(300, 540).minus(300) / 240f, (min - 960) / 180f).coerceIn(0f, 1f))
                 drawCircle(Brush.radialGradient(listOf(warm.copy(alpha = 0.6f), warm.copy(alpha = 0f)), c, r * 4.2f), r * 4.2f, c)
@@ -113,7 +113,15 @@ fun SkyScene(min: Int, spans: List<Span>, modifier: Modifier, content: @Composab
                 moveTo(0f, ground - 4.dp.toPx()); cubicTo(w * 0.18f, ground - 34.dp.toPx(), w * 0.34f, ground - 10.dp.toPx(), w * 0.5f, ground - 8.dp.toPx())
                 cubicTo(w * 0.68f, ground - 6.dp.toPx(), w * 0.8f, ground - 40.dp.toPx(), w, ground - 16.dp.toPx()); lineTo(w, h); lineTo(0f, h); close()
             }
-            drawPath(far, lerp(lerp(low, top, 0.55f), page, 0.35f))
+            drawPath(far, lerp(low, top, .47f))
+            // A second ridge gives the horizon depth without a bitmap.
+            val ridge = Path().apply {
+                moveTo(0f, ground - 17.dp.toPx())
+                cubicTo(w * .22f, ground - 36.dp.toPx(), w * .42f, ground + 26.dp.toPx(), w * .71f, ground - 3.dp.toPx())
+                lineTo(w, ground - 13.dp.toPx())
+                lineTo(w, h); lineTo(0f, h); close()
+            }
+            drawPath(ridge, lerp(top, low, .20f))
             val near = Path().apply {
                 moveTo(0f, ground + 16.dp.toPx()); cubicTo(w * 0.22f, ground + 22.dp.toPx(), w * 0.4f, ground - 12.dp.toPx(), w * 0.64f, ground + 6.dp.toPx())
                 cubicTo(w * 0.8f, ground + 18.dp.toPx(), w * 0.9f, ground + 6.dp.toPx(), w, ground + 2.dp.toPx()); lineTo(w, h + 1f); lineTo(0f, h + 1f); close()

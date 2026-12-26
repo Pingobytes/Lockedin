@@ -101,7 +101,7 @@ private fun JoinPane(pad: PaddingValues) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            Text("Friends", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.statusBarsPadding().padding(top = 12.dp, bottom = 12.dp))
+            TabHeading("Friends", "Study together at your own pace", Modifier.padding(bottom = 12.dp))
             Town(Modifier.fillMaxWidth().height(170.dp).clip(MaterialTheme.shapes.large))
             Text("Learn with friends", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
             Text("See who is up and studying, and cheer them on. Each week you also join a league of 20 learners. The top 5 go up on Monday.", color = extra.muted)
@@ -189,11 +189,10 @@ private fun SocialPane(pad: PaddingValues, onSettings: () -> Unit, onOpen: (Stri
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Row(Modifier.statusBarsPadding().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Friends", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+            TabHeading("Friends", "Your circle and weekly league") {
                 if (loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                else IconButton(onClick = { reload() }) { Icon(Icons.Rounded.Refresh, "Refresh") }
-                IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, "Settings") }
+                else HeaderButton(Icons.Rounded.Refresh, "Refresh") { reload() }
+                HeaderButton(Icons.Rounded.Settings, "Settings", onSettings)
             }
         }
         error?.let { e ->
