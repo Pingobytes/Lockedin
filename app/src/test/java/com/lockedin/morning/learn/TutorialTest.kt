@@ -20,6 +20,21 @@ class TutorialTest {
         (WhatsNew.NOTES.flatMap { it.items } + WhatsNew.TOUR.flatMap { it.items }).mapNotNull { it.route }
     }
 
+    @Test fun bundledHelpRetainsHistoryAndTour() {
+        val builds = WhatsNew.NOTES.map { it.build }
+        assertEquals(builds.distinct().sortedDescending(), builds)
+        assertEquals(265, WhatsNew.since(0, 162).sumOf { it.items.size })
+        assertEquals(listOf(162, 160, 159), WhatsNew.since(158, 162).map { it.build })
+        assertEquals(listOf(159, 69), WhatsNew.since(0, 162).filter { it.tour }.map { it.build })
+        assertEquals(listOf("desk/home", "settings/BLOCK"), WhatsNew.since(160, 162).single().items.map { it.route })
+        assertTrue(WhatsNew.TOUR.size >= 13)
+        assertTrue(WhatsNew.TOUR.sumOf { it.items.size } >= 266)
+        for (name in listOf("tour", "releases")) {
+            val rows = com.lockedin.morning.core.catalogRows(name)
+            assertTrue(rows.all { row -> row.size in 4..5 && row.all { it.isNotBlank() } })
+        }
+    }
+
     @Test fun everyToolHasSteps() {
         val ids = Toolbox.ALL.map { it.id }
         assertEquals(ids.size, ids.toSet().size)

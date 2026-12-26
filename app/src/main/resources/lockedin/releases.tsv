@@ -1,0 +1,265 @@
+162	🧰	Study desk	Find tools by category, search with several words and use the bookmark to pin a favourite.	desk/home
+162	🚫	Shorts & Reels	Open Shorts from Today. See which apps are covered and what to check if blocking is off.	settings/BLOCK
+160	🚫	Shorts & Reels	The Shorts blocker also works in YouTube Morphe now. Switch on Block YouTube Shorts for both apps.	settings/BLOCK
+159+	🧰	Study desk	Study desk is one place for all new tools. Search it with a few words, or say what you want to do.	desk/home
+159+	🚪	Safer exits	Each lock has a button to leave. Locks and safety shows why a lock is on, its history and a place to try the exit.	desk/safety
+159+	🧩	Puzzle room	Short puzzles that need thinking: broken machines, fair debates, bridges and more.	desk/games
+159+	🔁	Card order and ideas	Choose how your cards mix, speak your answers and see why a card comes now.	desk/reviewlab
+159+	🔒	Privacy and storage	See what leaves the phone. Make profiles, exports and a temporary session.	desk/vault
+159+	👁	Comfort and access	Text size, reading ruler, vibration, simple words and buttons in reach of your thumb.	desk/comfort
+156	🎧	Study podcast	Study → Study podcast. Two people talk about your cards, a lesson or your own notes. One asks, you think, the other one answers. Listen with the screen off, tap a line to go there, and save or share the sound file. Your phone makes it.	podcast
+156	🌙	Sleep stories	Today → Life → Sleep stories. Six calm stories, read slowly, with rain or waves under them. The sound goes on after the story and gets quiet.	stories
+156	🌅	Morning briefing	Today → Life → Morning briefing, or the card on Today in the morning. The app says your day: classes, homework, exams, calendar, cards and sleep. It can do that by itself when you open the app in the morning.	brief
+156	🗣	Say it like them	Study → Say it like them. You see the melody of a sentence as a line. Say it, and your line lies over it. You get one tip at a time. 8 languages, or your own sentences.	melody
+156	💯	Numbers by ear	Study → Numbers by ear. Hear a price, a time, a year or a phone number in 8 languages, and type it.	numbers
+156	💬	Talk coach	Study → Talk coach. Practise a class talk with cards and a clock. Then see your time, your pace, your rests and how lively your voice is.	talk
+153	🗣	Human voice	The app no longer has to speak like a robot. Open Settings → Voice, tap Get the human voice (145 MB, one time, use Wi-Fi) and choose one of 10 people. It is free, it works without internet, and no text leaves your phone. It reads Dictation, the lessons, the mini videos, Read aloud and Speaking practice.	settings/VOICE
+147	🔬	Science lab	Study → Science lab. 8 experiments that move: a pendulum, waves, a lens, bulbs and a battery and more. Change them with sliders and do 3 tasks in each one.	lab
+147	🌍	Map practice	Study → Map practice. Find countries on a real map, name them, or know them by their capital or shape. The ones that you know turn green.	atlas
+147	👂	Dictation	Study → Dictation. Your phone says it and you write it: hard English words, sentences in 7 languages, or the list of your next test. You see each wrong letter, and your mistakes come back.	dictation
+147	✍️	Learn an alphabet	Study → Learn an alphabet. Hiragana, Katakana, Korean, Russian and Greek. Trace a letter with your finger, hear it, and then write it from memory. The app reads what you wrote.	abc
+147	🎹	Read music	Study → Read music. Learn the notes in both clefs on a small piano. Train your ear with high and low, jumps, and major and minor.	readmusic
+147	💻	Code puzzles	Study → Code puzzles. 70 puzzles with real Python. Say what a program prints, find the mistake, or build it. Then watch it run line by line. You can also write and run your own program.	code
+147	🧪	Chemistry	Study → Chemistry. Build 23 molecules from atoms, and balance 25 equations. You see each molecule of the reaction.	chem
+136	🎬	Explainer videos	Study → Explainer videos. 34 short lessons that the app draws itself: the heart, atoms, volcanoes, fractions, eclipses and more. Each one takes about a minute, ends with a quiz and gives you flashcards. They need no internet.	explainers
+136	📡	A lesson with no internet	No internet in the morning? The lock screen now has the button Watch short lessons with no internet. They count as your lesson.
+136	👆	Show me on this page	Tap the play button at the top of a page, then Show me on this page. A hand points at the buttons on your own page, and you tap them. Tap Try it for a first go on the Water page.	water
+136	🏆	Exam boss	Each exam is now a boss with a life bar. A minute of study, a right card and a chapter hit it. A day with no study gives it a little life back. Beat it before the exam and get ${com.lockedin.morning.learn.Boss.PRIZE} XP. You find it on the page of an exam.	bosses
+132	📺	Mini videos	Each feature now has its own short video: more than 400. A hand shows you where to tap on the real app, with made-up data. Find them in Settings → Backup & about → Mini videos, or tap the play button at the top of a page.	videos
+132	📺	Video of the day	Today shows one mini video that you have not seen. Turn it off in Make it yours.	today
+132	✏️	Quick add	Type "biology test on Friday", "spent 4.50 on lunch" or "buy milk". The app puts each line on the right page. It works without internet.	add
+132	📊	Put in order	Study → Put in order. Type the steps of a process. The app mixes them, and you tap them in the right order.	order
+132	👀	Compare two things	Study → Compare two things. Put points in two circles: only the first, both, only the second. Then test yourself.	compare
+132	🟦	Fill the table	Study → Fill the table. Paste a table, choose how many cells are empty, and fill them from memory.	filltable
+132	✏️	Draw it	Study → Draw it. Draw a diagram from memory before the sand runs out. Then tick the parts that you remembered.	drawit
+132	🗣️	Verb drills	Study → Verb drills. The present tense of 12 common verbs in Spanish, French, German and Italian.	verbs
+132	🎯	Study bingo	Study → Study bingo. Nine small study tasks each day. Three in a row is a bingo.	studybingo
+132	⏱️	Guess the time	Study → Guess the time. Guess how long a task takes, then see how long it really took.	guesstime
+132	⏳	Time capsule	Life → Time capsule. Write to yourself and choose the day when it opens.	capsule
+132	✅	Repaired	13 buttons next to a title are back, for example Add at Habits, + Goal at Study, and Stop at an experiment. The travel phrases no longer close the app.
+125	🖥	LockedIn on the PC	A page on your Kubuntu PC with your timer and your day. Type a question, Enter, the answer, Enter: the card is on your phone. Run the install line again on the PC to get it.	pc
+125	🏠	Shared home	One shopping list and one chore list for the people you live with. When one person ticks the milk, it is ticked for all.	household
+125	📐	Mark my work	Take a photo of your maths. The app checks each step, circles the first mistake and gives you a new question of the same kind.	markwork
+125	📥	Quiet inbox	Notifications wait while you study. In your break you get one short list, and at the end they come back. The people that you choose come through at once.	inbox
+125	⏱	Live timer	The study timer stays in the status bar and on the lock screen, with a button for a break. The small chip needs Android 16 or newer.	livetimer
+125	📅	Plan until the exam	The app reads your phone calendar and puts study in your free hours, up to the exam. It can write the blocks in your calendar.	calendarplan
+125	📷	Photo to timetable	Take a photo of your school timetable. You check the classes, and one tap saves the week.	timetablephoto
+125	🧠	Anki decks	Bring in an .apkg file. The cards come in with their next day, so you do not start again.	anki
+125	🎥	Study film	Put the phone on a stand. An hour of study becomes a film of about 20 seconds with your timer on it.	studyfilm
+125	🌅	Calm home screen	Use LockedIn as the home screen of your phone: the time, your day and six apps. No feeds and no red dots.	calmhome
+125	🛠	Repaired: cards from a photo	Since build 122 the app could not read the text of a book page or of a scanned PDF. It can again.	photo
+124	🔌	Block the PC too	One timer for both screens. When you study on the phone, your Kubuntu PC turns on Do Not Disturb, and YouTube and other sites go away. Life → Block the PC too.	pc
+124	🤖	AI on this phone	On a new Galaxy or Pixel, the AI of the phone itself now writes notes, quizzes and cards. No key, no account and no internet. Settings → Daily lesson.	settings/DAILY
+124	🎚	Make it yours	Choose what Today, Study and Life show, and drag the parts into your order. Or start from a set, for example Student or Less scrolling.	yours/today
+124	✏	Maths practice	Endless questions on 24 topics. Each has an answer in steps. It gets harder when you are right, and it comes back to your weak topics.	maths
+124	📝	Essay planner	Write your answer, collect quotes and fill the paragraphs. Then write against the clock, and check your draft.	essays
+124	🗣	Speaking practice	Hear a sentence and say it. You see which words were clear. 8 languages, or your own sentences.	speak
+124	📵	Where my day went	Your phone day on a 24-hour strip: each block is an app. Tap an hour to see it, and set a limit there.	dayuse
+124	👆	Tap to start	Touch an NFC sticker, and the study timer, focus, a glass of water or the wind-down starts. A sticker in the kitchen can end the morning lock.	tags
+124	🗺	Places	Focus turns on when you come to the library, and off when you leave. The places stay on your phone.	places
+124	😴	Real sleep and steps	Take the numbers of your watch or phone from Health Connect. What helps you then uses real sleep, not only your answers.	health
+122	⬇️	A much smaller app	The download is now about 3.8 MB. It was 17.4 MB. Nothing was removed. The text reader for book pages now comes from Google Play services, one time.
+122	🟦	Crossword	A puzzle from your own flashcards. Tap a square, read the clue and type. Study → Crossword.	crossword
+122	🧠	Mind maps	Draw a topic as branches. Drag a branch to move it, then tap Make cards. Study → Mind maps.	mindmaps
+122	🎧	Class recorder	Record a class. Tap Mark this moment when the teacher says something important, and jump back to it later. Ask before you record. Study → Class recorder.	recorder
+122	⚡	Fast reader	One word at a time, at the speed that you choose. Paste a text, open a PDF or use your notes. Study → Fast reader.	fastread
+122	📈	Graph calculator	Sums with a history, and up to 4 graphs. It finds the zeros, the highest and lowest points and the crossings. Study → Graph calculator.	graph
+122	🌊	Focus music	Your phone writes a new quiet piece each time. 4 moods, no internet. You can also choose it as the sound of the study timer. Study → Focus music.	music
+122	⏰	Desk clock	A big clock for your desk, in 3 styles. It can also be the screen saver of your phone. Study → Desk clock.	deskclock
+122	📷	Photo a day	One photo and one line each day. Tap Play to see them as a film. Today → Life → Photo a day.	photoday
+122	🌙	Night sky	The stars, planets and Moon over your city now. Point your phone at the sky to see their names. Today → Life → Night sky.	nightsky
+122	🟦	QR codes	Make a code for your Wi-Fi, a link or your cards. A friend scans it and has your cards, with no internet. Today → Life → QR codes.	qr
+122	📄	Scanned PDFs	From your notes now also reads a PDF that is only pictures of pages. The first pages take about a second each.	note
+121	🛠	200 tools	The Toolbox now has 200 tools. 90 new ones in 9 new groups: Fitness, Create, Party and games, Family and kids, Travel, Know it, Plan it, Phone tools, and Mind and habits. Use the search box at the top to find any tool. Every tool has a How to use card. Today → Life → Toolbox.	toolbox
+120	🛠	30 more tools	The Toolbox now has 110 tools. Kitchen and home: recipe scaler, oven temperatures, egg timer, ingredient swaps, what's for dinner, fridge dates, coffee ratio, pan sizes, paint and area, laundry symbols. Money and work: pay converter, overtime, hours worked, stacked discounts, currency by hand, subscriptions, rent splitter, net worth, debt payoff, savings goal date. Study helpers: grade and GPA calculators, quadratic solver, fractions, prime factors, shape formulas, citation helper, writing goal, word of the day and a periodic table. Today → Life → Toolbox.	toolbox
+119	🛠	20 more tools	The Toolbox now has 80 tools. A new group, Calm and body, has a breathing pacer, grounding, muscle relax, worry time, a mood check, a sleep calculator, tap tempo, a caffeine cutoff, a water guide and a daily affirmation. Ten new brain games: times tables, capital cities, memory pairs, colour echo, lights out, 2048, hangman, quick trivia, odd one out and mini sudoku. Today → Life → Toolbox.	toolbox
+118	🛠	10 more tools	The Toolbox now has 60 tools: loan and savings, trip cost, a screen ruler, number systems, text tools, a password maker, Secret Santa, a typing test, a reading test and Would you rather. Today → Life → Toolbox.	toolbox
+118	❓	How to use cards	Every tool has a How to use card at the top. It is open the first time you visit a tool. Tap it to open it again.	tool/coin
+118	👆	Try it buttons	What's new and All features now have a Try it button. It takes you to that screen. Find All features in Settings → Backup & about.	settings
+117	🛠	Gadgets	10 new tools: a metronome, spirit level, compass, night lamp, hourglass, scoreboard, game clock, world clock, date calculator and Morse flasher. The Toolbox now has 50 tools. Today → Life → Toolbox.	toolbox
+116	🧠	Brain games	10 small games: reaction time, number memory, pattern repeat, a sliding puzzle, a maths sprint, word scramble, noughts and crosses, hidden mines, colour trap and number hunt. Today → Life → Toolbox.	toolbox
+115	🛠	A better day	10 new tools: a wins log, kindness cards, a daily question, talk starters, a word and a riddle, a boredom button, eye rest, no-spend days and declutter. Today → Life → Toolbox.	toolbox
+114	🛠	Remember it	10 new tools: where you put things, lent items, parking, sizes, a watch list, places, recipes, wishes, a bucket list and one line a day. Today → Life → Toolbox.	toolbox
+113	🛠	Toolbox	10 handy tools: coin and dice, a spinning wheel, a unit converter, a bill splitter, a stopwatch and more. Today → Life → Toolbox.	toolbox
+112	🎒	Trips	A packing list, a list for before you go and a countdown. Today → Life → Trips.	trips
+112	📅	Dates to remember	Birthdays with gift ideas, and renewals like your passport. Today → Life → Dates to remember.	dates
+112	🛠	Car and home	Jobs that repeat, with a ring that shows when each is due. Today → Life → Car and home.	upkeep
+111	🟦	A tidier Life	Life is now one page of picture tiles. Today → Life → Show all.	life
+111	💰	Spending and budgets	Log what you spend and set an envelope for each category. You type it all: no bank connection. Today → Life → Spending.	money
+111	🏦	Savings jars	Name a goal and watch the jar fill. Today → Life → Savings.	savings
+111	💳	Bills	Subscriptions and bills with due days and a monthly total. Today → Life → Bills.	bills
+111	🌱	Pets and plants	Food, water and walks, with faces that are happier when you are up to date. Today → Life → Pets and plants.	care
+111	⏱	Hobby practice	A practice timer, a weekly ring and a streak that allows rest days. Today → Life → Hobbies.	hobbies
+110	📚	Books	A shelf for want to read, reading and finished, with stars and a yearly goal. Today → Life → Books.	books
+110	⏱	Pages and reading timer	Log your page to see your pace and finish date. Time your reading. Today → Life → Books.	books
+110	💬	Quotes	Save lines you like, see one each day and share it as a picture. Today → Life → Books.	books
+110	🎯	Challenges	7, 14 or 30 days with a path of days and a flag. Up to 3 at once. Today → Life → Challenges.	challenges
+110	🤝	Challenge a friend	Share your progress as a picture. It has no name on it. Today → Life → Challenges.	challenges
+109	🍽	Meals	Plan one dinner a day. Surprise me picks one of your own meals. Today → Life → Meals.	meals
+109	🛒	Shopping list	Tick off items, add this week's ingredients with one tap, and share the list. Today → Life → Meals.	shopping
+109	⏲	Cook timers	Several named timers at once, with a sound when each ends. Today → Life → Meals.	cooktimers
+109	🧹	Chores	See what is due today and watch your house get tidier. Today → Life → Chores.	chores
+109	🏠	Ten minute tidy	Ten minutes, one due chore at a time. Today → Life → Chores.	tidy
+108	💧	Water	Tap to add a glass to your own daily count, and see the last 14 days. Today → Life → Move.	water
+108	⏱	Interval timer	Work and rest rounds with a big ring and beeps. Today → Life → Move.	interval
+108	☀️	Outside time	Start and stop a timer when you are outside, and see your week. Today → Life → Move.	outside
+108	🚶	Sitting break	A notice after a long time on the phone with no break. Off until you turn it on. Today → Life → Move.	sitting
+107	🌙	Sleep sounds that fade	Rain, waves or noise for 15 to 60 minutes, also with the screen off. Today → Life → Wind down.	sleepsound
+107	📝	Empty your head	Write your worries at bedtime. They wait in the parking lot until morning. Today → Life → Wind down.	head
+107	⭐	Three good things	Three short lines each evening, and a calendar to read them again. Today → Life → Wind down.	good
+107	✅	Evening routine	Your own steps with timers, one at a time. Today → Life → Wind down.	routine
+106	⏳	Wait to buy	Put a thing you want on a list. When the time is up, buy it or skip it, and see the money you did not spend. Today → Life.	waitbuy
+106	👋	Keep in touch	Type the people you care about and how often. The app shows who is due. Today → Life.	touch
+106	🎒	Tomorrow's bag	A list for each weekday, so you pack the right things the evening before. Today → Life.	bag
+105	🔎	Find anything	One search box for your cards, mistakes, exams, notes and more. At the top of the Study tab.	find
+105	🃏	Make a card	Select text in any app, open the menu and tap Make a card.
+105	📝	Park a thought	Write it down from any app: add the Quick Settings tile, or long press the app icon.
+105	⏱	Past paper time	The saved minutes now count writing time only, not reading time.
+105	🌙	Sleep check	If you use only the sleep check, you no longer get the Grow check-in question.
+105	🃏	Card duels	If you stop a duel and play the same cards again, the clock goes on.	duels
+104	📞	Phone and Emergency	They now stay on the study lock screen while you park a thought or stretch.
+104	🃏	Card duels	A duel notice is no longer lost when the news arrives at night.	duels
+104	🖼	Label the picture	Your round stays when you turn the phone.	pictures
+104	📝	Ask the teacher	A second tap on Make a card no longer makes the same card again.	ask
+103	🖼	Countdown wallpaper	Put the days to your next exam on your home or lock screen. Pick 1 of 3 looks. Study → Countdown wallpaper.	wallpaper
+103	📱	Face down	Lay your phone on its screen and study. It counts the time until you pick it up. Study → Face down.	facedown
+103	✅	Start ritual	A short list to tick before you study, for example water on the desk. Off until you turn it on. Study → Start ritual.	ritual
+102	🏆	Reward jar	Write your own reward and pick a jar size. Study time fills the jar with marbles. Study → Set the timer → Reward jar.	jar
+102	🚶	Instead of that	List small things to do in place of scrolling. A blocked app shows one. Settings → Instead of that.	settings
+102	🧘	Break moves	A stick figure shows stretches and a 20-second eye rest. Study → Break moves, or tap it during a break.	moves
+101	🃏	Match	Pair 6 questions with 6 answers against the clock. A wrong pair adds 3 seconds. Study → Match.	match
+101	🏛	Memory palace	Put a list on a walk through a house, one item at each place. Then walk it from memory. Study → Memory palace.	palaces
+101	💡	Mnemonic maker	Type a list and get a silly sentence for its first letters, or write your own. Study → Mnemonic maker.	mnemonic
+100	🟢	Traffic lights	Mark each chapter red, amber or green. The app picks what to study next. On an exam page, tap Traffic lights.
+100	💬	Ask the teacher	Save questions for your next class, write the answers and share the list. On an exam page, or Study → Ask the teacher.	ask
+100	🔁	Redo days	A mistake comes back after 3 days and again after 7. Today tells you. Redo it in the Mistake notebook.
+99	🃏	Card duel	Play 10 of your cards, then a friend plays the same ones. The higher score wins, then the faster time. Friends tab → Duels.	duels
+98	🖼	Label the picture	Take a photo of a diagram, or choose a picture. Draw boxes over the labels, then name each one. A missed box comes back. Study → Label the picture.	pictures
+98	🚶	Walk and recall	Read aloud can now ask you to mark each answer: Got it or Missed. Missed cards come again on the same walk. Study → Read aloud → Walk and recall.	listen
+97	⏱	Exam hall	Do a paper under real conditions. The phone locks and stays quiet, with a big wall clock and short announcements. On an exam page or the study screen, tap Exam hall.
+97	🎯	Guess and result	Guess your score before a practice test or a past paper. A chart shows if you guess too high or too low. On an exam page, tap Guess and result.
+97	🌙	Sleep check	See your last 14 nights as moons and get a bedtime for tonight. Today warns you when an exam is near and your sleep is poor. On an exam page, tap Sleep check.
+96	📝	Parking lot	A thought that will not go away? On the study screen, tap Park a thought, write it and go back to your timer. After the session you see your list. Find open thoughts on Study → Set the timer.
+96	❤️	Letter to yourself	Write why you want this. The app shows your note when you try to open a blocked app. You → Letter to yourself.
+96	⚡	Sprint	60 seconds of your own cards. Get as many as you can and beat your best. It does not change your review plan. Study → Sprint.
+95	🌱	Focus garden	Each study session grows one plant. A longer session grows a bigger plant. See your week as a garden and share it. Study → Focus garden.
+94	📝	Mistake notebook	On an exam page, tap Mistake notebook. Log each question you got wrong and why: careless, a gap, misread, too slow or wrong method. A chart shows your most common reason and gives one tip. Tap Make a card to turn a mistake into a flashcard. After a past paper, tap Log mistakes.
+93	🕒	When urges hit	The weekly report now draws a 24-hour clock showing when you open the mindful gate most often, with a practical tip for your peak hour.
+92	📌	Cheat sheet	On an exam page, tap Cheat sheet. Pin formulas, key facts, dates and reminders, filter by type, and export a 2-column A4 PDF to glance at before the exam.
+91	✅	Exam readiness	Each exam page now starts with Exam readiness: one 0–100 score built from chapters, re-reads, card memory, recall checks and exam-day prep, with one tap to fix the weakest part.
+90	🎯	Grade goal	On an exam page, tap Grade goal. Enter your coursework marks and weights, pick your target grade, and see the exact mark you need on the final. Includes a live what-if slider.
+90	🛠️	Small fixes	Fixed the year picture scaling with 10 active days, stopped common words like "into" from counting as keywords in Explain it back, and made clock formatting wrap negative times.
+89	💡	Teach it back	Study → Teach it back, or on an exam page. Explain any topic as if to a 12-year-old. The app checks for hard words, long sentences, examples and missed cards, asks 3 beginner questions, then scores your simpler second draft.
+88	📤	Share your study timeline	In Study → Exam season → Share, or Week plan, make a picture of your exams and your next 7 days to send to a friend. Choose which exams and whether to show your progress, or copy it as text.
+87	🔁	Re-read plan	On an exam page, tap Re-read plan. Finished chapters come back after 1, 3, 7, 14 and 30 days, or the day before the exam. Today tells you when chapters are due.
+86	🌅	Exam morning	On an exam page, tap Exam morning. Say when the exam starts and how long the trip takes. The app works back and tells you when to wake up, eat, review and leave. Tap Set alarm to put the wake-up time in your clock app. The day before an exam, Today asks you to plan it.
+85	🧘	Calm	Study → Calm, or You → Calm. Pick a breathing pattern and a length, and follow the circle. Each day, tell the app how you feel about your exams. The answer stays on your phone. A graph shows the last 14 days.
+84	⏱	Exam hall	A paper with the phone locked and quiet, a wall clock and announcements. No pause and no breaks. Find it on an exam page or the study screen.
+84	🎯	Guess and result	Guess your score, then see the real one. Find it on an exam page.
+84	🌙	Sleep check	Your last 14 nights from your check-ins, and a bedtime for tonight. Find it on an exam page or on the Grow page.
+84	⏱️	Past paper	On an exam page, tap Past paper. Set the time and the marks, and write a real paper on paper. The phone shows the time left and the mark that you should be at. When you finish, type your score to see how you do over time.
+83	🗓️	Week plan	Study → Coming up → Week. You see your next 7 days: classes and study blocks for each exam. Tap Add to your calendar to send the blocks to your calendar app.
+82	🎒	Exam-day kit	An exam page has Exam-day kit. Tick what you pack: pens, calculator, ID. Add your own items. Today reminds you the day before.
+81	✏️	Blurt	An exam page has Blurt. Write all you know in 5 minutes, without notes. The app shows which cards your text holds, and you review the rest.
+80	⚡	Cram the night before	The day before an exam, Today offers Cram. You go through up to 40 cards of the exam, the weakest first. A missed card comes back until you know it.
+80	🎓	Exam countdown on the widget	The sky widget shows your next exam when it is 2 weeks away or less.
+79	📅	Exam season	With 2 or more exams, Study shows them on one time line. You see which exams are close together.
+79	🗓️	Add to your calendar	An exam page puts the exam day in your calendar app.
+78	🌙	Cards before sleep	In the first hour of the night lock, the lock screen offers 5 cards. Sleep helps you keep what you learned last.
+77	📈	Exam results	Add your mark after an exam. You → Exam results shows your marks next to your hours of study, and if more study gave better marks.
+76	🎧	Say the answer	With Type the answer on, tap the microphone and say it. Good for words in another language.
+76	🤝	Share your cards	Send cards to a friend as a list. They paste it into Write a new card → A list. All cards → Share, or Share on a set of cards.
+75	📝	Paste a list	Write a new card → A list. Paste one card on each line, like "der Hund - the dog". All become cards at once.
+75	🔁	Ask both ways	For words in another language: a second card asks from the answer to the question.
+75	📅	Your study days	An exam page shows a square for each day to the exam. Green squares are days that you studied for it.
+74	🃏	All cards	See every card in one list, with how sure you are to know it now. Search, change, pause or delete. Study → All cards.
+74	✏️	Write your own cards	Write a question and an answer. Or paste a sentence and tap the words to hide: each word makes a gap card.
+73	✏️	Type the answer	Type the answer of a flashcard, then check it. Small typing errors are fine. Settings → Review → Type the answer.
+73	🃏	Pocket cards	One card in a notification every few hours. Show the answer and rate it there. Settings → Reminders → Pocket cards.
+73	📄	Revision sheet	An exam page makes a PDF of all its cards. Print it, fold it on the line and test yourself on paper.
+72	🎓	After an exam	Today asks how it went. Write one thing to do differently. You see it when you add your next exam.
+72	🗓️	The road to your exam	An exam page shows the way from today to the exam day: chapters done, chapters left and the days for review.
+72	📊	New report	The weekly report shows a sun for each day. Long rays mean much learning.
+72	🎨	New pages	Practice test, Read aloud and Learn by heart have new pictures that show how they work.
+71	🎓	Exam warm-up	On the day of an exam, Today asks you to warm up. You see up to 10 cards of the exam, the hardest first. Then put the phone away.
+70	🌅	Sky widget	Your home screen shows the sky of this hour. Your classes and study blocks are on the sun's way. Settings → Appearance → Add sky widget.
+70	🧠	Hard cards	If you forget a card 3 times, more reviews do not help much. Change it, split it or add a memory hook. Study → Hard cards.
+70	📊	Coming back	Bars show how many cards come back on each of the next 14 days. Study → Memory.
+69+	🌅	A new look	The whole app has a new design. Today starts with the sky of this hour. The sun goes over your day, and your classes and study blocks are on its way.
+69+	🎓	A Study tab	Cards, the timer, exams, homework, the timetable and all ways to learn are now in one place.
+69+	📝	Homework	Type what it is, when it is due and how long it takes. The app divides the work over the days before. Study → Coming up → Add.
+69+	⏰	Best hours	See at which hours you remember most. The plan puts exams and homework there. Study → Best hours.
+69+	🗣️	Explain it back	Explain a topic in your own words, with no notes. You see the points that you left out. Study → Explain it back.
+69+	🔎	Find a setting	Settings has a search field. Type a word, for example alarm.
+68	🎧	Read aloud	Your phone reads your cards to you: the question, time to think, then the answer. It works with the screen off and with the buttons on your headphones. Study → Read aloud.
+68	🗓️	Timetable	Type your classes. Each day, the app plans your study around them, from your exams, your goals and the classes of the day. Study → Timetable.
+68	🔕	Focus in class	If you want it, distracting apps stay closed during your classes. You find the switch on the Timetable page.
+68	☀️	Your year in a picture	Each day is a ray of light, and busy days are long. Choose a style and share it. You → Your year in one picture.
+67	📝	Practice test	Take a test from your own cards, with a time limit and a score. You see your weak chapters, and your mistakes go to Review. Study → Practice test, or an exam.
+67	🧠	Learn by heart	A verse, a poem or a definition. Words go away step by step, until you say it all. The app checks your words. Study → Learn by heart.
+67	☕	Study breaks	Choose 15 + 3, 25 + 5 or 50 + 10. The timer stops for your break and starts again by itself. Study → Set the timer → Breaks.
+67	🌧️	Study sounds	Rain, waves or noise while the timer runs. They work with no internet. In silent study, use headphones.
+67	🎯	Goals for each subject	Set minutes a week for a subject. You see how much a day is left. Study → Set the timer → This week by subject.
+66	⚡	Instant invites	When a friend asks you to study, the notice comes at once, also when your screen is off. The same is true for group rooms and answers.
+66	👏	Faster cheers and challenges	Cheers, partner alerts and morning challenges arrive in seconds, not once an hour.
+66	🌙	Quiet at night	From 22:00 to 07:00, a phone that is not in use stays quiet. You see the news later.
+66	🔐	Privacy	The notices go through Google with one word and no names. This is on only with Friends. Settings → Privacy has the details.
+65	👥	Study with a group	Start a room for your study group. Up to 8 people study at the same time, and you see everyone's timer. Study → Set the timer → With others.
+65	📅	Study with a friend each week	Choose the days and the time. Both phones ask you to study, and you build a streak together.
+65	🔥	A shared streak	A planned day counts when both of you studied. It does not have to be at the same time. Other days do not break the streak.
+64	🎓	Exam countdown	Type the day of your exam and the chapters. The app tells you what to study each day. If you miss a day, it divides the rest again. Study → Coming up → Add.
+64	🧠	Fresh on exam day	The cards of your exam come back once more in the last days, so nothing waits until it is too late.
+64	📷	Cards from a book page	Photograph a page of your textbook. Your phone reads the text, and you get flashcards. Learn → Make cards from a book page.
+64	📱	Study widget	See today's minutes on your home screen. Tap Start, and the next session begins. Hold the home screen → Widgets → Locked In.
+63	👥	Study with a friend	Choose a friend and how long. When they say yes, both timers start, and you see each other's timer. Study → Set the timer → Study with a friend.
+63	👀	You see when they stop	If your friend leaves early, you get a notice. If you leave early, they get one.
+63	🔔	Invites	An invite comes as a notice when your friend uses their phone. It ends after 15 minutes. Settings → Study turns this off.
+60	🃏	What did you learn?	After study, write 1 to 3 things that you remember. They become flashcards, and they come back in Review. You can also do it later: Study → Set the timer → Last sessions.
+60	📖	Bible reading plans	Choose John, Proverbs, the whole Bible or any other book. Each study session shows the next chapters. Study → Reading plans.
+60	📘	Plans for any book	Type the name and the pages of your textbook. Choose how many pages you read each time.
+60	🕊️	No lost days	If you miss a day, the plan waits for you. After a session, you can correct how far you read.
+59	📖	Study mode	Put your phone away and study the Bible, a textbook or anything else. The phone is locked until your time is done. Study → Set the timer.
+59	🤫	Silent study	The timer runs only while the room is quiet. When people talk it stops, and it runs again after 5 seconds of quiet.
+59	⏱️	Plain timer	Do you read out loud, or is your place loud? Use the timer that you pause yourself.
+59	📅	Study every day	Choose the minutes, the time and the days. At that time, the phone asks you to study. Settings → Study.
+59	🔐	Nothing is recorded	Silent study needs the microphone. Your phone checks the sound itself. It does not save it, send it or understand words.
+57	☀️	Morning lock	Lock the whole phone for the first 20 minutes of your day. Calls, alarms and emergency numbers still work. It waits for your last alarm. Settings → Morning lock.
+57	🌙	Night lock	The phone locks at bedtime and opens when your last alarm rings. Calls, alarms and emergency numbers still work. Settings → Night lock.
+57	🚶	Prove you are up	End the morning lock early: walk 30 steps, or scan a barcode in your bathroom. Settings → Morning lock.
+57	🌅	Morning routine	Tick your habits on the morning lock. When all are done, the phone opens 5 minutes early.
+57	🤝	Morning challenge	You and a friend do the morning lock for 7 days, and see each other's days. Friends → tap a friend.
+57	📄	Lessons from your notes	Text, a web page or a PDF becomes a quiz and flashcards. Learn → Notes, or share it to Locked In.
+57	🔐	Privacy	Read the privacy policy and delete your server data in Settings → Privacy. If the app crashes, it asks before it sends a report.
+57	🌱	Grow	A new place to improve your days. Today → Grow. All of it is free. Only the coach chat needs an AI key or Pro.
+57	🎯	One goal, one small step a day	Type a goal. You get a step for each day. If a step is too hard, it gets smaller. Each week the plan changes to fit what worked.
+57	✅	Habits	Add small habits and tick them off on Today. Link each one to something you already do.
+57	🧪	7-day experiments	Try one change for a week, for example no phone in bed. The app compares your real numbers before and after.
+57	🌙	Daily check-in	Rate your mood, energy and sleep in 10 seconds. After 8 days, the app can show what goes with your better days.
+57	💬	Coach	Ask anything about your habits and goals. It knows your numbers. Type or talk.
+57	🌬️	Breathe	3 guided breathing patterns for stress, focus and sleep.
+57	💡	Use it today	Each day, one idea from your lessons to use in real life.
+56	💳	Buy Pro in the app	Settings → Locked In Pro. Pick monthly, yearly or lifetime and pay on a secure Stripe page. Pro turns on by itself.
+56	🔑	Your key by email	After you pay, we email your key. One key works on up to 3 phones.
+56	📧	Lost your key?	On the Pro screen, tap "Lost your key? Email it to me".
+56	🛡️	Safer licence	Pro now uses a signed licence. It works offline for up to 3 weeks.
+55	⭐	Locked In Pro	Try it free for 7 days. Settings → Locked In Pro.
+55	🤖	AI with no key	With Pro, lessons, quizzes and paths work without your own AI key.
+55	☁️	Cloud backup	An encrypted backup every day. Restore it on a new phone with your key.
+55	🤝	Accountability partner	Tap a friend → Make accountability partner. They hear about it when you give up early.
+55	👥	Study groups	Friends → Groups. Join with a code. Pro makes new groups.
+55	📈	Insights	The You tab shows 6 months of trends with Pro.
+55	🗺️	Saved paths	With Pro, every path you start is kept, with your place in it.
+55	🎨	Colours and widget	4 new colours and a see-through widget with Pro.
+54	📖	Full guide in the app	All features now has the whole guide: setup, the lesson, every focus tool, reminders and backup. Settings → Backup & about → All features.
+53	🎉	What's new	After each update, this screen shows what changed. To see it again, open Settings → Backup & about.
+53	🧭	Feature tour	To see every feature, tap All features in Settings → Backup & about.
+51	🟢	Week dots on the widget	The large widget shows the last 7 days. A sun is a good day.
+51	🌙	One notice on Sunday	On Sunday the weekly report comes, and the daily recap does not.
+50	↩️	Undo in Review	Tapped the wrong rating? Tap Undo.
+50	🟢	Week dots	Today shows the last 7 days. A lesson or 10 reviews makes a good day.
+50	⏭️	Skipped today	If you leave the lesson without a pass, Today says so. Tap Do it now.
+49	🔕	Silence during focus	Turn on Do Not Disturb during focus. Settings → Reminders.
+49	⏰	Schedule heads-up	A notice comes 15 minutes before a schedule starts.
+49	⏱️	Gate minutes	The gate shows your time in that app today.
+49	📤	Share your week	Send your weekly report as a short text.
+49	⚙️	Fewer settings	14 tiles instead of 18. Quiet hours are in Schedules. AI keys are in Daily lesson.

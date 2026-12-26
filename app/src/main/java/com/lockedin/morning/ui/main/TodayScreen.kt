@@ -46,6 +46,13 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import com.lockedin.morning.data.AppDb
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -113,6 +120,11 @@ fun rememberNow(periodMs: Long = 1000): Long {
     return now
 }
 
+/** Room also builds the database and DAOs on first access. Do that work off the UI thread. */
+@Composable
+internal fun <T> observeDb(initial: T, key: Any? = Unit, query: AppDb.() -> Flow<T>) =
+    remember(key) { flow { emitAll(App.db.query()) }.flowOn(Dispatchers.IO) }.collectAsState(initial)
+
 /** One thing that you can do now. */
 private class Step(val title: String, val text: String, val button: String, val go: () -> Unit)
 
@@ -127,42 +139,18 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
     val recovery=watch(App.lock){App.lock.recoveryReason}
     val now = rememberNow(10_000)
     val min = remember(now) { Time.minuteOfDay() }
-    val waits = waits()
     val day = Time.dayOf(now)
-    val today by remember(day) { App.db.days().watch(day) }.collectAsState(null)
-    val streak by produceState<Progress.Streak?>(null, today) { value = Progress.streak().also { Progress.noteStreak(it.days) } }
+    val today by observeDb(null, day) { days().watch(day) }
+    val streak by produceState<Progress.Streak?>(null, today) {
+        value = withContext(Dispatchers.IO) { Progress.streak().also { Progress.noteStreak(it.days) } }
+    }
     val season = Year.season(Time.todayDate())
     val yearNew = watch { season != null && App.settings.yearSeen < season }
     val restrictions = currentRestrictions()
     val focusUntil = watch(App.lock) { App.lock.focusUntil }
     val guardOn = remember(now) { GuardService.isRunning() }
     val waitingFor = remember(now) { com.lockedin.morning.guard.Morning.run { if (guardOn && waiting()) nextAlarm() else 0L } }
-    val sessions by remember(day) { App.db.study().since(Time.format(Time.weekStart())) }.collectAsState(emptyList())
-    val examToday = watch { com.lockedin.morning.learn.Exams.today() }
-    val examTomorrow = watch { com.lockedin.morning.learn.Exams.tomorrow() }
-    val kitLeft = watch {
-        val t = Time.todayDate()
-        com.lockedin.morning.learn.Exams.all().filter { e ->
-            val d = e.daysLeft(t)
-            d == 0 || (d == 1 && Time.hour() >= 15)
-        }.map { it to com.lockedin.morning.learn.Kit.packed(it.id).let { (a, b) -> b - a } }.filter { it.second > 0 }
-    }
-    val planNeeded = watch {
-        val t = Time.todayDate()
-        com.lockedin.morning.learn.Exams.all().filter { it.daysLeft(t) == 1 && !com.lockedin.morning.learn.Morning.has(it.id) }
-    }
-    val rereadDue = watch {
-        val t = Time.todayDate()
-        com.lockedin.morning.learn.Exams.all().filter { it.daysLeft(t) >= 1 }
-            .map { it to com.lockedin.morning.learn.Reread.dueCount(it, t) }.filter { it.second > 0 }
-    }
-    val redo = watch { com.lockedin.morning.learn.Mistakes.redoBanner(com.lockedin.morning.learn.Exams.coming().map { it.id }) }
-    val examTell = watch { com.lockedin.morning.learn.Exams.toTell() }
-    val calmDue = watch { com.lockedin.morning.learn.Calm.due(Time.todayDate(), com.lockedin.morning.learn.Exams.all(), com.lockedin.morning.learn.Calm.today() != null) }
-    val sleeps by remember(Time.today()) { App.db.grow().checkins(Time.daysAgo(Sleep.RECENT - 1L)) }.collectAsState(emptyList())
-    val nextExam = watch { com.lockedin.morning.learn.Exams.coming().firstOrNull() }
-    val tired = Sleep.warn(nextExam?.daysLeft(Time.todayDate()), Sleep.nights(sleeps.associate { it.day to it.sleep }, Time.todayDate(), Sleep.RECENT))
-    var telling by remember { mutableStateOf<com.lockedin.morning.learn.Exams.Exam?>(null) }
+    val sessions by observeDb(emptyList(), day) { study().since(Time.format(Time.weekStart())) }
     val plan = planOf(sessions, min)
     val mine = watch { Yours.shown(Yours.Page.Today, App.settings.yoursOrder, App.settings.yoursHidden) }
     val briefed = watch { App.settings.briefDay == Time.today() }
@@ -213,17 +201,11 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
             if (simple) return@LazyColumn
             part(10) { StudioLink(onGrow) }
             part(10) { DiscoveryBar(onGrow) }
-            if (waits.any) part { RoomCards(waits) }
-            examTell.firstOrNull()?.let { e -> part { Banner("How did ${e.title} go?", "Tell the app in 10 seconds. Your next exam goes better.", tone.Sky, "Tell") { telling = e } } }
-            if (calmDue) part { Banner("Exams soon. How do you feel?", "Tell the app in 5 seconds. A short breathing session can help.", tone.Sky, "Check in") { onGrow("calm") } }
-            examToday.forEach { e -> part { Banner("${e.title} exam today", "Warm up for 5 minutes with its hardest cards.", tone.Gold, "Warm up") { onGrow("warmup/${e.id}") } } }
-            examTomorrow.forEach { e -> part { Banner("${e.title} exam tomorrow", "Cram its cards tonight. Missed cards come back until you know them.", tone.Gold, "Cram") { onGrow("cram/${e.id}") } } }
-            kitLeft.forEach { (e, left) -> part { Banner("Pack for ${e.title}", "$left ${if (left == 1) "thing is" else "things are"} not in your bag yet.", tone.Sky, "Pack") { onGrow("kit/${e.id}") } } }
-            planNeeded.forEach { e -> part { Banner("Plan your exam morning", "${e.title} is tomorrow. Work out when to wake up.", tone.Gold, "Plan") { onGrow("morning/${e.id}") } } }
-            if (tired && nextExam != null) part { Banner("${nextExam.title} is near", "Your last nights were poor. Plan an earlier night.", tone.Iris, "See") { onGrow("sleep") } }
-            rereadDue.forEach { (e, n) -> part { Banner("Re-read for ${e.title}", if (n == 1) "1 chapter is due for another look." else "$n chapters are due for another look.", tone.Mint, "Re-read") { onGrow("reread/${e.id}") } } }
-            redo?.let { (n, id) -> part { Banner("Redo today", if (n == 1) "1 mistake is ready for another try." else "$n mistakes are ready for another try.", tone.Iris, "Redo") { onGrow("mistakes/$id") } } }
-
+            item {
+                val waits = waits()
+                if (waits.any) Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp)) { RoomCards(waits) }
+            }
+            item { ExamNotices(onGrow) }
             if (min in 240 until 720 && !briefed) part { BriefCard(onGrow) }
             if (yearNew) part { com.lockedin.morning.ui.theme.Group { YearRow { onGrow("year") } } }
             mine.forEach { p -> when (p.key) {
@@ -240,6 +222,50 @@ fun TodayScreen(pad: PaddingValues, onSettings: () -> Unit, onReview: () -> Unit
         }
         // When the sky is gone, scrolled text must not go under the clock.
         if (!sky) Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(MaterialTheme.colorScheme.background))
+    }
+}
+
+/** Read exam, kit and sleep data only as the user approaches these cards. */
+@Composable
+private fun ExamNotices(onGrow: (String) -> Unit) {
+    val examToday = watch { Exams.today() }
+    val examTomorrow = watch { Exams.tomorrow() }
+    val kitLeft = watch {
+        val t = Time.todayDate()
+        Exams.all().filter { e ->
+            val d = e.daysLeft(t)
+            d == 0 || (d == 1 && Time.hour() >= 15)
+        }.map { it to com.lockedin.morning.learn.Kit.packed(it.id).let { (a, b) -> b - a } }.filter { it.second > 0 }
+    }
+    val planNeeded = watch {
+        val t = Time.todayDate()
+        Exams.all().filter { it.daysLeft(t) == 1 && !com.lockedin.morning.learn.Morning.has(it.id) }
+    }
+    val rereadDue = watch {
+        val t = Time.todayDate()
+        Exams.all().filter { it.daysLeft(t) >= 1 }
+            .map { it to com.lockedin.morning.learn.Reread.dueCount(it, t) }.filter { it.second > 0 }
+    }
+    val redo = watch { com.lockedin.morning.learn.Mistakes.redoBanner(Exams.coming().map { it.id }) }
+    val examTell = watch { Exams.toTell() }
+    val calmDue = watch { com.lockedin.morning.learn.Calm.due(Time.todayDate(), Exams.all(), com.lockedin.morning.learn.Calm.today() != null) }
+    val sleeps by observeDb(emptyList(), Time.today()) { grow().checkins(Time.daysAgo(Sleep.RECENT - 1L)) }
+    val nextExam = watch { Exams.coming().firstOrNull() }
+    val tired = Sleep.warn(nextExam?.daysLeft(Time.todayDate()), Sleep.nights(sleeps.associate { it.day to it.sleep }, Time.todayDate(), Sleep.RECENT))
+    var telling by remember { mutableStateOf<Exams.Exam?>(null) }
+    Column(Modifier.padding(horizontal = 20.dp)) {
+        @Composable fun part(content: @Composable () -> Unit) {
+            Box(Modifier.padding(top = 14.dp)) { content() }
+        }
+        examTell.firstOrNull()?.let { e -> part { Banner("How did ${e.title} go?", "Tell the app in 10 seconds. Your next exam goes better.", tone.Sky, "Tell") { telling = e } } }
+        if (calmDue) part { Banner("Exams soon. How do you feel?", "Tell the app in 5 seconds. A short breathing session can help.", tone.Sky, "Check in") { onGrow("calm") } }
+        examToday.forEach { e -> part { Banner("${e.title} exam today", "Warm up for 5 minutes with its hardest cards.", tone.Gold, "Warm up") { onGrow("warmup/${e.id}") } } }
+        examTomorrow.forEach { e -> part { Banner("${e.title} exam tomorrow", "Cram its cards tonight. Missed cards come back until you know them.", tone.Gold, "Cram") { onGrow("cram/${e.id}") } } }
+        kitLeft.forEach { (e, left) -> part { Banner("Pack for ${e.title}", "$left ${if (left == 1) "thing is" else "things are"} not in your bag yet.", tone.Sky, "Pack") { onGrow("kit/${e.id}") } } }
+        planNeeded.forEach { e -> part { Banner("Plan your exam morning", "${e.title} is tomorrow. Work out when to wake up.", tone.Gold, "Plan") { onGrow("morning/${e.id}") } } }
+        if (tired && nextExam != null) part { Banner("${nextExam.title} is near", "Your last nights were poor. Plan an earlier night.", tone.Iris, "See") { onGrow("sleep") } }
+        rereadDue.forEach { (e, n) -> part { Banner("Re-read for ${e.title}", if (n == 1) "1 chapter is due for another look." else "$n chapters are due for another look.", tone.Mint, "Re-read") { onGrow("reread/${e.id}") } } }
+        redo?.let { (n, id) -> part { Banner("Redo today", if (n == 1) "1 mistake is ready for another try." else "$n mistakes are ready for another try.", tone.Iris, "Redo") { onGrow("mistakes/$id") } } }
     }
     telling?.let { e -> TellExam(e) { telling = null } }
 }
@@ -314,14 +340,16 @@ private fun NowStep(plan: Timetable.Plan, min: Int, today: DayStat?, onReview: (
     val studyOn = watch(App.lock) { App.lock.studyOn }
     val lockOn = key(min) { watch { Guard.canLockLesson() } }
     val range = key(min) { watch { com.lockedin.morning.learn.Workflows.range() } }
-    val queue by remember { App.db.videos().queue() }.collectAsState(emptyList())
+    val queue by observeDb(emptyList()) { videos().queue() }
     val nextVideo by produceState<com.lockedin.morning.data.Video?>(null,queue,min) {
-        value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){com.lockedin.morning.learn.QueuePlan.next(emptySet())}
+        value = if (queue.isEmpty()) null else withContext(Dispatchers.IO) {
+            com.lockedin.morning.learn.QueuePlan.next(queue, App.db.videos().doneNow(), emptySet())
+        }
     }
     val saved = savedLessons().firstOrNull{ it.returnOn==null || it.returnOn<=Time.todayDate() }
     val t0 = remember(min) { Time.now() }
-    val due by remember(t0) { App.db.cards().dueCount(t0) }.collectAsState(0)
-    val fresh by remember { App.db.cards().newCount() }.collectAsState(0)
+    val due by observeDb(0, t0) { cards().dueCount(t0) }
+    val fresh by observeDb(0) { cards().newCount() }
     val daily = watch { s.studyDaily }
     val leftSec = watch(App.lock) { Study.remainingSec() }
     var confirm by remember { mutableStateOf(false) }
@@ -386,15 +414,15 @@ private fun DayList(plan: Timetable.Plan, studied: Int, today: DayStat?, onRevie
     val day = Time.today()
     val date = Time.todayDate()
     val lesson = (today?.lessons ?: 0) > 0
-    val lastLesson by remember { App.db.videos().latestLesson() }.collectAsState(null)
+    val lastLesson by observeDb(null) { videos().latestLesson() }
     val latest = lastLesson?.takeIf { Time.dayOf(it.completedAt) == day }
     val t0 = remember(today?.reviews) { Time.now() }
-    val due by remember(t0) { App.db.cards().dueCount(t0) }.collectAsState(0)
+    val due by observeDb(0, t0) { cards().dueCount(t0) }
     val reviews = today?.reviews ?: 0
     val tasks = watch { Homework.all() }.filter { it.open && it.daysLeft(date) <= 2 || it.done == day }.sortedBy { it.due }
     val exams = watch { Exams.coming() }.filter { it.daysLeft(date) <= 14 }
-    val habits by remember { App.db.grow().habits() }.collectAsState(emptyList())
-    val marks by remember(day) { App.db.grow().marks(day) }.collectAsState(emptyList())
+    val habits by observeDb(emptyList()) { grow().habits() }
+    val marks by observeDb(emptyList(), day) { grow().marks(day) }
     val goal = watch { Grow.goal() }
     val exp = watch { Grow.experiment() }
 

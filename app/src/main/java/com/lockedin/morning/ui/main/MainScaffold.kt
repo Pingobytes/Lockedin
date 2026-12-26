@@ -165,150 +165,152 @@ fun MainScaffold() {
                     popEnterTransition = { if (still) EnterTransition.None else fadeIn(tween(115)) + slideInHorizontally(tween(140)) { -minOf(it / 26, far) } },
                     popExitTransition = { if (still) ExitTransition.None else fadeOut(tween(85)) + slideOutHorizontally(tween(115)) { minOf(it / 16, far) } },
                 ) {
+                    val back: () -> Unit = { nav.popBackStack() }
+                    val open: (String) -> Unit = { nav.navigate(it) { launchSingleTop = true } }
                     composable("today") { TodayScreen(pad, onGrow = { nav.navigate(it) }, onSettings = { nav.navigate("settings") }, onReview = { nav.goTab("review") }, onLearn = { nav.goTab("learn") }) }
-                    composable("learn") { LearnScreen(pad, onOpen = { nav.navigate(it) { launchSingleTop = true } }, onNote = { nav.navigate("note") }, onPhoto = { nav.navigate("photo") }, onVideo = { nav.navigate("video/$it") }) }
-                    composable("review") { ReviewScreen(pad, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("friends") { FriendsScreen(pad, onSettings = { nav.navigate("settings") }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
+                    composable("learn") { LearnScreen(pad, onOpen = open, onNote = { nav.navigate("note") }, onPhoto = { nav.navigate("photo") }, onVideo = { nav.navigate("video/$it") }) }
+                    composable("review") { ReviewScreen(pad, onOpen = open) }
+                    composable("friends") { FriendsScreen(pad, onSettings = { nav.navigate("settings") }, onOpen = open) }
                     composable("you") { YouScreen(pad, onSettings = { nav.navigate("settings") }, onReport = { nav.navigate("report") }, onYear = { nav.navigate("year") }, onResults = { nav.navigate("results") }, onCalm = { nav.navigate("calm") }, onLetter = { nav.navigate("letter") { launchSingleTop = true } }) }
-                    composable("hall") { HallScreen("", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("hall/{id}") { e -> HallScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("confidence/{id}") { e -> ConfidenceScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("sleep") { SleepScreen(onBack = { nav.popBackStack() }) }
-                    composable("parking") { ParkingScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("letter") { LetterScreen(onBack = { nav.popBackStack() }) }
-                    composable("pictures") { PicturesScreen("", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("picturesfor/{exam}") { e -> PicturesScreen(e.arguments?.getString("exam") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("picture/{id}") { e -> PictureEditScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("picturequiz/{id}") { e -> PictureQuizScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
-                    composable("duels") { DuelsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("duelnew/{friend}") { e -> DuelNewScreen(e.arguments?.getString("friend") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("duel/{id}") { e -> DuelScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
-                    composable("sprint") { SprintScreen(onBack = { nav.popBackStack() }) }
-                    composable("crossword") { CrosswordScreen(onBack = { nav.popBackStack() }) }
-                    composable("mindmaps") { MindMapsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("mindmap/{id}") { e -> MindMapScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
-                    composable("fastread") { FastReadScreen(onBack = { nav.popBackStack() }) }
-                    composable("maths") { MathsScreen(onBack = { nav.popBackStack() }) }
-                    composable("essays") { EssaysScreen(onBack = { nav.popBackStack() }) { nav.navigate("essay/$it") { launchSingleTop = true } } }
-                    composable("essay/{id}") { e -> (e.arguments?.getString("id")?.toLongOrNull() ?: 0L).let { id -> EssayScreen(id, onBack = { nav.popBackStack() }) { nav.navigate("essaywrite/$id") { launchSingleTop = true } } } }
-                    composable("essaywrite/{id}") { e -> EssayWriteScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
-                    composable("speak") { SpeakScreen(onBack = { nav.popBackStack() }) }
-                    composable("dayuse") { DayUseScreen(onBack = { nav.popBackStack() }) }
-                    composable("tags") { TagsScreen(onBack = { nav.popBackStack() }) }
-                    composable("yours/{page}") { e -> YoursScreen(e.arguments?.getString("page").orEmpty(), onBack = { nav.popBackStack() }) }
-                    composable("pc") { PcScreen(onBack = { nav.popBackStack() }) }
-                    composable("calmhome") { CalmHomeScreen(onBack = { nav.popBackStack() }) }
-                    composable("studyfilm") { StudyFilmScreen(onBack = { nav.popBackStack() }, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
-                    composable("inbox") { InboxScreen(onBack = { nav.popBackStack() }) }
-                    composable("markwork") { MarkWorkScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("timetablephoto") { TimetablePhotoScreen(onBack = { nav.popBackStack() }) }
-                    composable("anki") { AnkiScreen(onBack = { nav.popBackStack() }, onOpen = { if (it == "review") nav.leaveToReview() else nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("calendarplan") { CalendarPlanScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("livetimer") { LiveTimerScreen(onBack = { nav.popBackStack() }) }
-                    composable("places") { PlacesScreen(onBack = { nav.popBackStack() }) }
-                    composable("health") { HealthScreen(onBack = { nav.popBackStack() }) { nav.navigate(it) { launchSingleTop = true } } }
-                    composable("graph") { GraphScreen(onBack = { nav.popBackStack() }) }
-                    composable("qr") { QrScreen(onBack = { nav.popBackStack() }, onOpen = { r -> if (r == "review") nav.leaveToReview() else nav.navigate(r) { launchSingleTop = true } }) }
-                    composable("photoday") { PhotoDayScreen(onBack = { nav.popBackStack() }) }
-                    composable("recorder") { RecorderScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("recording/{id}") { e -> RecordingScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
-                    composable("deskclock") { DeskClockScreen(onBack = { nav.popBackStack() }) }
-                    composable("nightsky") { NightSkyScreen(onBack = { nav.popBackStack() }) }
-                    composable("music") { MusicScreen(onBack = { nav.popBackStack() }) }
-                    composable("match") { MatchScreen(onBack = { nav.popBackStack() }) }
-                    composable("palaces") { PalacesScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("palace/{id}") { e -> PalaceScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
-                    composable("mnemonic") { MnemonicScreen(onBack = { nav.popBackStack() }) }
-                    composable("results") { ResultsScreen(onBack = { nav.popBackStack() }) }
-                    composable("report") { ReportScreen(onBack = { nav.popBackStack() }) }
-                    composable("grow") { GrowScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("coach") { CoachScreen(onBack = { nav.popBackStack() }, onSettings = { nav.navigate("settings") }) }
-                    composable("calm") { CalmScreen(onBack = { nav.popBackStack() }) }
-                    composable("pro") { ProScreen(onBack = { nav.popBackStack() }) }
-                    composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }, onLetter = { nav.navigate("letter") { launchSingleTop = true } }) }
-                    composable("settings/{sec}") { e -> SettingsScreen(onBack = { nav.popBackStack() }, start = e.arguments?.getString("sec"), onLetter = { nav.navigate("letter") { launchSingleTop = true } }) }
-                    composable("study") { StudyScreen(onBack = { nav.popBackStack() }, onSettings = { nav.navigate("settings/STUDY") }, onOpen = { r -> if (TABS.any { it.route == r }) nav.goTab(r) else nav.navigate(r) { launchSingleTop = true } }) }
-                    composable("garden") { GardenScreen(onBack = { nav.popBackStack() }, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
-                    composable("jar") { JarScreen(onBack = { nav.popBackStack() }, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
-                    composable("wallpaper") { WallpaperScreen(onBack = { nav.popBackStack() }, onExam = { nav.navigate("exam") { launchSingleTop = true } }) }
-                    composable("facedown") { FaceDownScreen(onBack = { nav.popBackStack() }) }
-                    composable("ritual") { RitualScreen(onBack = { nav.popBackStack() }, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
-                    composable("moves") { BreakMovesScreen(onBack = { nav.popBackStack() }) }
-                    composable("plan") { PlanScreen(onBack = { nav.popBackStack() }) }
-                    composable("exam") { NewExamScreen(onBack = { nav.popBackStack() }, onDone = { id -> nav.navigate("exam/$id") { popUpTo("exam") { inclusive = true } } }) }
-                    composable("exam/{id}") { e -> ExamScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { r -> if (r != "study" || !nav.popBackStack("study", false)) nav.navigate(r) { launchSingleTop = true } }) }
-                    composable("photo") { PhotoScreen(null, onBack = { nav.popBackStack() }) }
-                    composable("photo/{exam}") { e -> PhotoScreen(e.arguments?.getString("exam"), onBack = { nav.popBackStack() }) }
-                    composable("test") { TestScreen("", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
-                    composable("test/{exam}") { e -> TestScreen(e.arguments?.getString("exam") ?: "", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
-                    composable("listen") { ListenScreen(onBack = { nav.popBackStack() }) }
-                    composable("timetable") { TimetableScreen(onBack = { nav.popBackStack() }, onStudy = { nav.navigate("study") { launchSingleTop = true } }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("homework") { HomeworkScreen(onBack = { nav.popBackStack() }, onStudy = { nav.navigate("study") { launchSingleTop = true } }) }
-                    composable("blurt/{id}") { e -> BlurtScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("week") { WeekScreen(onBack = { nav.popBackStack() }, onShare = { nav.navigate("timeline") { launchSingleTop = true } }) }
-                    composable("timeline") { TimelineScreen(onBack = { nav.popBackStack() }) }
-                    composable("kit/{id}") { e -> KitScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("morning/{id}") { e -> MorningScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("reread/{id}") { e -> RereadScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("grades/{id}") { e -> GradesScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("bosses") { BossesScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("boss/{id}") { e -> BossScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { r -> if (r != "study" || !nav.popBackStack("study", false)) nav.navigate(r) { launchSingleTop = true } }) }
-                    composable("ready/{id}") { e -> ReadyScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("cheatsheet/{id}") { e -> CheatSheetScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("paper/{id}") { e -> PaperScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("mistakes/{id}") { e -> MistakesScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("lights/{id}") { e -> LightsScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { r -> if (r != "study" || !nav.popBackStack("study", false)) nav.navigate(r) { launchSingleTop = true } }) }
-                    composable("ask") { AskScreen("", onBack = { nav.popBackStack() }) }
-                    composable("ask/{id}") { e -> AskScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("cram/{id}") { e -> CramScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("warmup/{id}") { e -> WarmupScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }
-                    composable("hard") { HardScreen(onBack = { nav.popBackStack() }) }
+                    composable("hall") { HallScreen("", onBack = back, onOpen = open) }
+                    composable("hall/{id}") { e -> HallScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = open) }
+                    composable("confidence/{id}") { e -> ConfidenceScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("sleep") { SleepScreen(onBack = back) }
+                    composable("parking") { ParkingScreen(onBack = back, onOpen = open) }
+                    composable("letter") { LetterScreen(onBack = back) }
+                    composable("pictures") { PicturesScreen("", onBack = back, onOpen = open) }
+                    composable("picturesfor/{exam}") { e -> PicturesScreen(e.arguments?.getString("exam") ?: "", onBack = back, onOpen = open) }
+                    composable("picture/{id}") { e -> PictureEditScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = back, onOpen = open) }
+                    composable("picturequiz/{id}") { e -> PictureQuizScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = back) }
+                    composable("duels") { DuelsScreen(onBack = back, onOpen = open) }
+                    composable("duelnew/{friend}") { e -> DuelNewScreen(e.arguments?.getString("friend") ?: "", onBack = back) }
+                    composable("duel/{id}") { e -> DuelScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = back) }
+                    composable("sprint") { SprintScreen(onBack = back) }
+                    composable("crossword") { CrosswordScreen(onBack = back) }
+                    composable("mindmaps") { MindMapsScreen(onBack = back, onOpen = open) }
+                    composable("mindmap/{id}") { e -> MindMapScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = back) }
+                    composable("fastread") { FastReadScreen(onBack = back) }
+                    composable("maths") { MathsScreen(onBack = back) }
+                    composable("essays") { EssaysScreen(onBack = back) { nav.navigate("essay/$it") { launchSingleTop = true } } }
+                    composable("essay/{id}") { e -> (e.arguments?.getString("id")?.toLongOrNull() ?: 0L).let { id -> EssayScreen(id, onBack = back) { nav.navigate("essaywrite/$id") { launchSingleTop = true } } } }
+                    composable("essaywrite/{id}") { e -> EssayWriteScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = back) }
+                    composable("speak") { SpeakScreen(onBack = back) }
+                    composable("dayuse") { DayUseScreen(onBack = back) }
+                    composable("tags") { TagsScreen(onBack = back) }
+                    composable("yours/{page}") { e -> YoursScreen(e.arguments?.getString("page").orEmpty(), onBack = back) }
+                    composable("pc") { PcScreen(onBack = back) }
+                    composable("calmhome") { CalmHomeScreen(onBack = back) }
+                    composable("studyfilm") { StudyFilmScreen(onBack = back, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
+                    composable("inbox") { InboxScreen(onBack = back) }
+                    composable("markwork") { MarkWorkScreen(onBack = back, onOpen = open) }
+                    composable("timetablephoto") { TimetablePhotoScreen(onBack = back) }
+                    composable("anki") { AnkiScreen(onBack = back, onOpen = { if (it == "review") nav.leaveToReview() else nav.navigate(it) { launchSingleTop = true } }) }
+                    composable("calendarplan") { CalendarPlanScreen(onBack = back, onOpen = open) }
+                    composable("livetimer") { LiveTimerScreen(onBack = back) }
+                    composable("places") { PlacesScreen(onBack = back) }
+                    composable("health") { HealthScreen(onBack = back) { nav.navigate(it) { launchSingleTop = true } } }
+                    composable("graph") { GraphScreen(onBack = back) }
+                    composable("qr") { QrScreen(onBack = back, onOpen = { r -> if (r == "review") nav.leaveToReview() else nav.navigate(r) { launchSingleTop = true } }) }
+                    composable("photoday") { PhotoDayScreen(onBack = back) }
+                    composable("recorder") { RecorderScreen(onBack = back, onOpen = open) }
+                    composable("recording/{id}") { e -> RecordingScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = back) }
+                    composable("deskclock") { DeskClockScreen(onBack = back) }
+                    composable("nightsky") { NightSkyScreen(onBack = back) }
+                    composable("music") { MusicScreen(onBack = back) }
+                    composable("match") { MatchScreen(onBack = back) }
+                    composable("palaces") { PalacesScreen(onBack = back, onOpen = open) }
+                    composable("palace/{id}") { e -> PalaceScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = back) }
+                    composable("mnemonic") { MnemonicScreen(onBack = back) }
+                    composable("results") { ResultsScreen(onBack = back) }
+                    composable("report") { ReportScreen(onBack = back) }
+                    composable("grow") { GrowScreen(onBack = back, onOpen = open) }
+                    composable("coach") { CoachScreen(onBack = back, onSettings = { nav.navigate("settings") }) }
+                    composable("calm") { CalmScreen(onBack = back) }
+                    composable("pro") { ProScreen(onBack = back) }
+                    composable("settings") { SettingsScreen(onBack = back, onLetter = { nav.navigate("letter") { launchSingleTop = true } }) }
+                    composable("settings/{sec}") { e -> SettingsScreen(onBack = back, start = e.arguments?.getString("sec"), onLetter = { nav.navigate("letter") { launchSingleTop = true } }) }
+                    composable("study") { StudyScreen(onBack = back, onSettings = { nav.navigate("settings/STUDY") }, onOpen = { r -> if (TABS.any { it.route == r }) nav.goTab(r) else nav.navigate(r) { launchSingleTop = true } }) }
+                    composable("garden") { GardenScreen(onBack = back, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
+                    composable("jar") { JarScreen(onBack = back, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
+                    composable("wallpaper") { WallpaperScreen(onBack = back, onExam = { nav.navigate("exam") { launchSingleTop = true } }) }
+                    composable("facedown") { FaceDownScreen(onBack = back) }
+                    composable("ritual") { RitualScreen(onBack = back, onStudy = { if (!nav.popBackStack("study", false)) nav.navigate("study") { launchSingleTop = true } }) }
+                    composable("moves") { BreakMovesScreen(onBack = back) }
+                    composable("plan") { PlanScreen(onBack = back) }
+                    composable("exam") { NewExamScreen(onBack = back, onDone = { id -> nav.navigate("exam/$id") { popUpTo("exam") { inclusive = true } } }) }
+                    composable("exam/{id}") { e -> ExamScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = { r -> if (r != "study" || !nav.popBackStack("study", false)) nav.navigate(r) { launchSingleTop = true } }) }
+                    composable("photo") { PhotoScreen(null, onBack = back) }
+                    composable("photo/{exam}") { e -> PhotoScreen(e.arguments?.getString("exam"), onBack = back) }
+                    composable("test") { TestScreen("", onBack = back) { nav.leaveToReview() } }
+                    composable("test/{exam}") { e -> TestScreen(e.arguments?.getString("exam") ?: "", onBack = back) { nav.leaveToReview() } }
+                    composable("listen") { ListenScreen(onBack = back) }
+                    composable("timetable") { TimetableScreen(onBack = back, onStudy = { nav.navigate("study") { launchSingleTop = true } }, onOpen = open) }
+                    composable("homework") { HomeworkScreen(onBack = back, onStudy = { nav.navigate("study") { launchSingleTop = true } }) }
+                    composable("blurt/{id}") { e -> BlurtScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("week") { WeekScreen(onBack = back, onShare = { nav.navigate("timeline") { launchSingleTop = true } }) }
+                    composable("timeline") { TimelineScreen(onBack = back) }
+                    composable("kit/{id}") { e -> KitScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("morning/{id}") { e -> MorningScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = open) }
+                    composable("reread/{id}") { e -> RereadScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("grades/{id}") { e -> GradesScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("bosses") { BossesScreen(onBack = back, onOpen = open) }
+                    composable("boss/{id}") { e -> BossScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = { r -> if (r != "study" || !nav.popBackStack("study", false)) nav.navigate(r) { launchSingleTop = true } }) }
+                    composable("ready/{id}") { e -> ReadyScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = open) }
+                    composable("cheatsheet/{id}") { e -> CheatSheetScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("paper/{id}") { e -> PaperScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = open) }
+                    composable("mistakes/{id}") { e -> MistakesScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = open) }
+                    composable("lights/{id}") { e -> LightsScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = { r -> if (r != "study" || !nav.popBackStack("study", false)) nav.navigate(r) { launchSingleTop = true } }) }
+                    composable("ask") { AskScreen("", onBack = back) }
+                    composable("ask/{id}") { e -> AskScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("cram/{id}") { e -> CramScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("warmup/{id}") { e -> WarmupScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = { nav.navigate(it) }) }
+                    composable("hard") { HardScreen(onBack = back) }
                     composable("saved-search/{id}") { e ->
                         val id=e.arguments?.getString("id").orEmpty()
                         FindScreen(onBack={nav.popBackStack()},onOpen={nav.navigate(it)},initial=com.lockedin.morning.learn.Workflows.local.getString("search."+id,"").orEmpty())
                     }
-                    composable("find") { FindScreen(onBack = { nav.popBackStack() }, onOpen = { r -> if (TABS.any { it.route == r }) nav.goTab(r) else nav.navigate(r) { launchSingleTop = true } }) }
-                    composable("card/{id}") { e -> CardsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }, start = e.arguments?.getString("id")?.toLongOrNull() ?: 0L) }
-                    composable("cards") { CardsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }
-                    composable("newcard") { NewCardScreen(onBack = { nav.popBackStack() }) }
-                    composable("waitbuy") { WaitBuyScreen(onBack = { nav.popBackStack() }) }
-                    composable("touch") { TouchScreen(onBack = { nav.popBackStack() }) }
-                    composable("bag") { BagScreen(onBack = { nav.popBackStack() }) }
-                    composable("winddown") { WindDownScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("sleepsound") { SleepSoundScreen(onBack = { nav.popBackStack() }) }
-                    composable("head") { HeadScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("good") { GoodScreen(onBack = { nav.popBackStack() }) }
-                    composable("routine") { RoutineScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("move") { MoveScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("water") { WaterScreen(onBack = { nav.popBackStack() }) }
-                    composable("interval") { IntervalScreen(onBack = { nav.popBackStack() }) }
-                    composable("outside") { OutsideScreen(onBack = { nav.popBackStack() }) }
-                    composable("sitting") { SittingScreen(onBack = { nav.popBackStack() }) }
-                    composable("meals") { MealsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("mymeals") { MyMealsScreen(onBack = { nav.popBackStack() }) }
-                    composable("shopping") { ShoppingScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("household") { HouseholdScreen(onBack = { nav.popBackStack() }) }
-                    composable("cooktimers") { CookTimersScreen(onBack = { nav.popBackStack() }) }
-                    composable("chores") { ChoresScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("books") { BooksScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("book/{id}") { e -> BookScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
-                    composable("challenges") { ChallengesScreen(onBack = { nav.popBackStack() }) }
-                    composable("life") { LifeHubScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("money") { MoneyScreen(0, onBack = { nav.popBackStack() }) }
-                    composable("savings") { MoneyScreen(1, onBack = { nav.popBackStack() }) }
-                    composable("bills") { MoneyScreen(2, onBack = { nav.popBackStack() }) }
-                    composable("add") { QuickAddScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("order") { InOrderScreen(onBack = { nav.popBackStack() }) }
-                    composable("compare") { CompareScreen(onBack = { nav.popBackStack() }) }
-                    composable("filltable") { FillTableScreen(onBack = { nav.popBackStack() }) }
-                    composable("drawit") { DrawItScreen(onBack = { nav.popBackStack() }) }
-                    composable("verbs") { VerbsScreen(onBack = { nav.popBackStack() }) }
-                    composable("capsule") { CapsuleScreen(onBack = { nav.popBackStack() }) }
-                    composable("guesstime") { GuessTimeScreen(onBack = { nav.popBackStack() }) }
-                    composable("studybingo") { StudyBingoScreen(onBack = { nav.popBackStack() }) }
-                    composable("atlas") { AtlasScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("atlas/{id}") { e -> RegionScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("atlas/{id}/{way}") { e -> RoundScreen(e.arguments?.getString("id") ?: "", e.arguments?.getString("way") ?: "", onBack = { nav.popBackStack() }) }
+                    composable("find") { FindScreen(onBack = back, onOpen = { r -> if (TABS.any { it.route == r }) nav.goTab(r) else nav.navigate(r) { launchSingleTop = true } }) }
+                    composable("card/{id}") { e -> CardsScreen(onBack = back, onOpen = { nav.navigate(it) }, start = e.arguments?.getString("id")?.toLongOrNull() ?: 0L) }
+                    composable("cards") { CardsScreen(onBack = back, onOpen = { nav.navigate(it) }) }
+                    composable("newcard") { NewCardScreen(onBack = back) }
+                    composable("waitbuy") { WaitBuyScreen(onBack = back) }
+                    composable("touch") { TouchScreen(onBack = back) }
+                    composable("bag") { BagScreen(onBack = back) }
+                    composable("winddown") { WindDownScreen(onBack = back, onOpen = open) }
+                    composable("sleepsound") { SleepSoundScreen(onBack = back) }
+                    composable("head") { HeadScreen(onBack = back, onOpen = open) }
+                    composable("good") { GoodScreen(onBack = back) }
+                    composable("routine") { RoutineScreen(onBack = back, onOpen = open) }
+                    composable("move") { MoveScreen(onBack = back, onOpen = open) }
+                    composable("water") { WaterScreen(onBack = back) }
+                    composable("interval") { IntervalScreen(onBack = back) }
+                    composable("outside") { OutsideScreen(onBack = back) }
+                    composable("sitting") { SittingScreen(onBack = back) }
+                    composable("meals") { MealsScreen(onBack = back, onOpen = open) }
+                    composable("mymeals") { MyMealsScreen(onBack = back) }
+                    composable("shopping") { ShoppingScreen(onBack = back, onOpen = open) }
+                    composable("household") { HouseholdScreen(onBack = back) }
+                    composable("cooktimers") { CookTimersScreen(onBack = back) }
+                    composable("chores") { ChoresScreen(onBack = back, onOpen = open) }
+                    composable("books") { BooksScreen(onBack = back, onOpen = open) }
+                    composable("book/{id}") { e -> BookScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = back) }
+                    composable("challenges") { ChallengesScreen(onBack = back) }
+                    composable("life") { LifeHubScreen(onBack = back, onOpen = open) }
+                    composable("money") { MoneyScreen(0, onBack = back) }
+                    composable("savings") { MoneyScreen(1, onBack = back) }
+                    composable("bills") { MoneyScreen(2, onBack = back) }
+                    composable("add") { QuickAddScreen(onBack = back, onOpen = open) }
+                    composable("order") { InOrderScreen(onBack = back) }
+                    composable("compare") { CompareScreen(onBack = back) }
+                    composable("filltable") { FillTableScreen(onBack = back) }
+                    composable("drawit") { DrawItScreen(onBack = back) }
+                    composable("verbs") { VerbsScreen(onBack = back) }
+                    composable("capsule") { CapsuleScreen(onBack = back) }
+                    composable("guesstime") { GuessTimeScreen(onBack = back) }
+                    composable("studybingo") { StudyBingoScreen(onBack = back) }
+                    composable("atlas") { AtlasScreen(onBack = back, onOpen = open) }
+                    composable("atlas/{id}") { e -> RegionScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = open) }
+                    composable("atlas/{id}/{way}") { e -> RoundScreen(e.arguments?.getString("id") ?: "", e.arguments?.getString("way") ?: "", onBack = back) }
                     composable("actions") { ActionsScreen(null) { nav.popBackStack() } }
                     composable("actions/{id}") { e ->
                         ActionsScreen(e.arguments?.getString("id")) { nav.popBackStack() }
@@ -316,7 +318,7 @@ fun MainScaffold() {
                     composable("desk/{page}") { e ->
                         Desk(e.arguments?.getString("page") ?: "home", { nav.popBackStack() }) { nav.navigate(it) }
                     }
-                    composable("studio-videos") { StudioScreen(null, { nav.popBackStack() }, videos = true) { nav.navigate(it) } }
+                    composable("studio-videos") { StudioScreen(null, back, videos = true) { nav.navigate(it) } }
                     composable("studio") { StudioScreen(null, { nav.popBackStack() }) { nav.navigate(it) { launchSingleTop = true } } }
                     composable("studio/{id}") { e ->
                         StudioScreen(e.arguments?.getString("id"), { nav.popBackStack() }) { to ->
@@ -328,57 +330,57 @@ fun MainScaffold() {
                             nav.navigate(it)
                         }
                     }
-                    composable("podcast") { CastScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("podcast/{id}") { e -> CastPlayerScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
-                    composable("stories") { StoriesScreen(onBack = { nav.popBackStack() }) }
-                    composable("brief") { BriefScreen(false, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("brief/now") { BriefScreen(true, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("melody") { MelodyScreen(onBack = { nav.popBackStack() }) }
-                    composable("numbers") { NumbersScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("numbers/{tag}/{kind}") { e -> NumbersRoundScreen(e.arguments?.getString("tag") ?: "es-ES", e.arguments?.getString("kind") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("talk") { TalkScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("talk/{id}") { e -> TalkRunScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("dictation") { DictationScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("dictation/{id}") { e -> DictationRoundScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("abc") { AbcScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("abc/{id}") { e -> AbcSetScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("abc/{id}/{what}") { e -> AbcLessonScreen(e.arguments?.getString("id") ?: "", e.arguments?.getString("what") ?: "next", onBack = { nav.popBackStack() }) }
-                    composable("readmusic") { ReadMusicScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("readmusic/{id}") { e -> MusicRoundScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("code") { CodeScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("code/{id}") { e -> CodeTopicScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { popUpTo("code") } }) }
-                    composable("owncode") { OwnCodeScreen(onBack = { nav.popBackStack() }) }
-                    composable("chem") { ChemScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("chem/e/{id}") { e -> EquationScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { popUpTo("chem") } }) }
-                    composable("chem/m/{id}") { e -> MoleculeScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { popUpTo("chem") } }) }
-                    composable("lab") { LabScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("lab/{id}") { e -> ExperimentScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { popUpTo("lab"); launchSingleTop = true } }) }
-                    composable("explainers") { ExplainersScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("explainer/{id}") { e -> ExplainerScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { r -> nav.navigate(r) { popUpTo("explainer/{id}") { inclusive = true } } }) }
-                    composable("videos") { com.lockedin.morning.ui.video.VideosScreen(onBack = { nav.popBackStack() }) }
+                    composable("podcast") { CastScreen(onBack = back, onOpen = open) }
+                    composable("podcast/{id}") { e -> CastPlayerScreen(e.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = back) }
+                    composable("stories") { StoriesScreen(onBack = back) }
+                    composable("brief") { BriefScreen(false, onBack = back, onOpen = open) }
+                    composable("brief/now") { BriefScreen(true, onBack = back, onOpen = open) }
+                    composable("melody") { MelodyScreen(onBack = back) }
+                    composable("numbers") { NumbersScreen(onBack = back, onOpen = open) }
+                    composable("numbers/{tag}/{kind}") { e -> NumbersRoundScreen(e.arguments?.getString("tag") ?: "es-ES", e.arguments?.getString("kind") ?: "", onBack = back) }
+                    composable("talk") { TalkScreen(onBack = back, onOpen = open) }
+                    composable("talk/{id}") { e -> TalkRunScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("dictation") { DictationScreen(onBack = back, onOpen = open) }
+                    composable("dictation/{id}") { e -> DictationRoundScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("abc") { AbcScreen(onBack = back, onOpen = open) }
+                    composable("abc/{id}") { e -> AbcSetScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = open) }
+                    composable("abc/{id}/{what}") { e -> AbcLessonScreen(e.arguments?.getString("id") ?: "", e.arguments?.getString("what") ?: "next", onBack = back) }
+                    composable("readmusic") { ReadMusicScreen(onBack = back, onOpen = open) }
+                    composable("readmusic/{id}") { e -> MusicRoundScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("code") { CodeScreen(onBack = back, onOpen = open) }
+                    composable("code/{id}") { e -> CodeTopicScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = { nav.navigate(it) { popUpTo("code") } }) }
+                    composable("owncode") { OwnCodeScreen(onBack = back) }
+                    composable("chem") { ChemScreen(onBack = back, onOpen = open) }
+                    composable("chem/e/{id}") { e -> EquationScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = { nav.navigate(it) { popUpTo("chem") } }) }
+                    composable("chem/m/{id}") { e -> MoleculeScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = { nav.navigate(it) { popUpTo("chem") } }) }
+                    composable("lab") { LabScreen(onBack = back, onOpen = open) }
+                    composable("lab/{id}") { e -> ExperimentScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = { nav.navigate(it) { popUpTo("lab"); launchSingleTop = true } }) }
+                    composable("explainers") { ExplainersScreen(onBack = back, onOpen = open) }
+                    composable("explainer/{id}") { e -> ExplainerScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = { r -> nav.navigate(r) { popUpTo("explainer/{id}") { inclusive = true } } }) }
+                    composable("videos") { com.lockedin.morning.ui.video.VideosScreen(onBack = back) }
                     // A video from a search result: it plays, and the page before it stays open.
                     composable("play/{id}") { e -> LaunchedEffect(Unit) { com.lockedin.morning.ui.video.VideoActivity.open(ctx, listOf(e.arguments?.getString("id").orEmpty())); nav.popBackStack() } }
-                    composable("toolbox") { ToolboxScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("tool/{id}") { e -> ToolScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("trips") { TripsScreen(onBack = { nav.popBackStack() }) }
-                    composable("dates") { DatesScreen(onBack = { nav.popBackStack() }) }
-                    composable("upkeep") { UpkeepScreen(onBack = { nav.popBackStack() }) }
-                    composable("care") { CareScreen(onBack = { nav.popBackStack() }) }
-                    composable("hobbies") { HobbiesScreen(onBack = { nav.popBackStack() }) }
-                    composable("tidy") { TidyScreen(onBack = { nav.popBackStack() }) }
-                    composable("hours") { HoursScreen(onBack = { nav.popBackStack() }) }
-                    composable("explain") { ExplainScreen("", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
-                    composable("explain/{id}") { e -> ExplainScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
-                    composable("teach") { TeachScreen("", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
-                    composable("teach/{id}") { e -> TeachScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) { nav.leaveToReview() } }
-                    composable("year") { YearScreen(onBack = { nav.popBackStack() }) }
-                    composable("texts") { TextsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }) }
-                    composable("newtext") { NewTextScreen(onBack = { nav.popBackStack() }, onDone = { id -> nav.navigate("text/$id") { popUpTo("newtext") { inclusive = true } } }) }
-                    composable("text/{id}") { e -> TextScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("recall/{t}") { e -> RecallScreen(e.arguments?.getString("t")?.toLongOrNull() ?: 0L, onBack = { nav.popBackStack() }) }
-                    composable("video/{id}") { e -> VideoScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) { launchSingleTop = true } }, onQuiz = { nav.navigate("quiz/${e.arguments?.getString("id")}") }) }
-                    composable("quiz/{id}") { e -> QuizScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
-                    composable("note") { NoteScreen(onBack = { nav.popBackStack() }, onDone = { id -> nav.navigate("video/$id") { popUpTo("note") { inclusive = true } } }) }
+                    composable("toolbox") { ToolboxScreen(onBack = back, onOpen = open) }
+                    composable("tool/{id}") { e -> ToolScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("trips") { TripsScreen(onBack = back) }
+                    composable("dates") { DatesScreen(onBack = back) }
+                    composable("upkeep") { UpkeepScreen(onBack = back) }
+                    composable("care") { CareScreen(onBack = back) }
+                    composable("hobbies") { HobbiesScreen(onBack = back) }
+                    composable("tidy") { TidyScreen(onBack = back) }
+                    composable("hours") { HoursScreen(onBack = back) }
+                    composable("explain") { ExplainScreen("", onBack = back) { nav.leaveToReview() } }
+                    composable("explain/{id}") { e -> ExplainScreen(e.arguments?.getString("id") ?: "", onBack = back) { nav.leaveToReview() } }
+                    composable("teach") { TeachScreen("", onBack = back) { nav.leaveToReview() } }
+                    composable("teach/{id}") { e -> TeachScreen(e.arguments?.getString("id") ?: "", onBack = back) { nav.leaveToReview() } }
+                    composable("year") { YearScreen(onBack = back) }
+                    composable("texts") { TextsScreen(onBack = back, onOpen = open) }
+                    composable("newtext") { NewTextScreen(onBack = back, onDone = { id -> nav.navigate("text/$id") { popUpTo("newtext") { inclusive = true } } }) }
+                    composable("text/{id}") { e -> TextScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("recall/{t}") { e -> RecallScreen(e.arguments?.getString("t")?.toLongOrNull() ?: 0L, onBack = back) }
+                    composable("video/{id}") { e -> VideoScreen(e.arguments?.getString("id") ?: "", onBack = back, onOpen = open, onQuiz = { nav.navigate("quiz/${e.arguments?.getString("id")}") }) }
+                    composable("quiz/{id}") { e -> QuizScreen(e.arguments?.getString("id") ?: "", onBack = back) }
+                    composable("note") { NoteScreen(onBack = back, onDone = { id -> nav.navigate("video/$id") { popUpTo("note") { inclusive = true } } }) }
                 }
                 // Opaque strip under the status bar so scrolled content never overlaps the clock.
                 if (route != "today" && route != "you" && route != "explainer/{id}") androidx.compose.foundation.layout.Spacer(

@@ -54,6 +54,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.State
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -92,11 +94,21 @@ import com.lockedin.morning.learn.YouTube
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+// Share two subscriptions across the main navigation tree. Provide State, not the
+// counter value, so only screens that read the corresponding store recompose.
+internal val LocalSettingsTick = staticCompositionLocalOf<State<Int>?> { null }
+internal val LocalLockTick = staticCompositionLocalOf<State<Int>?> { null }
+
 /** Re-reads [read] whenever the store changes. */
 @Composable
 fun <T> watch(store: KvStore = App.settings, read: () -> T): T {
-    val tick by store.changes.collectAsState()
-    return remember(tick) { read() }
+    val shared = when {
+        store === App.settings -> LocalSettingsTick.current
+        store === App.lock -> LocalLockTick.current
+        else -> null
+    }
+    val tick by (shared ?: store.changes.collectAsState())
+    return remember(store, tick) { read() }
 }
 
 val extra: Extra @Composable get() = LocalExtra.current

@@ -33,7 +33,7 @@ internal data class SavedLesson(val video: Video, val mark: LessonBookmark?,val 
 
 @Composable
 internal fun savedLessons(): List<SavedLesson> {
-    val videos by remember { App.db.videos().unfinished() }.collectAsState(emptyList())
+    val videos by observeDb(emptyList()) { videos().unfinished() }
     val raw = watch(App.lock) { App.lock.lessonBookmarks }
     val current = watch(App.lock) { if (App.lock.active) App.lock.videoId else "" }
     val returns=watch{App.settings.returnDates}

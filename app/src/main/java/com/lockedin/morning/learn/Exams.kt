@@ -71,7 +71,14 @@ object Exams {
     }
 
     private val s get() = App.settings
-    fun all(): List<Exam> = read(s.exams).sortedBy { it.date }
+    // Today's cards, timetable and review reminders all use the same saved list.
+    // Key by the actual JSON so edits, restores and profile switches invalidate it.
+    private var cached: Pair<String, List<Exam>>? = null
+    @Synchronized internal fun sorted(json: String): List<Exam> {
+        cached?.let { if (it.first == json) return it.second }
+        return read(json).sortedBy { it.date }.also { cached = json to it }
+    }
+    fun all(): List<Exam> = sorted(s.exams)
     fun coming(): List<Exam> = Time.todayDate().let { t -> all().filter { !it.past(t) } }
     fun byId(id: String) = all().firstOrNull { it.id == id }
     fun byKey(key: String) = if (key.startsWith(KEY)) byId(key.removePrefix(KEY)) else null

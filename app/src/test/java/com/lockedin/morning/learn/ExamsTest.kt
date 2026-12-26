@@ -13,6 +13,18 @@ class ExamsTest {
     private fun exam(days: Long, n: Int, done: Map<Int, String> = emptyMap()) =
         Exam("x", "Biology", d0.plusDays(days).toString(), (1..n).map { Chapter("Chapter $it", done[it] ?: "") }, d0.toString())
 
+    @Test fun reusesOnlyAnUnchangedExamList() {
+        val first = exam(2, 1)
+        val last = exam(7, 3).copy(id = "other")
+        val json = Exams.write(listOf(last, first))
+        val ordered = Exams.sorted(json)
+        assertEquals(listOf(first, last), ordered)
+        org.junit.Assert.assertSame(ordered, Exams.sorted(json))
+        assertEquals(listOf(last), Exams.sorted(Exams.write(listOf(last))))
+        assertTrue(Exams.sorted("[]").isEmpty())
+        assertEquals(ordered, Exams.sorted(json))
+    }
+
     @Test fun chaptersFromText() {
         assertEquals(listOf("Chapter 1", "Chapter 2", "Chapter 3"), Exams.chapters(" 3 "))
         assertEquals(emptyList<String>(), Exams.chapters("0"))

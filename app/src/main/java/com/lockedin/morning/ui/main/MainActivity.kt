@@ -11,6 +11,12 @@ import com.lockedin.morning.ui.theme.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.Lifecycle
+import com.lockedin.morning.ui.theme.LocalLockTick
+import com.lockedin.morning.ui.theme.LocalSettingsTick
+import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.lifecycleScope
 import com.lockedin.morning.App
 import com.lockedin.morning.data.Genres
@@ -49,21 +55,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         handleShare(intent)
         if(android.os.Build.VERSION.SDK_INT>=33) setRecentsScreenshotEnabled(!App.settings.privateRecents)
-        // Chores that are not needed for the first frame: run them after it, off the main thread.
-        window.decorView.post {
-            App.scope.launch {
-                com.lockedin.morning.core.CookAlarms.rearm(applicationContext)
-                Genres.refreshAsync()
-                YouTube.warmUpAsync()
-                Lessons.prefetchAsync()
-                try { com.lockedin.morning.core.Social.syncNow() } catch (_: Exception) {}
-            }
-        }
         setContent {
             LockedInTheme {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     val onboarded = watch { App.settings.onboarded }
-                    if (onboarded) MainScaffold() else Onboarding()
+                    if (onboarded) CompositionLocalProvider(
+                        LocalSettingsTick provides App.settings.changes.collectAsState(),
+                        LocalLockTick provides App.lock.changes.collectAsState(),
+                    ) { MainScaffold() } else Onboarding()
                 }
             }
         }
@@ -77,11 +76,38 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.lockedin.morning.guard.Guard.reopen(this)
+        if (!initialRefresh) {
+            refresh()
+            return
+        }
+        // A plain View.post from onCreate can run before layout. Queue optional work
+        // from pre-draw so it cannot compete with building the first visible screen.
+        window.decorView.doOnPreDraw { view ->
+            view.post {
+                if (initialRefresh && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) refresh()
+            }
+        }
+    }
+
+    private var initialRefresh = true
+
+    private fun refresh() {
+        val first = initialRefresh
+        initialRefresh = false
+        val app = applicationContext
+        App.scope.launch {
+            Genres.refreshAsync()
+            if (first) {
+                com.lockedin.morning.core.CookAlarms.rearm(app)
+                YouTube.warmUpAsync()
+                Lessons.prefetchAsync()
+                try { com.lockedin.morning.core.Social.syncNow() } catch (_: Exception) {}
+            }
+        }
         com.lockedin.morning.learn.Exams.refreshSoon()
         com.lockedin.morning.core.Push.register(this)
         com.lockedin.morning.core.Household.refreshSoon()
         com.lockedin.morning.core.PcLink.look()
-        App.scope.launch { Genres.refreshAsync() }
         App.scope.launch { com.lockedin.morning.learn.Nano.checkOnce() }
         // Health Connect answers only while the app is open.
         if (App.settings.healthOn) App.scope.launch { com.lockedin.morning.core.Health.refresh(this@MainActivity) }
