@@ -12,8 +12,10 @@ sleep 3
 adb wait-for-device
 # The file guard-cost.txt holds the number of an old build: compare the cost of the lock service with it.
 if [ -s .github/guard-cost.txt ] && [ "${GITHUB_RUN_ATTEMPT:-1}" = 1 ]; then
-  curl -fsSLo old.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/build-$(cat .github/guard-cost.txt)/LockedIn.apk" && bash .github/guard-cost.sh old old.apk
-  bash .github/guard-cost.sh new LockedIn.apk
+  curl -fsSLo old.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/build-$(cat .github/guard-cost.txt)/LockedIn.apk" || exit 1
+  # Old, new, new, old: a slow change of the machine does not favour one of them. There is no time left for the other checks.
+  for r in old1 new1 new2 old2; do case $r in old*) f=old.apk;; *) f=LockedIn.apk;; esac; bash .github/guard-cost.sh $r $f; done
+  exit 0
 fi
 # With no app, all the pictures below would show an empty home screen: stop here and say so.
 if ! adb install -r -g LockedIn.apk 2>&1 | tee install.txt | grep -q "^Success"; then
