@@ -1,0 +1,279 @@
+--------- beginning of system
+12-28 12:02:23.046   504  1663 I ActivityManager: Force stopping com.lockedin.morning appid=10141 user=0: from pid 4223
+12-28 12:02:23.048   504   522 D DisplayManagerService: Drop pending events for gone uid 10141
+12-28 12:02:23.048   504  1663 I ActivityManager: Killing 4133:com.lockedin.morning:video/u0a141 (adj 0): stop com.lockedin.morning due to from pid 4223
+12-28 12:02:23.049   504  1663 W ActivityTaskManager: Force removing ActivityRecord{8288cfb u0 com.lockedin.morning/.ui.video.VideoActivity t30 f}}: app died, no saved state
+12-28 12:02:23.050   792   825 V WindowManagerShell: Transition requested: android.os.BinderProxy@39a2c54 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=30 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.lockedin.morning/.ui.video.VideoActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity} numActivities=0 lastActiveTime=241234 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@f1ea7fd} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 12:02:23.056   504  1663 D OomAdjuster: Not killing cached processes
+12-28 12:02:23.057   504  2236 I WindowManager: WIN DEATH: Window{5bc8bbf u0 com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity}
+--------- beginning of main
+12-28 12:02:23.057   504  2236 W InputManager-JNI: Input channel object '5bc8bbf com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity (client)' was disposed without first being removed with the input manager!
+12-28 12:02:23.058   327   327 I Zygote  : Process 4133 exited due to signal 9 (Killed)
+12-28 12:02:23.058   504  2925 V ActivityManager: Got obituary of 4133:com.lockedin.morning:video
+12-28 12:02:23.061   991   991 D CarrierSvcBindHelper: onHandleForceStop: [com.lockedin.morning]
+12-28 12:02:23.061   991   991 D CarrierSvcBindHelper: No carrier app for: 0
+12-28 12:02:23.061   388   388 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-28 12:02:23.068   504   524 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-28 12:02:23.083   504   525 W WindowManager: Failed to deliver inset control state change to w=Window{5bc8bbf u0 com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity EXITING}
+12-28 12:02:23.083   504   525 W WindowManager: android.os.DeadObjectException
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-28 12:02:23.083   504   525 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-28 12:02:23.083   504   525 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-28 12:02:23.083   504   525 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-28 12:02:23.083   504   525 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-28 12:02:23.083   504   525 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-28 12:02:23.083   504   525 W WindowManager: 	at com.android.server.wm.WindowAnimator.animate(WindowAnimator.java:202)
+12-28 12:02:23.083   504   525 W WindowManager: 	at com.android.server.wm.WindowAnimator.lambda$new$1(WindowAnimator.java:99)
+12-28 12:02:23.083   504   525 W WindowManager: 	at com.android.server.wm.WindowAnimator.$r8$lambda$aHNu1uhcqxihX5NZc4McDDQPAyw(WindowAnimator.java:0)
+12-28 12:02:23.083   504   525 W WindowManager: 	at com.android.server.wm.WindowAnimator$$ExternalSyntheticLambda1.doFrame(R8$$SyntheticClass:0)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.os.Looper.loop(Looper.java:294)
+12-28 12:02:23.083   504   525 W WindowManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-28 12:02:23.083   504   525 W WindowManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-28 12:02:23.136   504   521 V WindowManager: Sent Transition #49 createdAt=12-28 12:02:23.050 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=30 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.lockedin.morning/.ui.video.VideoActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity} numActivities=0 lastActiveTime=241234 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{1dfd0cf Task{95ab118 #30 type=standard A=10141:com.lockedin.morning}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 12:02:23.136   504   521 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 12:02:23.136   504   521 V WindowManager:     info={id=49 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{1dfd0cf Task{95ab118 #30 type=standard A=10141:com.lockedin.morning}}} m=CLOSE f=NONE leash=Surface(name=Task=30)/@0x2c613a9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{a6ceedf Task{3e32d67 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x504efca sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{f4dfee token=android.os.Binder@da17969})/@0x3563549 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:23.137   792   825 V WindowManagerShell: onTransitionReady android.os.BinderProxy@39a2c54: {id=49 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@c54c63e} m=CLOSE f=NONE leash=Surface(name=Task=30)/@0x1eaccf2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@6737c9f} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x972f43 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{f4dfee token=android.os.Binder@da17969})/@0x197b9c0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:23.137   792   825 V WindowManagerShell: Playing animation for (#49)android.os.BinderProxy@39a2c54@0
+12-28 12:02:23.137   792   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@e470f6
+12-28 12:02:23.137   792   825 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@ff33cf7
+12-28 12:02:23.137   792   825 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@52e6764
+12-28 12:02:23.137   792   825 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@39aadcd
+12-28 12:02:23.137   792   825 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-28 12:02:23.137   792   825 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@35ea682
+12-28 12:02:23.137   792   825 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@94b193
+12-28 12:02:23.137   792   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@81c95d0
+12-28 12:02:23.137   792   825 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=49 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@c54c63e} m=CLOSE f=NONE leash=Surface(name=Task=30)/@0x1eaccf2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@6737c9f} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x972f43 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{f4dfee token=android.os.Binder@da17969})/@0x197b9c0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:23.137   792   825 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@b6df152, appThread = android.app.IApplicationThread$Stub$Proxy@4c2ec23, debugName = QuickstepLaunchHome }}
+12-28 12:02:23.145   792   825 V WindowManagerShell:  Delegate animation for #49 to null
+12-28 12:02:23.145   792   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@b9683da
+12-28 12:02:23.145   792   825 V WindowManagerShell: start default transition animation, info = {id=49 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@c54c63e} m=CLOSE f=NONE leash=Surface(name=Task=30)/@0x1eaccf2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@6737c9f} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x972f43 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{f4dfee token=android.os.Binder@da17969})/@0x197b9c0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:23.146   792   825 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@ccfd9b5 animAttr=0x10 type=CLOSE isEntrance=true
+12-28 12:02:23.146   792   825 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@73b00d8 animAttr=0x11 type=CLOSE isEntrance=false
+12-28 12:02:23.147   792   825 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@b9683da
+12-28 12:02:23.154   504  2236 I ImeTracker: com.android.launcher3:e38d092d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-28 12:02:23.154   504  2236 I ImeTracker: com.android.launcher3:e38d092d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 12:02:23.162   792   825 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#49)android.os.BinderProxy@39a2c54@0
+12-28 12:02:23.165   504   521 V WindowManager: Finish Transition #49: created at 12-28 12:02:23.050 collect-started=0.022ms request-sent=0.062ms started=5.747ms ready=5.738ms sent=85.296ms finished=115.517ms
+12-28 12:02:23.173   504  2925 W WindowManager: Exception thrown during dispatchAppVisibility Window{5bc8bbf u0 com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity EXITING}
+12-28 12:02:23.173   504  2925 W WindowManager: android.os.DeadObjectException
+12-28 12:02:23.173   504  2925 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:546)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 12:02:23.173   504  2925 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 12:02:23.173   504  2925 I Process : Sending signal. PID: 4133 SIG: 9
+12-28 12:02:23.189   504   524 W ActivityManager: setHasOverlayUi called on unknown pid: 4133
+12-28 12:02:23.190   792   825 V WindowManagerShell: Track 0 became idle
+12-28 12:02:23.190   792   825 V WindowManagerShell: All active transition animations finished
+12-28 12:02:23.240   388   388 E BpTransactionCompletedListener: Failed to transact (-32)
+12-28 12:02:23.312   504  1663 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10141; state: DISABLED
+12-28 12:02:23.312   504  1663 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10141; state: DISABLED
+12-28 12:02:23.312   504  1663 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10141; state: DISABLED
+12-28 12:02:23.312   504  1663 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10141; state: DISABLED
+12-28 12:02:23.312   504  1663 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10141; state: DISABLED
+12-28 12:02:23.313   504  1663 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10141; state: DISABLED
+12-28 12:02:23.313   504  1663 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10141; state: DISABLED
+12-28 12:02:23.313   504  1663 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10141; state: DISABLED
+12-28 12:02:23.313   504  1663 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10141; state: DISABLED
+12-28 12:02:23.314   504  1663 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10141; state: DISABLED
+12-28 12:02:23.314   504  1663 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10141; state: DISABLED
+12-28 12:02:23.314   504  1663 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10141; state: DISABLED
+12-28 12:02:23.314   504  1663 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10141; state: DISABLED
+12-28 12:02:23.315   504  1663 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10141; state: DISABLED
+12-28 12:02:23.315   504  1663 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10141; state: DISABLED
+12-28 12:02:23.315   504  1663 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10141; state: DISABLED
+12-28 12:02:23.316   504  1663 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10141; state: ENABLED
+12-28 12:02:23.321   504  1663 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10141; state: DISABLED
+12-28 12:02:23.321   504  1663 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10141; state: DISABLED
+12-28 12:02:23.321   504  1663 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10141; state: ENABLED
+12-28 12:02:23.322   504  1663 V SplashScreenExceptionList: SplashScreen checking exception for package com.lockedin.morning (target sdk:35) -> false
+12-28 12:02:23.322   504  1663 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10141; state: ENABLED
+12-28 12:02:23.324   792   825 V WindowManagerShell: Transition requested: android.os.BinderProxy@8d26f33 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=31 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.lockedin.morning/.ui.video.VideoActivity } baseActivity=ComponentInfo{com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity} topActivity=ComponentInfo{com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity} origActivity=null realActivity=ComponentInfo{com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity} numActivities=1 lastActiveTime=265308 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d566069} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{95d3aee com.lockedin.morning.ui.video.VideoActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 12:02:23.325   504  1663 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.lockedin.morning/.ui.video.VideoActivity (has extras)} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-28 12:02:23.328   504   524 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10141; state: DISABLED
+12-28 12:02:23.328   504   532 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10141; state: ENABLED
+12-28 12:02:23.332   792   855 D SplashScreenView: Build android.window.SplashScreenView{b6617fa V.E...... ......ID 0,0-0,0}
+12-28 12:02:23.332   792   855 D SplashScreenView: Icon: view: android.widget.ImageView{b2291ab V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@b5c5008 size: 420
+12-28 12:02:23.332   792   855 D SplashScreenView: Branding: view: android.view.View{4e0b3a1 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 12:02:23.342   504  2578 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10141; state: DISABLED
+12-28 12:02:23.342   504  2578 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10141; state: DISABLED
+12-28 12:02:23.346   388   388 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-28 12:02:23.346   327   327 D Zygote  : Forked child process 4227
+12-28 12:02:23.347   504   532 I ActivityManager: Start proc 4227:com.lockedin.morning:video/u0a141 for next-top-activity {com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity}
+12-28 12:02:23.354   504  2578 D CoreBackPreview: Window{d6c2d20 u0 Splash Screen com.lockedin.morning}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e438f7f, mPriority=0, mIsAnimationCallback=false}
+12-28 12:02:23.354   504   580 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10141; state: ENABLED
+12-28 12:02:23.387  4227  4227 I n.morning:video: Using CollectorTypeCC GC.
+12-28 12:02:23.388  4227  4227 W n.morning:video: Unexpected CPU variant for x86: x86_64.
+12-28 12:02:23.388  4227  4227 W n.morning:video: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 12:02:23.390  4227  4227 E n.morning:video: Not starting debugger since process cannot load the jdwp agent.
+12-28 12:02:23.403   504   513 I system_server: NativeAlloc concurrent copying GC freed 53332(2639KB) AllocSpace objects, 13(260KB) LOS objects, 49% free, 17MB/34MB, paused 100us,74us total 146.307ms
+12-28 12:02:23.432  4227  4227 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-28 12:02:23.432  4227  4227 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-28 12:02:23.435   504  1663 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10141; state: ENABLED
+12-28 12:02:23.447   792   825 V WindowManagerShell: onTransitionReady android.os.BinderProxy@8d26f33: {id=50 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@6f1964c} m=OPEN f=NONE leash=Surface(name=Task=31)/@0xb8b35d9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@b705695} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3843b9e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:23.448   792   825 V WindowManagerShell: Playing animation for (#50)android.os.BinderProxy@8d26f33@0
+12-28 12:02:23.448   792   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@e470f6
+12-28 12:02:23.448   792   825 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@ff33cf7
+12-28 12:02:23.448   792   825 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@52e6764
+12-28 12:02:23.448   792   825 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@39aadcd
+12-28 12:02:23.448   792   825 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-28 12:02:23.448   792   825 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@35ea682
+12-28 12:02:23.449   792   825 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@94b193
+12-28 12:02:23.449   792   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@81c95d0
+12-28 12:02:23.449   792   825 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=50 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@6f1964c} m=OPEN f=NONE leash=Surface(name=Task=31)/@0xb8b35d9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@b705695} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3843b9e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:23.449   792   825 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@b6df152, appThread = android.app.IApplicationThread$Stub$Proxy@4c2ec23, debugName = QuickstepLaunchHome }}
+12-28 12:02:23.449   792   825 V WindowManagerShell:  Delegate animation for #50 to null
+12-28 12:02:23.449   792   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@b9683da
+12-28 12:02:23.449   792   825 V WindowManagerShell: start default transition animation, info = {id=50 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@6f1964c} m=OPEN f=NONE leash=Surface(name=Task=31)/@0xb8b35d9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@b705695} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3843b9e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:23.449   792   825 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@d4f3b9b animAttr=0x13 type=OPEN isEntrance=false
+12-28 12:02:23.450   792   825 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@6dbf677 animAttr=0x12 type=OPEN isEntrance=true
+12-28 12:02:23.450   792   825 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@b9683da
+12-28 12:02:23.454  4227  4227 D nativeloader: Configuring clns-6 for other apk /data/app/~~YRjxseG3zkb4HcY45w_H5w==/com.lockedin.morning-vHM_rNdVcx1ATAyJlh1GIg==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~YRjxseG3zkb4HcY45w_H5w==/com.lockedin.morning-vHM_rNdVcx1ATAyJlh1GIg==/lib/x86_64:/data/app/~~YRjxseG3zkb4HcY45w_H5w==/com.lockedin.morning-vHM_rNdVcx1ATAyJlh1GIg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.lockedin.morning
+12-28 12:02:23.457  4227  4227 V GraphicsEnvironment: Currently set values for:
+12-28 12:02:23.457  4227  4227 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-28 12:02:23.457  4227  4227 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-28 12:02:23.458  4227  4227 V GraphicsEnvironment: ANGLE GameManagerService for com.lockedin.morning: false
+12-28 12:02:23.458  4227  4227 V GraphicsEnvironment: com.lockedin.morning is not listed in per-application setting
+12-28 12:02:23.458  4227  4227 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-28 12:02:23.461   504  2578 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 4227
+12-28 12:02:23.465   504   521 V WindowManager: Sent Transition #50 createdAt=12-28 12:02:23.316 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=31 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.lockedin.morning/.ui.video.VideoActivity } baseActivity=ComponentInfo{com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity} topActivity=ComponentInfo{com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity} origActivity=null realActivity=ComponentInfo{com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity} numActivities=1 lastActiveTime=265308 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f75ef77 Task{4305687 #31 type=standard A=10141:com.lockedin.morning}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{13767e4 com.lockedin.morning.ui.video.VideoActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 12:02:23.465   504   521 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 12:02:23.465   504   521 V WindowManager:     info={id=50 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f75ef77 Task{4305687 #31 type=standard A=10141:com.lockedin.morning}}} m=OPEN f=NONE leash=Surface(name=Task=31)/@0xe425795 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{a6ceedf Task{3e32d67 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x504efca sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:23.471   792   825 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#50)android.os.BinderProxy@8d26f33@0
+12-28 12:02:23.472   504   521 V WindowManager: Finish Transition #50: created at 12-28 12:02:23.316 collect-started=0.04ms request-sent=7.788ms started=10.562ms ready=96.019ms sent=130.022ms finished=155.499ms
+12-28 12:02:23.474   792   825 V WindowManagerShell: Track 0 became idle
+12-28 12:02:23.474   792   825 V WindowManagerShell: All active transition animations finished
+12-28 12:02:23.485  4227  4244 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 12:02:23.489  4227  4244 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 12:02:23.490  4227  4244 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 12:02:23.686  4227  4227 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-28 12:02:23.686  4227  4227 W OpenGLRenderer: Unknown dataspace 0
+12-28 12:02:23.752  4227  4227 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 12:02:23.752  4227  4227 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 12:02:23.753   504  2578 D CoreBackPreview: Window{8daea8b u0 com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8ba467, mPriority=0, mIsAnimationCallback=false}
+12-28 12:02:23.793  4227  4242 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 12:02:23.827   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 12:02:23.827  4227  4242 I Gralloc4: mapper 4.x is not supported
+--------- beginning of kernel
+12-28 12:02:24.023     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-28 12:02:24.791  4227  4248 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[VideoActivity]#0) as ready
+12-28 12:02:24.794  4227  4248 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[VideoActivity]#1) as ready
+12-28 12:02:24.796   504   521 I ActivityTaskManager: Displayed com.lockedin.morning/.ui.video.VideoActivity for user 0: +1s483ms
+12-28 12:02:24.906   792   854 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@36a64b4
+12-28 12:02:24.910   504  2578 D CoreBackPreview: Window{d6c2d20 u0 Splash Screen com.lockedin.morning EXITING}: Setting back callback null
+12-28 12:02:24.910   504  2720 W InputManager-JNI: Input channel object 'd6c2d20 Splash Screen com.lockedin.morning (client)' was disposed without first being removed with the input manager!
+12-28 12:02:24.917  1043  1081 I ImeTracker: com.android.launcher3:370c9add: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 12:02:24.917   504  2578 I ImeTracker: com.android.launcher3:370c9add: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 12:02:25.115  4227  4227 I Choreographer: Skipped 84 frames!  The application may be doing too much work on its main thread.
+12-28 12:02:25.141  4227  4238 I OpenGLRenderer: Davey! duration=1415ms; Flags=1, FrameTimelineVsyncId=23648, IntendedVsync=265679553860, Vsync=265679553860, InputEventId=0, HandleInputStart=265682568513, AnimationStart=265682568633, PerformTraversalsStart=265682568823, DrawStart=265836331813, FrameDeadline=265696220526, FrameInterval=265682564385, FrameStartTime=16666666, SyncQueued=265846217584, SyncStart=265847427099, IssueDrawCommandsStart=265847817037, SwapBuffers=266900811829, FrameCompleted=267096215009, DequeueBufferDuration=3316, QueueBufferDuration=2860415, GpuCompleted=267096148625, SwapBuffersCompleted=267096215009, DisplayPresentTime=16978005725037, CommandSubmissionCompleted=266900811829, 
+12-28 12:02:25.167  4227  4227 D CompatibilityChangeReporter: Compat change id reported: 119147584; UID 10141; state: ENABLED
+12-28 12:02:25.235  4227  4233 I n.morning:video: Compiler allocated 4233KB to compile java.lang.Object h45.b(or0)
+12-28 12:02:26.195   792   792 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 12:02:26.562     0     0 I logd    : logdr: UID=0 GID=0 PID=4273 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 12:02:26.489  4227  4227 I Choreographer: Skipped 65 frames!  The application may be doing too much work on its main thread.
+12-28 12:02:26.615  4227  4256 I OpenGLRenderer: Davey! duration=1200ms; Flags=0, FrameTimelineVsyncId=23840, IntendedVsync=267279553796, Vsync=267279553796, InputEventId=0, HandleInputStart=267279773043, AnimationStart=267279773484, PerformTraversalsStart=267289364424, DrawStart=267346067272, FrameDeadline=267296220462, FrameInterval=267279768956, FrameStartTime=16666666, SyncQueued=267354372263, SyncStart=267354393663, IssueDrawCommandsStart=267354446141, SwapBuffers=268429579813, FrameCompleted=268479760034, DequeueBufferDuration=2404, QueueBufferDuration=147304, GpuCompleted=268479760034, SwapBuffersCompleted=268471145302, DisplayPresentTime=21290152891227, CommandSubmissionCompleted=268429579813, 
+12-28 12:02:26.825  4227  4256 I OpenGLRenderer: Davey! duration=1346ms; Flags=0, FrameTimelineVsyncId=23854, IntendedVsync=267379553792, Vsync=268462887082, InputEventId=0, HandleInputStart=268474226024, AnimationStart=268474226505, PerformTraversalsStart=268571497510, DrawStart=268571525963, FrameDeadline=268646220408, FrameInterval=268473780001, FrameStartTime=16666666, SyncQueued=268603694757, SyncStart=268607883390, IssueDrawCommandsStart=268609972871, SwapBuffers=268630607357, FrameCompleted=268729768453, DequeueBufferDuration=2574, QueueBufferDuration=261698, GpuCompleted=268729768453, SwapBuffersCompleted=268715630341, DisplayPresentTime=34222299422494, CommandSubmissionCompleted=268630607357, 
+12-28 12:02:27.199   504  1831 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-28 12:02:27.589  4227  4242 D EGL_emulation: app_time_stats: avg=272.53ms min=77.06ms max=1374.93ms count=9
+12-28 12:02:28.434  4227  4227 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10141; state: ENABLED
+12-28 12:02:28.590  4227  4242 D EGL_emulation: app_time_stats: avg=122.17ms min=79.13ms max=282.24ms count=8
+12-28 12:02:29.614     0     0 I logd    : logdr: UID=0 GID=0 PID=4277 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 12:02:29.613  4227  4242 D EGL_emulation: app_time_stats: avg=109.41ms min=74.18ms max=299.20ms count=9
+12-28 12:02:32.118  4227  4227 I Video   : OK d-safety 4980
+12-28 12:02:32.281  4227  4242 D EGL_emulation: app_time_stats: avg=662.60ms min=77.68ms max=2377.68ms count=4
+12-28 12:02:32.676     0     0 I logd    : logdr: UID=0 GID=0 PID=4281 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 12:02:33.302  4227  4242 D EGL_emulation: app_time_stats: avg=143.60ms min=70.15ms max=279.15ms count=7
+12-28 12:02:33.419   792   792 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 12:02:33.736  4227  4227 I Video   : TAP desk/safety: Why now
+12-28 12:02:34.367  4227  4242 D EGL_emulation: app_time_stats: avg=150.12ms min=78.41ms max=514.15ms count=7
+12-28 12:02:35.024  4227  4227 I Video   : TAP desk/safety: Timeline
+12-28 12:02:35.460  4227  4242 D EGL_emulation: app_time_stats: avg=210.02ms min=82.58ms max=713.68ms count=5
+12-28 12:02:35.719     0     0 I logd    : logdr: UID=0 GID=0 PID=4285 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 12:02:35.803  4227  4227 I Video   : TAP desk/safety: Two exceptions
+12-28 12:02:36.221   792   792 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 12:02:36.422   792   792 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 12:02:36.516  4227  4242 D EGL_emulation: app_time_stats: avg=112.42ms min=76.66ms max=239.22ms count=9
+12-28 12:02:36.650  4227  4227 I Video   : TAP desk/safety: Phone limits
+12-28 12:02:36.736  4227  4227 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10141; state: ENABLED
+12-28 12:02:37.440  4227  4227 I Video   : TAP desk/safety: Notices
+12-28 12:02:37.599  4227  4242 D EGL_emulation: app_time_stats: avg=116.75ms min=73.73ms max=212.35ms count=9
+12-28 12:02:38.208  4227  4227 I Video   : TAP desk/safety: Exit button
+12-28 12:02:38.662  4227  4242 D EGL_emulation: app_time_stats: avg=102.98ms min=75.46ms max=206.07ms count=10
+12-28 12:02:38.908     0     0 I logd    : logdr: UID=0 GID=0 PID=4288 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 12:02:38.982  4227  4227 I Video   : TAP desk/safety: Background jobs
+12-28 12:02:39.426   792   792 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 12:02:39.761  4227  4227 I Video   : TAP desk/safety: Private
+12-28 12:02:39.826  4227  4242 D EGL_emulation: app_time_stats: avg=111.27ms min=73.06ms max=198.91ms count=10
+12-28 12:02:40.654  4227  4227 I Video   : TAP desk/safety: ○ Do not write down a reason when I say no
+12-28 12:02:40.827  4227  4242 D EGL_emulation: app_time_stats: avg=104.82ms min=73.60ms max=243.59ms count=9
+12-28 12:02:41.385  4227  4227 I Video   : TAP desk/safety: ✓ Do not write down a reason when I say no
+12-28 12:02:41.976     0     0 I logd    : logdr: UID=0 GID=0 PID=4292 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 12:02:41.986  4227  4227 I Video   : TAPS desk/safety: 10
+12-28 12:02:41.986  4227  4227 I Video   : OK robot@desk/safety 8760
+12-28 12:02:42.070  4227  4242 D EGL_emulation: app_time_stats: avg=133.77ms min=82.23ms max=289.99ms count=9
+12-28 12:02:42.468   792   792 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 12:02:43.078  4227  4242 D EGL_emulation: app_time_stats: avg=140.19ms min=63.85ms max=299.97ms count=7
+12-28 12:02:43.513  4227  4227 I Video   : TAP settings/BLOCK: Restrictions enabled / Check saved rules and exceptions.
+12-28 12:02:44.159  4227  4242 D EGL_emulation: app_time_stats: avg=175.51ms min=84.90ms max=502.37ms count=6
+12-28 12:02:45.004     0     0 I logd    : logdr: UID=0 GID=0 PID=4295 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 12:02:44.836  4227  4227 I Video   : TAP settings/BLOCK: Block YouTube Shorts / Applies to YouTube and YouTube Morphe
+12-28 12:02:45.173  4227  4242 D EGL_emulation: app_time_stats: avg=141.11ms min=70.89ms max=255.23ms count=7
+12-28 12:02:45.695  4227  4227 I Video   : TAP settings/BLOCK: Block Instagram Reels / May stop working when Instagram upda
+12-28 12:02:46.198   792   792 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 12:02:46.248  4227  4242 D EGL_emulation: app_time_stats: avg=102.96ms min=76.83ms max=213.79ms count=10
+12-28 12:02:46.513  4227  4227 I Video   : TAPS settings/BLOCK: 3
+12-28 12:02:46.513  4227  4227 I Video   : OK robot@settings/BLOCK 3509
+12-28 12:02:46.513  4227  4227 I Video   : ALL DONE 3
+12-28 12:02:46.515   792   825 V WindowManagerShell: Transition requested: android.os.BinderProxy@f150f05 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=31 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.lockedin.morning/.ui.video.VideoActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity} numActivities=0 lastActiveTime=265396 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@9691b5a} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 12:02:46.521   504   524 D OomAdjuster: Not killing cached processes
+12-28 12:02:46.522   504   580 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10141; state: ENABLED
+12-28 12:02:46.528   388   388 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-28 12:02:46.618   792   825 V WindowManagerShell: onTransitionReady android.os.BinderProxy@f150f05: {id=51 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d016b67} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9b2418b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@fe4d14} m=CLOSE f=NONE leash=Surface(name=Task=31)/@0xd607268 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{f4dfee token=android.os.Binder@da17969})/@0x95c9681 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:46.618   792   825 V WindowManagerShell: Playing animation for (#51)android.os.BinderProxy@f150f05@0
+12-28 12:02:46.618   792   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@e470f6
+12-28 12:02:46.618   792   825 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@ff33cf7
+12-28 12:02:46.618   792   825 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@52e6764
+12-28 12:02:46.618   792   825 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@39aadcd
+12-28 12:02:46.622   504   521 V WindowManager: Sent Transition #51 createdAt=12-28 12:02:46.514 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=31 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.lockedin.morning/.ui.video.VideoActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity} numActivities=0 lastActiveTime=265396 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f75ef77 Task{4305687 #31 type=standard A=10141:com.lockedin.morning}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 12:02:46.622   504   521 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 12:02:46.622   504   521 V WindowManager:     info={id=51 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a6ceedf Task{3e32d67 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x504efca sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{f75ef77 Task{4305687 #31 type=standard A=10141:com.lockedin.morning}}} m=CLOSE f=NONE leash=Surface(name=Task=31)/@0xe425795 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{f4dfee token=android.os.Binder@da17969})/@0x3563549 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:46.622   792   825 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-28 12:02:46.622   792   825 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@35ea682
+12-28 12:02:46.623   792   825 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@94b193
+12-28 12:02:46.623   792   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@81c95d0
+12-28 12:02:46.623   792   825 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=51 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d016b67} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9b2418b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@fe4d14} m=CLOSE f=NONE leash=Surface(name=Task=31)/@0xd607268 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{f4dfee token=android.os.Binder@da17969})/@0x95c9681 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 12:02:46.623   792   825 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@b6df152, appThread = android.app.IApplicationThread$Stub$Proxy@4c2ec23, debugName = QuickstepLaunchHome }}
+12-28 12:02:46.623   792   825 D RemoteTransitionHandler: Found filterPair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@b6df152, appThread = android.app.IApplicationThread$Stub$Proxy@4c2ec23, debugName = QuickstepLaunchHome }}
+12-28 12:02:46.624   792   825 V WindowManagerShell:  Delegate animation for #51 to RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@b6df152, appThread = android.app.IApplicationThread$Stub$Proxy@4c2ec23, debugName = QuickstepLaunchHome }
+12-28 12:02:46.625   792   825 V WindowManagerShell:  animated by com.android.wm.shell.transition.RemoteTransitionHandler@81c95d0
+12-28 12:02:46.653   792   825 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#51)android.os.BinderProxy@f150f05@0
+12-28 12:02:46.653   504  2925 I ImeTracker: com.android.launcher3:6160fb97: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-28 12:02:46.653   504  2925 I ImeTracker: com.android.launcher3:6160fb97: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 12:02:46.657   504   521 V WindowManager: Finish Transition #51: created at 12-28 12:02:46.514 collect-started=0.026ms request-sent=0.069ms started=1.292ms ready=3.342ms sent=102.962ms finished=138.955ms
+12-28 12:02:46.660   792   825 V WindowManagerShell: Track 0 became idle
+12-28 12:02:46.660   792   825 V WindowManagerShell: All active transition animations finished
+12-28 12:02:46.760  4227  4227 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@753f4fd
+12-28 12:02:46.760   504  2720 D CoreBackPreview: Window{8daea8b u0 com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity}: Setting back callback null
+12-28 12:02:46.761   504  2720 W InputManager-JNI: Input channel object '8daea8b com.lockedin.morning/com.lockedin.morning.ui.video.VideoActivity (client)' was disposed without first being removed with the input manager!
+12-28 12:02:48.027     0     0 I logd    : logdr: UID=0 GID=0 PID=4299 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

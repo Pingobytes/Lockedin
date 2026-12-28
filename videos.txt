@@ -1,0 +1,4 @@
+OK d-safety 4980
+OK robot@desk/safety 8760
+OK robot@settings/BLOCK 3509
+part 1 of 1: ok 3, bad 0, crash 0, notes 0
