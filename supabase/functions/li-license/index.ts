@@ -17,7 +17,7 @@
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const MAIL_FROM = Deno.env.get("LI_MAIL_FROM") ?? "";
+const MAIL_FROM = Deno.env.get("LI_MAIL_FROM") ?? "Locked In <pro@webgecko.au>";
 const TOKEN_DAYS = 21; // a token works offline this long; the app renews it every day
 const GRACE_DAYS = 3;  // extra days after a subscription period, for late renewals
 
