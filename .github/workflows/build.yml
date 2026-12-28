@@ -29,7 +29,10 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > keystore.jks; else echo "::warning::No KEYSTORE_B64 secret - using a throwaway key"; fi
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
-          cp app/build/outputs/apk/debug/app-debug.apk LockedIn.apk
+          if [ -f keystore.jks ]; then bash .github/squeeze.sh app/build/outputs/apk/debug/app-debug.apk LockedIn.apk keystore.jks lockedin
+          else cp app/build/outputs/apk/debug/app-debug.apk LockedIn.apk; fi
+          # Turns the short names in a crash report back into the real ones.
+          gzip -9c app/build/outputs/mapping/debug/mapping.txt > mapping.txt.gz
           rm -f keystore.jks
 
       - uses: actions/upload-artifact@v4
@@ -37,13 +40,18 @@ jobs:
           name: LockedIn-apk
           path: LockedIn.apk
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mapping
+          path: mapping.txt.gz
+
       # Publishes the APK as a direct download at /releases/latest
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-${{ github.run_number }}"
-          gh release create "$TAG" LockedIn.apk \
+          gh release create "$TAG" LockedIn.apk mapping.txt.gz \
             --title "Locked In (build ${{ github.run_number }})" \
             --notes "Download LockedIn.apk below and open it on your Android phone." \
             --latest
