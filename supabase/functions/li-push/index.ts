@@ -5,14 +5,23 @@
 // Deploy with verify_jwt = false: the password is the check.
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
-const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Supabase turns the old service_role key off in 2027. The new keys arrive as JSON: { "default": "sb_secret_..." }.
+const SB_KEY: string = (() => {
+  try {
+    const key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default;
+    if (key) return key;
+  } catch { /* not JSON: use the old key */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+})();
+// A new key is not a JWT, so it goes in apikey only.
+const SB_AUTH: Record<string, string> = SB_KEY.startsWith("sb_secret_") ? { apikey: SB_KEY } : { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
 const enc = new TextEncoder();
 const KINDS: Record<string, number> = { study: 900, cheer: 86400, alert: 86400, challenge: 86400, duel: 86400 }; // seconds that Google keeps it for a phone that is off
 
 async function rpc(fn: string, args: Record<string, unknown> = {}) {
   const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
-    headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" },
+    headers: { ...SB_AUTH, "Content-Type": "application/json" },
     body: JSON.stringify(args),
   });
   const t = await r.text();

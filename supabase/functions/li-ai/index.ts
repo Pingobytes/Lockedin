@@ -5,7 +5,16 @@
 // Needs the secret GEMINI_API_KEY (Supabase → Edge Functions → Secrets).
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
-const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Supabase turns the old service_role key off in 2027. The new keys arrive as JSON: { "default": "sb_secret_..." }.
+const SB_KEY: string = (() => {
+  try {
+    const key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default;
+    if (key) return key;
+  } catch { /* not JSON: use the old key */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+})();
+// A new key is not a JWT, so it goes in apikey only.
+const SB_AUTH: Record<string, string> = SB_KEY.startsWith("sb_secret_") ? { apikey: SB_KEY } : { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
 const GEMINI = Deno.env.get("GEMINI_API_KEY") ?? "";
 
 function fail(status: number, message: string) {
@@ -27,7 +36,7 @@ Deno.serve(async (req: Request) => {
 
   const use = await fetch(`${SB_URL}/rest/v1/rpc/li_ai_use`, {
     method: "POST",
-    headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" },
+    headers: { ...SB_AUTH, "Content-Type": "application/json" },
     body: JSON.stringify({ p_key: key }),
   });
   if (!use.ok) {
